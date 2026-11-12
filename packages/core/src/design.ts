@@ -7,25 +7,81 @@ let loaded: Promise<Registry> | undefined;
 export async function registry(): Promise<Registry> {
   return loaded ??= loadModules();
 }
+export type BuiltDoc = DesignDoc & { spec: Spec; notes: string[]; frame: DesignDoc['frame'] & {
+  layout: { u_stations?: number[]; u_bays?: number; v_bays?: number };
+  counts: { ribs: number; rafters: number; purlin_lines: number };
+}; structure: { preliminary: true; note: string; purlins: object[] } };
+const documents = new WeakMap<Registry, Map<string, BuiltDoc>>();
+const freeze = <T>(value: T): T => {
+  if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); }
+  return value;
+};
 
-/** Normalised JSON is the persistent identity; no derived geometry is stored in the spec. */
-export function buildDoc(spec: Spec, reg: Registry): DesignDoc {
+/** Guard raw input before normalisation can evaluate a large net or silently choose an arc side. */
+function guardSurface(surface: Spec['surface']): void {
+  const raw = surface as any;
+  if (raw?.kind === 'patch') for (const field of ['control', 'heights_m']) {
+    const grid = raw[field];
+    if (!Array.isArray(grid)) continue;
+    const cols = grid.reduce((n: number, r: unknown) => Math.max(n, Array.isArray(r) ? r.length : 0), 0);
+    if (grid.length > 64 || cols > 64) {
+      throw new Error(`surface.${field}: control net ${grid.length} x ${cols} exceeds limit 64 x 64; reduce rows and columns`);
+    }
+  }
+  for (const [i, segment] of (raw?.profile?.segments ?? []).entries()) {
+    if (segment.radius_m !== undefined && segment.bulge === undefined) {
+      throw new Error(`surface.profile.segments[${i}].bulge: arc side is missing; set left or right relative to travel from the previous point in the x-z plane`);
+    }
+  }
+}
+
+/** Normalised JSON is persistent identity. Cached geometry is immutable; id is excluded from spec_hash. */
+export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
+  guardSurface(spec.surface);
+  let cache = documents.get(reg);
+  if (!cache) { cache = new Map(); documents.set(reg, cache); }
+  const initialHash = specHash({ ...spec, profile: spec.profile ?? 'conventional-2026' });
+  const hit = cache.get(initialHash);
+  if (hit) return hit.id === spec.id ? hit : freeze({ ...hit, id: spec.id, spec: { ...hit.spec, id: spec.id } });
   const surface = reg.get('surface').api!.normalise(spec.surface);
   const profile = reg.get('profiles').api!.get(spec.profile ?? 'conventional-2026');
   const catalog = reg.get('catalog').api!;
   const normalised: Spec = JSON.parse(canonical({ ...spec, profile: profile.id, surface }));
-  const frame = spec.frame ? reg.get('framing').api!.frame(surface, spec.frame)
-    : { rules: { rib_spacing_m: 0 }, members: [], supports: [], connections: [] };
-  const panels = spec.panels ? reg.get('panels').api!.panelise(surface, spec.panels, spec.frame ? frame.rules : null, profile)
+  const hash = specHash(normalised), notes: string[] = [];
+  const sheet = spec.panels ? catalog.sheet(spec.panels.sheet) : undefined;
+  const override = profile.limits.cladding?.min_form_radius_m?.value;
+  const crown_radius_m = override ?? sheet?.min_roll_radius_m ?? 0.3;
+  const framing = reg.get('framing').api!;
+  const frame = spec.frame ? framing.frame(surface, spec.frame, {
+    stock_length_m: catalog.limit('roll.stock_length_m', profile), crown_radius_m,
+  }) : { rules: { rib_spacing_m: 0 }, members: [], supports: [], connections: [],
+    layout: framing.crown(surface, crown_radius_m), counts: { ribs: 0, rafters: 0, purlin_lines: 0 }, notes: [] };
+  notes.push(...frame.notes);
+  if (frame.layout.crowns.length && override === undefined && sheet?.min_roll_radius_m === undefined) {
+    notes.push('No sheet bend radius applies yet; crown radius uses the 0.3 m fallback. Choosing a sheet rebuilds the crown.');
+  }
+  const bays = spec.frame ? { ...frame.rules, ...frame.layout } : frame.layout.crowns.length ?
+    { rib_spacing_m: 12, purlin_spacing_m: 6, ...frame.layout } : null;
+  const panels = spec.panels ? reg.get('panels').api!.panelise(surface, spec.panels, bays, profile)
     : { sheet: '', joint_m: 0.01, items: [] };
-  const thickness_mm = spec.panels ? catalog.sheet(spec.panels.sheet).thickness_mm : 0;
-  const doc = {
-    framespec: 1 as const, id: spec.id, units: { length: 'm', section: 'mm', mass: 'kg', force: 'kN' } as const,
-    region: 'AU', spec: normalised, spec_hash: specHash(normalised), profile: profile.id, surface,
-    frame: { rules: frame.rules, members: frame.members, supports: frame.supports }, panels, connections: frame.connections,
-    loads: { preliminary: true as const, roof_live_kpa: catalog.limit('prelim.roof_live_kpa', profile),
-      cladding_dead_kpa: Number((catalog.limit('cladding.density_kg_m3', profile) * 9.81 * thickness_mm / 1e6).toFixed(6)) },
-    notice: NOTICE,
-  };
+  const loads = { preliminary: true as const, roof_live_kpa: catalog.limit('prelim.roof_live_kpa', profile),
+    cladding_dead_kpa: Number((catalog.limit('cladding.density_kg_m3', profile) * 9.81 * (sheet?.thickness_mm ?? 0) / 1e6).toFixed(6)) };
+  const purlins: object[] = [], checks = new Map<string, any>();
+  for (const m of frame.members) if (m.role === 'purlin' && m.shape !== 'arc') {
+    const key = `${m.section}:${m.length_m}`;
+    if (!checks.has(key)) checks.set(key, reg.get('structure').api!.purlin({ span_m: m.length_m,
+      spacing_m: frame.rules.purlin_spacing_m, section: m.section, load_kpa: loads.roof_live_kpa + loads.cladding_dead_kpa, profile }));
+    purlins.push({ member: m.id, ...checks.get(key) });
+  }
+  const note = checks.size ? checks.values().next().value.note :
+    'No preliminary purlin figures apply; ribs, rafters and rings have no strength check. A licensed structural engineer must verify the design.';
+  const doc: BuiltDoc = { framespec: 1, id: spec.id, units: { length: 'm', section: 'mm', mass: 'kg', force: 'kN' },
+    region: 'AU', spec: normalised, spec_hash: hash, profile: profile.id, surface,
+    frame: { rules: frame.rules, members: frame.members, supports: frame.supports, layout: frame.layout, counts: frame.counts },
+    panels, connections: frame.connections, loads, notice: NOTICE, notes, structure: { preliminary: true, note, purlins } };
+  freeze(doc);
+  cache.set(initialHash, doc); cache.set(hash, doc);
+  // Bounded retention: at most eight raw/normalised keys, with no files or global state persisted.
+  while (cache.size > 8) cache.delete(cache.keys().next().value!);
   return doc;
 }

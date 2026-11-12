@@ -34,7 +34,7 @@ function drawing(doc: DesignDoc, view: Projection, curve: CurveApi): File {
   const render = (panels: string, thinned: boolean): string => [
     '<?xml version="1.0" encoding="UTF-8"?>',
     `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="${fixed(height, 1)}" viewBox="0 0 1000 ${fixed(height, 1)}">`,
-    `  <title>${xml(doc.id)} — ${view}</title>`,
+    `  <title>${xml(doc.id)} — ${view} — spec_hash: ${xml(doc.spec_hash ?? "unavailable")}</title>`,
     `  <desc>Preliminary drawing. Projection: x-${view === 'plan' ? 'y' : 'z'}; coordinates in metres.` +
       (thinned ? ' Panel outlines thinned to one representative per type to meet the byte limit.' : '') + '</desc>',
     '  <rect width="100%" height="100%" fill="white"/>',
@@ -69,7 +69,7 @@ function drawing(doc: DesignDoc, view: Projection, curve: CurveApi): File {
     text = render(panelText([...panelTypes(doc).values()].map(panels => panelOutline(panels[0]!))), true);
   }
   // Never silently remove member geometry or emit an over-budget drawing.
-  if (Buffer.byteLength(text) >= limit) throw new Error('export: SVG exceeds 400000 bytes even with panel outlines thinned to types');
+  if (Buffer.byteLength(text) >= limit) throw new Error('export.format: SVG exceeds limit 400000 bytes even with panel outlines thinned to types; use json or schedule, or increase frame spacings');
   return { name: `${view}.svg`, text };
 }
 

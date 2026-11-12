@@ -6,8 +6,8 @@ import { developed } from './ruled.ts';
 export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, fit: Fit, deps: Dependencies): Piece[] {
   const api = deps.surface;
   // 128 chords on each centre iso-line establish the same even parameter cells in both directions.
-  const nu = bays ? Math.ceil(along(api.isoLine(s, 'u', 0.5, 129)) / bays.rib_spacing_m) : 1;
-  const nv = bays ? Math.ceil(along(api.isoLine(s, 'v', 0.5, 129)) / bays.purlin_spacing_m) : 1;
+  const nu = bays?.u_bays ?? (bays ? Math.max(1, Math.ceil(along(api.isoLine(s, 'u', 0.5, 129)) / bays.rib_spacing_m - 1e-9)) : 1);
+  const nv = bays?.v_bays ?? (bays ? Math.max(1, Math.ceil(along(api.isoLine(s, 'v', 0.5, 129)) / bays.purlin_spacing_m - 1e-9)) : 1);
   checkCount(nu * nv);
   const make = (uv: UV): Piece => {
     const [u0, v0, u1, v1] = uv, at = (u: number, v: number) => api.point(s, u, v);

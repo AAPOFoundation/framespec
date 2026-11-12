@@ -17,5 +17,6 @@ export default handler('design_new', async (args, env) => {
     legend: { units: result.doc.units, limits: { span_m: [0.5, 60], rise_m: [0.1, 30], length_m: [0.5, 200],
       rib_spacing_m: [0.3, 12], purlin_spacing_m: [0.3, 6], max_width_m: [0.2, 3], max_length_m: [0.2, 12], joint_m: [0, 0.05] },
       sections: catalog.sections().map((s: { name: string }) => s.name), sheets: catalog.sheets().map((s: { name: string }) => s.name),
-      profiles, data_verified: false }, score: result.score, next: 'frame_set' };
+      profiles, data_verified: false }, score: result.score, notes: result.doc.notes, structure_note: result.doc.structure.note,
+    next: !spec.frame ? 'frame_set' : !spec.panels ? 'panels_set' : 'design_export' };
 });

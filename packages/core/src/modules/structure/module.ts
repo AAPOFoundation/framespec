@@ -1,7 +1,8 @@
+import type { Profile } from '../../model.ts';
 type CatalogApi = {
   section(name: string): { mass_kg_m: number; ix_mm4: number; zx_mm3: number; fy_mpa: number } | undefined;
   sections(): { name: string }[];
-  limit(path: string): number;
+  limit(path: string, profile?: Profile): number;
 };
 let dependency: CatalogApi | undefined;
 function catalog(): CatalogApi {
@@ -27,7 +28,7 @@ function moment({ span_m, w_kn_m }: { span_m: number; w_kn_m: number }): number 
   positive(span_m, 'span_m'); positive(w_kn_m, 'w_kn_m', true);
   return finite(w_kn_m * span_m ** 2 / 8, 'moment_kn_m');
 }
-function purlin({ span_m, spacing_m, section, load_kpa }: { span_m: number; spacing_m: number; section: string; load_kpa: number }) {
+function purlin({ span_m, spacing_m, section, load_kpa, profile }: { span_m: number; spacing_m: number; section: string; load_kpa: number; profile?: Profile }) {
   positive(span_m, 'span_m'); positive(spacing_m, 'spacing_m'); positive(load_kpa, 'load_kpa', true);
   const cat = catalog(), row = cat.section(section);
   if (!row) throw new Error(`structure.section: "${section}" is not in the catalogue; use one of ${cat.sections().slice(0, 8).map(s => s.name).join(', ')}`);
@@ -35,9 +36,9 @@ function purlin({ span_m, spacing_m, section, load_kpa }: { span_m: number; spac
   // Unit conversion assumption shared with the brief's preliminary judge, not a checked design parameter.
   const gravity = { value: 9.81, source: 'preliminary self-weight convention, m/s2; not a site gravity measurement', verified: false };
   const w_kn_m = finite(load_kpa * spacing_m + row.mass_kg_m * gravity.value / 1000, 'w_kn_m');
-  const e_mpa = positive(cat.limit('steel.e_mpa'), 'steel.e_mpa');
-  const ratio = positive(cat.limit('prelim.deflection_span_ratio'), 'prelim.deflection_span_ratio');
-  const factor = positive(cat.limit('prelim.capacity_factor'), 'prelim.capacity_factor');
+  const e_mpa = positive(cat.limit('steel.e_mpa', profile), 'steel.e_mpa');
+  const ratio = positive(cat.limit('prelim.deflection_span_ratio', profile), 'prelim.deflection_span_ratio');
+  const factor = positive(cat.limit('prelim.capacity_factor', profile), 'prelim.capacity_factor');
   return {
     w_kn_m,
     deflection_mm: deflection({ span_m, w_kn_m, e_mpa, i_mm4: row.ix_mm4 }),

@@ -4,7 +4,12 @@ export type Surface =
   | { kind: 'extrude'; profile: CurveProfile; length_m: number }
   | { kind: 'revolve'; profile: CurveProfile; sweep_deg: number }
   | { kind: 'patch'; control: (Point3 | [number, number, number, number])[][] };
-export type Rules = { rib_section: string; rib_spacing_m: number; purlin_section: string; purlin_spacing_m: number };
+export type Rules = { rib_section: string; rib_spacing_m: number; purlin_section: string; purlin_spacing_m: number;
+  supports?: 'perimeter' | 'low' };
+export type Crown = { u: number; radius_m: number; z_m: number; sweep_deg: number };
+export type Layout = { u_start: number; u_end: number; crowns: Crown[]; u_stations?: number[]; v_bays?: number;
+  u_bays?: number; segment_bays?: number[] };
+export type Options = { stock_length_m?: number; crown_radius_m?: number };
 export type Frame = {
   rules: { rib_spacing_m: number; purlin_spacing_m: number };
   members: Member[];
@@ -12,6 +17,7 @@ export type Frame = {
   connections: Connection[];
   counts: { ribs: number; rafters: number; purlin_lines: number };
   notes: string[];
+  layout: Layout;
 };
 type Ends = { a: Point2; b: Point2; length_m: number };
 export type Segment = (Ends & { type: 'line' }) | (Ends & {

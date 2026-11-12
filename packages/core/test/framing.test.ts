@@ -239,11 +239,11 @@ test('interior radial bulges determine rafter spacing and curved meridians remai
   arcBounds(f);
 });
 
-test('reversed meridians omit the apex ring and support the lowest retained ring', () => {
+test('reversed meridians stop at a fallback crown ring and support the lowest retained ring', () => {
   const f = build({ kind: 'revolve', profile: { start: [0, 2], segments: [{ to: [2, 0] }] } }, { ...ringRules, purlin_spacing_m: 3 });
-  assert.equal(f.counts.purlin_lines, 1);
+  assert.equal(f.counts.purlin_lines, 2);
   assert.ok(f.supports.every(s => s.at[2] === 0));
-  assert.ok(f.members.filter(m => m.role === 'ring').every(m => m.shape === 'arc' && Math.abs(m.radius_m - 2) < 1e-9));
+  assert.ok(f.members.filter(m => m.role === 'ring').every(m => m.shape === 'arc' && [0.3, 2].some(r => Math.abs(m.radius_m - r) < 1e-9)));
   checkConnections(f);
 });
 
@@ -351,7 +351,10 @@ test('collapsed patch rows and columns skip the pole member and retain valid cro
     assert.equal(f.counts.ribs, f.members.filter(m => m.role === 'rib').length);
     assert.equal(f.counts.purlin_lines, f.members.filter(m => m.role === 'purlin').length);
     assert.equal(f.supports.length, 2 * f.members.length);
-    assert.equal(f.connections.length, f.counts.ribs * f.counts.purlin_lines);
+    assert.ok(f.connections.length >= f.counts.ribs * f.counts.purlin_lines);
+    for (const a of f.members) for (const b of f.members) if (a.id < b.id && distance(a.start, b.start) < 1e-9) {
+      assert.ok(f.connections.some(c => c.members.includes(a.id) && c.members.includes(b.id)));
+    }
     for (const c of f.connections) for (const id of c.members) {
       const m = f.members.find(m => m.id === id)!;
       assert.ok(m?.shape === 'spline' && m.path.some(p => distance(p, c.at) < 1e-9));
@@ -370,4 +373,40 @@ test('valid patches with two collapsed centre isolines use control polygon lengt
   assert.ok(f.members.length > 0 && f.members.every(m => m.length_m > 1e-9 && Number.isFinite(m.mass_kg)));
   for (const dir of ['u', 'v']) assert.match(f.notes.join(' '), new RegExp(`Collapsed ${dir} centre isoline`));
   assert.match(f.notes.join(' '), /Skipped 2 zero-length members/);
+});
+
+test('stock splitting preserves geometry, total length and mass for straight, arc and spline members', () => {
+  for (const s of [barrel, plane, revolve(360, 3)]) {
+    const raw = framing.api.frame(s, rules, { stock_length_m: 100 });
+    const split = framing.api.frame(s, rules, { stock_length_m: 2 });
+    assert.ok(split.members.length > raw.members.length);
+    for (const m of split.members) assert.ok(m.length_m <= 2 + 1e-9, m.id);
+    near(split.members.reduce((n, m) => n + m.length_m, 0), raw.members.reduce((n, m) => n + m.length_m, 0), 1e-7);
+    near(split.members.reduce((n, m) => n + m.mass_kg, 0), raw.members.reduce((n, m) => n + m.mass_kg, 0), 1e-7);
+    for (const a of split.members) for (const b of split.members) if (a.id < b.id) {
+      for (const p of [a.start, a.end]) if ([b.start, b.end].some(q => distance(p, q) < 1e-8)) {
+        assert.ok(split.connections.some(c => c.members.includes(a.id) && c.members.includes(b.id) && distance(c.at, p) < 1e-8));
+      }
+    }
+    for (const original of raw.members) {
+      const parts = split.members.filter(m => m.id === original.id || m.id.startsWith(original.id + '-s'));
+      for (const p of parts) near(p.length_m, original.length_m / parts.length, 1e-7);
+    }
+    arcBounds(split);
+  }
+});
+
+test('patch low supports select only boundary ends within 0.05 m of the lowest perimeter', () => {
+  const s = surface.api.normalise({ kind: 'patch', size_m: [6, 4],
+    heights_m: Array.from({ length: 4 }, (_, i) => [i / 3, i / 3, i / 3, i / 3]) });
+  const low = framing.api.frame(s, rules), perimeter = framing.api.frame(s, { ...rules, supports: 'perimeter' });
+  assert.ok(low.supports.length > 0 && low.supports.length < perimeter.supports.length);
+  assert.ok(low.supports.every(p => p.at[2] <= 0.05 + 1e-9));
+  assert.deepEqual(low.members, perimeter.members);
+  assert.deepEqual(perimeter.supports, perimeter.members.flatMap(m => [{ at: m.start }, { at: m.end }]));
+});
+
+test('member limit refuses an oversized frame before building its grid', () => {
+  const s = surface.api.normalise({ kind: 'extrude', arch: { span_m: 20, rise_m: 8 }, length_m: 200 });
+  assert.throws(() => framing.api.frame(s, { ...rules, rib_spacing_m: 0.3, purlin_spacing_m: 0.3 }), /member count \d+ exceeds limit 20000/);
 });

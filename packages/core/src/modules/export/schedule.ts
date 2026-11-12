@@ -9,12 +9,29 @@ import type { Cell, File } from './format.ts';
 const sections = new Set([...shs.sections, ...rhs.sections, ...chs.sections].map(row => row.name));
 export function panelTypes(doc: DesignDoc): Map<string, Panel[]> {
   const groups = new Map<string, Panel[]>();
+  const keys = new Map<string, string>();
   for (const panel of doc.panels.items) {
-    if (!groups.has(panel.type)) groups.set(panel.type, []);
-    groups.get(panel.type)!.push(panel);
+    const key = panel.type + ":" + panelKey(panel);
+    if (!keys.has(key)) {
+      let label = panel.type, index = 2;
+      while (groups.has(label)) label = `${panel.type}-${index++}`;
+      keys.set(key, label); groups.set(label, []);
+    }
+    groups.get(keys.get(key)!)!.push(panel);
   }
   return groups;
 }
+export function panelKey(p: Panel): string {
+  const sizes = [p.developed.width_m, p.developed.length_m].map(n => Math.round(n * 1000)).sort((a, b) => a - b);
+  const disc = (p as Panel & { disc?: { radius_m: number; sweep_deg: number } }).disc;
+  const shape = p.kind === 'cylinder' ? [Math.round(p.radius_m * 1000)] : p.kind === 'cone' && p.sector ?
+    [Math.round(p.sector.inner_radius_m * 1000), Math.round(p.sector.outer_radius_m * 1000), Math.round(p.sector.angle_deg * 1000)] :
+    disc ? ['disc', Math.round(disc.radius_m * 1000), Math.round(disc.sweep_deg * 1000)] : [];
+  return [p.kind, ...sizes, ...shape].join(':');
+}
+export const identity = (doc: DesignDoc): string[] => [`design_id: ${doc.id}`, `spec_hash: ${doc.spec_hash ?? 'unavailable'}`];
+const sectorCells = (p: Panel): Cell[] => p.kind === 'cone' && p.sector ?
+  [p.sector.inner_radius_m, p.sector.outer_radius_m, p.sector.angle_deg] : ['', '', ''];
 const memberRadius = (member: Member): Cell => member.shape === 'arc' ? member.radius_m : '';
 const panelRadius = (panel: Panel): Cell => panel.kind === 'cylinder' ? panel.radius_m : '';
 
@@ -30,27 +47,28 @@ function typeRows(doc: DesignDoc): Cell[][] {
   for (const members of groups.values()) {
     const member = members[0]!;
     rows.push(['member', `M${rows.length + 1}`, members.length, member.section, member.length_m, '',
-      memberRadius(member), fixed(members.reduce((sum_kg, m) => sum_kg + m.mass_kg, 0)), '']);
+      memberRadius(member), fixed(members.reduce((sum_kg, m) => sum_kg + m.mass_kg, 0)), '', '', '', '']);
   }
   for (const [type, panels] of panelTypes(doc)) {
     const panel = panels[0]!;
     rows.push(['panel', type, panels.length, doc.panels.sheet, panel.developed.length_m, panel.developed.width_m,
-      panelRadius(panel), '', fixed(panels.reduce((sum_m2, p) => sum_m2 + p.area_m2, 0))]);
+      panelRadius(panel), '', fixed(panels.reduce((sum_m2, p) => sum_m2 + p.area_m2, 0)), ...sectorCells(panel)]);
   }
   return rows;
 }
 
 export function schedule(doc: DesignDoc): File[] {
   const approvals = doc.frame.members.filter(m => m.approval === 'engineer' || !sections.has(m.section));
-  const notes = ['preliminary: true'];
+  const notes = [...identity(doc), 'centreline lengths; connections unresolved', 'preliminary: true'];
   if (approvals.length) notes.push('needs engineer approval: ' + approvals.map(m => cell(m.id)).join(', '));
+  const types = panelTypes(doc), labels = new Map([...types].flatMap(([type, ps]) => ps.map(p => [p.id, type] as const)));
   return [
     { name: 'members.csv', text: csv('mark,role,section,shape,length_m,radius_m,mass_kg',
       doc.frame.members.map(m => [m.id, m.role, m.section, m.shape, m.length_m, memberRadius(m), m.mass_kg]), doc.notice, notes) },
     { name: 'panels.csv', text: csv('mark,type,kind,width_m,length_m,radius_m,area_m2', doc.panels.items.map(p =>
-      [p.id, p.type, p.kind, p.developed.width_m, p.developed.length_m, panelRadius(p), p.area_m2]), doc.notice) },
-    { name: 'types.csv', text: csv('kind,type,count,section_or_sheet,length_m,width_m,radius_m,total_mass_kg,total_area_m2',
-      typeRows(doc), doc.notice, ['preliminary: true']) },
+      [p.id, labels.get(p.id)!, p.kind, p.developed.width_m, p.developed.length_m, panelRadius(p), p.area_m2]), doc.notice, identity(doc)) },
+    { name: 'types.csv', text: csv('kind,type,count,section_or_sheet,length_m,width_m,radius_m,total_mass_kg,total_area_m2,sector_inner_radius_m,sector_outer_radius_m,sector_angle_deg',
+      typeRows(doc), doc.notice, [...identity(doc), 'preliminary: true']) },
   ];
 }
 

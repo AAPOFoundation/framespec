@@ -1,4 +1,5 @@
 import { commit, handler, opened, round } from '../common.ts';
+import { typeRows } from '../schedules.ts';
 import { refuse } from '../validate.ts';
 
 export default handler('panels_set', async (args, env) => {
@@ -9,6 +10,9 @@ export default handler('panels_set', async (args, env) => {
   const items = doc.panels.items, classes = { flat: 0, single: 0, double: 0 };
   for (const item of items) classes[item.kind === 'flat' ? 'flat' : item.kind === 'double' ? 'double' : 'single']++;
   return { id, hash, panels: items.length, unique_types: new Set(items.map(p => p.type)).size,
-    pattern_m: items.length ? [round(items[0].developed.width_m), round(items[0].developed.length_m)] : [],
-    classes, score, next: 'design_export' };
+    pattern_m: typeRows(doc).filter(t => t.kind === 'panel').slice(0, 20).map(t => ({ type: t.type,
+      width_m: round(t.width_m), length_m: round(t.length_m) })),
+    patterns_next: new Set(items.map(p => p.type)).size > 20 ? 'design_describe list types' : null,
+    notes: doc.notes, structure_note: doc.structure.note,
+    classes, score, next: spec.frame ? 'design_export' : 'frame_set' };
 });

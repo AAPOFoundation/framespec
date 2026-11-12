@@ -181,22 +181,24 @@ test('cone cutting pattern has 16 chords on each of two concentric arcs and the 
   const vertices = lines[0]!.points; assert.equal(vertices.length, 34);
   const outer = circle(vertices[0]!, vertices[8]!, vertices[16]!);
   const radii = vertices.map(v => Math.hypot(v[0] - outer.x, v[1] - outer.y));
-  near(outer.radius, p.sector.outer_radius_m * 1000, 2);
-  near(radii[0]! - radii[33]!, (p.sector.outer_radius_m - p.sector.inner_radius_m) * 1000, 0.1);
+  near(outer.radius, (p.sector.outer_radius_m - doc.panels.joint_m / 2) * 1000, 2);
+  near(radii[0]! - radii[33]!, (p.sector.outer_radius_m - p.sector.inner_radius_m - doc.panels.joint_m) * 1000, 0.1);
   for (const r of radii.slice(0, 17)) near(r, radii[0]!, 0.11);
   for (const r of radii.slice(17)) near(r, radii[33]!, 0.11);
   const a = vertices[0]!, b = vertices[16]!;
   const sweep_deg = Math.acos(((a[0] - outer.x) * (b[0] - outer.x) + (a[1] - outer.y) * (b[1] - outer.y)) /
     (radii[0]! * radii[16]!)) * 180 / Math.PI;
-  near(sweep_deg, p.sector.angle_deg, 0.02);
+  near(sweep_deg, p.sector.angle_deg - doc.panels.joint_m /
+    ((p.sector.inner_radius_m + p.sector.outer_radius_m) / 2) * 180 / Math.PI, 0.02);
 });
 
 test('a cone reaching its apex uses a single origin vertex', () => {
   const doc = fixture('cone-good'), p = doc.panels.items[0]!;
   if (p.kind !== 'cone') throw new Error('fixture');
-  p.sector.inner_radius_m = 0; doc.panels.items = [p];
+  p.sector.inner_radius_m = 0; doc.panels.joint_m = 0; doc.panels.items = [p];
   const points = polylines(file(formats.dxf(doc), 'patterns.dxf'))[0]!.points;
-  assert.equal(points.length, 18); assert.deepEqual(points[17], [0, 0]);
+  assert.equal(points.length, 18);
+  near(points[17]![1], 0);
 });
 
 test('double-curved types get forming figures and no cutting polyline', () => {
@@ -279,4 +281,58 @@ test('empty documents still export headers, finite drawings, notices and zero to
   for (const f of formats.schedule(doc)) assert.equal(csvRows(f.text).length, 0);
   assert.equal(polylines(file(formats.dxf(doc), 'patterns.dxf')).length, 0);
   for (const f of formats.svg(doc)) { xmlBalanced(f.text); assert.doesNotMatch(f.text, /NaN|Infinity|undefined/); }
+});
+
+test('schedules split a reused cylinder label by millimetre radius and retain cone sector identity', () => {
+  const doc = fixture(), p = doc.panels.items[0]!;
+  assert.equal(p.kind, 'cylinder');
+  doc.panels.items = [{ ...p, radius_m: 4 } as Panel, { ...p, id: 'P2', radius_m: 6 } as Panel];
+  const rows = csvRows(file(formats.schedule(doc), 'types.csv')).filter(r => r[0] === 'panel');
+  assert.equal(rows.length, 2); assert.deepEqual(rows.map(r => Number(r[6])), [4, 6]);
+  assert.deepEqual(rows.map(r => Number(r[2])), [1, 1]);
+  const cone = fixture('cone-good'), c = cone.panels.items[0]!;
+  if (c.kind !== 'cone') return assert.fail('expected cone');
+  cone.panels.items = [c, { ...c, id: 'another', sector: { ...c.sector, angle_deg: c.sector.angle_deg + 1 } }];
+  assert.equal(csvRows(file(formats.schedule(cone), 'types.csv')).filter(r => r[0] === 'panel').length, 2);
+});
+
+test('drum DXF exports cylinders; cone cut extents equal scheduled boxes; every format carries identity', async () => {
+  const { buildDoc, registry } = await import('../src/design.ts');
+  const doc = buildDoc({ id: 'drum', profile: 'conventional-2026', surface: { kind: 'revolve', sweep_deg: 360,
+    profile: { start: [2.5, 0], segments: [{ to: [2.5, 2.2] }, { to: [0.6, 3.2] }] } },
+    frame: { rib_section: 'SHS75x75x4.0', purlin_section: 'CHS88.9x4.0', rib_spacing_m: 1.2, purlin_spacing_m: 1 },
+    panels: { sheet: 'AL5005-3.0-1500x3000', joint_m: 0.01 } }, await registry());
+  assert.ok(doc.panels.items.some(p => p.kind === 'cylinder'));
+  assert.ok(doc.panels.items.some(p => p.kind === 'cone'));
+  const text = file(formats.dxf(doc), 'patterns.dxf'), outlines = polylines(text);
+  assert.ok(text.includes('0\nTEXT\n8\nNOTICE\n'));
+  assert.ok(text.includes('999\nspec_hash: ' + doc.spec_hash));
+  for (const poly of outlines) {
+    const p = doc.panels.items.find(p => p.type === poly.layer)!;
+    const box = bbox(poly.points);
+    near((box.x1 - box.x0) / 1000, p.developed.width_m, 2e-6);
+    near((box.y1 - box.y0) / 1000, p.developed.length_m, 2e-6);
+    if (p.kind === 'cone') {
+      const expectedInner = p.sector.inner_radius_m + doc.panels.joint_m / 2;
+      const expectedOuter = p.sector.outer_radius_m - doc.panels.joint_m / 2;
+      const expectedAngle = p.sector.angle_deg * Math.PI / 180 - doc.panels.joint_m /
+        ((p.sector.inner_radius_m + p.sector.outer_radius_m) / 2);
+      near(p.developed.width_m, 2 * expectedOuter * Math.sin(expectedAngle / 2));
+      near(p.developed.length_m, expectedOuter - expectedInner * Math.cos(expectedAngle / 2));
+    }
+  }
+  for (const kind of ['schedule', 'svg', 'dxf'] as const) for (const f of formats[kind](doc)) {
+    assert.ok(f.text.includes(doc.id)); assert.ok(f.text.includes(doc.spec_hash!)); assert.ok(f.text.includes(doc.notice));
+  }
+  assert.match(formats.schedule(doc)[0]!.text, /# centreline lengths; connections unresolved/);
+});
+
+test('legacy cone without a sector still exports a rectangular pattern', () => {
+  const doc = fixture('cone-good'), p = doc.panels.items[0]!;
+  doc.panels.items = [{ ...p, sector: undefined } as unknown as Panel];
+  const outlines = polylines(file(formats.dxf(doc), 'patterns.dxf'));
+  assert.equal(outlines.length, 1); assert.equal(outlines[0]!.points.length, 4);
+  const box = bbox(outlines[0]!.points);
+  near((box.x1 - box.x0) / 1000, p.developed.width_m, 1e-6);
+  near((box.y1 - box.y0) / 1000, p.developed.length_m, 1e-6);
 });

@@ -1,5 +1,6 @@
 import type { Member } from '../../model.ts';
 import type { Dependencies, Frame, Rules, Surface } from './types.ts';
+import { count, guard } from './stock.ts';
 import { attach, connect, largestRadius, member, piecesOf } from './geometry.ts';
 
 export function swept(surface: Exclude<Surface, { kind: 'patch' }>, rules: Rules, deps: Dependencies,
@@ -7,13 +8,18 @@ export function swept(surface: Exclude<Surface, { kind: 'patch' }>, rules: Rules
   const segments = deps.curve.segmentsOf(surface.profile), length_m = deps.curve.lengthOf(surface.profile);
   // Divide each segment independently so every profile joint has a carried line.
   let offset_m = 0;
-  const stations = [0], spacings_m: number[] = [];
+  const { u_start, u_end } = frame.layout;
+  const stations = [u_start], spacings_m: number[] = [], segment_bays: number[] = [];
   for (const [index, segment] of segments.entries()) {
-    const divisions = Math.max(1, Math.ceil(segment.length_m / rules.purlin_spacing_m));
-    spacings_m.push(segment.length_m / divisions);
-    for (let i = 1; i <= divisions; i++) stations.push((offset_m + segment.length_m * i / divisions) / length_m);
+    const lo = Math.max(u_start, offset_m / length_m);
     offset_m += segment.length_m;
-    stations[stations.length - 1] = index === segments.length - 1 ? 1 : offset_m / length_m;
+    const hi = Math.min(u_end, index === segments.length - 1 ? 1 : offset_m / length_m);
+    if (hi <= lo) { segment_bays.push(0); continue; }
+    const divisions = count((hi - lo) * length_m / rules.purlin_spacing_m);
+    guard(stations.length + divisions);
+    segment_bays.push(divisions);
+    spacings_m.push((hi - lo) * length_m / divisions);
+    for (let i = 1; i <= divisions; i++) stations.push(i === divisions ? hi : lo + (hi - lo) * i / divisions);
   }
   frame.rules.purlin_spacing_m = Math.max(...spacings_m);
   if (segments.length > 1) frame.notes.push(`Purlin spacing per profile segment (m): ${spacings_m.join(', ')}; reported spacing is the largest.`);
@@ -21,9 +27,11 @@ export function swept(surface: Exclude<Surface, { kind: 'patch' }>, rules: Rules
   const closed = surface.kind === 'revolve' && surface.sweep_deg === 360;
   const sweep_length_m = surface.kind === 'extrude' ? surface.length_m :
     2 * Math.PI * largestRadius(segments) * surface.sweep_deg / 360;
-  const requestedBays = Math.max(1, Math.ceil(sweep_length_m / rules.rib_spacing_m));
-  const minimumBays = surface.kind === 'extrude' ? 1 : closed ? 3 : Math.ceil(surface.sweep_deg / 120);
+  const requestedBays = count(sweep_length_m / rules.rib_spacing_m);
+  const minimumBays = surface.kind === 'extrude' ? 1 : closed ? 3 : count(surface.sweep_deg / 120);
   const bays = Math.max(requestedBays, minimumBays), ribCount = closed ? bays : bays + 1;
+  guard(ribCount + stations.length * bays);
+  Object.assign(frame.layout, { u_stations: stations, v_bays: bays, segment_bays });
   const role = surface.kind === 'extrude' ? 'rib' : 'rafter';
   frame.rules.rib_spacing_m = sweep_length_m / bays;
   frame.counts[role === 'rib' ? 'ribs' : 'rafters'] = ribCount;
@@ -38,7 +46,9 @@ export function swept(surface: Exclude<Surface, { kind: 'patch' }>, rules: Rules
     foot = candidates.reduce((lowest, u) => point(u, 0)[2] < point(lowest, 0)[2] ? u : lowest, candidates[0]!);
     if (!lines.length) frame.notes.push('All rings are below 1 mm radius; supports use the lowest meridian endpoint.');
   }
-  const pieces = piecesOf(segments, length_m, surface.kind === 'revolve' ? [foot] : []);
+  const pieces = piecesOf(segments, length_m, [u_start, u_end, ...(surface.kind === 'revolve' ? [foot] : [])])
+    .filter(p => p.lo >= u_start - 1e-12 && p.hi <= u_end + 1e-12);
+  guard(ribCount * pieces.length + lines.length * bays);
   if (pieces.length > segments.length) frame.notes.push('Profile segments split at 120 degrees or at an interior support; joins are unresolved.');
   const ribs: Member[][] = [];
   for (let i = 0; i < ribCount; i++) {

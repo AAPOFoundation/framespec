@@ -1,4 +1,4 @@
-import type { Corners, Pattern, Point3 } from './types.ts';
+import type { Corners, Pattern, Point3, Sector } from './types.ts';
 
 export function positive(value: number, path: string): number {
   if (!Number.isFinite(value) || value <= 0) throw new Error(`panels.${path}: use a positive finite number`);
@@ -49,7 +49,7 @@ export function cylinderGrid(args: {
   for (const [key, value] of Object.entries(args)) positive(value, key);
   if (angle_deg > 360) throw new Error('panels.angle_deg: use at most 360 degrees');
   const arc_m = radius_m * angle_deg * Math.PI / 180;
-  const across = Math.ceil(arc_m / max_width_m), along = Math.ceil(length_m / max_length_m);
+  const across = Math.max(1, Math.ceil(arc_m / max_width_m - 1e-9)), along = Math.max(1, Math.ceil(length_m / max_length_m - 1e-9));
   return { count: across * along, across, along, width_m: arc_m / across, length_m: length_m / along };
 }
 export function coneDevelopment({ r1_m, r2_m, height_m }: { r1_m: number; r2_m: number; height_m: number }) {
@@ -59,4 +59,18 @@ export function coneDevelopment({ r1_m, r2_m, height_m }: { r1_m: number; r2_m: 
   const slant_m = Math.hypot(difference_m, height_m), outer_radius_m = big_m * slant_m / difference_m;
   return { outer_radius_m, inner_radius_m: outer_radius_m - slant_m,
     angle_deg: 360 * big_m / outer_radius_m, area_m2: Math.PI * (r1_m + r2_m) * slant_m };
+}
+
+/** Radial edges move by half a joint; the two angular edges share one joint at the mean radius. */
+export function insetSector(sector: Sector, joint_m: number): Sector {
+  const inner_radius_m = sector.inner_radius_m + joint_m / 2, outer_radius_m = sector.outer_radius_m - joint_m / 2;
+  const angle_deg = sector.angle_deg - joint_m / ((sector.inner_radius_m + sector.outer_radius_m) / 2) * 180 / Math.PI;
+  if (outer_radius_m <= inner_radius_m || angle_deg <= 0) {
+    throw new Error('panels.joint_m: joint consumes a cone sector; reduce joint_m or use larger bays');
+  }
+  return { inner_radius_m, outer_radius_m, angle_deg };
+}
+export function sectorBox(s: Sector) {
+  const half = s.angle_deg * Math.PI / 360;
+  return { width_m: 2 * s.outer_radius_m * Math.sin(half), length_m: s.outer_radius_m - s.inner_radius_m * Math.cos(half) };
 }

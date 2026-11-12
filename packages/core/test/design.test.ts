@@ -73,3 +73,88 @@ test('normalised surface and canonical spec ignore input key order', () => {
     ? Object.fromEntries(Object.entries(v).reverse().map(([k, value]) => [k, reverse(value)])) : v;
   assert.equal(JSON.stringify(built(reverse(a.spec))), JSON.stringify(a));
 });
+
+test('4.2 m at 0.7 m uses six bays and panelling inherits exact stations', () => {
+  const input = specFor(jobs[0]);
+  input.surface = { kind: 'extrude', length_m: 4.2, profile: { start: [0, 0], segments: [{ to: [2, 0] }] } };
+  input.frame = { ...input.frame!, rib_spacing_m: 0.7, purlin_spacing_m: 1 };
+  const doc = buildDoc(input, reg);
+  assert.equal(doc.frame.layout.v_bays, 6); assert.equal(doc.frame.counts.ribs, 7);
+  assert.ok(Math.abs(doc.frame.rules.rib_spacing_m - 0.7) < 1e-12);
+  const ys = new Set(doc.frame.members.filter(m => m.role === 'rib').map(m => Math.round(m.start[1] * 1e9)));
+  for (const p of doc.panels.items) if (p.kind !== 'double') for (const c of p.corners) assert.ok(ys.has(Math.round(c[1] * 1e9)));
+});
+
+test('closed and reversed crowns share a sheet-limited ring, a flat disc and every touching connection', () => {
+  for (const profile of ['conventional-2026', 'robotic-forming']) for (const reverse of [false, true]) {
+    const input = specFor(jobs.find((j: any) => j.id === 'cone'));
+    input.profile = profile;
+    input.surface = { kind: 'revolve', sweep_deg: 360, profile: { start: reverse ? [0, 2] : [3, 0],
+      segments: [{ to: reverse ? [3, 0] : [0, 2] }] } };
+    const doc = buildDoc(input, reg), radius = profile === 'robotic-forming' ? 0.3 : 0.6;
+    const caps = doc.panels.items.filter(p => p.kind === 'flat' && 'disc' in p) as any[];
+    assert.equal(caps.length, 1); assert.equal(caps[0].disc.radius_m, radius);
+    assert.equal(caps[0].developed.width_m, 2 * radius); assert.equal(caps[0].developed.length_m, 2 * radius);
+    assert.ok(Math.abs(caps[0].area_m2 - Math.PI * radius ** 2) < 1e-12);
+    const rings = doc.frame.members.filter(m => m.role === 'ring' && m.shape === 'arc' && Math.abs(m.radius_m - radius) < 1e-8);
+    assert.ok(rings.length > 2);
+    const dist = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - b[i]!));
+    for (const m of doc.frame.members.filter(m => m.role === 'rafter')) {
+      const end = reverse ? m.start : m.end;
+      if (Math.abs(Math.hypot(end[0], end[1]) - radius) < 1e-8) {
+        assert.ok(doc.connections.some(c => c.members.includes(m.id) && c.members.some(id => rings.some(r => r.id === id))));
+      }
+      assert.ok(Math.hypot(m.start[0], m.start[1]) >= radius - 1e-8);
+      assert.ok(Math.hypot(m.end[0], m.end[1]) >= radius - 1e-8);
+    }
+    for (const p of doc.panels.items.filter(p => p.kind !== 'flat' && p.kind !== 'double')) {
+      for (const c of p.corners) assert.ok(Math.hypot(c[0], c[1]) >= radius - 1e-8);
+    }
+    for (const a of doc.frame.members) for (const b of doc.frame.members) if (a.id < b.id) {
+      for (const p of [a.start, a.end]) if ([b.start, b.end].some(q => dist(p, q) < 1e-8)) {
+        assert.ok(doc.connections.some(c => c.members.includes(a.id) && c.members.includes(b.id) && dist(c.at, p) < 1e-8));
+      }
+    }
+  }
+});
+
+test('document cache avoids rebuilding, preserves id, and calls the structure module with its note', () => {
+  const counts = { frame: 0, panelise: 0, purlin: 0 };
+  const observed = { ...reg, get(id: string) {
+    const module = reg.get(id), methods = id === 'framing' ? ['frame'] : id === 'panels' ? ['panelise'] : id === 'structure' ? ['purlin'] : [];
+    const api = { ...module.api };
+    for (const key of methods) api[key] = (...args: any[]) => {
+      counts[key as keyof typeof counts]++;
+      return module.api![key](...args);
+    };
+    return { ...module, api };
+  } };
+  const input = specFor(jobs[0]), first = buildDoc(input, observed), before = { ...counts };
+  assert.ok(before.frame && before.panelise && before.purlin);
+  const second = buildDoc(first.spec, observed), renamed = buildDoc({ ...first.spec, id: 'another' }, observed);
+  assert.equal(second, first); assert.equal(renamed.id, 'another'); assert.equal(renamed.spec.id, 'another');
+  assert.deepEqual(counts, before); assert.ok(Object.isFrozen(second));
+  assert.match(first.structure.note, /Simply supported uniform load/);
+  assert.ok(first.structure.purlins.length);
+  buildDoc({ ...input, frame: { ...input.frame!, rib_spacing_m: 1.5 } }, observed);
+  assert.equal(counts.frame, before.frame + 1);
+});
+
+test('raw control nets and missing arc sides are refused before geometry evaluation', () => {
+  const input = specFor(jobs[0]);
+  const control = Array.from({ length: 65 }, () => Array.from({ length: 4 }, () => [0, 0, 0]));
+  assert.throws(() => buildDoc({ ...input, surface: { kind: 'patch', control } } as Spec, reg), /65 x 4 exceeds limit 64 x 64/);
+  assert.throws(() => buildDoc({ ...input, surface: { kind: 'extrude', length_m: 3,
+    profile: { start: [0, 0], segments: [{ to: [2, 0], radius_m: 2 }] } } }, reg), /bulge: arc side is missing; set left or right/);
+});
+
+test('curved dome crown and fallback are explicit before and after choosing a sheet', () => {
+  const input = specFor(jobs.find((j: any) => j.id === 'cone'));
+  input.surface = { kind: 'revolve', sweep_deg: 360, profile: { start: [2, 0],
+    segments: [{ to: [0, 2], radius_m: 2, bulge: 'right' }] } };
+  const { panels, ...bare } = input, initial = buildDoc(bare, reg), doc = buildDoc(input, reg);
+  assert.match(initial.notes.join(' '), /0.3 m fallback/);
+  assert.ok(doc.frame.members.some(m => m.role === 'ring' && m.shape === 'arc' && Math.abs(m.radius_m - 0.6) < 1e-9));
+  assert.equal(doc.panels.items.filter(p => p.kind === 'flat' && 'disc' in p).length, 1);
+  assert.notEqual(initial.spec_hash, doc.spec_hash);
+});
