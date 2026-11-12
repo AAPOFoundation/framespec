@@ -6,7 +6,7 @@ export const instructions = 'Use design_new, frame_set, panels_set; read score, 
   'Scores cover fabrication, not strength. Structural figures are preliminary, not certified; a licensed structural engineer must verify the structure before fabrication.';
 export const capabilities = ['extrude', 'segmental', 'three_centred', 'revolve', 'patch'];
 export const definitions: { name: string; description: string; inputSchema: object }[] = [
-  { name: 'design_new', description: 'Create one surface from exactly one of surface or spec. No closed bodies; overhangs/re-entrant forms are outside MVP scoring support. ' +
+  { name: 'design_new', description: 'Create one surface from exactly one of surface or spec. No closed bodies/joins. Overhangs/re-entrant forms allowed; self-crossings penalised. ' +
       'Defaults: design-N, conventional-2026, replace false, sweep 360 deg. Returns status, id, hash, summary, units, catalogue and stage score/fixes.',
     inputSchema: designSchema },
   { name: 'frame_set', description: 'Set sections; spacings are upper limits in metres. Defaults: only design, patch supports low. ' +

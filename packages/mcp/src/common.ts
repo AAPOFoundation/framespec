@@ -42,7 +42,8 @@ export function supportReport(doc: DesignDoc, card: any) {
   if (typeof count !== 'number') return { panel_support: { unassessed: doc.panels.items.length,
     reason: 'support check unavailable; no claim of two carried edges' } };
   return { panel_support: { without_two_carried_edges: count,
-    reason: !doc.frame.members.length ? 'no frame; run frame_set' : 'sheet or curvature subdivisions leave seams between frame lines; revise frame spacing or provide secondary framing' } };
+    reason: !doc.frame.members.length ? 'no frame; run frame_set' :
+      'sheet or curvature subdivisions leave seams between frame lines; use frame_set with closer rib_spacing_m or purlin_spacing_m so panel edges land on members, then design_score to recheck support' } };
 }
 export const score = async (doc: DesignDoc) => {
   const card = await scored(doc), summary = scoreSummary(card);
