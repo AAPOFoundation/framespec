@@ -196,10 +196,8 @@ test('vertical revolution is emitted as cylinders with finite rectangular develo
   assert.ok(result.items.every(p => p.kind === 'cylinder' && Math.abs(p.radius_m - 2) < 1e-9));
   near(result.items.reduce((sum, p) => sum + p.area_m2, 0), 16 * Math.PI);
   const scores = await scoreDesign({ ...vault.doc, surface: s, panels: result }, loadContext({ root }));
-  // The locked judge compares a cylinder's sag to its meridian (a straight line on this wall).
-  // Pin that known scoring limitation; the independently checked cylinder radius and area above are correct.
-  for (const id of rowsToCheck) assert.equal(scores.rows.find((r: { id: string }) => r.id === id)?.score,
-    id === 'panel-surface-deviation' ? 0 : 1, id);
+  // The judge measures this wall's hoop curvature; the kind/radius check above catches flat panels.
+  for (const id of rowsToCheck) assert.equal(scores.rows.find((r: { id: string }) => r.id === id)?.score, 1, id);
 });
 
 test('a cone can start or finish on the axis without losing its turn', () => {

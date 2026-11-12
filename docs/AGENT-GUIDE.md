@@ -1,6 +1,6 @@
 # Framespec agent guide
 
-Framespec: one surface: extrusion, revolution or patch. Closed bodies and joined surfaces are not supported. Overhangs and re-entrant forms can be encoded, but are outside MVP scoring support; judge may flag folds.
+Framespec: one surface: extrusion, revolution or patch. Closed bodies and joined surfaces are not supported. Overhangs and re-entrant forms are allowed; the surface check penalises self-crossings.
 
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
 
@@ -39,7 +39,7 @@ Totals: 0.2156, 0.5529, 0.9993, 0.9993, 0.9993. Frame: 64 members, 3 types, 1891
   ["design_score",{}],
   ["design_export",{"format":"schedule"}]]
 ```
-Totals: 0.2156, 0.5494, 0.9990, 0.9990, 0.9990. Frame: 48 members, 3 types, 549.94 kg. Panels: 16, 1 type.
+Totals: 0.2156, 0.5494, 0.9993, 0.9993, 0.9993. Frame: 48 members, 3 types, 549.94 kg. Panels: 16, 1 type.
 ### Free: 6 m × 6 m patch
 
 ```json
@@ -89,14 +89,14 @@ Weights: conventional-2026; C: critical. Total = mean × (0.6 + 0.4 × weakest c
 | developable-share | 1 | Double curvature; use extrude/revolve `surface`. |
 | steel-intensity | 1 | High kg/m²; widen spacings/lighten sections; recheck structure. |
 | load-path | 3 C | Disconnected members; revise `surface` or real `supports`. |
-| panel-support | 2 | Corners off frame; match `purlin_spacing_m` to seams. |
+| panel-support | 2 C | Unsupported panels; use `frame_set` with closer `rib_spacing_m`/`purlin_spacing_m` to carry seams. |
 | connections-listed | 2 C | Missing/off-member joint; list every member contact. |
 | supports-grounded | 2 C | Elevated/interior supports; revise `surface` or `supports`. |
 | member-on-skin | 2 C | Member off skin; revise `surface` or frame geometry. |
 | member-overlap | 2 C | Duplicate steel; remove coincident member geometry. |
-| surface-simple | 3 C | Folded skin; revise `profile` or patch `control`. |
+| surface-simple | 3 C | Self-crossing skin; revise `profile` or patch `control`. |
 | panel-overlap | 3 C | Repeated skin coverage; repair panel geometry. |
-| panel-min-size | 2 | Sliver panels; revise bays or panel bounds. |
+| panel-min-size | 2 C | Sliver panels; revise bays or panel bounds. |
 | steel-excess | 2 C | Excessive kg/m²; lighten sections/widen bays; recheck. |
 | prelim-span-depth | 3 C | **Preliminary:** shallow arch; deepen section or shorten span. |
 | connections-resolved | 0 | Unresolved joints; no tool remedy; engineer design required. |

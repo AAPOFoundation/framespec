@@ -57,11 +57,24 @@ for (const profile of ['robotic-forming', 'conventional-2026']) test(`${profile}
   }
   const card = await scoreDesign(doc, loadContext({ root, profile }));
   const unsupported = card.rows.find((r: any) => r.id === 'panel-support').evidence.unsupported;
+  assert.equal(unsupported, profile === 'robotic-forming' ? 352 : 320);
+  assert.equal(card.total, profile === 'robotic-forming' ? 0.8082 : 0.8103);
+  assert.equal(card.limited_by, 'panel-support');
   assert.equal(result.score.panel_support.without_two_carried_edges, unsupported);
-  assert.ok(unsupported > 0); assert.match(result.score.panel_support.reason, /seams between frame lines/);
+  const reporting = (score: any) => {
+    assert.equal(score.total, card.total); assert.equal(score.accepted, 'yes');
+    assert.equal(score.limited_by, 'panel-support');
+    assert.equal(score.panel_support.without_two_carried_edges, unsupported);
+    assert.match(score.panel_support.reason, /seams between frame lines/);
+    assert.match(score.panel_support.reason, /frame_set with closer rib_spacing_m or purlin_spacing_m/);
+    assert.match(score.panel_support.reason, /panel edges land on members.*design_score/);
+  };
+  reporting(result.score);
   for (const [tool, args] of [['design_score', {}], ['design_describe', {}], ['design_export', { format: 'json' }]] as const) {
     const report = await call(ws, tool, args);
-    assert.equal((report.score ?? report).panel_support.without_two_carried_edges, unsupported);
+    reporting(report.score ?? report);
+    if (tool === 'design_score') assert.deepEqual(report.checks.map(({ id, score, weight }: any) => ({ id, score, weight })),
+      card.rows.filter((r: any) => r.status !== 'n/a').map(({ id, score, weight }: any) => ({ id, score, weight })));
     assert.equal(report.preliminary, true);
   }
   assert.equal(card.rows.find((r: any) => r.id === 'panel-min-size').score, 1);
@@ -117,8 +130,8 @@ test('leaning patch deduplicates supports and its deflection fix names actual su
 test('surface scope is explicit in guide and tool contract within byte budgets', () => {
   const guide = readFileSync(join(root, 'docs/AGENT-GUIDE.md'), 'utf8');
   assert.match(guide, /one surface/); assert.match(guide, /Closed bodies and joined surfaces are not supported/);
-  assert.match(guide, /Overhangs and re-entrant forms.*outside MVP scoring support/);
+  assert.match(guide, /Overhangs and re-entrant forms are allowed.*penalises self-crossings/);
   const description = definitions.find(d => d.name === 'design_new')!.description;
-  assert.match(description, /one surface.*No closed bodies.*overhangs\/re-entrant/);
+  assert.match(description, /one surface.*No closed bodies\/joins.*Overhangs\/re-entrant forms allowed.*self-crossings penalised/);
   assert.ok(Buffer.byteLength(JSON.stringify(definitions)) + Buffer.byteLength(instructions) <= 9000);
 });
