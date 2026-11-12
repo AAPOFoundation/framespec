@@ -6,7 +6,7 @@ export const instructions = 'Use design_new, frame_set, panels_set; read score, 
   'Scores cover fabrication, not strength. Structural figures are preliminary, not certified; a licensed structural engineer must verify the structure before fabrication.';
 export const capabilities = ['extrude', 'segmental', 'three_centred', 'revolve', 'patch'];
 export const definitions: { name: string; description: string; inputSchema: object }[] = [
-  { name: 'design_new', description: 'Create from surface or exported spec. Defaults: name design-N, profile conventional-2026, replace false, revolve sweep 360 deg. ' +
+  { name: 'design_new', description: 'Create from exactly one of surface or exported spec; both or neither are refused. Defaults: name design-N, profile conventional-2026, replace false, revolve sweep 360 deg. ' +
       'Returns id, hash, summary, units, catalogue legend and score/fixes.',
     inputSchema: designSchema },
   { name: 'frame_set', description: 'Set sections; spacings are upper limits in metres. Defaults: only design, patch supports low. ' +

@@ -50,7 +50,7 @@ Surface parameters u and v range from 0 to 1. For extrude, u follows cumulative 
 |---|---|
 | frame.rules | Object with rib_spacing_m and purlin_spacing_m, numbers in m recording used spacings. Optional rib_section/purlin_section strings identify the chosen sections. |
 | frame.supports | Array of {at: Point3}; declared ground/support contact locations for connectivity, not foundation design. |
-| member.id, role, section | Strings: unique mark, role (rib, purlin, rafter or ring in generated documents), catalogue section name. Non-arc purlins receive preliminary span checks. |
+| member.id, role, section | Strings: unique mark, role (rib, purlin, rafter or ring in generated documents), catalogue section name. The judge checks beam stretches of any role and arch span/depth; the product structure report covers non-arc purlins only. |
 | member.shape | straight, arc or spline. |
 | member.start, end | Point3 endpoints, in traversal order. |
 | member.mid | Point3 on an arc between start and end, required for arc. The three points must be noncollinear; mid selects the circle and travel direction; it is not the circle centre or chord midpoint. |
@@ -78,7 +78,7 @@ Member claims are remeasured by the judge; types use section, shape, measured le
 | panel.sector | Cone pattern object: inner_radius_m, outer_radius_m (m), angle_deg (degrees). The outer radius exceeds the inner radius. |
 | panel.grid | For double: 5 × 5 Point3 samples of the surface patch, rows advancing u, columns v. |
 | panel.uv | Four dimensionless numbers [u0,v0,u1,v1], with 0 ≤ u0 < u1 ≤ 1 and 0 ≤ v0 < v1 ≤ 1; required on every patch panel, including flat ones. |
-| panel.developed | Object with width_m and length_m, positive m dimensions of the flat-pattern bounding box less joint_m once per dimension. Either dimension order is valid. For double, these bound forming dimensions, not a developable flat pattern. |
+| panel.developed | Object with width_m and length_m, positive m dimensions of the cut-pattern bounding box; rectangular patterns deduct joint_m once per dimension, cone sectors inset edges before measuring. Either dimension order is valid. For double, these bound forming dimensions, not a developable flat pattern. |
 | panel.area_m2 | Positive number in m², nominal area from joint centre to joint centre; no joint deduction. |
 
 Corners 0→1 and 3→2 run across curvature (cylinder arcs or cone rings); 1→2 and 0→3 are the straight rulings. On patches, corners 0,1,2,3 correspond to (u0,v0), (u1,v0), (u1,v1), (u0,v1). Grid[i][j] corresponds to (u0+i(u1−u0)/4, v0+j(v1−v0)/4). These orders are measurement conventions, not interchangeable winding choices.
@@ -92,7 +92,7 @@ Generated exports additionally include notes (string array), frame.layout (stati
 
 ## Complete vault fragment
 
-This contains the first two ribs (four arc pieces), two purlins and two panels of the 6 m span, 2.4 m rise, 9 m long vault, rounded to six decimal places in the stated units. It scores 0.5437 under conventional-2026 at the initial bar 0.8, limited by panel-coverage; it deliberately represents only part of the roof. It is a complete JSON document, not a complete building.
+This contains the first two ribs (four arc pieces), two purlins and two panels of the 6 m span, 2.4 m rise, 9 m long vault, rounded to six decimal places in the stated units. It scores 0.5346 under conventional-2026 at the initial bar 0.8, limited by panel-coverage; it deliberately represents only part of the roof. It is a complete JSON document, not a complete building.
 
 ```json
 {
