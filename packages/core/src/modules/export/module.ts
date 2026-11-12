@@ -1,0 +1,27 @@
+import type { DesignDoc } from '../../model.ts';
+import type { File } from './format.ts';
+import type { CurveApi } from './geometry.ts';
+import { schedule, scheduleTotals } from './schedule.ts';
+import { dxf } from './dxf.ts';
+import { svg } from './svg.ts';
+
+let dependency: CurveApi | undefined;
+function curve(): CurveApi {
+  if (!dependency) throw new Error('export.init: curve dependency is missing; call init(get) first');
+  return dependency;
+}
+export const formats: Record<'json' | 'schedule' | 'dxf' | 'svg', (doc: DesignDoc) => File[]> = {
+  json: doc => [{ name: 'design.json', text: JSON.stringify(doc) }],
+  schedule,
+  dxf,
+  svg: doc => svg(doc, curve()),
+};
+export const api = { formats };
+export const probes = { 'export.schedule_totals': ({ doc }: { doc: DesignDoc }) => scheduleTotals(doc) };
+
+export default { id: 'export', kind: 'export', version: 1, requires: ['curve'],
+  init(get: (id: string) => { api?: unknown }) {
+    const api = get('curve').api as CurveApi;
+    if (typeof api?.pointAt !== 'function') throw new Error('export.init: curve.pointAt is required');
+    dependency = api;
+  }, api, probes };
