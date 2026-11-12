@@ -148,7 +148,7 @@ Rendered with `qlmanage` from the exported SVG (padded to a square first, becaus
 - `span60` draws as a single shallow line 60 m long, and `fold` looks like an ordinary shell in both views, so neither default view reveals a folded surface.
 - Nothing is inside-out, because nothing is offset from the surface (finding 12).
 
-PNG files, all in `/Users/george/Content Factory/prototypes/framespec/.agent-work/validator-s23/png/`, each as `<name>-plan.svg.png` and `<name>-elevation.svg.png`: `vault`, `shell`, `cone`, `free`, `canopy`, `bench`, `dome`, `dome-r`, `apex`, `drum`, `gable`, `sector`, `hemi`, `span60`, `fold`, `tworadii` (32 files).
+PNG files, all in `.agent-work/validator-s23/png/`, each as `<name>-plan.svg.png` and `<name>-elevation.svg.png`: `vault`, `shell`, `cone`, `free`, `canopy`, `bench`, `dome`, `dome-r`, `apex`, `drum`, `gable`, `sector`, `hemi`, `span60`, `fold`, `tworadii` (32 files).
 
 ## Judge gaps
 
