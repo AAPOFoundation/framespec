@@ -1,0 +1,46 @@
+{
+  "family": "SHS",
+  "standard": "AS/NZS 1163",
+  "grade": "C350L0",
+  "fy_mpa": 350,
+  "source": "designation dimensions; to be confirmed against a manufacturer's table to AS/NZS 1163",
+  "verified": false,
+  "sections": [
+    {
+      "name": "SHS50x50x3.0",
+      "b_mm": 50,
+      "d_mm": 50,
+      "t_mm": 3,
+      "r_out_mm": 6,
+      "source": "designation dimensions; to be confirmed against a manufacturer's table to AS/NZS 1163; corner radius is a placeholder pending a published table",
+      "verified": false
+    },
+    {
+      "name": "SHS75x75x4.0",
+      "b_mm": 75,
+      "d_mm": 75,
+      "t_mm": 4,
+      "r_out_mm": 8,
+      "source": "designation dimensions; to be confirmed against a manufacturer's table to AS/NZS 1163; corner radius is a placeholder pending a published table",
+      "verified": false
+    },
+    {
+      "name": "SHS100x100x5.0",
+      "b_mm": 100,
+      "d_mm": 100,
+      "t_mm": 5,
+      "r_out_mm": 10,
+      "source": "designation dimensions; to be confirmed against a manufacturer's table to AS/NZS 1163; corner radius is a placeholder pending a published table",
+      "verified": false
+    },
+    {
+      "name": "SHS150x150x6.0",
+      "b_mm": 150,
+      "d_mm": 150,
+      "t_mm": 6,
+      "r_out_mm": 12,
+      "source": "designation dimensions; to be confirmed against a manufacturer's table to AS/NZS 1163; corner radius is a placeholder pending a published table",
+      "verified": false
+    }
+  ]
+}

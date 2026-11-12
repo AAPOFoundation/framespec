@@ -1,0 +1,28 @@
+{
+  "family": "RHS",
+  "standard": "AS/NZS 1163",
+  "grade": "C350L0",
+  "fy_mpa": 350,
+  "source": "designation dimensions; to be confirmed against a manufacturer's table to AS/NZS 1163",
+  "verified": false,
+  "sections": [
+    {
+      "name": "RHS100x50x4.0",
+      "b_mm": 50,
+      "d_mm": 100,
+      "t_mm": 4,
+      "r_out_mm": 8,
+      "source": "designation dimensions; to be confirmed against a manufacturer's table to AS/NZS 1163; corner radius is a placeholder pending a published table",
+      "verified": false
+    },
+    {
+      "name": "RHS150x100x5.0",
+      "b_mm": 100,
+      "d_mm": 150,
+      "t_mm": 5,
+      "r_out_mm": 10,
+      "source": "designation dimensions; to be confirmed against a manufacturer's table to AS/NZS 1163; corner radius is a placeholder pending a published table",
+      "verified": false
+    }
+  ]
+}

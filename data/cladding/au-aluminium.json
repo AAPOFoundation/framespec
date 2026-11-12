@@ -1,0 +1,28 @@
+{
+  "material": "aluminium sheet",
+  "source": "common stock sizes; roll radius is a placeholder parameter",
+  "verified": false,
+  "sheets": [
+    {
+      "name": "AL5005-3.0-1200x2400",
+      "thickness_mm": 3,
+      "width_m": 1.2,
+      "length_m": 2.4,
+      "min_roll_radius_m": 0.6
+    },
+    {
+      "name": "AL5005-3.0-1200x3000",
+      "thickness_mm": 3,
+      "width_m": 1.2,
+      "length_m": 3,
+      "min_roll_radius_m": 0.6
+    },
+    {
+      "name": "AL5005-3.0-1500x3000",
+      "thickness_mm": 3,
+      "width_m": 1.5,
+      "length_m": 3,
+      "min_roll_radius_m": 0.6
+    }
+  ]
+}

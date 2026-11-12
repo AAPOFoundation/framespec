@@ -1,0 +1,107 @@
+import { createHash } from 'node:crypto';
+
+export const NOTICE = 'Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.';
+
+/** Coordinates in metres; Point3 is [x, y, z], with z up. */
+export type Point2 = [number, number];
+export type Point3 = [number, number, number];
+export type ProfileSegment = { to: Point2; radius_m?: number; bulge?: 'left' | 'right' };
+export type CurveProfile = { start: Point2; segments: ProfileSegment[] };
+export type Surface =
+  | { kind: 'extrude'; length_m: number; profile: CurveProfile }
+  | { kind: 'revolve'; sweep_deg: number; profile: CurveProfile }
+  | { kind: 'patch'; control: Point3[][] };
+
+export type SectionDimensions =
+  | { family: 'SHS' | 'RHS'; b_mm: number; d_mm: number; t_mm: number; r_out_mm?: number }
+  | { family: 'CHS'; od_mm: number; t_mm: number }
+  | { family: 'I'; d_mm: number; bf_mm: number; tf_mm: number; tw_mm: number };
+export type Provenance = { source: string; verified: boolean; checked_by?: string; checked_on?: string };
+export type LimitDatum = Provenance & { value: number };
+export type LimitTree = { [key: string]: LimitTree | LimitDatum };
+export type Profile = Provenance & {
+  id: string;
+  title: string;
+  rules: {
+    catalogue_only: boolean;
+    member_shapes: ('straight' | 'arc' | 'spline')[];
+    panel_classes: ('flat' | 'single' | 'double')[];
+    printed_nodes: boolean;
+  };
+  limits: LimitTree;
+  weights: Record<string, number>;
+  not_critical: string[];
+};
+
+export type FrameRules = {
+  rib_section?: string;
+  rib_spacing_m: number;
+  purlin_section?: string;
+  purlin_spacing_m?: number;
+};
+export type PanelRules = { sheet: string; joint_m: number };
+export type Spec = { id: string; profile: string; surface: Surface; frame?: FrameRules; panels?: PanelRules };
+
+type MemberBase = {
+  id: string;
+  role: string;
+  section: string;
+  start: Point3;
+  end: Point3;
+  length_m: number;
+  mass_kg: number;
+  approval?: 'engineer';
+  custom?: SectionDimensions & Provenance & { fy_mpa: number };
+};
+export type Member = MemberBase & (
+  | { shape: 'straight' }
+  | { shape: 'arc'; mid: Point3; radius_m: number }
+  | { shape: 'spline'; path: Point3[] }
+);
+type PanelBase = {
+  id: string;
+  type: string;
+  developed: { width_m: number; length_m: number };
+  area_m2: number;
+};
+export type Panel = PanelBase & (
+  | { kind: 'flat'; corners: Point3[] }
+  | { kind: 'cylinder'; radius_m: number; corners: Point3[] }
+  | { kind: 'cone'; corners: Point3[]; sector: { inner_radius_m: number; outer_radius_m: number; angle_deg: number } }
+  | { kind: 'double'; uv: [number, number, number, number]; grid: Point3[][] }
+);
+export type Connection = { id: string; members: string[]; at: Point3; type: string; approval?: 'engineer' };
+export type DesignDoc = {
+  framespec: 1;
+  id: string;
+  spec_hash?: string;
+  profile?: string;
+  units: { length: 'm'; section: 'mm'; mass: 'kg'; force: 'kN' };
+  region: string;
+  surface: Surface;
+  frame: { rules: FrameRules; members: Member[]; supports: { at: Point3 }[] };
+  panels: PanelRules & { items: Panel[] };
+  connections: Connection[];
+  loads: { preliminary: true; roof_live_kpa: number; cladding_dead_kpa: number };
+  notice: string;
+};
+
+/** JSON semantics (including toJSON/undefined), with lexicographic keys at every depth. */
+export function canonical(value: unknown): string {
+  const json = JSON.stringify(value);
+  if (json === undefined) throw new TypeError('canonical: value has no JSON representation');
+  const encode = (node: unknown): string => {
+    if (Array.isArray(node)) return '[' + node.map(encode).join(',') + ']';
+    if (node !== null && typeof node === 'object') {
+      const record = node as Record<string, unknown>;
+      return '{' + Object.keys(record).sort().map(key => JSON.stringify(key) + ':' + encode(record[key])).join(',') + '}';
+    }
+    return JSON.stringify(node)!;
+  };
+  return encode(JSON.parse(json));
+}
+
+export function specHash(spec: Spec): string {
+  const { id, ...content } = spec;
+  return createHash('sha256').update(canonical(content)).digest('hex').slice(0, 16);
+}

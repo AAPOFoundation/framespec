@@ -1,0 +1,68 @@
+{
+  "id": "conventional-2026",
+  "title": "Section rolling and sheet rolling as a general fabricator offers them today",
+  "source": "placeholder parameter, not a published limit; owner to verify",
+  "verified": false,
+  "rules": {
+    "catalogue_only": true,
+    "member_shapes": [
+      "straight",
+      "arc"
+    ],
+    "panel_classes": [
+      "flat",
+      "single"
+    ],
+    "printed_nodes": false
+  },
+  "limits": {
+    "roll": {
+      "min_radius_per_depth": {
+        "SHS": {
+          "value": 10,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        },
+        "RHS": {
+          "value": 10,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        },
+        "CHS": {
+          "value": 8,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        },
+        "I": {
+          "value": 20,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        }
+      },
+      "stock_length_m": {
+        "value": 12,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      }
+    },
+    "cladding": {
+      "edge_allowance_m": {
+        "value": 0.02,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      },
+      "surface_tolerance_m": {
+        "value": 0.005,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      },
+      "support_tolerance_m": {
+        "value": 0.05,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      }
+    }
+  },
+  "weights": {},
+  "not_critical": []
+}
