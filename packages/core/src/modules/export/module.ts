@@ -4,6 +4,9 @@ import type { CurveApi } from './geometry.ts';
 import { schedule, scheduleTotals } from './schedule.ts';
 import { dxf } from './dxf.ts';
 import { svg } from './svg.ts';
+import { preview } from './preview.ts';
+import type { PreviewInfo } from './preview.ts';
+import type { PreviewCurve } from './preview-geometry.ts';
 
 let dependency: CurveApi | undefined;
 function curve(): CurveApi {
@@ -16,7 +19,7 @@ export const formats: Record<'json' | 'schedule' | 'dxf' | 'svg', (doc: DesignDo
   dxf,
   svg: doc => svg(doc, curve()),
 };
-export const api = { formats };
+export const api = { formats, preview: (doc: DesignDoc, info: PreviewInfo) => preview(doc, curve() as PreviewCurve, info) };
 export const probes = { 'export.schedule_totals': ({ doc }: { doc: DesignDoc }) => scheduleTotals(doc) };
 
 export default { id: 'export', kind: 'export', version: 1, requires: ['curve'],
