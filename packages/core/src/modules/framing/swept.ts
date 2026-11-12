@@ -1,0 +1,60 @@
+import type { Member } from '../../model.ts';
+import type { Dependencies, Frame, Rules, Surface } from './types.ts';
+import { attach, connect, largestRadius, member, piecesOf } from './geometry.ts';
+
+export function swept(surface: Exclude<Surface, { kind: 'patch' }>, rules: Rules, deps: Dependencies,
+  mass: { rib_kg_m: number; purlin_kg_m: number }, frame: Frame): void {
+  const segments = deps.curve.segmentsOf(surface.profile), length_m = deps.curve.lengthOf(surface.profile);
+  const divisions = Math.max(1, Math.ceil(length_m / rules.purlin_spacing_m));
+  frame.rules.purlin_spacing_m = length_m / divisions;
+  const point = (u: number, v: number) => deps.surface.point(surface, u, v);
+  const closed = surface.kind === 'revolve' && surface.sweep_deg === 360;
+  const sweep_length_m = surface.kind === 'extrude' ? surface.length_m :
+    2 * Math.PI * largestRadius(segments) * surface.sweep_deg / 360;
+  const requestedBays = Math.max(1, Math.ceil(sweep_length_m / rules.rib_spacing_m));
+  const minimumBays = surface.kind === 'extrude' ? 1 : closed ? 3 : Math.ceil(surface.sweep_deg / 120);
+  const bays = Math.max(requestedBays, minimumBays), ribCount = closed ? bays : bays + 1;
+  const role = surface.kind === 'extrude' ? 'rib' : 'rafter';
+  frame.rules.rib_spacing_m = sweep_length_m / bays;
+  frame.counts[role === 'rib' ? 'ribs' : 'rafters'] = ribCount;
+  if (bays > requestedBays) frame.notes.push(`${ribCount} rafters in ${bays} bays: the 120 degree arc minimum increased the count.`);
+
+  const lines = Array.from({ length: divisions + 1 }, (_, i) => i / divisions).filter(u =>
+    surface.kind === 'extrude' || Math.hypot(...point(u, 0).slice(0, 2)) >= 0.001);
+  frame.counts.purlin_lines = lines.length;
+  let foot = 0;
+  if (surface.kind === 'revolve') {
+    const candidates = lines.length ? lines : [0, 1];
+    foot = candidates.reduce((lowest, u) => point(u, 0)[2] < point(lowest, 0)[2] ? u : lowest, candidates[0]!);
+    if (!lines.length) frame.notes.push('All rings are below 1 mm radius; supports use the lowest meridian endpoint.');
+  }
+  const pieces = piecesOf(segments, length_m, surface.kind === 'revolve' ? [foot] : []);
+  if (pieces.length > segments.length) frame.notes.push('Profile segments split at 120 degrees or at an interior support; joins are unresolved.');
+  const ribs: Member[][] = [];
+  for (let i = 0; i < ribCount; i++) {
+    const v = i / bays;
+    const rib = pieces.map((piece, j) => {
+      const start = point(piece.lo, v), end = point(piece.hi, v);
+      return member(`${role}-${i + 1}-${j + 1}`, role, rules.rib_section, mass.rib_kg_m,
+        piece.shape === 'arc' ? { shape: 'arc', start, mid: point((piece.lo + piece.hi) / 2, v), end } : { shape: 'straight', start, end });
+    });
+    frame.members.push(...rib);
+    rib.slice(1).forEach((m, j) => connect(frame, rib[j]!, m, m.start));
+    ribs.push(rib);
+    if (surface.kind === 'extrude') frame.supports.push({ at: point(0, v) }, { at: point(1, v) });
+    else frame.supports.push({ at: point(foot, v) });
+  }
+  lines.forEach((u, row) => {
+    for (let bay = 0; bay < bays; bay++) {
+      const next = closed ? (bay + 1) % ribCount : bay + 1;
+      // Reuse v=0 at a closed seam so its endpoints are exactly the first rafter's points.
+      const start = point(u, bay / bays), end = point(u, next / bays);
+      const role = surface.kind === 'extrude' ? 'purlin' : 'ring';
+      const m = member(`${role}-${row + 1}-${bay + 1}`, role, rules.purlin_section, mass.purlin_kg_m,
+        role === 'ring' ? { shape: 'arc', start, mid: point(u, (bay + 0.5) / bays), end } : { shape: 'straight', start, end });
+      frame.members.push(m);
+      attach(frame, m, start, u, ribs[bay]!, pieces);
+      attach(frame, m, end, u, ribs[next]!, pieces);
+    }
+  });
+}
