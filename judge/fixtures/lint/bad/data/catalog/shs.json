@@ -1,0 +1,1 @@
+{ "family": "SHS", "sections": [{ "name": "SHS100x100x5.0", "b_mm": 100, "d_mm": 100, "t_mm": 5, "mass_kg_m": 14.2, "area_mm2": 1810 }, { "name": "SHS75x75x4.0", "b_mm": 75, "d_mm": 75, "t_mm": 4, "source": "a table", "verified": true }] }

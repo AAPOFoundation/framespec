@@ -1,0 +1,15 @@
+// The panel schedule figures (developed width_m and length_m, area_m2) agree with the panel's own corners.
+import { blend, ramp } from '../../lib/api.mjs';
+import { panelGeom } from '../../lib/geom.mjs';
+const rel = (claim, real) => Number.isFinite(claim) && real > 0 ? Math.abs(claim - real) / real : Infinity;
+export default { id: 'panel-claims', run(d, ctx) {
+  const joint = d.panels?.joint_m ?? 0, rows = (d.panels?.items ?? []).map(p => {
+    const g = panelGeom(p), claim = [p.developed?.width_m, p.developed?.length_m].sort((a, b) => a - b);
+    return { id: p.id, error: Math.max(rel(claim[0], g.box[0] - joint), rel(claim[1], g.box[1] - joint), rel(p.area_m2, g.area)), claim, real: g.box.map(x => +(x - joint).toFixed(4)) };
+  });
+  if (!rows.length) return null;
+  const worst = rows.reduce((a, b) => (b.error > a.error ? b : a));
+  return { score: blend(rows.map(r => ramp(r.error, ctx.params.bad_error, ctx.params.good_error)), ctx.thresholds.aggregation),
+    evidence: { panels: rows.length, wrong: rows.filter(r => r.error > ctx.params.good_error).length, worst: worst.id, claimed_m: worst.claim, measured_m: worst.real },
+    fix: worst.error > ctx.params.good_error ? `${worst.id}: developed size and area_m2 disagree with its corners; recompute the flat pattern from the geometry` : '' };
+} };

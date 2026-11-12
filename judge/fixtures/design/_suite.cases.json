@@ -1,0 +1,8 @@
+[
+  { "id": "vault-conventional", "kind": "good", "base": "vault-good", "min": 0.95, "why": "a rolled barrel vault is what conventional-2026 builds" },
+  { "id": "cone-conventional", "kind": "good", "base": "cone-good", "min": 0.95 },
+  { "id": "free-robotic", "kind": "good", "base": "shell-free", "profile": "robotic-forming", "min": 0.8, "why": "a free form is accepted under the profile that can make it, with rationalisation credit lost" },
+  { "id": "free-conventional", "kind": "bad", "base": "shell-free", "max": 0.6, "why": "the same free form is far below the 0.80 bar under conventional-2026: its members and panels cannot be made" },
+  { "id": "tight-conventional", "kind": "bad", "base": "vault-tight", "max": 0.6, "why": "radii below both roll limits" },
+  { "id": "long-bay-conventional", "kind": "bad", "base": "vault-long-bay", "max": 0.6, "why": "preliminary purlin checks at zero are critical: the mean stays at 0.91 and the factor carries the total to 0.55" }
+]

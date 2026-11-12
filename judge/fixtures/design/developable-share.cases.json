@@ -1,0 +1,5 @@
+[
+  { "id": "good-vault", "kind": "good", "base": "vault-good" },
+  { "id": "good-cone", "kind": "good", "base": "cone-good" },
+  { "id": "bad-free", "kind": "bad", "base": "shell-free", "profile": "robotic-forming", "max": 0.05, "why": "every panel double-curved: buildable under this profile, and still the costliest skin" }
+]

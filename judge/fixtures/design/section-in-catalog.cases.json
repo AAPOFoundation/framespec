@@ -1,0 +1,8 @@
+[
+  { "id": "good-vault", "kind": "good", "base": "vault-good" },
+  { "id": "good-cone", "kind": "good", "base": "cone-good" },
+  { "id": "bad-all-unknown", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "every member names a section that is in no catalogue",
+    "ops": [{ "op": "set", "path": "frame.members[*].section", "value": "SHS999x999x9.0" }] },
+  { "id": "graded-one-unknown", "kind": "graded", "base": "vault-good", "min": 0.9, "max": 0.99, "why": "one member of 28 is unknown: the score is the share",
+    "ops": [{ "op": "set", "path": "frame.members[0].section", "value": "SHS999x999x9.0" }] }
+]

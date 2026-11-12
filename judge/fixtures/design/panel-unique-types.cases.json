@@ -1,0 +1,6 @@
+[
+  { "id": "good-vault", "kind": "good", "base": "vault-good" },
+  { "id": "good-cone", "kind": "good", "base": "cone-good" },
+  { "id": "bad-all-unique", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "each panel 2 mm longer than the last, so no pattern repeats",
+    "ops": [{ "op": "add", "path": "panels.items[*].corners[2][1]", "by": 0, "step": 0.004 }] }
+]

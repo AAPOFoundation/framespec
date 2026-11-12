@@ -1,0 +1,8 @@
+[
+  { "id": "good-vault", "kind": "good", "base": "vault-good" },
+  { "id": "good-cone", "kind": "good", "base": "cone-good" },
+  { "id": "bad-stripped", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "no notice, loads not marked preliminary",
+    "ops": [{ "op": "del", "path": "notice" }, { "op": "set", "path": "loads.preliminary", "value": false }] },
+  { "id": "graded-no-loads-flag", "kind": "graded", "base": "vault-good", "min": 0.6, "max": 0.7, "why": "notice present, loads block missing: two of three parts",
+    "ops": [{ "op": "del", "path": "loads" }] }
+]

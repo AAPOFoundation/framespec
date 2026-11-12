@@ -1,0 +1,10 @@
+[
+  { "id": "good-vault", "kind": "good", "base": "vault-good" },
+  { "id": "good-cone", "kind": "good", "base": "cone-good" },
+  { "id": "bad-flat-facets", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "1.19 m wide flat sheets on a 3.075 m radius stand 57 mm off the surface at mid-width",
+    "ops": [{ "op": "set", "path": "panels.items[*].kind", "value": "flat" }] },
+  { "id": "bad-lifted", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "every corner lifted 100 mm",
+    "ops": [{ "op": "add", "path": "panels.items[*].corners[*][2]", "by": 0.1 }] },
+  { "id": "bad-wrong-radius", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "panels claim a 6 m roll radius on a 3.075 m surface",
+    "ops": [{ "op": "set", "path": "panels.items[*].radius_m", "value": 6 }] }
+]

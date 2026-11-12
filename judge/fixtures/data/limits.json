@@ -1,0 +1,39 @@
+{
+  "note": "JUDGE FIXTURE DATA. Values are chosen for arithmetic convenience so that fixtures have known answers. They are not published limits and must never be copied into data/ as catalogue values.",
+  "steel": {
+    "density_kg_m3": {
+      "value": 7850,
+      "source": "owner brief, 12 Nov 2026",
+      "verified": true
+    },
+    "e_mpa": {
+      "value": 200000,
+      "source": "fixture value",
+      "verified": false
+    }
+  },
+  "cladding": {
+    "density_kg_m3": {
+      "value": 2700,
+      "source": "fixture value",
+      "verified": false
+    }
+  },
+  "prelim": {
+    "roof_live_kpa": {
+      "value": 0.25,
+      "source": "fixture value",
+      "verified": false
+    },
+    "deflection_span_ratio": {
+      "value": 250,
+      "source": "fixture value",
+      "verified": false
+    },
+    "capacity_factor": {
+      "value": 0.9,
+      "source": "fixture value",
+      "verified": false
+    }
+  }
+}

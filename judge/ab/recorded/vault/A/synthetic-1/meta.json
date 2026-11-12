@@ -1,0 +1,7 @@
+{
+ "synthetic": true,
+ "note": "SYNTHETIC variant A for the harness's own test: the connector's document with the errors a hand-written script typically makes. It is not a model run and proves nothing about models.",
+ "calls": 14,
+ "output_bytes": 41000,
+ "wall_ms": 180000
+}

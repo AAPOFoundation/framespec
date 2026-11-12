@@ -1,0 +1,7 @@
+[
+  { "id": "good-vault", "kind": "good", "base": "vault-good" },
+  { "id": "good-cone", "kind": "good", "base": "cone-good" },
+  { "id": "bad-gutted", "kind": "bad", "base": "vault-good", "why": "wrong version, no units, members without start points, panels without corners, no supports",
+    "ops": [{ "op": "set", "path": "framespec", "value": 2 }, { "op": "del", "path": "units" }, { "op": "del", "path": "frame.members[*].start" },
+            { "op": "del", "path": "panels.items[*].corners" }, { "op": "del", "path": "frame.supports" }] }
+]

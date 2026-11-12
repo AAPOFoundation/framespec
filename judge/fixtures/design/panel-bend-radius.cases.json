@@ -1,0 +1,5 @@
+[
+  { "id": "good-vault", "kind": "good", "base": "vault-good" },
+  { "id": "good-cone", "kind": "good", "base": "cone-good" },
+  { "id": "bad-tight", "kind": "bad", "base": "vault-tight", "max": 0.05, "why": "3 mm sheet rolled to 0.25 m where the fixture limit is 0.6 m" }
+]

@@ -1,0 +1,380 @@
+{
+ "version": 1,
+ "note": "Reference jobs, refusal cases and the internal A/B parameter sets, written against the tool contract in plan.md. Hash-locked. A job whose `requires` the table does not list in `capabilities` is skipped and reported; the product's table lists every capability.",
+ "jobs": [
+  {
+   "id": "vault",
+   "title": "Barrel-vault pavilion, 6 m span, 2.4 m rise, 9 m long",
+   "requires": [
+    "extrude",
+    "segmental"
+   ],
+   "target_calls": 5,
+   "steps": [
+    [
+     "design_new",
+     {
+      "name": "vault",
+      "surface": {
+       "kind": "extrude",
+       "arch": {
+        "span_m": 6,
+        "rise_m": 2.4
+       },
+       "length_m": 9
+      }
+     }
+    ],
+    [
+     "frame_set",
+     {
+      "rib_section": "SHS100x100x5.0",
+      "rib_spacing_m": 3,
+      "purlin_section": "SHS75x75x4.0",
+      "purlin_spacing_m": 1.2
+     }
+    ],
+    [
+     "panels_set",
+     {
+      "sheet": "AL5005-3.0-1500x3000"
+     }
+    ],
+    [
+     "design_score",
+     {}
+    ],
+    [
+     "design_export",
+     {
+      "format": "schedule"
+     }
+    ]
+   ]
+  },
+  {
+   "id": "shell",
+   "title": "Single-storey house shell on a three-centred arch, 8 m span, 3 m rise, 12 m long",
+   "requires": [
+    "extrude",
+    "three_centred"
+   ],
+   "target_calls": 5,
+   "steps": [
+    [
+     "design_new",
+     {
+      "name": "shell",
+      "surface": {
+       "kind": "extrude",
+       "arch": {
+        "span_m": 8,
+        "rise_m": 3,
+        "haunch_radius_m": 1.5
+       },
+       "length_m": 12
+      }
+     }
+    ],
+    [
+     "frame_set",
+     {
+      "rib_section": "SHS100x100x5.0",
+      "rib_spacing_m": 3,
+      "purlin_section": "SHS75x75x4.0",
+      "purlin_spacing_m": 1.2
+     }
+    ],
+    [
+     "panels_set",
+     {
+      "sheet": "AL5005-3.0-1500x3000"
+     }
+    ],
+    [
+     "design_score",
+     {}
+    ],
+    [
+     "design_export",
+     {
+      "format": "schedule"
+     }
+    ]
+   ]
+  },
+  {
+   "id": "cone",
+   "title": "Conical garden pavilion with an open crown, 6 m across, 1.5 m rise",
+   "requires": [
+    "revolve"
+   ],
+   "target_calls": 5,
+   "steps": [
+    [
+     "design_new",
+     {
+      "name": "cone",
+      "surface": {
+       "kind": "revolve",
+       "profile": {
+        "start": [
+         3,
+         0
+        ],
+        "segments": [
+         {
+          "to": [
+           1,
+           1.5
+          ]
+         }
+        ]
+       }
+      }
+     }
+    ],
+    [
+     "frame_set",
+     {
+      "rib_section": "SHS75x75x4.0",
+      "rib_spacing_m": 1.2,
+      "purlin_section": "CHS88.9x4.0",
+      "purlin_spacing_m": 2.5
+     }
+    ],
+    [
+     "panels_set",
+     {
+      "sheet": "AL5005-3.0-1500x3000"
+     }
+    ],
+    [
+     "design_score",
+     {}
+    ],
+    [
+     "design_export",
+     {
+      "format": "schedule"
+     }
+    ]
+   ]
+  },
+  {
+   "id": "free",
+   "title": "Free-form double-curved garden shell over a 6 m square, scored under robotic-forming",
+   "requires": [
+    "patch"
+   ],
+   "target_calls": 5,
+   "steps": [
+    [
+     "design_new",
+     {
+      "name": "free",
+      "profile": "robotic-forming",
+      "surface": {
+       "kind": "patch",
+       "size_m": [
+        6,
+        6
+       ],
+       "heights_m": [
+        [
+         0,
+         1,
+         1,
+         0
+        ],
+        [
+         1,
+         3,
+         3,
+         1
+        ],
+        [
+         1,
+         3,
+         3,
+         1
+        ],
+        [
+         0,
+         1,
+         1,
+         0
+        ]
+       ]
+      }
+     }
+    ],
+    [
+     "frame_set",
+     {
+      "rib_section": "CHS88.9x4.0",
+      "rib_spacing_m": 1.2,
+      "purlin_section": "CHS88.9x4.0",
+      "purlin_spacing_m": 1.2
+     }
+    ],
+    [
+     "panels_set",
+     {
+      "sheet": "AL5005-3.0-1500x3000"
+     }
+    ],
+    [
+     "design_score",
+     {}
+    ],
+    [
+     "design_export",
+     {
+      "format": "schedule"
+     }
+    ]
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "id": "rise-over-half-span",
+   "tool": "design_new",
+   "args": {
+    "name": "r1",
+    "surface": {
+     "kind": "extrude",
+     "arch": {
+      "span_m": 6,
+      "rise_m": 4
+     },
+     "length_m": 9
+    }
+   },
+   "mentions": "rise_m.*3"
+  },
+  {
+   "id": "unknown-section",
+   "tool": "frame_set",
+   "args": {
+    "rib_section": "SHS999x999x9.0",
+    "rib_spacing_m": 3,
+    "purlin_section": "SHS75x75x4.0",
+    "purlin_spacing_m": 1.2
+   },
+   "mentions": "SHS100x100x5\\.0|catalog_find"
+  },
+  {
+   "id": "spacing-zero",
+   "tool": "frame_set",
+   "args": {
+    "rib_section": "SHS100x100x5.0",
+    "rib_spacing_m": 0,
+    "purlin_section": "SHS75x75x4.0",
+    "purlin_spacing_m": 1.2
+   },
+   "mentions": "rib_spacing_m.*0\\.3"
+  },
+  {
+   "id": "unknown-sheet",
+   "tool": "panels_set",
+   "args": {
+    "sheet": "TITANIUM-9"
+   },
+   "mentions": "AL5005|catalog_find"
+  },
+  {
+   "id": "export-escape",
+   "tool": "design_export",
+   "args": {
+    "format": "json",
+    "out": "../escape"
+   },
+   "mentions": "out"
+  },
+  {
+   "id": "unknown-design",
+   "tool": "design_score",
+   "args": {
+    "design": "nope"
+   },
+   "mentions": "vault|design_new"
+  },
+  {
+   "id": "unknown-argument",
+   "tool": "panels_set",
+   "args": {
+    "sheet": "AL5005-3.0-1500x3000",
+    "colour": "red"
+   },
+   "mentions": "colour.*sheet"
+  },
+  {
+   "id": "patch-too-small",
+   "tool": "design_new",
+   "requires": [
+    "patch"
+   ],
+   "args": {
+    "name": "r2",
+    "surface": {
+     "kind": "patch",
+     "size_m": [
+      6,
+      6
+     ],
+     "heights_m": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   },
+   "mentions": "4"
+  },
+  {
+   "id": "unknown-profile",
+   "tool": "design_new",
+   "requires": [
+    "patch"
+   ],
+   "args": {
+    "name": "r3",
+    "profile": "magic",
+    "surface": {
+     "kind": "extrude",
+     "arch": {
+      "span_m": 6,
+      "rise_m": 2.4
+     },
+     "length_m": 9
+    }
+   },
+   "mentions": "conventional-2026"
+  }
+ ],
+ "ab_params": {
+  "job": "vault",
+  "a": {
+   "frame_set": {
+    "rib_spacing_m": 3,
+    "purlin_spacing_m": 1.2
+   }
+  },
+  "b": {
+   "frame_set": {
+    "rib_spacing_m": 1.5,
+    "purlin_spacing_m": 0.6
+   },
+   "panels_set": {
+    "max_width_m": 0.6
+   }
+  }
+ }
+}

@@ -1,0 +1,5 @@
+[
+  { "id": "good-vault", "kind": "good", "base": "vault-good" },
+  { "id": "good-cone", "kind": "good", "base": "cone-good" },
+  { "id": "bad-tight", "kind": "bad", "base": "vault-tight", "max": 0.1, "why": "100 mm SHS ribs rolled to 0.25 m where the fixture limit is 1.0 m" }
+]

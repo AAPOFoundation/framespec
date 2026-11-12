@@ -1,0 +1,8 @@
+[
+  { "id": "good-vault", "kind": "good", "base": "vault-good" },
+  { "id": "good-cone", "kind": "good", "base": "cone-good" },
+  { "id": "bad-area", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "every claimed area is 30 % high",
+    "ops": [{ "op": "mul", "path": "panels.items[*].area_m2", "by": 1.3 }] },
+  { "id": "bad-size", "kind": "bad", "base": "cone-good", "max": 0.05, "why": "cone pieces schedule their base arc width in place of the flat pattern's bounding width",
+    "ops": [{ "op": "mul", "path": "panels.items[*].developed.length_m", "by": 0.8 }] }
+]

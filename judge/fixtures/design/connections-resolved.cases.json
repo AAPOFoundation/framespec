@@ -1,0 +1,4 @@
+[
+  { "id": "good-typed", "kind": "good", "base": "vault-good", "ops": [{ "op": "set", "path": "connections[*].type", "value": "bolted-cleat" }] },
+  { "id": "bad-unresolved", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "the MVP's own state: every connection unresolved" }
+]

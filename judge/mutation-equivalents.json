@@ -1,0 +1,1 @@
+{ "version": 1, "note": "Surviving mutants the orchestrator has read and judged equivalent (the mutated code cannot change any score). Each entry: file, line, from, to, reason.", "equivalents": [] }

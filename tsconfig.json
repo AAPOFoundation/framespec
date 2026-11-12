@@ -1,0 +1,4 @@
+{ "compilerOptions": { "target": "ES2022", "module": "NodeNext", "moduleResolution": "NodeNext", "lib": ["ES2022"], "types": ["node"], "strict": true,
+    "noUncheckedIndexedAccess": true, "noEmit": true, "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "skipLibCheck": true,
+    "isolatedModules": true, "verbatimModuleSyntax": true },
+  "include": ["packages/**/*.ts"], "exclude": ["node_modules", ".agent-work", "judge"] }

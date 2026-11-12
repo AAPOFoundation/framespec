@@ -1,0 +1,35 @@
+{
+  "material": "aluminium sheet",
+  "source": "JUDGE FIXTURE: sizes chosen for arithmetic convenience. Not a supplier list.",
+  "verified": false,
+  "sheets": [
+    {
+      "name": "AL5005-3.0-1500x3600",
+      "thickness_mm": 3,
+      "width_m": 1.5,
+      "length_m": 3.6,
+      "min_roll_radius_m": 0.6
+    },
+    {
+      "name": "AL5005-3.0-1500x3000",
+      "thickness_mm": 3,
+      "width_m": 1.5,
+      "length_m": 3.0,
+      "min_roll_radius_m": 0.6
+    },
+    {
+      "name": "AL5005-3.0-1200x2400",
+      "thickness_mm": 3,
+      "width_m": 1.2,
+      "length_m": 2.4,
+      "min_roll_radius_m": 0.6
+    },
+    {
+      "name": "AL5005-3.0-600x1200",
+      "thickness_mm": 3,
+      "width_m": 0.6,
+      "length_m": 1.2,
+      "min_roll_radius_m": 0.6
+    }
+  ]
+}

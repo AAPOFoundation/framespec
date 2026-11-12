@@ -1,0 +1,686 @@
+{
+ "version": 1,
+ "note": "Closed-form cases with known answers. Each literal was worked outside this code base (Python 3 math module, 12 Nov 2026) from the derivation written beside it. selftest.mjs requires literal = closed form = numeric method (lib/oracle-methods.mjs); a product probe is compared with the literal alone. Hash-locked. An oracle may carry tol_rel, the tolerance for a product probe on that case.",
+ "tolerance": {
+  "literal_rel": 1e-08,
+  "numeric_rel": 0.002,
+  "product_rel": 1e-06
+ },
+ "oracles": [
+  {
+   "id": "arc-quarter",
+   "probe": "arc.length",
+   "inputs": {
+    "radius_m": 4,
+    "angle_deg": 90
+   },
+   "value": 6.283185307179586,
+   "derivation": "Arc length = radius x angle in radians = 4 x pi/2 = 2 pi m.",
+   "numeric": "sum of 20,000 chords"
+  },
+  {
+   "id": "sagitta-345",
+   "probe": "arc.sagitta",
+   "inputs": {
+    "radius_m": 5,
+    "chord_m": 6
+   },
+   "value": 1,
+   "derivation": "Half chord 3 and radius 5 make a 3-4-5 triangle, so the centre sits 4 below the chord and the sagitta is 5 - 4 = 1 m.",
+   "numeric": "bisection for the half angle whose chord is 6, then R(1 - cos)"
+  },
+  {
+   "id": "radius-from-rise",
+   "probe": "arc.radius",
+   "inputs": {
+    "chord_m": 6,
+    "rise_m": 1
+   },
+   "value": 5,
+   "derivation": "R = (c^2/4 + s^2) / (2 s) = (9 + 1) / 2 = 5 m; the inverse of sagitta-345.",
+   "numeric": "circumcircle of the three points (-3,0), (0,1), (3,0)"
+  },
+  {
+   "id": "segmental-8-2",
+   "probe": "arch.segmental",
+   "inputs": {
+    "span_m": 8,
+    "rise_m": 2
+   },
+   "value": {
+    "radius_m": 5,
+    "length_m": 9.272952180016123
+   },
+   "derivation": "R = (16 + 4) / 4 = 5 m. Half angle = asin(4/5) = 0.927295 rad. Length = 2 x 5 x 0.927295 = 9.272952 m.",
+   "numeric": "circumcircle through springings and crown, angle from the centre"
+  },
+  {
+   "id": "segmental-6-2.4",
+   "probe": "arch.segmental",
+   "inputs": {
+    "span_m": 6,
+    "rise_m": 2.4
+   },
+   "value": {
+    "radius_m": 3.075,
+    "length_m": 8.299313589349698
+   },
+   "derivation": "R = (9 + 5.76) / 4.8 = 3.075 m. Half angle = asin(3/3.075). Length = 2 R x half angle = 8.299314 m. This is reference job 1.",
+   "numeric": "circumcircle through springings and crown"
+  },
+  {
+   "id": "three-centred-8-3",
+   "probe": "arch.three_centred",
+   "inputs": {
+    "span_m": 8,
+    "rise_m": 3,
+    "haunch_radius_m": 1.5
+   },
+   "value": {
+    "crown_radius_m": 4.333333333333333,
+    "length_m": 10.837143316784644
+   },
+   "derivation": "Half span a = 4, rise b = 3, haunch r = 1.5. Haunch centre (a - r, 0), crown centre (0, b - R). Tangent circles: (a - r)^2 + (R - b)^2 = (R - r)^2, so R = (a^2 + b^2 - 2 a r) / (2 (b - r)) = 13/3. Crown half angle beta = atan2(a - r, R - b) = 1.080839 rad. Length = 2 r (pi/2 - beta) + 2 R beta = 10.837143 m.",
+   "numeric": "crown radius by bisection on the tangency condition, length by chord sum over the built curve"
+  },
+  {
+   "id": "area-barrel",
+   "probe": "surface.area",
+   "inputs": {
+    "surface": {
+     "kind": "extrude",
+     "length_m": 10,
+     "profile": {
+      "start": [
+       -4,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         0
+        ],
+        "radius_m": 5,
+        "bulge": "left"
+       }
+      ]
+     }
+    }
+   },
+   "value": 92.72952180016124,
+   "derivation": "Profile is segmental-8-2 (length 9.272952 m); an extrusion's area is profile length x 10 m.",
+   "numeric": "sum of thin strips along a 4,000-point profile"
+  },
+  {
+   "id": "area-cone-frustum",
+   "probe": "surface.area",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       4,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         2,
+         1.5
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "value": 47.12388980384689,
+   "derivation": "Frustum radii 4 and 2, height 1.5, slant sqrt(4 + 2.25) = 2.5. Lateral area = pi (r1 + r2) s = pi x 6 x 2.5 = 15 pi m2.",
+   "numeric": "sum of thin frusta along the profile (Pappus)"
+  },
+  {
+   "id": "area-sphere-zone",
+   "probe": "surface.area",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       5,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         3
+        ],
+        "radius_m": 5,
+        "bulge": "right"
+       }
+      ]
+     }
+    }
+   },
+   "value": 94.24777960769379,
+   "derivation": "The arc from (5,0) to (4,3) has its centre at the origin, so revolving it gives a sphere zone of height 3. Archimedes: zone area = 2 pi R h = 2 pi x 5 x 3 = 30 pi m2. This case fixes the meaning of bulge.",
+   "numeric": "sum of thin frusta along the profile"
+  },
+  {
+   "id": "strip-sag-dome",
+   "probe": "strip.sag",
+   "inputs": {
+    "radius_m": 5,
+    "angle_deg": 90,
+    "strips": 6
+   },
+   "value": 0.04277569313094809,
+   "derivation": "A 90 degree meridian in 6 conical strips gives 15 degrees each. A chord over 15 degrees stands R (1 - cos 7.5 deg) = 5 x 0.00855514 = 0.042776 m off the arc at mid-strip.",
+   "numeric": "largest chord-to-arc distance over 2,000 samples"
+  },
+  {
+   "id": "gauss-sphere",
+   "probe": "surface.curvature",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       5,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         3
+        ],
+        "radius_m": 5,
+        "bulge": "right"
+       }
+      ]
+     }
+    },
+    "at": [
+     0.5,
+     0.3
+    ]
+   },
+   "value": {
+    "gauss_per_m2": 0.04
+   },
+   "tol_rel": 1e-05,
+   "derivation": "The profile arc is centred on the axis (see area-sphere-zone), so the surface is a sphere of radius 5. Both principal curvatures are 1/R; Gaussian curvature = 1/R^2 = 1/25 = 0.04 per m2 at every point. Double-curved, synclastic.",
+   "numeric": "finite differences on the revolved point function, then the two fundamental forms"
+  },
+  {
+   "id": "gauss-torus-outer",
+   "probe": "surface.curvature",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       5,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         3,
+         0
+        ],
+        "radius_m": 1,
+        "bulge": "right"
+       }
+      ]
+     }
+    },
+    "at": [
+     0.25,
+     0.1
+    ]
+   },
+   "value": {
+    "gauss_per_m2": 0.15022110482233483
+   },
+   "tol_rel": 1e-05,
+   "derivation": "A semicircle of radius r = 1 centred at (4, 0) revolved about z is the upper half of a torus with R = 4. At angle t from the outer equator K = cos t / (r (R + r cos t)). A quarter of the way along the profile t = 45 deg: K = 0.707107 / 4.707107 = 0.150221 per m2.",
+   "numeric": "finite differences on the revolved point function"
+  },
+  {
+   "id": "gauss-torus-inner",
+   "probe": "surface.curvature",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       5,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         3,
+         0
+        ],
+        "radius_m": 1,
+        "bulge": "right"
+       }
+      ]
+     }
+    },
+    "at": [
+     0.75,
+     0.1
+    ]
+   },
+   "value": {
+    "gauss_per_m2": -0.21473723385459292
+   },
+   "tol_rel": 1e-05,
+   "derivation": "Same torus at t = 135 deg: K = cos 135 / (4 + cos 135) = -0.707107 / 3.292893 = -0.214735 per m2. Negative: the inner half is anticlastic. Catches a lost sign.",
+   "numeric": "finite differences on the revolved point function"
+  },
+  {
+   "id": "gauss-hypar",
+   "probe": "surface.curvature",
+   "inputs": {
+    "surface": {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        -3,
+        -3,
+        1.5
+       ],
+       [
+        -3,
+        -1,
+        0.5
+       ],
+       [
+        -3,
+        1,
+        -0.5
+       ],
+       [
+        -3,
+        3,
+        -1.5
+       ]
+      ],
+      [
+       [
+        -1,
+        -3,
+        0.5
+       ],
+       [
+        -1,
+        -1,
+        0.16666666666666666
+       ],
+       [
+        -1,
+        1,
+        -0.16666666666666666
+       ],
+       [
+        -1,
+        3,
+        -0.5
+       ]
+      ],
+      [
+       [
+        1,
+        -3,
+        -0.5
+       ],
+       [
+        1,
+        -1,
+        -0.16666666666666666
+       ],
+       [
+        1,
+        1,
+        0.16666666666666666
+       ],
+       [
+        1,
+        3,
+        0.5
+       ]
+      ],
+      [
+       [
+        3,
+        -3,
+        -1.5
+       ],
+       [
+        3,
+        -1,
+        -0.5
+       ],
+       [
+        3,
+        1,
+        0.5
+       ],
+       [
+        3,
+        3,
+        1.5
+       ]
+      ]
+     ]
+    },
+    "at": [
+     0.5,
+     0.5
+    ]
+   },
+   "value": {
+    "gauss_per_m2": -0.027777777777777776
+   },
+   "tol_rel": 1e-05,
+   "derivation": "The 4 x 4 control net has x, y at -3, -1, 1, 3 and z = x y / 6. A bicubic Bezier patch reproduces a bilinear function from its values at the control nodes, so the surface is z = x y / c with c = 6: a hyperbolic paraboloid. z_xx = z_yy = 0, z_xy = 1/c, so K = -(1/c)^2 / (1 + z_x^2 + z_y^2)^2 = -1/36 at the centre. Free-form kind, double-curved, anticlastic.",
+   "numeric": "Cox-de Boor evaluation with finite differences"
+  },
+  {
+   "id": "area-hypar",
+   "probe": "surface.area",
+   "inputs": {
+    "surface": {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        -3,
+        -3,
+        1.5
+       ],
+       [
+        -3,
+        -1,
+        0.5
+       ],
+       [
+        -3,
+        1,
+        -0.5
+       ],
+       [
+        -3,
+        3,
+        -1.5
+       ]
+      ],
+      [
+       [
+        -1,
+        -3,
+        0.5
+       ],
+       [
+        -1,
+        -1,
+        0.16666666666666666
+       ],
+       [
+        -1,
+        1,
+        -0.16666666666666666
+       ],
+       [
+        -1,
+        3,
+        -0.5
+       ]
+      ],
+      [
+       [
+        1,
+        -3,
+        -0.5
+       ],
+       [
+        1,
+        -1,
+        -0.16666666666666666
+       ],
+       [
+        1,
+        1,
+        0.16666666666666666
+       ],
+       [
+        1,
+        3,
+        0.5
+       ]
+      ],
+      [
+       [
+        3,
+        -3,
+        -1.5
+       ],
+       [
+        3,
+        -1,
+        -0.5
+       ],
+       [
+        3,
+        1,
+        0.5
+       ],
+       [
+        3,
+        3,
+        1.5
+       ]
+      ]
+     ]
+    },
+    "analytic": {
+     "half_m": 3,
+     "c_m": 6
+    }
+   },
+   "value": 38.84533259189113,
+   "tol_rel": 0.0001,
+   "derivation": "Area of z = x y / 6 over the 6 m square = double integral of sqrt(1 + (x^2 + y^2) / 36) dx dy over [-3, 3]^2 = 38.845 m2 (Simpson, 600 x 600, in Python). The flat square is 36 m2.",
+   "numeric": "sum of lattice quads over the B-spline evaluator"
+  },
+  {
+   "id": "shs-sharp",
+   "probe": "section.properties",
+   "inputs": {
+    "family": "SHS",
+    "b_mm": 100,
+    "d_mm": 100,
+    "t_mm": 5,
+    "r_out_mm": 0
+   },
+   "value": {
+    "area_mm2": 1900,
+    "ix_mm4": 2865833.3333333335,
+    "mass_kg_m": 14.915
+   },
+   "derivation": "Square tube with sharp corners: A = 100^2 - 90^2 = 1900 mm2. I = (100^4 - 90^4) / 12 = 2,865,833.3 mm4. Mass = 1900e-6 m2 x 7850 kg/m3 = 14.915 kg/m.",
+   "numeric": "900 x 900 raster of the cross-section"
+  },
+  {
+   "id": "shs-rounded",
+   "probe": "section.properties",
+   "inputs": {
+    "family": "SHS",
+    "b_mm": 100,
+    "d_mm": 100,
+    "t_mm": 5,
+    "r_out_mm": 10
+   },
+   "value": {
+    "area_mm2": 1835.6194490192347,
+    "ix_mm4": 2711020.8928792924,
+    "mass_kg_m": 14.409612674800991
+   },
+   "derivation": "Outer radius 10, inner radius 5. Each rounded corner removes (1 - pi/4) r^2: A = 1900 - (4 - pi)(100 - 25) = 1835.62 mm2. I: subtract from b d^3/12, per corner, a square r x r at (d/2 - r/2) less a quarter disc (area pi r^2/4, centroid 4r/(3 pi) from its centre, own I (pi/16 - 4/(9 pi)) r^4), for outer and inner outlines. Mass = A x 7850e-6.",
+   "numeric": "900 x 900 raster of the cross-section"
+  },
+  {
+   "id": "rhs-rounded",
+   "probe": "section.properties",
+   "inputs": {
+    "family": "RHS",
+    "b_mm": 100,
+    "d_mm": 150,
+    "t_mm": 5,
+    "r_out_mm": 10
+   },
+   "value": {
+    "area_mm2": 2335.6194490192356,
+    "ix_mm4": 7192021.946554784,
+    "mass_kg_m": 18.334612674800997
+   },
+   "derivation": "As shs-rounded with depth 150 and width 100; ix is about the axis parallel to the 100 mm side, so it catches a swapped b and d.",
+   "numeric": "900 x 900 raster of the cross-section"
+  },
+  {
+   "id": "chs",
+   "probe": "section.properties",
+   "inputs": {
+    "family": "CHS",
+    "od_mm": 100,
+    "t_mm": 5
+   },
+   "value": {
+    "area_mm2": 1492.2565104551518,
+    "ix_mm4": 1688115.1774523903,
+    "mass_kg_m": 11.71421360707294
+   },
+   "derivation": "A = pi/4 (100^2 - 90^2) = 475 pi mm2. I = pi/64 (100^4 - 90^4) mm4. Mass = A x 7850e-6 kg/m.",
+   "numeric": "900 x 900 raster of the cross-section"
+  },
+  {
+   "id": "i-section",
+   "probe": "section.properties",
+   "inputs": {
+    "family": "I",
+    "d_mm": 200,
+    "bf_mm": 100,
+    "tf_mm": 10,
+    "tw_mm": 6
+   },
+   "value": {
+    "area_mm2": 3080,
+    "ix_mm4": 20982666.666666668,
+    "mass_kg_m": 24.178
+   },
+   "derivation": "Two flanges 100 x 10 and a web 180 x 6, no root radii: A = 2000 + 1080 = 3080 mm2. I = (100 x 200^3 - 94 x 180^3) / 12 = 20,982,666.7 mm4. Mass = 3080e-6 x 7850 = 24.178 kg/m.",
+   "numeric": "900 x 900 raster of the cross-section"
+  },
+  {
+   "id": "mass-6m",
+   "probe": "steel.mass",
+   "inputs": {
+    "area_mm2": 1900,
+    "length_m": 6
+   },
+   "value": 89.49,
+   "derivation": "1900 mm2 = 0.0019 m2; 0.0019 x 6 m x 7850 kg/m3 = 89.49 kg.",
+   "numeric": null
+  },
+  {
+   "id": "barrel-panels",
+   "probe": "panel.cylinder_grid",
+   "inputs": {
+    "radius_m": 3,
+    "angle_deg": 180,
+    "length_m": 12,
+    "max_width_m": 1.2,
+    "max_length_m": 3
+   },
+   "value": {
+    "count": 32,
+    "across": 8,
+    "along": 4,
+    "width_m": 1.1780972450961724,
+    "length_m": 3
+   },
+   "derivation": "A half cylinder of radius 3 has arc pi x 3 = 9.4248 m. 9.4248 / 1.2 = 7.85, so 8 strips of 9.4248 / 8 = 1.178097 m. 12 / 3 = 4 rows. 32 identical panels; 32 x 1.178097 x 3 = 113.097 = pi R L.",
+   "numeric": "counting loop that adds strips until they cover the arc"
+  },
+  {
+   "id": "cone-pattern",
+   "probe": "panel.cone_development",
+   "inputs": {
+    "r1_m": 4,
+    "r2_m": 2,
+    "height_m": 1.5
+   },
+   "value": {
+    "outer_radius_m": 5,
+    "inner_radius_m": 2.5,
+    "angle_deg": 288,
+    "area_m2": 47.12388980384689
+   },
+   "derivation": "Slant 2.5 (3-4-5 halved). By similar triangles the apex is 4 x 2.5 / (4 - 2) = 5 m along the slant from the base ring: outer 5, inner 2.5. The flat sector keeps the base circumference: angle = 2 pi x 4 / 5 rad = 288 deg. Area = (288/360) pi (25 - 6.25) = 15 pi, equal to area-cone-frustum.",
+   "numeric": "outer radius by bisection so that both ring lengths are kept; area by thin rings"
+  },
+  {
+   "id": "beam-deflection",
+   "probe": "beam.deflection",
+   "inputs": {
+    "span_m": 4,
+    "w_kn_m": 2,
+    "e_mpa": 200000,
+    "i_mm4": 2865833.3333333335
+   },
+   "value": 11.631288165164293,
+   "derivation": "Simply supported, uniform load: d = 5 w L^4 / (384 E I) with w = 2 N/mm, L = 4000 mm: 5 x 2 x 2.56e14 / (384 x 2e5 x 2,865,833.3) = 11.631 mm. PRELIMINARY use only.",
+   "numeric": "curvature M/EI integrated twice by the trapezium rule over 4,000 steps"
+  },
+  {
+   "id": "beam-moment",
+   "probe": "beam.moment",
+   "inputs": {
+    "span_m": 4,
+    "w_kn_m": 2
+   },
+   "value": 4,
+   "derivation": "M = w L^2 / 8 = 2 x 16 / 8 = 4 kNm at midspan.",
+   "numeric": "largest of R x - w x^2 / 2 over 4,000 samples"
+  },
+  {
+   "id": "vault-frame-counts",
+   "probe": "frame.vault_counts",
+   "inputs": {
+    "span_m": 6,
+    "rise_m": 2.4,
+    "length_m": 9,
+    "rib_spacing_m": 3,
+    "purlin_spacing_m": 1.2
+   },
+   "value": {
+    "ribs": 4,
+    "purlin_lines": 8,
+    "rib_length_m": 8.299313589349698
+   },
+   "derivation": "9 m at 3 m gives 3 bays and 4 ribs. Rib arc 8.299314 m (segmental-6-2.4) at 1.2 m gives ceil(6.92) = 7 bays and 8 purlin lines, the two lowest at the springings.",
+   "numeric": "counting loops over the circumcircle arc"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "synthetic": true,
+ "note": "scripted replay of reference job vault through the stub table; not a model run",
+ "calls": 5,
+ "output_bytes": 3832,
+ "wall_ms": 22
+}

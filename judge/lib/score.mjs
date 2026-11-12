@@ -1,0 +1,31 @@
+// score.mjs: score one design document with the design suite. The product's design_score handler, check-run.mjs, ab.mjs
+// and the stub table all call these functions, so an agent, the A/B harness and the stage review read the same numbers.
+import { join } from 'node:path';
+import { JUDGE, aggregate, loadChecks, loadContext, profileIds, runCheck } from './api.mjs';
+import { curvatureClass, memberGeom, panelGeom } from './geom.mjs';
+let cache;
+export const designChecks = async () => (cache ??= await loadChecks(join(JUDGE, 'checks', 'design')));
+export async function scoreDesign(doc, ctx, { best = null, quarantined = [] } = {}) {
+  const rows = [];
+  for (const check of await designChecks()) rows.push(await runCheck(check, doc, ctx));
+  return { profile: ctx.profile.id, ...aggregate(rows, ctx.thresholds.suites.design, best, quarantined, ctx.profile.not_critical ?? []), rows };
+}
+// What drives cost, whatever the profile: distinct members, distinct panels, skin area by curvature class, parts needing approval.
+export function drivers(doc, ctx) {
+  const safe = f => { try { return f(); } catch { return null; } }, members = doc.frame?.members ?? [], panels = doc.panels?.items ?? [], area = { flat: 0, single: 0, double: 0 };
+  const mt = new Set(members.map(m => safe(() => { const g = memberGeom(m); return `${m.section}:${m.shape}:${Math.round(g.length * 1000)}:${Number.isFinite(g.radius) ? Math.round(g.radius * 1000) : 0}`; })));
+  const pt = new Set(panels.map(p => safe(() => { const g = panelGeom(p); area[curvatureClass(p)] += g.area; return `${p.kind}:${Math.round(g.box[0] * 1000)}x${Math.round(g.box[1] * 1000)}`; })));
+  return { members: members.length, unique_members: mt.size, panels: panels.length, unique_panels: pt.size, skin_m2: Object.fromEntries(Object.entries(area).map(([k, v]) => [k, +v.toFixed(2)])),
+    needs_engineer_approval: members.filter(m => m.shape === 'spline' || !ctx.catalog.has(m.section)).length };
+}
+// The same design against every fabrication profile in the data folder: what is buildable under which, and why not.
+export async function scoreProfiles(doc, { data, root, thresholds } = {}) {
+  const first = loadContext({ data, root, thresholds }), out = {};
+  for (const id of profileIds(first.dataDir)) { const r = await scoreDesign(doc, loadContext({ data: first.dataDir, thresholds, profile: id })); out[id] = { total: r.total, accepted: r.accepted, limited_by: r.limited_by }; }
+  return { profiles: out, drivers: drivers(doc, first) };
+}
+// The compact block every edit result carries: the total, the bar and the three lowest weighted checks with their fixes.
+export function scoreSummary(result) {
+  const worst = result.rows.filter(r => r.weight > 0 && r.status !== 'n/a' && r.score < 1).sort((a, b) => a.score - b.score || b.weight - a.weight).slice(0, 3);
+  return { profile: result.profile, total: result.total, bar: result.bar, accepted: result.accepted, limited_by: result.limited_by, worst: worst.map(r => ({ id: r.id, score: r.score, fix: r.fix ?? r.evidence?.error })), preliminary: true };
+}

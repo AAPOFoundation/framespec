@@ -1,0 +1,1 @@
+{ "version": 1, "note": "Best totals reached, written only by check-run.mjs --record (orchestrator). The bar for a subject rises to best - slack, capped at max_bar (thresholds.json suites).", "best": {} }

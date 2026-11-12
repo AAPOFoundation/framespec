@@ -1,0 +1,5 @@
+[
+  { "id": "good-vault", "kind": "good", "base": "vault-good" },
+  { "id": "good-free-robotic", "kind": "good", "base": "shell-free", "profile": "robotic-forming" },
+  { "id": "bad-free-conventional", "kind": "bad", "base": "shell-free", "max": 0.05, "why": "twelve free 3D paths under a profile that rolls straight members and arcs only" }
+]

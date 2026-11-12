@@ -1,0 +1,8 @@
+{
+  "family": "CHS", "standard": "judge fixture", "fy_mpa": 350,
+  "source": "JUDGE FIXTURE: dimensions follow the designation. Not a published table.", "verified": false,
+  "sections": [
+    { "name": "CHS114.3x4.5", "od_mm": 114.3, "t_mm": 4.5 },
+    { "name": "CHS88.9x4.0", "od_mm": 88.9, "t_mm": 4 }
+  ]
+}

@@ -1,0 +1,4 @@
+[
+  { "id": "good-vault", "kind": "good", "base": "vault-good" },
+  { "id": "bad-long-bay", "kind": "bad", "base": "vault-long-bay", "max": 0.05, "why": "25 mm SHS purlins spanning 9 m" }
+]

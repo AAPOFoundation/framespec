@@ -1,0 +1,8 @@
+[
+  { "id": "good-vault", "kind": "good", "base": "vault-good" },
+  { "id": "good-cone", "kind": "good", "base": "cone-good" },
+  { "id": "bad-no-frame", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "panels with no frame under them",
+    "ops": [{ "op": "set", "path": "frame.members", "value": [] }] },
+  { "id": "bad-shifted", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "the whole panel grid slid 0.4 m along the vault, off every rib",
+    "ops": [{ "op": "filter", "path": "frame.members", "where": { "role": "rib" } }, { "op": "add", "path": "panels.items[*].corners[*][1]", "by": 0.4 }] }
+]

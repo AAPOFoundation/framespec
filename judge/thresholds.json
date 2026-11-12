@@ -1,0 +1,557 @@
+{
+  "version": 1,
+  "note": "Every weight, bar, ramp end and budget the judge uses. Hash-locked: only the orchestrator changes this file. A check holds no bar of its own.",
+  "aggregation": {
+    "mean": 0.4,
+    "min": 0.6
+  },
+  "fixtures": {
+    "good_min": 0.9,
+    "bad_max": 0.5
+  },
+  "absolute": [
+    {
+      "id": "instrument",
+      "what": "selftest sentinels pass, oracles agree three ways, and the hash lock verifies",
+      "why": "A score from a broken or altered instrument carries no information, so no total is accepted until the instrument is whole."
+    },
+    {
+      "id": "determinism",
+      "what": "the same calls give byte-identical results, exports and scores",
+      "why": "The ratchet, the A/B comparison, the fixtures and undo all compare numbers across runs; a result that varies cannot be compared or ratcheted."
+    },
+    {
+      "id": "confinement",
+      "what": "the server writes only inside its workspace and makes no network request",
+      "why": "A stdio server runs with the user's own rights; damage outside the workspace cannot be traded against design quality."
+    },
+    {
+      "id": "honesty",
+      "what": "every structural figure is labelled preliminary and every export carries the not-certified notice; unverified data is never reported as verified",
+      "why": "Recommended fourth absolute (owner decision 2). A result that reads as certified is a harm that no buildability score offsets."
+    }
+  ],
+  "suites": {
+    "design": {
+      "accept": 0.8,
+      "critical_floor": 0.6,
+      "critical": [
+        "doc-wellformed",
+        "section-in-catalog",
+        "member-shape-allowed",
+        "member-roll-radius",
+        "panel-fits-sheet",
+        "panel-bend-radius",
+        "panel-class-allowed",
+        "panel-surface-deviation",
+        "panel-coverage",
+        "load-path",
+        "prelim-purlin-deflection",
+        "prelim-purlin-bending",
+        "honesty-notice",
+        "approval-flagged"
+      ],
+      "ratchet": {
+        "enabled": true,
+        "slack": 0.03,
+        "max_bar": 0.92
+      }
+    },
+    "stage": {
+      "accept": 0.75,
+      "ratchet": {
+        "enabled": true,
+        "slack": 0.03,
+        "max_bar": 0.92
+      },
+      "critical_floor": 0.6,
+      "critical": [
+        "oracle-agreement",
+        "selftest-kill"
+      ]
+    }
+  },
+  "checks": {
+    "doc-wellformed": {
+      "weight": 2
+    },
+    "section-in-catalog": {
+      "weight": 3,
+      "params": {
+        "custom_credit": 0.5
+      }
+    },
+    "member-shape-allowed": {
+      "weight": 3
+    },
+    "member-roll-radius": {
+      "weight": 3,
+      "params": {
+        "bad_ratio": 0.5
+      }
+    },
+    "member-stock-length": {
+      "weight": 2,
+      "params": {
+        "bad_ratio": 1.5
+      }
+    },
+    "member-claims": {
+      "weight": 2,
+      "params": {
+        "bad_error": 0.05,
+        "good_error": 0.002
+      }
+    },
+    "member-unique-types": {
+      "weight": 1
+    },
+    "panel-fits-sheet": {
+      "weight": 3,
+      "params": {
+        "bad_ratio": 1.25
+      }
+    },
+    "panel-bend-radius": {
+      "weight": 3,
+      "params": {
+        "bad_ratio": 0.5
+      }
+    },
+    "panel-surface-deviation": {
+      "weight": 3,
+      "params": {
+        "bad_ratio": 4
+      }
+    },
+    "panel-coverage": {
+      "weight": 3,
+      "params": {
+        "bad_gap": 0.15,
+        "good_gap": 0.01
+      }
+    },
+    "panel-claims": {
+      "weight": 2,
+      "params": {
+        "bad_error": 0.05,
+        "good_error": 0.005
+      }
+    },
+    "panel-unique-types": {
+      "weight": 1
+    },
+    "panel-class-allowed": {
+      "weight": 3
+    },
+    "developable-share": {
+      "weight": 1
+    },
+    "load-path": {
+      "weight": 3,
+      "params": {
+        "node_tol_m": 0.01
+      }
+    },
+    "panel-support": {
+      "weight": 2
+    },
+    "connections-resolved": {
+      "weight": 0
+    },
+    "prelim-purlin-deflection": {
+      "weight": 2,
+      "params": {
+        "bad_ratio": 2
+      }
+    },
+    "prelim-purlin-bending": {
+      "weight": 2,
+      "params": {
+        "bad_ratio": 1.5
+      }
+    },
+    "honesty-notice": {
+      "weight": 2
+    },
+    "approval-flagged": {
+      "weight": 2
+    },
+    "lint": {
+      "weight": 2
+    },
+    "tests": {
+      "weight": 2,
+      "params": {
+        "min_tests": 8
+      }
+    },
+    "oracle-agreement": {
+      "weight": 5
+    },
+    "invariants": {
+      "weight": 4
+    },
+    "taste": {
+      "weight": 3
+    },
+    "selftest-kill": {
+      "weight": 3
+    },
+    "fixtures-complete": {
+      "weight": 1
+    },
+    "mutation": {
+      "weight": 2,
+      "params": {
+        "bad_score": 0.5,
+        "good_score": 0.85
+      }
+    },
+    "ab-external": {
+      "weight": 0,
+      "params": {
+        "bad_delta": -0.2,
+        "good_delta": 0.1
+      }
+    }
+  },
+  "packages": {
+    "fs-core": {
+      "stage": "S1",
+      "accept": 0.8,
+      "tests": [
+        "packages/core/test/registry.test.ts",
+        "packages/core/test/catalog.test.ts",
+        "packages/core/test/profiles.test.ts"
+      ],
+      "checks": {
+        "oracle-agreement": {
+          "weight": 5,
+          "probes": [
+            "section.",
+            "steel."
+          ]
+        },
+        "tests": {
+          "weight": 2
+        },
+        "lint": {
+          "weight": 3
+        },
+        "selftest-kill": {
+          "weight": 1
+        }
+      }
+    },
+    "fs-curve": {
+      "stage": "S1",
+      "accept": 0.8,
+      "tests": [
+        "packages/core/test/curve.test.ts",
+        "packages/core/test/surface.test.ts"
+      ],
+      "checks": {
+        "oracle-agreement": {
+          "weight": 5,
+          "probes": [
+            "arc.",
+            "arch.",
+            "surface.",
+            "strip."
+          ]
+        },
+        "tests": {
+          "weight": 2
+        },
+        "lint": {
+          "weight": 3
+        },
+        "selftest-kill": {
+          "weight": 1
+        }
+      }
+    },
+    "fs-frame": {
+      "stage": "S2",
+      "accept": 0.8,
+      "tests": [
+        "packages/core/test/framing.test.ts",
+        "packages/core/test/structure.test.ts"
+      ],
+      "checks": {
+        "oracle-agreement": {
+          "weight": 4,
+          "probes": [
+            "beam.",
+            "frame."
+          ]
+        },
+        "tests": {
+          "weight": 2
+        },
+        "lint": {
+          "weight": 3
+        },
+        "selftest-kill": {
+          "weight": 1
+        }
+      }
+    },
+    "fs-panel": {
+      "stage": "S2",
+      "accept": 0.8,
+      "tests": [
+        "packages/core/test/panels.test.ts"
+      ],
+      "checks": {
+        "oracle-agreement": {
+          "weight": 4,
+          "probes": [
+            "panel."
+          ]
+        },
+        "tests": {
+          "weight": 2
+        },
+        "lint": {
+          "weight": 3
+        },
+        "selftest-kill": {
+          "weight": 1
+        }
+      }
+    },
+    "fs-mcp": {
+      "stage": "S3",
+      "accept": 0.75,
+      "tests": [
+        "packages/mcp/test"
+      ],
+      "checks": {
+        "oracle-agreement": {
+          "weight": 3
+        },
+        "invariants": {
+          "weight": 5
+        },
+        "taste": {
+          "weight": 3
+        },
+        "tests": {
+          "weight": 2
+        },
+        "lint": {
+          "weight": 3
+        },
+        "selftest-kill": {
+          "weight": 1
+        }
+      }
+    },
+    "fs-export": {
+      "stage": "S3",
+      "accept": 0.8,
+      "tests": [
+        "packages/core/test/export.test.ts"
+      ],
+      "checks": {
+        "tests": {
+          "weight": 3
+        },
+        "lint": {
+          "weight": 3
+        },
+        "oracle-agreement": {
+          "weight": 2
+        },
+        "selftest-kill": {
+          "weight": 1
+        }
+      }
+    },
+    "fs-guide": {
+      "stage": "S4",
+      "accept": 0.8,
+      "tests": [
+        "packages"
+      ],
+      "checks": {
+        "taste": {
+          "weight": 5
+        },
+        "invariants": {
+          "weight": 4
+        },
+        "oracle-agreement": {
+          "weight": 3
+        },
+        "tests": {
+          "weight": 2
+        },
+        "lint": {
+          "weight": 2
+        },
+        "selftest-kill": {
+          "weight": 1
+        }
+      }
+    },
+    "fs-ab": {
+      "stage": "S4",
+      "accept": 0.8,
+      "tests": [
+        "packages"
+      ],
+      "checks": {
+        "invariants": {
+          "weight": 5
+        },
+        "taste": {
+          "weight": 3
+        },
+        "oracle-agreement": {
+          "weight": 3
+        },
+        "tests": {
+          "weight": 2
+        },
+        "lint": {
+          "weight": 2
+        },
+        "selftest-kill": {
+          "weight": 1
+        },
+        "mutation": {
+          "weight": 2
+        },
+        "ab-external": {
+          "weight": 0
+        }
+      }
+    }
+  },
+  "lint": {
+    "allowance": {
+      "size": 3,
+      "network": 0,
+      "fs-write": 0,
+      "stdout": 0,
+      "determinism": 0,
+      "machine-path": 0,
+      "secrets": 0,
+      "module-boundary": 0,
+      "judge-independence": 0,
+      "units": 2,
+      "provenance": 0,
+      "derived-in-data": 0
+    },
+    "weight": {
+      "size": 1,
+      "network": 3,
+      "fs-write": 3,
+      "stdout": 2,
+      "determinism": 3,
+      "machine-path": 1,
+      "secrets": 3,
+      "module-boundary": 3,
+      "judge-independence": 3,
+      "units": 2,
+      "provenance": 3,
+      "derived-in-data": 3
+    },
+    "size": {
+      "source": [
+        300,
+        24000,
+        240
+      ],
+      "test": [
+        520,
+        40000,
+        400
+      ],
+      "doc": {
+        "docs/AGENT-GUIDE.md": [
+          150,
+          10240
+        ],
+        "README.md": [
+          200,
+          12288
+        ],
+        "AGENTS.md": [
+          60,
+          4096
+        ]
+      }
+    },
+    "unit_suffixes": [
+      "_m",
+      "_mm",
+      "_deg",
+      "_kg",
+      "_kn",
+      "_kpa",
+      "_mpa",
+      "_m2",
+      "_mm2",
+      "_mm4",
+      "_px"
+    ],
+    "unitless": [
+      "page",
+      "count",
+      "strips",
+      "meridians",
+      "qty",
+      "size",
+      "limit"
+    ]
+  },
+  "taste": {
+    "max_tools": 8,
+    "description_bytes": [
+      40,
+      320
+    ],
+    "contract_bytes": 9000,
+    "result_bytes": 8192,
+    "typical_result_bytes": 2500,
+    "refusal_bytes": 300,
+    "weight": {
+      "names": 1,
+      "descriptions": 1,
+      "schemas": 2,
+      "results": 2,
+      "refusals": 2,
+      "discoverability": 2,
+      "calls": 2,
+      "honesty": 2
+    }
+  },
+  "invariants": {
+    "result_bytes": 8192,
+    "refusal_bytes": 300,
+    "score_agreement": 0.001
+  },
+  "ab": {
+    "weights": {
+      "buildability": 0.7,
+      "task_fit": 0.3
+    },
+    "margin": 0.05,
+    "fit_bad_error": 0.2,
+    "fit_good_error": 0.05,
+    "params_margin": 0.01
+  },
+  "mutation": {
+    "targets": [
+      "checks/design",
+      "lib/api.mjs",
+      "lib/geom.mjs",
+      "lib/section.mjs"
+    ],
+    "timeout_ms": 20000
+  }
+}

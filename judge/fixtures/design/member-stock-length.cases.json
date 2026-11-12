@@ -1,0 +1,7 @@
+[
+  { "id": "good-vault", "kind": "good", "base": "vault-good" },
+  { "id": "bad-one-long", "kind": "bad", "base": "vault-good", "max": 0.45, "why": "one purlin stretched to 40 m against a 12 m stock length",
+    "ops": [{ "op": "set", "path": "frame.members[4].end[1]", "value": 40 }] },
+  { "id": "bad-all-long", "kind": "bad", "base": "vault-good", "max": 0.2, "why": "every purlin stretched tenfold",
+    "ops": [{ "op": "mul", "path": "frame.members[*].end[1]", "by": 10 }] }
+]
