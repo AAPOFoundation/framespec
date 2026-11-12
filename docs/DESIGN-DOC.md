@@ -1,0 +1,123 @@
+# Design document reference
+
+Variant A writes a complete design.json independently. The scorer reads this document directly; it does not generate missing geometry from spec. Run `node judge/check-run.mjs --suite design --input design.json --profile all` from the repository root to inspect it. This reference defines data, not a generation algorithm.
+
+Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
+
+## Conventions and root fields
+
+All numbers must be finite JSON numbers. Point3 means [x,y,z] in metres with z up; Point2 means [x,z] in metres. Counts, parameters, weights and scores are dimensionless. A question mark below marks an optional field. Use unique member ids and unique panel ids; references must match those ids.
+
+| Field | Type, unit and meaning |
+|---|---|
+| framespec | Integer literal 1, format version. |
+| id | String, document identifier; tool ids start with a lowercase letter and contain lowercase letters, digits or hyphens, at most 40 characters. |
+| units | Object exactly {"length":"m","section":"mm","mass":"kg","force":"kN"}. |
+| region | String; current catalogue region is AU. |
+| profile? | String fabrication-profile id; conventional-2026 is the default. CLI profile selection controls scoring. |
+| spec? | Object with id, profile, surface, optional frame and panels rules. This is the regenerable input, not a substitute for members and panels. |
+| spec_hash? | String, first 16 hexadecimal characters of SHA-256 of canonical spec excluding id; canonical objects have recursively sorted keys, arrays retain order. Omit when no spec is supplied. |
+| surface | One surface object from the variants below. |
+| frame | Object with rules, members array and supports array. |
+| panels | Object with sheet, joint_m, optional max_width_m/max_length_m and items array. |
+| connections | Array of connection objects; unresolved joints remain visible in the score. |
+| loads | Object with preliminary: true, roof_live_kpa and cladding_dead_kpa (numbers in kPa); no inferred wind or load combinations. |
+| notice | String, exactly the notice sentence above. |
+
+In spec, frame holds rib_section and purlin_section (catalogue names), rib_spacing_m and purlin_spacing_m (positive upper bounds in m), and optional supports (low or perimeter for patches, default low). Spec panels holds sheet and optional joint_m (default 0.01 m), max_width_m and max_length_m (m; defaults to usable sheet sizes). Surface shorthands belong to tool input: arch with span_m/rise_m and optional haunch_radius_m for extrude; size_m plus heights_m for patch. Supply the expanded profile or control in a stand-alone scored document.
+
+## Surface
+
+| Variant or field | Type, unit and meaning |
+|---|---|
+| kind | String: extrude, revolve or patch. |
+| extrude.length_m | Positive number, m; extrusion along +y from y = 0 m. |
+| extrude.profile | Curve profile in the x-z plane at y = 0 m. |
+| revolve.sweep_deg | Number, degrees, greater than 0 and at most 360; 360 is a full turn. Tool input defaults to 360 degrees. |
+| revolve.profile | Curve profile where x is nonnegative radius from the vertical z axis. Sweep starts at +x and turns toward +y. |
+| profile.start | Point2, first point. |
+| profile.segments | Nonempty array of segments, in traversal order. |
+| segment.to | Point2, endpoint; start is the previous endpoint or profile.start. Distinct endpoints are required. |
+| segment.radius_m? | Positive number, m; a circular minor arc (including a semicircle). Omit for a straight segment. Radius must be at least half the chord. |
+| segment.bulge? | left or right, required for arcs: bulge side looking from start toward to in the x-z plane, x right and z up. |
+| patch.control | Rectangular array, at least 4 × 4 and at most 64 × 64; control[i][j] is [x,y,z] or [x,y,z,w]. w is a positive rational weight, default 1. i advances u, j advances v. The net must span positive area. |
+
+Surface parameters u and v range from 0 to 1. For extrude, u follows cumulative profile length and v follows extrusion length; for revolve, u follows profile length and v follows sweep angle. A patch is a tensor-product rational cubic B-spline with clamped uniform knots: each end knot has multiplicity four, and for n control points the interior knots are j/(n−3), j = 1 through n−4. Control points generally are not interpolation points. Normals use the exterior orientation; a vertical patch retains its parameter-defined orientation.
+
+## Frame and connections
+
+| Field | Type, unit and meaning |
+|---|---|
+| frame.rules | Object with rib_spacing_m and purlin_spacing_m, numbers in m recording used spacings. Optional rib_section/purlin_section strings identify the chosen sections. |
+| frame.supports | Array of {at: Point3}; declared ground/support contact locations for connectivity, not foundation design. |
+| member.id, role, section | Strings: unique mark, role (rib, purlin, rafter or ring in generated documents), catalogue section name. Non-arc purlins receive preliminary span checks. |
+| member.shape | straight, arc or spline. |
+| member.start, end | Point3 endpoints, in traversal order. |
+| member.mid | Point3 on an arc between start and end, required for arc. The three points must be noncollinear; mid selects the circle and travel direction; it is not the circle centre or chord midpoint. |
+| member.path | Ordered Point3 array for spline, including both endpoints and enough samples to describe the path. The scorer measures its polyline, not a spline fitted through these points. |
+| member.radius_m | Positive number in m for arc; declared radius; the judge measures radius from start/mid/end instead. |
+| member.length_m, mass_kg | Positive numbers in m and kg, measured centreline length and length times section mass per metre. |
+| member.approval? | String engineer, required for spline or non-catalogue members; flags required engineer review, never completed sign-off. |
+| member.custom? | Section object for a non-catalogue section: family, dimensions below, fy_mpa (MPa), source (string), verified (boolean, false until checked). |
+| custom dimensions | SHS/RHS: b_mm, d_mm, t_mm, optional r_out_mm; CHS: od_mm, t_mm; I: d_mm, bf_mm, tf_mm, tw_mm. All positive mm dimensions; walls must leave a positive interior. |
+| connection | Object with id (string), members (array of member-id strings), at (Point3), type (string, unresolved in MVP), optional approval: engineer for required review. |
+
+Member claims are remeasured by the judge; types use section, shape, measured length and radius rounded to mm. Support connectivity is not a strength or stability assessment. Stock-length splitting, crown-ring arrangements and supports must be represented in geometry when present.
+
+## Panels
+
+| Field | Type, unit and meaning |
+|---|---|
+| panels.sheet | String matching data/cladding sheet name. |
+| panels.joint_m | Number in m; joint gap deducted once from each nominal pattern dimension, normally 0.01 m. |
+| panels.max_width_m?, max_length_m? | Positive numbers in m; optional panel rule bounds, not substitutes for per-panel geometry. |
+| panel.id, type | Strings; unique panel mark and repeated-pattern group label (generated labels T1, T2, … in first-appearance order). |
+| panel.kind | flat, cylinder, cone or double. Cylinder/cone are the single curvature class. |
+| panel.corners | Four Point3 values, required for flat/cylinder/cone, in the order described below. |
+| panel.radius_m | Positive number in m, required for cylinder. |
+| panel.sector | Cone pattern object: inner_radius_m, outer_radius_m (m), angle_deg (degrees). The outer radius exceeds the inner radius. |
+| panel.grid | For double: 5 × 5 Point3 samples of the surface patch, rows advancing u, columns v. |
+| panel.uv | Four dimensionless numbers [u0,v0,u1,v1], with 0 ≤ u0 < u1 ≤ 1 and 0 ≤ v0 < v1 ≤ 1; required on every patch panel, including flat ones. |
+| panel.developed | Object with width_m and length_m, positive m dimensions of the flat-pattern bounding box less joint_m once per dimension. Either dimension order is valid. For double, these bound forming dimensions, not a developable flat pattern. |
+| panel.area_m2 | Positive number in m², nominal area from joint centre to joint centre; no joint deduction. |
+
+Corners 0→1 and 3→2 run across curvature (cylinder arcs or cone rings); 1→2 and 0→3 are the straight rulings. On patches, corners 0,1,2,3 correspond to (u0,v0), (u1,v0), (u1,v1), (u0,v1). Grid[i][j] corresponds to (u0+i(u1−u0)/4, v0+j(v1−v0)/4). These orders are measurement conventions, not interchangeable winding choices.
+Cone sectors describe the untrimmed annular-sector pattern; vertical revolved segments produce cylinder panels with ring edges. The scorer also reads legacy cone pieces with equal ring radii as cylindrical strips. Flat crown caps carry disc: {radius_m, centre, sweep_deg}; centre is a Point3, radius is in m and sweep in degrees. Repeated sizes alone do not establish identical curvature; inspect radius/sector/grid as well as type labels.
+Generated cone developed dimensions use the bounding box of an inset sector. The scorer subtracts joint_m from the nominal box, so the cone recipe retains a small panel-claims deduction; inspect it rather than treating the declared dimensions as independently verified.
+
+## Catalogue and provenance
+
+Steel dimensions live in data/catalog/au-shs.json, au-rhs.json and au-chs.json; aluminium sheets in data/cladding/au-aluminium.json; base parameters in data/limits.json; profile overrides in data/profiles/conventional-2026.json and robotic-forming.json. Profile rules cover catalogue-only sections, member shapes, panel classes and printed nodes; weights and not_critical change scoring. All profile limits are unverified parameters. Respect source and verified on each datum; checked values also name checked_by and checked_on. Derived section properties are computed from dimensions, not stored as catalogue facts.
+Generated exports additionally include notes (string array), frame.layout (stations, bay counts and crown geometry), frame.counts (rib/rafter/purlin-line counts) and structure (preliminary flag, scope note and purlin figures). These are reporting metadata; variant A need not supply them. Spec and spec_hash are optional for independent documents because the scorer measures their explicit geometry.
+
+## Complete vault fragment
+
+This contains the first two ribs (four arc pieces), two purlins and two panels of the 6 m span, 2.4 m rise, 9 m long vault, rounded to six decimal places in the stated units. It scores 0.5437 under conventional-2026 at the initial bar 0.8, limited by panel-coverage; it deliberately represents only part of the roof. It is a complete JSON document, not a complete building.
+
+```json
+{
+  "framespec":1,
+  "id":"vault-fragment",
+  "profile":"conventional-2026",
+  "units":{"length":"m","section":"mm","mass":"kg","force":"kN"},
+  "region":"AU",
+  "surface":{"kind":"extrude","profile":{"start":[-3,0],"segments":[{"to":[3,0],"radius_m":3.075,"bulge":"left"}]},"length_m":9},
+  "frame":{"rules":{"rib_spacing_m":3,"purlin_spacing_m":1.185616},
+    "supports":[{"at":[-3,0,0]},{"at":[3,0,0]},{"at":[-3,3,0]},{"at":[3,3,0]}],
+    "members":[
+      {"id":"rib-1-1","role":"rib","section":"SHS100x100x5.0","length_m":4.149657,"mass_kg":59.095886,"shape":"arc","start":[-3,0,0],"mid":[-1.920937,0,1.726172],"end":[0,0,2.4],"radius_m":3.075},
+      {"id":"rib-1-2","role":"rib","section":"SHS100x100x5.0","length_m":4.149657,"mass_kg":59.095886,"shape":"arc","start":[0,0,2.4],"mid":[1.920937,0,1.726172],"end":[3,0,0],"radius_m":3.075},
+      {"id":"rib-2-1","role":"rib","section":"SHS100x100x5.0","length_m":4.149657,"mass_kg":59.095886,"shape":"arc","start":[-3,3,0],"mid":[-1.920937,3,1.726172],"end":[0,3,2.4],"radius_m":3.075},
+      {"id":"rib-2-2","role":"rib","section":"SHS100x100x5.0","length_m":4.149657,"mass_kg":59.095886,"shape":"arc","start":[0,3,2.4],"mid":[1.920937,3,1.726172],"end":[3,3,0],"radius_m":3.075},
+      {"id":"purlin-1-1","role":"purlin","section":"SHS75x75x4.0","length_m":3,"mass_kg":25.459008,"shape":"straight","start":[-3,0,0],"end":[-3,3,0]},
+      {"id":"purlin-1-2","role":"purlin","section":"SHS75x75x4.0","length_m":3,"mass_kg":25.459008,"shape":"straight","start":[-3,3,0],"end":[-3,6,0]}
+    ]},
+  "panels":{"sheet":"AL5005-3.0-1500x3000","joint_m":0.01,"items":[
+    {"id":"P1","type":"T1","kind":"cylinder","radius_m":3.075,"corners":[[-3,0,0],[-2.5259,0,1.078697],[-2.5259,1.5,1.078697],[-3,1.5,0]],"developed":{"width_m":1.175616,"length_m":1.49},"area_m2":1.778424},
+    {"id":"P2","type":"T1","kind":"cylinder","radius_m":3.075,"corners":[[-3,1.5,0],[-2.5259,1.5,1.078697],[-2.5259,3,1.078697],[-3,3,0]],"developed":{"width_m":1.175616,"length_m":1.49},"area_m2":1.778424}
+  ]},
+  "connections":[{"id":"connection-1","members":["rib-1-1","rib-1-2"],"at":[0,0,2.4],"type":"unresolved"},{"id":"connection-2","members":["rib-2-1","rib-2-2"],"at":[0,3,2.4],"type":"unresolved"},{"id":"connection-5","members":["purlin-1-1","rib-1-1"],"at":[-3,0,0],"type":"unresolved"},{"id":"connection-6","members":["purlin-1-1","rib-2-1"],"at":[-3,3,0],"type":"unresolved"},{"id":"connection-7","members":["purlin-1-1","purlin-1-2"],"at":[-3,3,0],"type":"unresolved"},{"id":"connection-8","members":["rib-2-1","purlin-1-2"],"at":[-3,3,0],"type":"unresolved"}],
+  "loads":{"preliminary":true,"roof_live_kpa":0.25,"cladding_dead_kpa":0.079461},
+  "notice":"Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction."
+ }
+```

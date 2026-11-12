@@ -1,41 +1,65 @@
 # Framespec
 
-Working name. A connector (MCP server) through which agents in Claude Code and Grok Bot design curved buildings that can be fabricated: a steel frame of standard members under aluminium cladding panels of sizes a fabricator can make.
+Framespec is a local MCP server for designing curved steel frames under aluminium panels. It produces geometry, fabrication scores, member and panel schedules, DXF patterns and SVG views.
 
-Status: founding brief only. No code yet.
+Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
 
-## The idea, in the owner's words (12 Nov 2026)
+MVP: geometry and schedules for review; not for construction
 
-- Agent-first: the user prompts, the agent models. Because agents do the modelling, curved forms that are costly to model by hand become a matter of compute.
-- The result must be buildable: universally available steel sections and dimensions for the frame, and curvature that respects the sizes of aluminium cladding panels so the panels fit the shape.
-- The model carries what fabricators need: member schedules and dimensions for the steel manufacturer, panel dimensions for the cladding fabricator.
-- Scale runs from a piece of garden furniture, through a small curved house, to stadiums, museums and large hotels.
+## Install and run
 
-## Order of work
+Use Node 25.9 and a local checkout of this repository. TypeScript runs by Node's type stripping; no build step or npm runtime dependency is needed. From the repository root:
 
-1. **Prove the pattern on Worldspec.** Connect the Worldspec terrain connector to Claude Code and confirm that plain prompts produce a landscape. Scripted pilots passed on 11 Nov; a live session in the owner's own Claude Code is the remaining check.
-2. **Carry the pattern here.** Reuse what worked: a small set of tools, cells-and-rules validation, deterministic evaluation, refusals that teach, exports with sidecar facts, and the modular check harness (`checks/modules/_template` in Worldspec is the starting point for a second domain).
-3. **Start small.** First target: one curved single-storey residential shell, framed and clad, exported with a member schedule and a panel schedule.
+```sh
+node --version
+node packages/mcp/src/server.ts --workspace /absolute/path/to/design-workspace
+```
 
-## What "correct" will have to mean
+The server uses MCP over stdio and confines design files and exports to that workspace. Configure an MCP client with absolute paths appropriate to the machine:
 
-These are the rules the connector must enforce before the claim "it can be built" holds. Each is an open design question until specified.
+```json
+{"mcpServers":{"framespec":{"command":"node","args":["/absolute/path/to/framespec/packages/mcp/src/server.ts","--workspace","/absolute/path/to/design-workspace"]}}}
+```
 
-- **Sections:** frame members drawn only from published section catalogues (for example AS/NZS, EN and AISC tables), with real dimensions and masses.
-- **Curvature:** every curved member within the bend radius a roller can achieve for that section; every panel within the fabricator's sheet size, minimum radius, and single- or double-curvature limits.
-- **Panelisation:** the surface divided into panels with joints, tolerances and fixings, and a count of unique panel types (fewer unique panels costs less).
-- **Connections:** each member end resolved to a connection type with clearances.
-- **Structure:** load paths closed to the ground, with member checks under the governing code's load cases.
-- **Exchange:** exports in formats fabricators accept (IFC and DSTV/NC for steel, DXF or STEP for panels), plus schedules.
+The client starts the process. Follow [the agent guide](docs/AGENT-GUIDE.md) for four executable recipes, measured results and remedies. For independent design.json authors, use [the document reference](docs/DESIGN-DOC.md).
 
-## Limit that must stay visible
+## Tools
 
-The connector can produce geometry, schedules and code checks. It does not replace certification: a licensed structural engineer signs off a real building in every jurisdiction, and the output is their input, not their substitute. Product wording must say so.
+| Tool | Action and result |
+|---|---|
+| design_new | Create an extrude, revolve or patch surface, or recreate an exported spec; returns identity, units, catalogue legend and score. |
+| frame_set | Replace section and spacing rules; returns members, used spacings, mass and score. |
+| panels_set | Replace sheet and panel-size rules; returns patterns, types, curvature classes and score. |
+| design_score | Return the full fabrication scorecard, all profile totals and cost drivers. |
+| design_describe | Return a summary or paged members, panels and types. |
+| catalog_find | Read sections, sheets, limits or profiles with units and provenance. |
+| design_export | Write json, schedule, dxf or svg; return paths, byte counts, hashes and score summary. |
 
-## Open questions
+An edit returns a score and fixes. Read it, change one rule and score again before export. A low score does not refuse an edit or export. Calls select the only design by default; name the design when the workspace contains several.
 
-- Product name.
-- First catalogue and code region (Australia is the default assumption).
-- Whether structural checking is built in or delegated to an established solver.
-- Geometry kernel for curved surfaces (NURBS or subdivision) and how agents address it in few calls.
-- Licence (Worldspec uses FSL-1.1-ALv2).
+## Profiles
+
+| Profile | Members | Panels | Rules |
+|---|---|---|---|
+| conventional-2026 (default) | Straight and circular arcs | Flat, cylinder, cone | Catalogue sections only; no printed nodes |
+| robotic-forming | Also free 3D paths | Also double curvature | Allows custom sections and printed nodes in scoring |
+
+Every limit in data/profiles/*.json is an unverified parameter. Use catalog_find with kind profiles and kind limits to read the actual rules and values. These profile permissions do not establish shop capability or engineering verification; tools use catalogue sections and leave connections unresolved.
+
+## Scoring
+
+1. Applicable checks score from 0 to 1; total starts with their weighted mean.
+2. Acceptance means total ≥ bar; the initial design bar is 0.8, not a construction release.
+3. The CLI ratchet raises the bar from recorded best scores; only the orchestrator records it. Tool calls do not record a best.
+4. The weakest critical check multiplies the mean down; preliminary purlin checks do not cover overall structural strength.
+5. The judge and data are hash-locked; selftest verifies the instrument before results are trusted.
+
+## Check the repository
+
+```sh
+./check.sh
+node --test packages/mcp/test/docs.test.ts
+node judge/check-run.mjs --suite stage --package fs-guide
+```
+
+The first command runs instrument selftests, product tests, lint and the fs-mcp stage score. The final command scores this documentation package. The recipes exercise geometry and schedules; read exported views and unresolved joint notes alongside the numeric results.
