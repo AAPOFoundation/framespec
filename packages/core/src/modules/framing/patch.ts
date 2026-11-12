@@ -62,7 +62,11 @@ export function patch(surface: Extract<Surface, { kind: 'patch' }>, rules: Rules
   const perimeter = [...deps.surface.isoLine(surface, 'u', 0, 257), ...deps.surface.isoLine(surface, 'u', 1, 257),
     ...deps.surface.isoLine(surface, 'v', 0, 257), ...deps.surface.isoLine(surface, 'v', 1, 257)];
   const low_m = Math.min(...perimeter.map(p => p[2]), ...ends.map(p => p[2]));
-  for (const at of ends) if (rules.supports === 'perimeter' || at[2] <= low_m + 0.05 + 1e-9) frame.supports.push({ at });
+  const supported = new Set<string>();
+  for (const at of ends) if (rules.supports === 'perimeter' || at[2] <= low_m + 0.05 + 1e-9) {
+    const key = JSON.stringify(at);
+    if (!supported.has(key)) { supported.add(key); frame.supports.push({ at }); }
+  }
   frame.notes.push(`Patch supports: ${rules.supports ?? 'low'}; low selects member ends within 0.05 m of the sampled lowest perimeter height.`);
   // Every crossing is already an exact sample of both paths, including every boundary path end.
   ribs.forEach((rib, i) => purlins.forEach((purlin, j) => {

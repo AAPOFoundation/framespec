@@ -19,7 +19,7 @@ export type Piece = { developed: { width_m: number; length_m: number }; area_m2:
   | { kind: 'double'; grid: Point3[][]; uv: UV }
 );
 export type Panel = Piece & { id: string; type: string };
-export type Schedule = { sheet: string; joint_m: number; items: Panel[] };
+export type Schedule = { sheet: string; joint_m: number; items: Panel[]; minimum_size?: { value: number; source: string; verified: boolean; unit: 'm' } };
 type Ends = { a: Point2; b: Point2; length_m: number };
 export type Segment = Ends & ({ type: 'line' } | {
   type: 'arc'; centre: Point2; radius_m: number; start_rad: number; sweep_rad: number;

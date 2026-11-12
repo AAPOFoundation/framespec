@@ -10,7 +10,9 @@ export function comments(text: string): string {
   return text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n').map(line => '# ' + line).join('\n');
 }
 export function csv(header: string, rows: Cell[][], notice: string, notes: string[] = []): string {
-  return [header, ...rows.map(row => row.map(cell).join(',')), ...notes.map(comments), comments(notice)].join('\n') + '\n';
+  const metadata = [notice, ...notes].join('; ');
+  // Whole-design notes occur once, including for empty schedules; each real row carries the notice.
+  return [header + ',' + cell('notice: ' + metadata), ...rows.map(row => [...row, notice].map(cell).join(','))].join('\n') + '\n';
 }
 
 /** Read CSV records, including quoted newlines and doubled quotes; skip only actual comment records. */

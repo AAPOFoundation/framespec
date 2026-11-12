@@ -1,4 +1,4 @@
-import { commit, handler, opened, round } from '../common.ts';
+import { state, commit, handler, opened, round } from '../common.ts';
 import { typeRows } from '../schedules.ts';
 import { refuse } from '../validate.ts';
 
@@ -9,7 +9,7 @@ export default handler('panels_set', async (args, env) => {
   const { doc, id, hash, score } = await commit({ ...spec, panels: { joint_m: 0.01, ...panels } }, env);
   const items = doc.panels.items, classes = { flat: 0, single: 0, double: 0 };
   for (const item of items) classes[item.kind === 'flat' ? 'flat' : item.kind === 'double' ? 'double' : 'single']++;
-  return { id, hash, panels: items.length, unique_types: new Set(items.map(p => p.type)).size,
+  return { ...state(doc), id, hash, panels: items.length, unique_types: new Set(items.map(p => p.type)).size,
     pattern_m: typeRows(doc).filter(t => t.kind === 'panel').slice(0, 20).map(t => ({ type: t.type,
       width_m: round(t.width_m), length_m: round(t.length_m) })),
     patterns_next: new Set(items.map(p => p.type)).size > 20 ? 'design_describe list types' : null,

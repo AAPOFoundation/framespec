@@ -1,5 +1,5 @@
 import type { Bays, Corners, Dependencies, Fit, Pattern, Piece, Segment, Surface } from './types.ts';
-import { checkCount, divisions, fitCell, intervals, mergeCuts } from './divide.ts';
+import { checkCount, divisions, fitCell, intervals } from './divide.ts';
 import { conePattern, distance, flatPattern, positive, insetSector, sectorBox } from './geometry.ts';
 
 type Ruled = Exclude<Surface, { kind: 'patch' }>;
@@ -51,8 +51,13 @@ export function ruledPanels(s: Ruled, bays: Bays, fit: Fit, tolerance_m: number,
     const strips = s.kind === 'revolve' ? stripCount(seg, tolerance_m, deps) : 1;
     const frameCount = bays?.segment_bays?.[index] ?? (bays ? Math.max(1, Math.ceil((end - start) * total_m / bays.purlin_spacing_m - 1e-9)) : 1);
     const frameU = bays?.u_stations ?? divisions(frameCount).map(t => start + (end - start) * t);
-    const uCuts = mergeCuts(divisions(strips).map(t => t === 1 ? end : start + (end - start) * t),
-      frameU.filter(t => t > start && t < end));
+    // Refine each carried bay equally. Unioning two unrelated grids leaves sliver strips.
+    const carried = [start, ...frameU.filter(t => t > start + 1e-12 && t < end - 1e-12), end];
+    const uCuts = [start];
+    for (const [a, b] of intervals(carried)) {
+      const count = Math.max(1, Math.ceil(strips * (b - a) / (end - start) - 1e-9));
+      uCuts.push(...divisions(count).slice(1).map(t => t === 1 ? b : a + (b - a) * t));
+    }
     checkCount(pieces.length + (uCuts.length - 1) * vCount);
     for (const [u0, u1] of intervals(uCuts)) for (const [v0, v1] of intervals(vCuts)) {
       const cell = fitCell([u0, v0, u1, v1], fit, ([a, b, c, d]) => {

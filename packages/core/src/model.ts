@@ -81,7 +81,7 @@ export type DesignDoc = {
   region: string;
   surface: Surface;
   frame: { rules: FrameRules; members: Member[]; supports: { at: Point3 }[] };
-  panels: PanelRules & { items: Panel[] };
+  panels: PanelRules & { items: Panel[]; minimum_size?: LimitDatum & { unit: 'm' } };
   connections: Connection[];
   loads: { preliminary: true; roof_live_kpa: number; cladding_dead_kpa: number };
   notice: string;

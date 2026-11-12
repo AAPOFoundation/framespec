@@ -91,7 +91,7 @@ test('closed and reversed crowns share a sheet-limited ring, a flat disc and eve
     input.profile = profile;
     input.surface = { kind: 'revolve', sweep_deg: 360, profile: { start: reverse ? [0, 2] : [3, 0],
       segments: [{ to: reverse ? [3, 0] : [0, 2] }] } };
-    const doc = buildDoc(input, reg), radius = profile === 'robotic-forming' ? 0.3 : 0.6;
+    const doc = buildDoc(input, reg), radius = profile === 'robotic-forming' ? 0.3 : 0.7112;
     const caps = doc.panels.items.filter(p => p.kind === 'flat' && 'disc' in p) as any[];
     assert.equal(caps.length, 1); assert.equal(caps[0].disc.radius_m, radius);
     assert.equal(caps[0].developed.width_m, 2 * radius); assert.equal(caps[0].developed.length_m, 2 * radius);
@@ -154,7 +154,7 @@ test('curved dome crown and fallback are explicit before and after choosing a sh
     segments: [{ to: [0, 2], radius_m: 2, bulge: 'right' }] } };
   const { panels, ...bare } = input, initial = buildDoc(bare, reg), doc = buildDoc(input, reg);
   assert.match(initial.notes.join(' '), /0.3 m fallback/);
-  assert.ok(doc.frame.members.some(m => m.role === 'ring' && m.shape === 'arc' && Math.abs(m.radius_m - 0.6) < 1e-9));
+  assert.ok(doc.frame.members.some(m => m.role === 'ring' && m.shape === 'arc' && Math.abs(m.radius_m - 0.7112) < 1e-9));
   assert.equal(doc.panels.items.filter(p => p.kind === 'flat' && 'disc' in p).length, 1);
   assert.notEqual(initial.spec_hash, doc.spec_hash);
 });

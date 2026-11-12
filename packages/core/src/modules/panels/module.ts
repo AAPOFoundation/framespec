@@ -29,11 +29,19 @@ function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile):
   for (const crown of bays?.crowns ?? []) {
     const r = crown.radius_m, z = crown.z_m;
     if (2 * r > fit.width_m + 1e-9 || 2 * r > fit.length_m + 1e-9) {
-      throw new Error('panels.sheet: crown cap bounding square exceeds usable sheet; choose a wider sheet or increase max_width_m and max_length_m');
+      throw new Error('panels.sheet: crown cap bounding square exceeds usable sheet; increase max_width_m/max_length_m; if sheet-limited, choose purlin_section with a smaller bend radius or change profile');
     }
     pieces.push({ kind: 'flat', disc: { radius_m: r, centre: [0, 0, z], sweep_deg: crown.sweep_deg },
       corners: [[-r, -r, z], [r, -r, z], [r, r, z], [-r, r, z]],
       developed: { width_m: 2 * r, length_m: 2 * r }, area_m2: Math.PI * r * r * crown.sweep_deg / 360 });
+  }
+  // Crown layouts must never return a sliver, even when the requested bays cannot be merged within tolerance.
+  const minimum = (profile.limits.cladding as any)?.min_panel_width_m ?? {
+    value: 0.1, source: 'MVP minimum cut width placeholder; not a supplier limit', verified: false };
+  if (bays?.crowns?.length) for (const p of pieces) {
+    if (Math.min(p.developed.width_m, p.developed.length_m) < positive(minimum.value, 'min_panel_width_m') - 1e-9) {
+      throw new Error(`panels.max_width_m: crown panel is under minimum ${minimum.value} m; enlarge bays or crown via purlin_section, or reduce joint_m`);
+    }
   }
   checkCount(pieces.length);
   const types = new Map<string, string>();
@@ -42,7 +50,7 @@ function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile):
     if (!types.has(key)) types.set(key, `T${types.size + 1}`);
     return { id: `P${i + 1}`, type: types.get(key)!, ...p };
   });
-  return { sheet: rules.sheet, joint_m, items };
+  return { sheet: rules.sheet, joint_m, items, ...(bays?.crowns?.length ? { minimum_size: { ...minimum, unit: 'm' } } : {}) };
 }
 export function typeKey(p: Piece): string {
   const sizes = [p.developed.width_m, p.developed.length_m].map(n => Math.round(n * 1000)).sort((a, b) => a - b);
