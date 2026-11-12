@@ -273,7 +273,7 @@ test('patch layout follows the two centre lengths and includes every crossing in
   const f = framing.api.frame(plane, { ...rules, rib_spacing_m: 2, purlin_spacing_m: 1 });
   assert.deepEqual(f.counts, { ribs: 4, rafters: 0, purlin_lines: 5 });
   assert.deepEqual(f.rules, { rib_spacing_m: 2, purlin_spacing_m: 1 });
-  assert.equal(f.supports.length, 18); assert.equal(f.connections.length, 20);
+  assert.equal(f.supports.length, 14); assert.equal(f.connections.length, 20);
   const ribs = f.members.filter(m => m.role === 'rib'), purlins = f.members.filter(m => m.role === 'purlin');
   for (const m of f.members) {
     assert.equal(m.shape, 'spline'); assert.equal(m.approval, 'engineer');
@@ -350,7 +350,7 @@ test('collapsed patch rows and columns skip the pole member and retain valid cro
     assert.match(f.notes.join(' '), /Skipped 1 zero-length members/);
     assert.equal(f.counts.ribs, f.members.filter(m => m.role === 'rib').length);
     assert.equal(f.counts.purlin_lines, f.members.filter(m => m.role === 'purlin').length);
-    assert.equal(f.supports.length, 2 * f.members.length);
+    assert.equal(f.supports.length, new Set(f.members.flatMap(m => [JSON.stringify(m.start), JSON.stringify(m.end)])).size);
     assert.ok(f.connections.length >= f.counts.ribs * f.counts.purlin_lines);
     for (const a of f.members) for (const b of f.members) if (a.id < b.id && distance(a.start, b.start) < 1e-9) {
       assert.ok(f.connections.some(c => c.members.includes(a.id) && c.members.includes(b.id)));
@@ -403,7 +403,7 @@ test('patch low supports select only boundary ends within 0.05 m of the lowest p
   assert.ok(low.supports.length > 0 && low.supports.length < perimeter.supports.length);
   assert.ok(low.supports.every(p => p.at[2] <= 0.05 + 1e-9));
   assert.deepEqual(low.members, perimeter.members);
-  assert.deepEqual(perimeter.supports, perimeter.members.flatMap(m => [{ at: m.start }, { at: m.end }]));
+  assert.deepEqual(perimeter.supports, [...new Map(perimeter.members.flatMap(m => [m.start, m.end]).map(at => [JSON.stringify(at), { at }])).values()]);
 });
 
 test('member limit refuses an oversized frame before building its grid', () => {

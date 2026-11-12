@@ -47,11 +47,11 @@ test('all JSON fences parse, and the four recipes are exact copies of the locked
 
 for (const [index, job] of jobs.jobs.entries()) test(`${job.id}: guide calls reproduce every documented result and finish accepted`, async () => {
   const { ws, results } = await replay(recipes[index]);
-  assert.equal(results.at(-1).accepted, true);
+  assert.equal(results.at(-1).accepted, 'yes');
   const card = results[3], frame = results[1], panels = results[2];
   assert.equal(card.profile, job.steps[0][1].profile ?? 'conventional-2026');
   assert.equal(card.bar, thresholds.suites.design.accept); assert.equal(card.limited_by, null);
-  assert.deepEqual(results.map((r: any) => (r.score ?? r).accepted), [false, false, true, true, true]);
+  assert.deepEqual(results.map((r: any) => (r.score ?? r).accepted === 'yes'), [false, false, true, true, true]);
   const totals = results.map((r: any) => (r.score ?? r).total.toFixed(4)).join(', ');
   const reported = guide.match(/^Totals: .+$/gm)![index];
   assert.ok(reported.includes(`Totals: ${totals}.`), reported);

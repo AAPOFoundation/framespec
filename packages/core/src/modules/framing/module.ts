@@ -42,7 +42,7 @@ function frame(input: Surface, rules: Rules, options: Options = {}): Frame {
   else swept(surface, rules, deps, mass, result);
   finish(result, stock_m);
   if (result.layout.crowns.length) result.notes.push(`Crown ring radius ${options.crown_radius_m ?? 0.3} m; ` +
-    (options.crown_radius_m === undefined ? 'no sheet limit supplied; fallback 0.3 m.' : 'from the chosen sheet and fabrication profile.'));
+    (options.crown_radius_m === undefined ? 'no sheet limit supplied; fallback 0.3 m.' : 'from sheet and ring-section rules.'));
   return result;
 }
 export const api = { frame, crown: (surface: Surface, radius_m = 0.3) => crown(surface, radius_m, dependencies()) };

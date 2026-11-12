@@ -1,5 +1,5 @@
 import { drivers } from '../../../../judge/lib/score.mjs';
-import { commit, context, handler, opened, round } from '../common.ts';
+import { state, commit, context, handler, opened, round } from '../common.ts';
 import { refuse } from '../validate.ts';
 
 export default handler('frame_set', async (args, env) => {
@@ -12,7 +12,7 @@ export default handler('frame_set', async (args, env) => {
   const costs = drivers(doc, context(spec.profile));
   const roles: Record<string, number> = {};
   for (const member of members) roles[member.role] = (roles[member.role] ?? 0) + 1;
-  return { id, hash, members: members.length, roles, ribs: doc.frame.counts.ribs || doc.frame.counts.rafters, purlins: doc.frame.counts.purlin_lines,
+  return { ...state(doc), id, hash, members: members.length, roles, ribs: doc.frame.counts.ribs || doc.frame.counts.rafters, purlins: doc.frame.counts.purlin_lines,
     spacing_m: doc.frame.rules, notes: doc.notes, structure_note: doc.structure.note,
     unique_types: costs.unique_members, length_m: round(members.reduce((n, m) => n + m.length_m, 0)),
     mass_kg: round(members.reduce((n, m) => n + m.mass_kg, 0)), needs_engineer_approval: costs.needs_engineer_approval,

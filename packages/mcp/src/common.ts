@@ -10,7 +10,7 @@ import { refuse, translate, validate } from './validate.ts';
 export type Env = { workspace: string; tool: string };
 export const root = fileURLToPath(new URL('../../../', import.meta.url));
 export const context = (profile: string) => loadContext({ root, profile });
-export const scope = 'fabrication score only; not a strength check';
+export const scope = 'fabrication only; not a strength check';
 const cards = new Map<string, Promise<any>>();
 export function scored(doc: DesignDoc, profile = doc.profile!) {
   const key = `${doc.spec_hash}:${profile}`;
@@ -22,12 +22,39 @@ export function scored(doc: DesignDoc, profile = doc.profile!) {
   }
   return cards.get(key)!;
 }
-export const score = async (doc: DesignDoc) => ({ ...scoreSummary(await scored(doc)), scope });
+export const verdict = (passes: boolean) => passes ? 'yes' : 'no';
+export function state(doc: DesignDoc) {
+  const frame = doc.frame.members.length > 0, panels = doc.panels.items.length > 0;
+  const status = !frame && !panels ? 'surface only; not yet scored as a building: run frame_set, then panels_set' :
+    !frame ? 'panels only; not yet scored as a building: run frame_set' :
+    !panels ? 'frame only; not yet scored as a building: run panels_set' : 'frame and panels present';
+  return { status, preliminary: true };
+}
+export function teachingFix(doc: DesignDoc, row: any): string {
+  return row.id === 'prelim-purlin-deflection' && row.score < 1 && doc.surface.kind === 'patch' ?
+    `${row.fix}; review actual supports with frame_set supports (perimeter only where physically supported)` : row.fix;
+}
+export function supportReport(doc: DesignDoc, card: any) {
+  if (!doc.panels.items.length) return {};
+  const row = card.rows.find((r: any) => r.id === 'panel-support');
+  const count = row?.evidence?.unsupported;
+  if (count === 0) return {};
+  if (typeof count !== 'number') return { panel_support: { unassessed: doc.panels.items.length,
+    reason: 'support check unavailable; no claim of two carried edges' } };
+  return { panel_support: { without_two_carried_edges: count,
+    reason: !doc.frame.members.length ? 'no frame; run frame_set' : 'sheet or curvature subdivisions leave seams between frame lines; revise frame spacing or provide secondary framing' } };
+}
+export const score = async (doc: DesignDoc) => {
+  const card = await scored(doc), summary = scoreSummary(card);
+  return { ...summary, accepted: verdict(card.accepted), scope,
+    ...(!doc.frame.members.length || !doc.panels.items.length ? { stage_score: state(doc).status } : {}),
+    worst: summary.worst.map((r: any) => ({ ...r, fix: teachingFix(doc, r) })), ...supportReport(doc, card) };
+};
 export async function profiles(doc: DesignDoc) {
   const reg = await registry(), result: Record<string, object> = {};
   for (const id of reg.get('profiles').api!.list()) {
     const card = await scored(doc, id);
-    result[id] = { total: card.total, accepted: card.accepted, limited_by: card.limited_by, scope };
+    result[id] = { total: card.total, accepted: verdict(card.accepted), limited_by: card.limited_by, scope };
   }
   return { profiles: result, drivers: drivers(doc, context(doc.profile!)) };
 }

@@ -33,12 +33,15 @@ for (const job of jobsFile.jobs) test(`${job.id}: five calls, all edit scores ag
     last = await call(ws, tool, args);
     if (['design_new', 'frame_set', 'panels_set'].includes(tool)) {
       const doc = await document(ws), ctx = loadContext({ root, profile: doc.profile });
-      assert.deepEqual(last.score, { ...scoreSummary(await scoreDesign(doc, ctx)), scope: 'fabrication score only; not a strength check' });
+      const expected = scoreSummary(await scoreDesign(doc, ctx));
+      const { stage_score, panel_support, ...reported } = last.score;
+      assert.deepEqual(reported, { ...expected, accepted: expected.accepted ? 'yes' : 'no',
+        scope: 'fabrication only; not a strength check' });
     }
   }
   const doc = await document(ws), ctx = loadContext({ root, profile: doc.profile });
   const card = await scoreDesign(doc, ctx), described = await call(ws, 'design_score');
-  assert.equal(last.total, card.total); assert.equal(last.accepted, card.accepted); assert.equal(last.limited_by, card.limited_by);
+  assert.equal(last.total, card.total); assert.equal(last.accepted, card.accepted ? 'yes' : 'no'); assert.equal(last.limited_by, card.limited_by);
   assert.equal(card.accepted, true);
   if (job.id === 'free') {
     const conventional = await scoreDesign(doc, loadContext({ root, profile: 'conventional-2026' }));
@@ -48,7 +51,7 @@ for (const job of jobsFile.jobs) test(`${job.id}: five calls, all edit scores ag
     assert.equal(reported.total, conventional.total); assert.equal(reported.limited_by, conventional.limited_by);
   }
   for (const [id, expected] of Object.entries((await scoreProfiles(doc, { root })).profiles)) {
-    assert.deepEqual(described.profiles[id], { ...(expected as object), scope: 'fabrication score only; not a strength check' });
+    assert.deepEqual(described.profiles[id], { ...(expected as object), accepted: (expected as any).accepted ? 'yes' : 'no', scope: 'fabrication only; not a strength check' });
   }
   assert.deepEqual(described.checks, card.rows.filter((r: any) => r.status !== 'n/a').map((r: any) =>
     ({ id: r.id, score: r.score, weight: r.weight, ...(r.preliminary === true ? { preliminary: true } : {}), ...(r.score < 1 ? { fix: r.fix } : {}) })));

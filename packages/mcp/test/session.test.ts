@@ -116,8 +116,8 @@ for (const job of jobs) test(`stdio ${job.id}: accepted within call and byte bud
   }
   assert.ok(lastScore, 'reference job must call design_score');
   const profile = job.steps[0][1].profile ?? 'conventional-2026';
-  assert.equal(lastScore.profile, profile); assert.equal(lastScore.accepted, true, JSON.stringify(lastScore));
-  assert.equal(lastScore.scope, 'fabrication score only; not a strength check');
+  assert.equal(lastScore.profile, profile); assert.equal(lastScore.accepted, 'yes', JSON.stringify(lastScore));
+  assert.equal(lastScore.scope, 'fabrication only; not a strength check');
   assert.ok(replies.length <= job.target_calls);
   const totalBytes = replies.reduce((sum, r) => sum + r.bytes, 0), largest = Math.max(...replies.map(r => r.bytes));
   assert.ok(largest <= 8192, `${job.id}: largest JSON-RPC line is ${largest} bytes`);

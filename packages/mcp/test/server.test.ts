@@ -34,7 +34,7 @@ test('stdio initialize, discovery, ping and all five job calls drain before EOF'
     assert.equal(response.result.isError, undefined); assert.equal(response.result.content.length, 1);
     assert.equal(response.result.content[0].type, 'text'); assert.ok(JSON.parse(response.result.content[0].text).id);
   }
-  assert.equal(JSON.parse(responses.at(-1).result.content[0].text).accepted, true);
+  assert.equal(JSON.parse(responses.at(-1).result.content[0].text).accepted, 'yes');
 });
 
 test('CLI defaults to cwd and refuses invalid options without creating a workspace', () => {

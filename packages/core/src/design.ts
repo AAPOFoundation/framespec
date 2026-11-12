@@ -50,15 +50,22 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
   const hash = specHash(normalised), notes: string[] = [];
   const sheet = spec.panels ? catalog.sheet(spec.panels.sheet) : undefined;
   const override = profile.limits.cladding?.min_form_radius_m?.value;
-  const crown_radius_m = override ?? sheet?.min_roll_radius_m ?? 0.3;
+  const sheet_radius_m = override ?? sheet?.min_roll_radius_m ?? 0.3;
+  const ring = spec.frame ? catalog.section(spec.frame.purlin_section) : undefined;
+  const section_radius_m = ring ? ring.depth_mm / 1000 * catalog.limit(`roll.min_radius_per_depth.${ring.family}`, profile) : 0;
+  const crown_radius_m = Math.max(sheet_radius_m, section_radius_m);
   const framing = reg.get('framing').api!;
   const frame = spec.frame ? framing.frame(surface, spec.frame, {
     stock_length_m: catalog.limit('roll.stock_length_m', profile), crown_radius_m,
   }) : { rules: { rib_spacing_m: 0 }, members: [], supports: [], connections: [],
     layout: framing.crown(surface, crown_radius_m), counts: { ribs: 0, rafters: 0, purlin_lines: 0 }, notes: [] };
   notes.push(...frame.notes);
+  if (frame.layout.crowns.length) {
+    const governing = section_radius_m > sheet_radius_m ? 'section' : section_radius_m === sheet_radius_m ? 'sheet and section' : 'sheet';
+    notes.push(`Crown radius ${crown_radius_m} m: ${governing} rule governs (sheet ${sheet_radius_m} m; section ${Number(section_radius_m.toFixed(6))} m).`);
+  }
   if (frame.layout.crowns.length && override === undefined && sheet?.min_roll_radius_m === undefined) {
-    notes.push('No sheet bend radius applies yet; crown radius uses the 0.3 m fallback. Choosing a sheet rebuilds the crown.');
+    notes.push('No sheet bend radius applies yet; sheet rule uses the 0.3 m fallback; the section rule still applies. Choosing a sheet rebuilds the crown.');
   }
   const bays = spec.frame ? { ...frame.rules, ...frame.layout } : frame.layout.crowns.length ?
     { rib_spacing_m: 12, purlin_spacing_m: 6, ...frame.layout } : null;
@@ -74,7 +81,7 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
     purlins.push({ member: m.id, ...checks.get(key) });
   }
   const note = checks.size ? checks.values().next().value.note :
-    'No preliminary purlin figures apply; ribs, rafters and rings have no strength check. A licensed structural engineer must verify the design.';
+    'No preliminary purlin figures apply; only preliminary span/depth is checked for ribs, rafters and rings. A licensed structural engineer must verify the design.';
   const doc: BuiltDoc = { framespec: 1, id: spec.id, units: { length: 'm', section: 'mm', mass: 'kg', force: 'kN' },
     region: 'AU', spec: normalised, spec_hash: hash, profile: profile.id, surface,
     frame: { rules: frame.rules, members: frame.members, supports: frame.supports, layout: frame.layout, counts: frame.counts },

@@ -78,9 +78,9 @@ for (const name of names) {
     assert.deepEqual(files.map(f => f.name), ['members.csv', 'panels.csv', 'types.csv']);
     const members = csvRows(files[0]!.text), panels = csvRows(files[1]!.text), types = csvRows(files[2]!.text);
     assert.equal(members.length, doc.frame.members.length); assert.equal(panels.length, doc.panels.items.length);
-    doc.frame.members.forEach((m, i) => assert.deepEqual(members[i],
+    doc.frame.members.forEach((m, i) => assert.deepEqual(members[i]!.slice(0, -1),
       [m.id, m.role, m.section, m.shape, String(m.length_m), m.shape === 'arc' ? String(m.radius_m) : '', String(m.mass_kg)]));
-    doc.panels.items.forEach((p, i) => assert.deepEqual(panels[i], [p.id, p.type, p.kind, String(p.developed.width_m),
+    doc.panels.items.forEach((p, i) => assert.deepEqual(panels[i]!.slice(0, -1), [p.id, p.type, p.kind, String(p.developed.width_m),
       String(p.developed.length_m), p.kind === 'cylinder' ? String(p.radius_m) : '', String(p.area_m2)]));
     const mass_kg = doc.frame.members.reduce((n, m) => n + m.mass_kg, 0), area_m2 = doc.panels.items.reduce((n, p) => n + p.area_m2, 0);
     near(sum(members, 6), mass_kg, 0.01); near(sum(panels, 6), area_m2, 0.001);
@@ -88,7 +88,12 @@ for (const name of names) {
     assert.equal(sum(memberTypes, 2), members.length); assert.equal(sum(panelTypes, 2), panels.length);
     near(sum(memberTypes, 7), mass_kg, 0.01); near(sum(panelTypes, 8), area_m2, 0.001);
     assert.equal(types.slice(0, memberTypes.length).every(row => row[0] === 'member'), true);
-    for (const f of files) assert.ok(f.text.endsWith('# ' + doc.notice + '\n'));
+    for (const f of files) {
+      const records = parseCsv(f.text);
+      assert.match(records[0]!.at(-1)!, /^notice: Preliminary/);
+      assert.doesNotMatch(f.text, /^#/m, 'generic CSV readers must not import comment rows as parts');
+      assert.ok(records.every(row => row.length === records[0]!.length), 'rectangular CSV including metadata');
+    }
     const probe = exporter.probes['export.schedule_totals']({ doc });
     assert.deepEqual(probe, { members: members.length, panels: panels.length, mass_kg: sum(members, 6), area_m2: sum(panels, 6) });
   });
@@ -110,7 +115,7 @@ for (const name of names) {
     for (const format of Object.values(formats)) for (const output of format(doc)) {
       assert.doesNotMatch(output.text, /NaN|undefined|Infinity|\r/);
       assert.doesNotMatch(output.text.replaceAll(doc.notice, ''), /certified/i);
-      if (output.name.endsWith('.csv')) assert.ok(output.text.endsWith('# ' + doc.notice + '\n'));
+      if (output.name.endsWith('.csv')) assert.match(parseCsv(output.text)[0]!.at(-1)!, /^notice: Preliminary/);
     }
   });
 }
@@ -128,7 +133,7 @@ test('engineer and out-of-catalogue marks appear unchanged in a closing approval
   const doc = fixture();
   doc.frame.members[0]!.approval = 'engineer'; doc.frame.members[1]!.section = 'SHS25x25x2.0';
   const text = formats.schedule(doc)[0]!.text;
-  assert.ok(text.endsWith(`# needs engineer approval: R1, R2\n# ${doc.notice}\n`));
+  assert.ok(parseCsv(text)[0]!.at(-1)!.includes('needs engineer approval: R1, R2'));
   assert.equal(csvRows(text)[1]![0], 'R2');
   assert.doesNotMatch(formats.schedule(fixture())[0]!.text, /needs engineer approval/);
 });
@@ -212,7 +217,7 @@ test('double-curved types get forming figures and no cutting polyline', () => {
     assert.deepEqual(row.slice(0, 4), [p.type, '1', String(p.grid.length), String(p.grid[0]!.length)]);
     assert.ok(Number(row[4]) > 0); assert.equal(row[5], String(p.developed.width_m)); assert.equal(row[6], String(p.developed.length_m));
   });
-  assert.match(file(files, 'forming.csv'), /# preliminary: true/);
+  assert.match(file(files, 'forming.csv'), /preliminary: true/);
 });
 
 test('mixed panel schedules omit only double-curved types and preserve their counts', () => {
@@ -324,7 +329,7 @@ test('drum DXF exports cylinders; cone cut extents equal scheduled boxes; every 
   for (const kind of ['schedule', 'svg', 'dxf'] as const) for (const f of formats[kind](doc)) {
     assert.ok(f.text.includes(doc.id)); assert.ok(f.text.includes(doc.spec_hash!)); assert.ok(f.text.includes(doc.notice));
   }
-  assert.match(formats.schedule(doc)[0]!.text, /# centreline lengths; connections unresolved/);
+  assert.match(formats.schedule(doc)[0]!.text, /centreline lengths; connections unresolved/);
 });
 
 test('legacy cone without a sector still exports a rectangular pattern', () => {
