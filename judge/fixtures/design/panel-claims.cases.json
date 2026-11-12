@@ -92,5 +92,12 @@
    }
   ],
   "why": "the two developed figures given long side first: the judge sorts them"
+ },
+ {
+  "id": "good-shell",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1,
+  "why": "The three-centred house shell built by construction in fixtures/builders.mjs (buildShell): ribs of three rolled arcs, a purlin line on every seam, cylinder pieces that break at the tangent joints."
  }
 ]

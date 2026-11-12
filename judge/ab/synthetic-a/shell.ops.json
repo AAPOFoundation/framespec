@@ -1,0 +1,11 @@
+{
+  "note": "SYNTHETIC variant A for the harness's own test: the connector's shell document with the errors a hand-written script typically makes on a three-centred arch. It is not a model run and proves nothing about models.",
+  "meta": { "calls": 18, "output_bytes": 56000, "wall_ms": 240000 },
+  "ops": [
+    { "op": "set", "path": "panels.items[*].radius_m", "value": 4.333333 },
+    { "op": "set", "path": "frame.members[0].length_m", "value": 8 },
+    { "op": "set", "path": "frame.members[1].length_m", "value": 8 },
+    { "op": "set", "path": "frame.members[5].section", "value": "SHS80x80x4.0" },
+    { "op": "del", "path": "notice" }
+  ]
+}

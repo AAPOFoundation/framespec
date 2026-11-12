@@ -7,6 +7,15 @@ export function readSurface(surface) {   // throws when the surface cannot be re
   if (surface?.kind === 'patch') { if (!(surface.control?.length >= 4 && surface.control.every(r => r.length >= 4 && r.length === surface.control[0].length))) throw Error('a patch needs control: 4 x 4 or more points'); return null; }
   return profileSegments(surface);
 }
+// The profile segment a panel lies on: the one that keeps all four of its corners nearest, judged by the corner farthest from
+// it. One corner cannot decide this: a corner on a joint between two segments belongs to both, and which of the two is nearer
+// is then a matter of rounding. (Found by the fs-panel builder, 12 Nov 2026: a haunch piece starting on a tangent joint was
+// compared with the crown's radius.)
+export function segmentOf(surface, corners, segments) {
+  let best = null, least = Infinity;
+  for (const s of segments) { const far = Math.max(...corners.map(p => surfaceDist(surface, p, [s]).dist)); if (far < least) { least = far; best = s; } }
+  return best;
+}
 // Largest distance between a panel and the surface it stands for.
 export function deviationOf(surface, panel, segments) {
   if (surface.kind === 'patch') {   // compared at matching parameters across the panel's uv rectangle
@@ -19,7 +28,7 @@ export function deviationOf(surface, panel, segments) {
   }
   const points = panel.kind === 'double' ? panel.grid.flat() : panelGeom(panel).samples; let worst = 0;
   for (const p of points) worst = Math.max(worst, surfaceDist(surface, p, segments).dist);
-  if (panel.kind === 'cylinder') { const chord = dist(panel.corners[0], panel.corners[1]), near = surfaceDist(surface, panel.corners[0], segments).seg;
+  if (panel.kind === 'cylinder') { const chord = dist(panel.corners[0], panel.corners[1]), near = segmentOf(surface, panel.corners, segments);
     worst = Math.max(worst, Math.abs(sagitta(panel.radius_m, chord) - sagitta(near?.type === 'arc' ? near.radius : Infinity, chord))); }
   return worst;
 }

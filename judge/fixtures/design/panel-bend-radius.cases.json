@@ -31,5 +31,12 @@
   },
   "fix": "curves to 0\\.45 m; this profile forms the sheet to 0\\.6 m",
   "why": "hand-worked: 0.45 / 0.6 = 0.75, half way up the 0.5 to 1 ramp"
+ },
+ {
+  "id": "good-shell",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1,
+  "why": "The three-centred house shell built by construction in fixtures/builders.mjs (buildShell): ribs of three rolled arcs, a purlin line on every seam, cylinder pieces that break at the tangent joints."
  }
 ]

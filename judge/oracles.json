@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Closed-form cases with known answers. Each literal was worked outside this code base (Python 3 math module, 12 Nov 2026) from the derivation written beside it. selftest.mjs requires literal = closed form = numeric method (lib/oracle-methods.mjs); a product probe is compared with the literal alone. Hash-locked. An oracle may carry tol_rel, the tolerance for a product probe on that case.",
+ "note": "Closed-form cases with known answers. Each literal was worked outside this code base (Python 3 math module, 12 Nov 2026) from the derivation written beside it. selftest.mjs requires literal = closed form = numeric method (lib/oracle-methods.mjs); a product probe is compared with the literal alone. Hash-locked. An oracle may carry tol_rel, the tolerance for a product probe on that case. An oracle may also carry `scale` (the denominator floor of the relative difference; 1 makes the comparison absolute, used for unit vectors and points with zero components) or `refuses` (a pattern: the probe must throw a message that matches).",
  "tolerance": {
   "literal_rel": 1e-08,
   "numeric_rel": 0.002,
@@ -285,7 +285,7 @@
     "gauss_per_m2": -0.21473723385459292
    },
    "tol_rel": 1e-05,
-   "derivation": "Same torus at t = 135 deg: K = cos 135 / (4 + cos 135) = -0.707107 / 3.292893 = -0.214735 per m2. Negative: the inner half is anticlastic. Catches a lost sign.",
+   "derivation": "Same torus at t = 135 deg: K = cos 135 / (4 + cos 135) = -0.707107 / 3.292893 = -0.214737 per m2. Negative: the inner half is anticlastic. Catches a lost sign.",
    "numeric": "finite differences on the revolved point function"
   },
   {
@@ -515,11 +515,13 @@
     "r_out_mm": 0
    },
    "value": {
-    "area_mm2": 1900,
-    "ix_mm4": 2865833.3333333335,
+    "area_mm2": 1900.0,
+    "ix_mm4": 2865833.333333333,
+    "iy_mm4": 2865833.333333333,
+    "zx_mm3": 57316.66666666666,
     "mass_kg_m": 14.915
    },
-   "derivation": "Square tube with sharp corners: A = 100^2 - 90^2 = 1900 mm2. I = (100^4 - 90^4) / 12 = 2,865,833.3 mm4. Mass = 1900e-6 m2 x 7850 kg/m3 = 14.915 kg/m.",
+   "derivation": "Square tube with sharp corners: A = 100^2 - 90^2 = 1900 mm2. I = (100^4 - 90^4) / 12 = 2,865,833.3 mm4. Mass = 1900e-6 m2 x 7850 kg/m3 = 14.915 kg/m. iy_mm4 is the same expression about the other axis (b and d exchanged; for the I-section two flanges tf bf^3 / 12 and the web (d - 2 tf) tw^3 / 12); zx_mm3 = ix / (depth / 2).",
    "numeric": "900 x 900 raster of the cross-section"
   },
   {
@@ -535,9 +537,11 @@
    "value": {
     "area_mm2": 1835.6194490192347,
     "ix_mm4": 2711020.8928792924,
-    "mass_kg_m": 14.409612674800991
+    "iy_mm4": 2711020.8928792924,
+    "zx_mm3": 54220.417857585846,
+    "mass_kg_m": 14.409612674800993
    },
-   "derivation": "Outer radius 10, inner radius 5. Each rounded corner removes (1 - pi/4) r^2: A = 1900 - (4 - pi)(100 - 25) = 1835.62 mm2. I: subtract from b d^3/12, per corner, a square r x r at (d/2 - r/2) less a quarter disc (area pi r^2/4, centroid 4r/(3 pi) from its centre, own I (pi/16 - 4/(9 pi)) r^4), for outer and inner outlines. Mass = A x 7850e-6.",
+   "derivation": "Outer radius 10, inner radius 5. Each rounded corner removes (1 - pi/4) r^2: A = 1900 - (4 - pi)(100 - 25) = 1835.62 mm2. I: subtract from b d^3/12, per corner, a square r x r at (d/2 - r/2) less a quarter disc (area pi r^2/4, centroid 4r/(3 pi) from its centre, own I (pi/16 - 4/(9 pi)) r^4), for outer and inner outlines. Mass = A x 7850e-6. iy_mm4 is the same expression about the other axis (b and d exchanged; for the I-section two flanges tf bf^3 / 12 and the web (d - 2 tf) tw^3 / 12); zx_mm3 = ix / (depth / 2).",
    "numeric": "900 x 900 raster of the cross-section"
   },
   {
@@ -553,9 +557,11 @@
    "value": {
     "area_mm2": 2335.6194490192356,
     "ix_mm4": 7192021.946554784,
-    "mass_kg_m": 18.334612674800997
+    "iy_mm4": 3840187.5595459584,
+    "zx_mm3": 95893.62595406378,
+    "mass_kg_m": 18.334612674801
    },
-   "derivation": "As shs-rounded with depth 150 and width 100; ix is about the axis parallel to the 100 mm side, so it catches a swapped b and d.",
+   "derivation": "As shs-rounded with depth 150 and width 100; ix is about the axis parallel to the 100 mm side, so it catches a swapped b and d. iy_mm4 is the same expression about the other axis (b and d exchanged; for the I-section two flanges tf bf^3 / 12 and the web (d - 2 tf) tw^3 / 12); zx_mm3 = ix / (depth / 2).",
    "numeric": "900 x 900 raster of the cross-section"
   },
   {
@@ -569,9 +575,11 @@
    "value": {
     "area_mm2": 1492.2565104551518,
     "ix_mm4": 1688115.1774523903,
+    "iy_mm4": 1688115.1774523903,
+    "zx_mm3": 33762.30354904781,
     "mass_kg_m": 11.71421360707294
    },
-   "derivation": "A = pi/4 (100^2 - 90^2) = 475 pi mm2. I = pi/64 (100^4 - 90^4) mm4. Mass = A x 7850e-6 kg/m.",
+   "derivation": "A = pi/4 (100^2 - 90^2) = 475 pi mm2. I = pi/64 (100^4 - 90^4) mm4. Mass = A x 7850e-6 kg/m. iy_mm4 is the same expression about the other axis (b and d exchanged; for the I-section two flanges tf bf^3 / 12 and the web (d - 2 tf) tw^3 / 12); zx_mm3 = ix / (depth / 2).",
    "numeric": "900 x 900 raster of the cross-section"
   },
   {
@@ -587,9 +595,11 @@
    "value": {
     "area_mm2": 3080,
     "ix_mm4": 20982666.666666668,
-    "mass_kg_m": 24.178
+    "iy_mm4": 1669906.6666666667,
+    "zx_mm3": 209826.6666666667,
+    "mass_kg_m": 24.177999999999997
    },
-   "derivation": "Two flanges 100 x 10 and a web 180 x 6, no root radii: A = 2000 + 1080 = 3080 mm2. I = (100 x 200^3 - 94 x 180^3) / 12 = 20,982,666.7 mm4. Mass = 3080e-6 x 7850 = 24.178 kg/m.",
+   "derivation": "Two flanges 100 x 10 and a web 180 x 6, no root radii: A = 2000 + 1080 = 3080 mm2. I = (100 x 200^3 - 94 x 180^3) / 12 = 20,982,666.7 mm4. Mass = 3080e-6 x 7850 = 24.178 kg/m. iy_mm4 is the same expression about the other axis (b and d exchanged; for the I-section two flanges tf bf^3 / 12 and the web (d - 2 tf) tw^3 / 12); zx_mm3 = ix / (depth / 2).",
    "numeric": "900 x 900 raster of the cross-section"
   },
   {
@@ -681,6 +691,2458 @@
    },
    "derivation": "9 m at 3 m gives 3 bays and 4 ribs. Rib arc 8.299314 m (segmental-6-2.4) at 1.2 m gives ceil(6.92) = 7 bays and 8 purlin lines, the two lowest at the springings.",
    "numeric": "counting loops over the circumcircle arc"
+  },
+  {
+   "id": "rhs-200x60x8-r5",
+   "probe": "section.properties",
+   "inputs": {
+    "family": "RHS",
+    "b_mm": 60,
+    "d_mm": 200,
+    "t_mm": 8,
+    "r_out_mm": 5
+   },
+   "value": {
+    "area_mm2": 3882.539816339744,
+    "ix_mm4": 16948631.382984985,
+    "iy_mm4": 2275923.592397797,
+    "zx_mm3": 169486.31382984985,
+    "mass_kg_m": 30.47793755826699
+   },
+   "numeric": "900 x 900 raster of the cross-section",
+   "derivation": "A deep, narrow RHS whose outer corner radius (5) is below the wall (8): the inner corner radius is max(0, 5 - 8) = 0, so the hollow is a sharp rectangle 44 x 184. Area = (60 x 200 - (4 - pi) 25) - 44 x 184; ix and iy by the rounded-rectangle formula of shs-rounded less the sharp inner rectangle; zx = ix / 100."
+  },
+  {
+   "id": "arch-point-start",
+   "probe": "profile.point",
+   "inputs": {
+    "profile": {
+     "start": [
+      -3.75,
+      0
+     ],
+     "segments": [
+      {
+       "to": [
+        -3.558655719454495,
+        0.6199554689674365
+       ],
+       "radius_m": 1.1,
+       "bulge": "left"
+      },
+      {
+       "to": [
+        3.558655719454495,
+        0.6199554689674365
+       ],
+       "radius_m": 4.308035714285714,
+       "bulge": "left"
+      },
+      {
+       "to": [
+        3.75,
+        0
+       ],
+       "radius_m": 1.1,
+       "bulge": "left"
+      }
+     ]
+    },
+    "s": 0
+   },
+   "value": {
+    "x": -3.75,
+    "z": 0,
+    "tx": 0,
+    "tz": 1
+   },
+   "scale": 1,
+   "numeric": "position by accumulated chords over a dense polyline, tangent by a difference of two such points",
+   "derivation": "Three-centred arch, span 7.5, rise 2.5, haunch radius 1.1 (the case of the stage 1 review): crown radius R = (a^2 + b^2 - 2 a r) / (2 (b - r)) = 12.0625 / 2.8 with a = 3.75; haunch centres (+-2.65, 0), crown centre (0, 2.5 - R); the joints lie on the lines of centres at beta = atan2(a - r, R - b) from the vertical: (+-R sin beta, 2.5 - R + R cos beta). s is the fraction of the profile's length; the tangent is the unit direction of travel. At s = 0 the arch leaves the left springing vertically."
+  },
+  {
+   "id": "arch-point-end",
+   "probe": "profile.point",
+   "inputs": {
+    "profile": {
+     "start": [
+      -3.75,
+      0
+     ],
+     "segments": [
+      {
+       "to": [
+        -3.558655719454495,
+        0.6199554689674365
+       ],
+       "radius_m": 1.1,
+       "bulge": "left"
+      },
+      {
+       "to": [
+        3.558655719454495,
+        0.6199554689674365
+       ],
+       "radius_m": 4.308035714285714,
+       "bulge": "left"
+      },
+      {
+       "to": [
+        3.75,
+        0
+       ],
+       "radius_m": 1.1,
+       "bulge": "left"
+      }
+     ]
+    },
+    "s": 1
+   },
+   "value": {
+    "x": 3.75,
+    "z": 0,
+    "tx": 0,
+    "tz": -1
+   },
+   "scale": 1,
+   "numeric": "position by accumulated chords over a dense polyline, tangent by a difference of two such points",
+   "derivation": "Three-centred arch, span 7.5, rise 2.5, haunch radius 1.1 (the case of the stage 1 review): crown radius R = (a^2 + b^2 - 2 a r) / (2 (b - r)) = 12.0625 / 2.8 with a = 3.75; haunch centres (+-2.65, 0), crown centre (0, 2.5 - R); the joints lie on the lines of centres at beta = atan2(a - r, R - b) from the vertical: (+-R sin beta, 2.5 - R + R cos beta). s is the fraction of the profile's length; the tangent is the unit direction of travel. At s = 1 it meets the right springing vertically, heading down: the end of the last arc, not its start."
+  },
+  {
+   "id": "arch-point-joint-1",
+   "probe": "profile.point",
+   "inputs": {
+    "profile": {
+     "start": [
+      -3.75,
+      0
+     ],
+     "segments": [
+      {
+       "to": [
+        -3.558655719454495,
+        0.6199554689674365
+       ],
+       "radius_m": 1.1,
+       "bulge": "left"
+      },
+      {
+       "to": [
+        3.558655719454495,
+        0.6199554689674365
+       ],
+       "radius_m": 4.308035714285714,
+       "bulge": "left"
+      },
+      {
+       "to": [
+        3.75,
+        0
+       ],
+       "radius_m": 1.1,
+       "bulge": "left"
+      }
+     ]
+    },
+    "s": 0.0679494527116531
+   },
+   "value": {
+    "x": -3.558655719454495,
+    "z": 0.6199554689674365,
+    "tx": 0.5635958808794879,
+    "tz": 0.8260506540495408
+   },
+   "scale": 1,
+   "numeric": "position by accumulated chords over a dense polyline, tangent by a difference of two such points",
+   "derivation": "Three-centred arch, span 7.5, rise 2.5, haunch radius 1.1 (the case of the stage 1 review): crown radius R = (a^2 + b^2 - 2 a r) / (2 (b - r)) = 12.0625 / 2.8 with a = 3.75; haunch centres (+-2.65, 0), crown centre (0, 2.5 - R); the joints lie on the lines of centres at beta = atan2(a - r, R - b) from the vertical: (+-R sin beta, 2.5 - R + R cos beta). s is the fraction of the profile's length; the tangent is the unit direction of travel. At the first joint (s = haunch length / total) both arcs share the tangent (cos beta, sin beta)."
+  },
+  {
+   "id": "arch-point-joint-2",
+   "probe": "profile.point",
+   "inputs": {
+    "profile": {
+     "start": [
+      -3.75,
+      0
+     ],
+     "segments": [
+      {
+       "to": [
+        -3.558655719454495,
+        0.6199554689674365
+       ],
+       "radius_m": 1.1,
+       "bulge": "left"
+      },
+      {
+       "to": [
+        3.558655719454495,
+        0.6199554689674365
+       ],
+       "radius_m": 4.308035714285714,
+       "bulge": "left"
+      },
+      {
+       "to": [
+        3.75,
+        0
+       ],
+       "radius_m": 1.1,
+       "bulge": "left"
+      }
+     ]
+    },
+    "s": 0.932050547288347
+   },
+   "value": {
+    "x": 3.558655719454495,
+    "z": 0.6199554689674365,
+    "tx": 0.5635958808794879,
+    "tz": -0.8260506540495408
+   },
+   "scale": 1,
+   "numeric": "position by accumulated chords over a dense polyline, tangent by a difference of two such points",
+   "derivation": "Three-centred arch, span 7.5, rise 2.5, haunch radius 1.1 (the case of the stage 1 review): crown radius R = (a^2 + b^2 - 2 a r) / (2 (b - r)) = 12.0625 / 2.8 with a = 3.75; haunch centres (+-2.65, 0), crown centre (0, 2.5 - R); the joints lie on the lines of centres at beta = atan2(a - r, R - b) from the vertical: (+-R sin beta, 2.5 - R + R cos beta). s is the fraction of the profile's length; the tangent is the unit direction of travel. At the second joint the shared tangent is (cos beta, -sin beta)."
+  },
+  {
+   "id": "arch-point-crown",
+   "probe": "profile.point",
+   "inputs": {
+    "profile": {
+     "start": [
+      -3.75,
+      0
+     ],
+     "segments": [
+      {
+       "to": [
+        -3.558655719454495,
+        0.6199554689674365
+       ],
+       "radius_m": 1.1,
+       "bulge": "left"
+      },
+      {
+       "to": [
+        3.558655719454495,
+        0.6199554689674365
+       ],
+       "radius_m": 4.308035714285714,
+       "bulge": "left"
+      },
+      {
+       "to": [
+        3.75,
+        0
+       ],
+       "radius_m": 1.1,
+       "bulge": "left"
+      }
+     ]
+    },
+    "s": 0.5
+   },
+   "value": {
+    "x": 0,
+    "z": 2.5,
+    "tx": 1,
+    "tz": 0
+   },
+   "scale": 1,
+   "numeric": "position by accumulated chords over a dense polyline, tangent by a difference of two such points",
+   "derivation": "Three-centred arch, span 7.5, rise 2.5, haunch radius 1.1 (the case of the stage 1 review): crown radius R = (a^2 + b^2 - 2 a r) / (2 (b - r)) = 12.0625 / 2.8 with a = 3.75; haunch centres (+-2.65, 0), crown centre (0, 2.5 - R); the joints lie on the lines of centres at beta = atan2(a - r, R - b) from the vertical: (+-R sin beta, 2.5 - R + R cos beta). s is the fraction of the profile's length; the tangent is the unit direction of travel. At s = 0.5 the crown, heading along +x."
+  },
+  {
+   "id": "arch-point-in-last-arc",
+   "probe": "profile.point",
+   "inputs": {
+    "profile": {
+     "start": [
+      -3.75,
+      0
+     ],
+     "segments": [
+      {
+       "to": [
+        -3.558655719454495,
+        0.6199554689674365
+       ],
+       "radius_m": 1.1,
+       "bulge": "left"
+      },
+      {
+       "to": [
+        3.558655719454495,
+        0.6199554689674365
+       ],
+       "radius_m": 4.308035714285714,
+       "bulge": "left"
+      },
+      {
+       "to": [
+        3.75,
+        0
+       ],
+       "radius_m": 1.1,
+       "bulge": "left"
+      }
+     ]
+    },
+    "s": 0.9660252736441735
+   },
+   "value": {
+    "x": 3.701075946685097,
+    "z": 0.32440615638428905,
+    "tx": 0.29491468762208095,
+    "tz": -0.9555235878955425
+   },
+   "scale": 1,
+   "numeric": "position by accumulated chords over a dense polyline, tangent by a difference of two such points",
+   "derivation": "Three-centred arch, span 7.5, rise 2.5, haunch radius 1.1 (the case of the stage 1 review): crown radius R = (a^2 + b^2 - 2 a r) / (2 (b - r)) = 12.0625 / 2.8 with a = 3.75; haunch centres (+-2.65, 0), crown centre (0, 2.5 - R); the joints lie on the lines of centres at beta = atan2(a - r, R - b) from the vertical: (+-R sin beta, 2.5 - R + R cos beta). s is the fraction of the profile's length; the tangent is the unit direction of travel. Half-way along the last haunch: at angle (pi/2 - beta) / 2 above the springing, seen from the haunch centre (2.65, 0)."
+  },
+  {
+   "id": "gauss-cap-left",
+   "probe": "surface.curvature",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       0,
+       6
+      ],
+      "segments": [
+       {
+        "to": [
+         4.8,
+         3.6
+        ],
+        "radius_m": 6,
+        "bulge": "left"
+       }
+      ]
+     }
+    },
+    "at": [
+     0.5,
+     0.3
+    ]
+   },
+   "value": {
+    "gauss_per_m2": 0.027777777777777776
+   },
+   "tol_rel": 1e-05,
+   "numeric": "finite differences on the revolved point function",
+   "derivation": "A sphere cap drawn from the pole outwards: (0,6) and (4.8,3.6) are both 6 from the origin, and travelling down and out the bulge to the left is away from the origin, so the arc centre is the origin. Gaussian curvature of a sphere of radius 6 is 1/36 everywhere."
+  },
+  {
+   "id": "gauss-neck-left",
+   "probe": "surface.curvature",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       3,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         3,
+         4
+        ],
+        "radius_m": 5,
+        "bulge": "left"
+       }
+      ]
+     }
+    },
+    "at": [
+     0.5,
+     0.2
+    ]
+   },
+   "value": {
+    "gauss_per_m2": -0.07744206699948047
+   },
+   "tol_rel": 1e-05,
+   "numeric": "finite differences on the revolved point function",
+   "derivation": "A concave neck: travelling up from (3,0) to (3,4) the bulge to the left is towards the axis, so the arc centre is outside at (3 + sqrt(21), 2) (half chord 2, radius 5). At mid-profile the point is (sqrt(21) - 2, 2) and the unit normal away from the arc centre is (-1, 0): K = n_x / (r x) = -1 / (5 (sqrt(21) - 2)) = -0.077442."
+  },
+  {
+   "id": "normal-barrel-crown",
+   "probe": "surface.normal",
+   "inputs": {
+    "surface": {
+     "kind": "extrude",
+     "length_m": 10,
+     "profile": {
+      "start": [
+       -4,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         0
+        ],
+        "radius_m": 5,
+        "bulge": "left"
+       }
+      ]
+     }
+    },
+    "at": [
+     0.5,
+     0.5
+    ]
+   },
+   "value": [
+    0,
+    0,
+    1
+   ],
+   "scale": 1,
+   "numeric": "cross product of finite differences of the point function, signed by a scan for the highest profile point",
+   "derivation": "Convention: the normal points to the exterior. For an extrude or a revolve the sign is chosen once for the surface so that the normal at the profile's highest point has positive z (when that z is zero: away from the axis on a revolve, away from the midpoint of the profile's chord on an extrude); for a patch du x dv is reversed over the whole patch when its z at (0.5, 0.5) is negative. The answer therefore does not depend on the direction in which the profile or the net was listed. Barrel vault of oracle area-barrel at its crown: straight up."
+  },
+  {
+   "id": "normal-barrel-crown-reversed",
+   "probe": "surface.normal",
+   "inputs": {
+    "surface": {
+     "kind": "extrude",
+     "length_m": 10,
+     "profile": {
+      "start": [
+       4,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         -4,
+         0
+        ],
+        "radius_m": 5,
+        "bulge": "right"
+       }
+      ]
+     }
+    },
+    "at": [
+     0.5,
+     0.5
+    ]
+   },
+   "value": [
+    0,
+    0,
+    1
+   ],
+   "scale": 1,
+   "numeric": "cross product of finite differences of the point function, signed by a scan for the highest profile point",
+   "derivation": "Convention: the normal points to the exterior. For an extrude or a revolve the sign is chosen once for the surface so that the normal at the profile's highest point has positive z (when that z is zero: away from the axis on a revolve, away from the midpoint of the profile's chord on an extrude); for a patch du x dv is reversed over the whole patch when its z at (0.5, 0.5) is negative. The answer therefore does not depend on the direction in which the profile or the net was listed. The same vault with its profile listed from right to left (the bulge is then on the right of travel): still straight up."
+  },
+  {
+   "id": "normal-barrel-quarter",
+   "probe": "surface.normal",
+   "inputs": {
+    "surface": {
+     "kind": "extrude",
+     "length_m": 10,
+     "profile": {
+      "start": [
+       -4,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         0
+        ],
+        "radius_m": 5,
+        "bulge": "left"
+       }
+      ]
+     }
+    },
+    "at": [
+     0.25,
+     0.2
+    ]
+   },
+   "value": [
+    -0.447213595499958,
+    0,
+    0.8944271909999159
+   ],
+   "scale": 1,
+   "numeric": "cross product of finite differences of the point function, signed by a scan for the highest profile point",
+   "derivation": "Convention: the normal points to the exterior. For an extrude or a revolve the sign is chosen once for the surface so that the normal at the profile's highest point has positive z (when that z is zero: away from the axis on a revolve, away from the midpoint of the profile's chord on an extrude); for a patch du x dv is reversed over the whole patch when its z at (0.5, 0.5) is negative. The answer therefore does not depend on the direction in which the profile or the net was listed. A quarter of the way along the arc (half angle asin(0.8), so 26.565 degrees left of the crown): the radial direction from the centre (0, -3)."
+  },
+  {
+   "id": "normal-barrel-quarter-reversed",
+   "probe": "surface.normal",
+   "inputs": {
+    "surface": {
+     "kind": "extrude",
+     "length_m": 10,
+     "profile": {
+      "start": [
+       4,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         -4,
+         0
+        ],
+        "radius_m": 5,
+        "bulge": "right"
+       }
+      ]
+     }
+    },
+    "at": [
+     0.75,
+     0.2
+    ]
+   },
+   "value": [
+    -0.447213595499958,
+    0,
+    0.8944271909999159
+   ],
+   "scale": 1,
+   "numeric": "cross product of finite differences of the point function, signed by a scan for the highest profile point",
+   "derivation": "Convention: the normal points to the exterior. For an extrude or a revolve the sign is chosen once for the surface so that the normal at the profile's highest point has positive z (when that z is zero: away from the axis on a revolve, away from the midpoint of the profile's chord on an extrude); for a patch du x dv is reversed over the whole patch when its z at (0.5, 0.5) is negative. The answer therefore does not depend on the direction in which the profile or the net was listed. The same point reached at u = 0.75 on the reversed profile: the same normal."
+  },
+  {
+   "id": "normal-sphere-zone",
+   "probe": "surface.normal",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       5,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         3
+        ],
+        "radius_m": 5,
+        "bulge": "right"
+       }
+      ]
+     }
+    },
+    "at": [
+     0.5,
+     0.25
+    ]
+   },
+   "value": [
+    0,
+    0.9486832980505138,
+    0.31622776601683794
+   ],
+   "scale": 1,
+   "numeric": "cross product of finite differences, signed by a scan for the highest profile point",
+   "derivation": "Convention: the normal points to the exterior. For an extrude or a revolve the sign is chosen once for the surface so that the normal at the profile's highest point has positive z (when that z is zero: away from the axis on a revolve, away from the midpoint of the profile's chord on an extrude); for a patch du x dv is reversed over the whole patch when its z at (0.5, 0.5) is negative. The answer therefore does not depend on the direction in which the profile or the net was listed. Sphere zone of oracle area-sphere-zone (radius 5 about the origin) half-way up its arc (elevation atan2(3,4) / 2) and a quarter turn round (v = 0.25 of 360 degrees, the +y direction): the outward radial direction (0, cos, sin). The highest profile point is (4,3), where the outward radial has z = 0.6 > 0."
+  },
+  {
+   "id": "normal-sphere-zone-reversed",
+   "probe": "surface.normal",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       4,
+       3
+      ],
+      "segments": [
+       {
+        "to": [
+         5,
+         0
+        ],
+        "radius_m": 5,
+        "bulge": "left"
+       }
+      ]
+     }
+    },
+    "at": [
+     0.5,
+     0.25
+    ]
+   },
+   "value": [
+    0,
+    0.9486832980505138,
+    0.31622776601683794
+   ],
+   "scale": 1,
+   "numeric": "cross product of finite differences, signed by a scan for the highest profile point",
+   "derivation": "Convention: the normal points to the exterior. For an extrude or a revolve the sign is chosen once for the surface so that the normal at the profile's highest point has positive z (when that z is zero: away from the axis on a revolve, away from the midpoint of the profile's chord on an extrude); for a patch du x dv is reversed over the whole patch when its z at (0.5, 0.5) is negative. The answer therefore does not depend on the direction in which the profile or the net was listed. The same zone listed from the top down to the rim (bulge on the left of travel): the same outward radial direction."
+  },
+  {
+   "id": "normal-cylinder-wall",
+   "probe": "surface.normal",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       3,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         3,
+         4
+        ]
+       }
+      ]
+     }
+    },
+    "at": [
+     0.5,
+     0
+    ]
+   },
+   "value": [
+    1,
+    0,
+    0
+   ],
+   "scale": 1,
+   "numeric": "cross product of finite differences, signed by a scan for the highest profile point",
+   "derivation": "Convention: the normal points to the exterior. For an extrude or a revolve the sign is chosen once for the surface so that the normal at the profile's highest point has positive z (when that z is zero: away from the axis on a revolve, away from the midpoint of the profile's chord on an extrude); for a patch du x dv is reversed over the whole patch when its z at (0.5, 0.5) is negative. The answer therefore does not depend on the direction in which the profile or the net was listed. A vertical wall of radius 3 revolved about z: the normal at the highest point is horizontal (z = 0), so the tie rule applies and the normal points away from the axis: (1, 0, 0) at v = 0, whichever way the line is listed."
+  },
+  {
+   "id": "normal-cylinder-wall-reversed",
+   "probe": "surface.normal",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       3,
+       4
+      ],
+      "segments": [
+       {
+        "to": [
+         3,
+         0
+        ]
+       }
+      ]
+     }
+    },
+    "at": [
+     0.5,
+     0
+    ]
+   },
+   "value": [
+    1,
+    0,
+    0
+   ],
+   "scale": 1,
+   "numeric": "cross product of finite differences, signed by a scan for the highest profile point",
+   "derivation": "Convention: the normal points to the exterior. For an extrude or a revolve the sign is chosen once for the surface so that the normal at the profile's highest point has positive z (when that z is zero: away from the axis on a revolve, away from the midpoint of the profile's chord on an extrude); for a patch du x dv is reversed over the whole patch when its z at (0.5, 0.5) is negative. The answer therefore does not depend on the direction in which the profile or the net was listed. A vertical wall of radius 3 revolved about z: the normal at the highest point is horizontal (z = 0), so the tie rule applies and the normal points away from the axis: (1, 0, 0) at v = 0, whichever way the line is listed."
+  },
+  {
+   "id": "normal-hypar",
+   "probe": "surface.normal",
+   "inputs": {
+    "surface": {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        -3,
+        -3,
+        1.5
+       ],
+       [
+        -3,
+        -1,
+        0.5
+       ],
+       [
+        -3,
+        1,
+        -0.5
+       ],
+       [
+        -3,
+        3,
+        -1.5
+       ]
+      ],
+      [
+       [
+        -1,
+        -3,
+        0.5
+       ],
+       [
+        -1,
+        -1,
+        0.16666666666666666
+       ],
+       [
+        -1,
+        1,
+        -0.16666666666666666
+       ],
+       [
+        -1,
+        3,
+        -0.5
+       ]
+      ],
+      [
+       [
+        1,
+        -3,
+        -0.5
+       ],
+       [
+        1,
+        -1,
+        -0.16666666666666666
+       ],
+       [
+        1,
+        1,
+        0.16666666666666666
+       ],
+       [
+        1,
+        3,
+        0.5
+       ]
+      ],
+      [
+       [
+        3,
+        -3,
+        -1.5
+       ],
+       [
+        3,
+        -1,
+        -0.5
+       ],
+       [
+        3,
+        1,
+        0.5
+       ],
+       [
+        3,
+        3,
+        1.5
+       ]
+      ]
+     ]
+    },
+    "at": [
+     0.2,
+     0.7
+    ]
+   },
+   "value": [
+    -0.18814417367671937,
+    0.2822162605150792,
+    0.9407208683835974
+   ],
+   "scale": 1,
+   "numeric": "cross product of finite differences on the B-spline evaluator, signed at the patch centre",
+   "derivation": "Convention: the normal points to the exterior. For an extrude or a revolve the sign is chosen once for the surface so that the normal at the profile's highest point has positive z (when that z is zero: away from the axis on a revolve, away from the midpoint of the profile's chord on an extrude); for a patch du x dv is reversed over the whole patch when its z at (0.5, 0.5) is negative. The answer therefore does not depend on the direction in which the profile or the net was listed. The saddle z = x y / 6 of oracle gauss-hypar (x = -3 + 6u, y = -3 + 6v): the upward normal of a graph is (-z_x, -z_y, 1) / |.| = (-y/6, -x/6, 1) / |.| at (x, y) = (-1.8, 1.2)."
+  },
+  {
+   "id": "normal-hypar-rows-reversed",
+   "probe": "surface.normal",
+   "inputs": {
+    "surface": {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        3,
+        -3,
+        -1.5
+       ],
+       [
+        3,
+        -1,
+        -0.5
+       ],
+       [
+        3,
+        1,
+        0.5
+       ],
+       [
+        3,
+        3,
+        1.5
+       ]
+      ],
+      [
+       [
+        1,
+        -3,
+        -0.5
+       ],
+       [
+        1,
+        -1,
+        -0.16666666666666666
+       ],
+       [
+        1,
+        1,
+        0.16666666666666666
+       ],
+       [
+        1,
+        3,
+        0.5
+       ]
+      ],
+      [
+       [
+        -1,
+        -3,
+        0.5
+       ],
+       [
+        -1,
+        -1,
+        0.16666666666666666
+       ],
+       [
+        -1,
+        1,
+        -0.16666666666666666
+       ],
+       [
+        -1,
+        3,
+        -0.5
+       ]
+      ],
+      [
+       [
+        -3,
+        -3,
+        1.5
+       ],
+       [
+        -3,
+        -1,
+        0.5
+       ],
+       [
+        -3,
+        1,
+        -0.5
+       ],
+       [
+        -3,
+        3,
+        -1.5
+       ]
+      ]
+     ]
+    },
+    "at": [
+     0.2,
+     0.7
+    ]
+   },
+   "value": [
+    -0.18814417367671937,
+    -0.2822162605150792,
+    0.9407208683835974
+   ],
+   "scale": 1,
+   "numeric": "cross product of finite differences on the B-spline evaluator, signed at the patch centre",
+   "derivation": "Convention: the normal points to the exterior. For an extrude or a revolve the sign is chosen once for the surface so that the normal at the profile's highest point has positive z (when that z is zero: away from the axis on a revolve, away from the midpoint of the profile's chord on an extrude); for a patch du x dv is reversed over the whole patch when its z at (0.5, 0.5) is negative. The answer therefore does not depend on the direction in which the profile or the net was listed. The same saddle with its control rows listed in the opposite order (x = 3 - 6u): du x dv now points down, so it is reversed once; the normal at (x, y) = (1.8, 1.2) is again the upward (-y/6, -x/6, 1) / |.|."
+  },
+  {
+   "id": "gauss-sphere-octant",
+   "probe": "surface.curvature",
+   "inputs": {
+    "surface": {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        4.0,
+        0.0,
+        0.0,
+        1
+       ],
+       [
+        4.0,
+        2.34314575050762,
+        0.0,
+        0.8047378541243649
+       ],
+       [
+        2.34314575050762,
+        4.0,
+        0.0,
+        0.8047378541243649
+       ],
+       [
+        0.0,
+        4.0,
+        0.0,
+        1
+       ]
+      ],
+      [
+       [
+        4.0,
+        0.0,
+        2.34314575050762,
+        0.8047378541243649
+       ],
+       [
+        4.0,
+        2.34314575050762,
+        2.34314575050762,
+        0.6476030138606876
+       ],
+       [
+        2.34314575050762,
+        4.0,
+        2.34314575050762,
+        0.6476030138606876
+       ],
+       [
+        0.0,
+        4.0,
+        2.34314575050762,
+        0.8047378541243649
+       ]
+      ],
+      [
+       [
+        2.34314575050762,
+        0.0,
+        4.0,
+        0.8047378541243649
+       ],
+       [
+        2.34314575050762,
+        1.3725830020304792,
+        4.0,
+        0.6476030138606876
+       ],
+       [
+        1.3725830020304792,
+        2.34314575050762,
+        4.0,
+        0.6476030138606876
+       ],
+       [
+        0.0,
+        2.34314575050762,
+        4.0,
+        0.8047378541243649
+       ]
+      ],
+      [
+       [
+        0.0,
+        0.0,
+        4.0,
+        1
+       ],
+       [
+        0.0,
+        0.0,
+        4.0,
+        0.8047378541243649
+       ],
+       [
+        0.0,
+        0.0,
+        4.0,
+        0.8047378541243649
+       ],
+       [
+        0.0,
+        0.0,
+        4.0,
+        1
+       ]
+      ]
+     ]
+    },
+    "at": [
+     0.3,
+     0.6
+    ],
+    "analytic": {
+     "kind": "sphere-octant",
+     "radius_m": 4.0
+    }
+   },
+   "value": {
+    "gauss_per_m2": 0.0625
+   },
+   "tol_rel": 1e-05,
+   "numeric": "Cox-de Boor evaluation with weights and finite differences",
+   "derivation": "One octant of a sphere of radius 4 as a rational bicubic patch. A quarter circle is the rational quadratic with points (1,0), (1,1), (0,1) and weights 1, 1/sqrt(2), 1; raised to a cubic its homogeneous coefficients are c0 = b0, c1 = (b0 + 2 b1) / 3, c2 = (2 b1 + b2) / 3, c3 = b2 for each of x w, y w and w. With elevation along u and azimuth along v the sphere's homogeneous coordinates are products (R X_i X_j, R X_i Y_j, R Y_i W_j, W_i W_j), and each control point is that divided by its weight W_i W_j. The last row collapses to the pole (0, 0, 4). A patch that ignores the weights is not a sphere. Gaussian curvature of a sphere of radius 4 is 1/16 at every point."
+  },
+  {
+   "id": "area-sphere-octant",
+   "probe": "surface.area",
+   "inputs": {
+    "surface": {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        4.0,
+        0.0,
+        0.0,
+        1
+       ],
+       [
+        4.0,
+        2.34314575050762,
+        0.0,
+        0.8047378541243649
+       ],
+       [
+        2.34314575050762,
+        4.0,
+        0.0,
+        0.8047378541243649
+       ],
+       [
+        0.0,
+        4.0,
+        0.0,
+        1
+       ]
+      ],
+      [
+       [
+        4.0,
+        0.0,
+        2.34314575050762,
+        0.8047378541243649
+       ],
+       [
+        4.0,
+        2.34314575050762,
+        2.34314575050762,
+        0.6476030138606876
+       ],
+       [
+        2.34314575050762,
+        4.0,
+        2.34314575050762,
+        0.6476030138606876
+       ],
+       [
+        0.0,
+        4.0,
+        2.34314575050762,
+        0.8047378541243649
+       ]
+      ],
+      [
+       [
+        2.34314575050762,
+        0.0,
+        4.0,
+        0.8047378541243649
+       ],
+       [
+        2.34314575050762,
+        1.3725830020304792,
+        4.0,
+        0.6476030138606876
+       ],
+       [
+        1.3725830020304792,
+        2.34314575050762,
+        4.0,
+        0.6476030138606876
+       ],
+       [
+        0.0,
+        2.34314575050762,
+        4.0,
+        0.8047378541243649
+       ]
+      ],
+      [
+       [
+        0.0,
+        0.0,
+        4.0,
+        1
+       ],
+       [
+        0.0,
+        0.0,
+        4.0,
+        0.8047378541243649
+       ],
+       [
+        0.0,
+        0.0,
+        4.0,
+        0.8047378541243649
+       ],
+       [
+        0.0,
+        0.0,
+        4.0,
+        1
+       ]
+      ]
+     ]
+    },
+    "analytic": {
+     "kind": "sphere-octant",
+     "radius_m": 4.0
+    }
+   },
+   "value": 25.132741228718345,
+   "tol_rel": 0.0001,
+   "numeric": "sum of lattice quads over the B-spline evaluator",
+   "derivation": "One octant of a sphere of radius 4 as a rational bicubic patch. A quarter circle is the rational quadratic with points (1,0), (1,1), (0,1) and weights 1, 1/sqrt(2), 1; raised to a cubic its homogeneous coefficients are c0 = b0, c1 = (b0 + 2 b1) / 3, c2 = (2 b1 + b2) / 3, c3 = b2 for each of x w, y w and w. With elevation along u and azimuth along v the sphere's homogeneous coordinates are products (R X_i X_j, R X_i Y_j, R Y_i W_j, W_i W_j), and each control point is that divided by its weight W_i W_j. The last row collapses to the pole (0, 0, 4). A patch that ignores the weights is not a sphere. Area of an eighth of a sphere: 4 pi R^2 / 8 = 8 pi."
+  },
+  {
+   "id": "normal-sphere-octant",
+   "probe": "surface.normal",
+   "inputs": {
+    "surface": {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        4.0,
+        0.0,
+        0.0,
+        1
+       ],
+       [
+        4.0,
+        2.34314575050762,
+        0.0,
+        0.8047378541243649
+       ],
+       [
+        2.34314575050762,
+        4.0,
+        0.0,
+        0.8047378541243649
+       ],
+       [
+        0.0,
+        4.0,
+        0.0,
+        1
+       ]
+      ],
+      [
+       [
+        4.0,
+        0.0,
+        2.34314575050762,
+        0.8047378541243649
+       ],
+       [
+        4.0,
+        2.34314575050762,
+        2.34314575050762,
+        0.6476030138606876
+       ],
+       [
+        2.34314575050762,
+        4.0,
+        2.34314575050762,
+        0.6476030138606876
+       ],
+       [
+        0.0,
+        4.0,
+        2.34314575050762,
+        0.8047378541243649
+       ]
+      ],
+      [
+       [
+        2.34314575050762,
+        0.0,
+        4.0,
+        0.8047378541243649
+       ],
+       [
+        2.34314575050762,
+        1.3725830020304792,
+        4.0,
+        0.6476030138606876
+       ],
+       [
+        1.3725830020304792,
+        2.34314575050762,
+        4.0,
+        0.6476030138606876
+       ],
+       [
+        0.0,
+        2.34314575050762,
+        4.0,
+        0.8047378541243649
+       ]
+      ],
+      [
+       [
+        0.0,
+        0.0,
+        4.0,
+        1
+       ],
+       [
+        0.0,
+        0.0,
+        4.0,
+        0.8047378541243649
+       ],
+       [
+        0.0,
+        0.0,
+        4.0,
+        0.8047378541243649
+       ],
+       [
+        0.0,
+        0.0,
+        4.0,
+        1
+       ]
+      ]
+     ]
+    },
+    "at": [
+     0.5,
+     0.5
+    ],
+    "analytic": {
+     "kind": "sphere-octant",
+     "radius_m": 4.0
+    }
+   },
+   "value": [
+    0.5,
+    0.5,
+    0.7071067811865475
+   ],
+   "scale": 1,
+   "numeric": "cross product of finite differences on the B-spline evaluator, signed at the patch centre",
+   "derivation": "Convention: the normal points to the exterior. For an extrude or a revolve the sign is chosen once for the surface so that the normal at the profile's highest point has positive z (when that z is zero: away from the axis on a revolve, away from the midpoint of the profile's chord on an extrude); for a patch du x dv is reversed over the whole patch when its z at (0.5, 0.5) is negative. The answer therefore does not depend on the direction in which the profile or the net was listed. One octant of a sphere of radius 4 as a rational bicubic patch. A quarter circle is the rational quadratic with points (1,0), (1,1), (0,1) and weights 1, 1/sqrt(2), 1; raised to a cubic its homogeneous coefficients are c0 = b0, c1 = (b0 + 2 b1) / 3, c2 = (2 b1 + b2) / 3, c3 = b2 for each of x w, y w and w. With elevation along u and azimuth along v the sphere's homogeneous coordinates are products (R X_i X_j, R X_i Y_j, R Y_i W_j, W_i W_j), and each control point is that divided by its weight W_i W_j. The last row collapses to the pole (0, 0, 4). A patch that ignores the weights is not a sphere. At (0.5, 0.5), by the symmetry of the quarter circle, elevation and azimuth are both 45 degrees: the outward radial direction is (1/2, 1/2, 1/sqrt(2)). du x dv points inward on this net (elevation rising, azimuth turning anticlockwise), with negative z at the centre, so it is reversed."
+  },
+  {
+   "id": "gauss-paraboloid-wide",
+   "probe": "surface.curvature",
+   "inputs": {
+    "surface": {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        -3.0,
+        -2.0,
+        1.3
+       ],
+       [
+        -3.0,
+        -1.25,
+        1.0
+       ],
+       [
+        -3.0,
+        0.25,
+        0.7375
+       ],
+       [
+        -3.0,
+        1.75,
+        1.15
+       ],
+       [
+        -3.0,
+        2.5,
+        1.525
+       ]
+      ],
+      [
+       [
+        -2.416666666666667,
+        -2.0,
+        0.95
+       ],
+       [
+        -2.416666666666667,
+        -1.25,
+        0.65
+       ],
+       [
+        -2.416666666666667,
+        0.25,
+        0.3875
+       ],
+       [
+        -2.416666666666667,
+        1.75,
+        0.8
+       ],
+       [
+        -2.416666666666667,
+        2.5,
+        1.175
+       ]
+      ],
+      [
+       [
+        -1.25,
+        -2.0,
+        0.4541666666666666
+       ],
+       [
+        -1.25,
+        -1.25,
+        0.15416666666666662
+       ],
+       [
+        -1.25,
+        0.25,
+        -0.10833333333333339
+       ],
+       [
+        -1.25,
+        1.75,
+        0.3041666666666666
+       ],
+       [
+        -1.25,
+        2.5,
+        0.6791666666666666
+       ]
+      ],
+      [
+       [
+        0.5,
+        -2.0,
+        0.32291666666666663
+       ],
+       [
+        0.5,
+        -1.25,
+        0.022916666666666606
+       ],
+       [
+        0.5,
+        0.25,
+        -0.2395833333333334
+       ],
+       [
+        0.5,
+        1.75,
+        0.1729166666666666
+       ],
+       [
+        0.5,
+        2.5,
+        0.5479166666666666
+       ]
+      ],
+      [
+       [
+        2.25,
+        -2.0,
+        0.8041666666666665
+       ],
+       [
+        2.25,
+        -1.25,
+        0.5041666666666664
+       ],
+       [
+        2.25,
+        0.25,
+        0.24166666666666642
+       ],
+       [
+        2.25,
+        1.75,
+        0.6541666666666665
+       ],
+       [
+        2.25,
+        2.5,
+        1.0291666666666663
+       ]
+      ],
+      [
+       [
+        3.416666666666666,
+        -2.0,
+        1.5333333333333337
+       ],
+       [
+        3.416666666666666,
+        -1.25,
+        1.2333333333333336
+       ],
+       [
+        3.416666666666666,
+        0.25,
+        0.9708333333333335
+       ],
+       [
+        3.416666666666666,
+        1.75,
+        1.3833333333333335
+       ],
+       [
+        3.416666666666666,
+        2.5,
+        1.7583333333333335
+       ]
+      ],
+      [
+       [
+        4.0,
+        -2.0,
+        2.0
+       ],
+       [
+        4.0,
+        -1.25,
+        1.7
+       ],
+       [
+        4.0,
+        0.25,
+        1.4375
+       ],
+       [
+        4.0,
+        1.75,
+        1.85
+       ],
+       [
+        4.0,
+        2.5,
+        2.225
+       ]
+      ]
+     ]
+    },
+    "at": [
+     0.3,
+     0.8
+    ],
+    "analytic": {
+     "kind": "paraboloid",
+     "c_m": 5.0,
+     "x_m": [
+      -3.0,
+      4.0
+     ],
+     "y_m": [
+      -2.0,
+      2.5
+     ]
+    }
+   },
+   "value": {
+    "gauss_per_m2": 0.03106142222300635
+   },
+   "tol_rel": 1e-05,
+   "numeric": "Cox-de Boor evaluation and finite differences",
+   "derivation": "The paraboloid z = (x^2 + y^2) / 10 over x in [-3, 4], y in [-2, 2.5] as a clamped uniform bicubic B-spline with 7 x 5 control points (four spans by two). A polynomial is reproduced exactly when each control value is its blossom at three consecutive knots t1, t2, t3: for x = x0 + L u that is x0 + L (t1 + t2 + t3) / 3, and for x^2 it is x0^2 + 2 x0 L (t1 + t2 + t3) / 3 + L^2 (t1 t2 + t1 t3 + t2 t3) / 3. A patch that reads only its first 4 x 4 points, or treats the net as one Bezier patch, is a different surface. For a graph, K = (z_xx z_yy - z_xy^2) / (1 + z_x^2 + z_y^2)^2 = (1/25) / (1 + (x^2 + y^2) / 25)^2, positive everywhere; here x = -0.9, y = 1.6."
+  },
+  {
+   "id": "gauss-paraboloid-wide-knot",
+   "probe": "surface.curvature",
+   "inputs": {
+    "surface": {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        -3.0,
+        -2.0,
+        1.3
+       ],
+       [
+        -3.0,
+        -1.25,
+        1.0
+       ],
+       [
+        -3.0,
+        0.25,
+        0.7375
+       ],
+       [
+        -3.0,
+        1.75,
+        1.15
+       ],
+       [
+        -3.0,
+        2.5,
+        1.525
+       ]
+      ],
+      [
+       [
+        -2.416666666666667,
+        -2.0,
+        0.95
+       ],
+       [
+        -2.416666666666667,
+        -1.25,
+        0.65
+       ],
+       [
+        -2.416666666666667,
+        0.25,
+        0.3875
+       ],
+       [
+        -2.416666666666667,
+        1.75,
+        0.8
+       ],
+       [
+        -2.416666666666667,
+        2.5,
+        1.175
+       ]
+      ],
+      [
+       [
+        -1.25,
+        -2.0,
+        0.4541666666666666
+       ],
+       [
+        -1.25,
+        -1.25,
+        0.15416666666666662
+       ],
+       [
+        -1.25,
+        0.25,
+        -0.10833333333333339
+       ],
+       [
+        -1.25,
+        1.75,
+        0.3041666666666666
+       ],
+       [
+        -1.25,
+        2.5,
+        0.6791666666666666
+       ]
+      ],
+      [
+       [
+        0.5,
+        -2.0,
+        0.32291666666666663
+       ],
+       [
+        0.5,
+        -1.25,
+        0.022916666666666606
+       ],
+       [
+        0.5,
+        0.25,
+        -0.2395833333333334
+       ],
+       [
+        0.5,
+        1.75,
+        0.1729166666666666
+       ],
+       [
+        0.5,
+        2.5,
+        0.5479166666666666
+       ]
+      ],
+      [
+       [
+        2.25,
+        -2.0,
+        0.8041666666666665
+       ],
+       [
+        2.25,
+        -1.25,
+        0.5041666666666664
+       ],
+       [
+        2.25,
+        0.25,
+        0.24166666666666642
+       ],
+       [
+        2.25,
+        1.75,
+        0.6541666666666665
+       ],
+       [
+        2.25,
+        2.5,
+        1.0291666666666663
+       ]
+      ],
+      [
+       [
+        3.416666666666666,
+        -2.0,
+        1.5333333333333337
+       ],
+       [
+        3.416666666666666,
+        -1.25,
+        1.2333333333333336
+       ],
+       [
+        3.416666666666666,
+        0.25,
+        0.9708333333333335
+       ],
+       [
+        3.416666666666666,
+        1.75,
+        1.3833333333333335
+       ],
+       [
+        3.416666666666666,
+        2.5,
+        1.7583333333333335
+       ]
+      ],
+      [
+       [
+        4.0,
+        -2.0,
+        2.0
+       ],
+       [
+        4.0,
+        -1.25,
+        1.7
+       ],
+       [
+        4.0,
+        0.25,
+        1.4375
+       ],
+       [
+        4.0,
+        1.75,
+        1.85
+       ],
+       [
+        4.0,
+        2.5,
+        2.225
+       ]
+      ]
+     ]
+    },
+    "at": [
+     0.5,
+     0.5
+    ],
+    "analytic": {
+     "kind": "paraboloid",
+     "c_m": 5.0,
+     "x_m": [
+      -3.0,
+      4.0
+     ],
+     "y_m": [
+      -2.0,
+      2.5
+     ]
+    }
+   },
+   "value": {
+    "gauss_per_m2": 0.03901844231062338
+   },
+   "tol_rel": 1e-05,
+   "numeric": "Cox-de Boor evaluation and finite differences",
+   "derivation": "The paraboloid z = (x^2 + y^2) / 10 over x in [-3, 4], y in [-2, 2.5] as a clamped uniform bicubic B-spline with 7 x 5 control points (four spans by two). A polynomial is reproduced exactly when each control value is its blossom at three consecutive knots t1, t2, t3: for x = x0 + L u that is x0 + L (t1 + t2 + t3) / 3, and for x^2 it is x0^2 + 2 x0 L (t1 + t2 + t3) / 3 + L^2 (t1 t2 + t1 t3 + t2 t3) / 3. A patch that reads only its first 4 x 4 points, or treats the net as one Bezier patch, is a different surface. The same formula at (0.5, 0.5), which is an interior knot in both directions: x = 0.5, y = 0.25."
+  },
+  {
+   "id": "area-paraboloid-wide",
+   "probe": "surface.area",
+   "inputs": {
+    "surface": {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        -3.0,
+        -2.0,
+        1.3
+       ],
+       [
+        -3.0,
+        -1.25,
+        1.0
+       ],
+       [
+        -3.0,
+        0.25,
+        0.7375
+       ],
+       [
+        -3.0,
+        1.75,
+        1.15
+       ],
+       [
+        -3.0,
+        2.5,
+        1.525
+       ]
+      ],
+      [
+       [
+        -2.416666666666667,
+        -2.0,
+        0.95
+       ],
+       [
+        -2.416666666666667,
+        -1.25,
+        0.65
+       ],
+       [
+        -2.416666666666667,
+        0.25,
+        0.3875
+       ],
+       [
+        -2.416666666666667,
+        1.75,
+        0.8
+       ],
+       [
+        -2.416666666666667,
+        2.5,
+        1.175
+       ]
+      ],
+      [
+       [
+        -1.25,
+        -2.0,
+        0.4541666666666666
+       ],
+       [
+        -1.25,
+        -1.25,
+        0.15416666666666662
+       ],
+       [
+        -1.25,
+        0.25,
+        -0.10833333333333339
+       ],
+       [
+        -1.25,
+        1.75,
+        0.3041666666666666
+       ],
+       [
+        -1.25,
+        2.5,
+        0.6791666666666666
+       ]
+      ],
+      [
+       [
+        0.5,
+        -2.0,
+        0.32291666666666663
+       ],
+       [
+        0.5,
+        -1.25,
+        0.022916666666666606
+       ],
+       [
+        0.5,
+        0.25,
+        -0.2395833333333334
+       ],
+       [
+        0.5,
+        1.75,
+        0.1729166666666666
+       ],
+       [
+        0.5,
+        2.5,
+        0.5479166666666666
+       ]
+      ],
+      [
+       [
+        2.25,
+        -2.0,
+        0.8041666666666665
+       ],
+       [
+        2.25,
+        -1.25,
+        0.5041666666666664
+       ],
+       [
+        2.25,
+        0.25,
+        0.24166666666666642
+       ],
+       [
+        2.25,
+        1.75,
+        0.6541666666666665
+       ],
+       [
+        2.25,
+        2.5,
+        1.0291666666666663
+       ]
+      ],
+      [
+       [
+        3.416666666666666,
+        -2.0,
+        1.5333333333333337
+       ],
+       [
+        3.416666666666666,
+        -1.25,
+        1.2333333333333336
+       ],
+       [
+        3.416666666666666,
+        0.25,
+        0.9708333333333335
+       ],
+       [
+        3.416666666666666,
+        1.75,
+        1.3833333333333335
+       ],
+       [
+        3.416666666666666,
+        2.5,
+        1.7583333333333335
+       ]
+      ],
+      [
+       [
+        4.0,
+        -2.0,
+        2.0
+       ],
+       [
+        4.0,
+        -1.25,
+        1.7
+       ],
+       [
+        4.0,
+        0.25,
+        1.4375
+       ],
+       [
+        4.0,
+        1.75,
+        1.85
+       ],
+       [
+        4.0,
+        2.5,
+        2.225
+       ]
+      ]
+     ]
+    },
+    "analytic": {
+     "kind": "paraboloid",
+     "c_m": 5.0,
+     "x_m": [
+      -3.0,
+      4.0
+     ],
+     "y_m": [
+      -2.0,
+      2.5
+     ]
+    }
+   },
+   "value": 35.03653268536696,
+   "tol_rel": 0.0001,
+   "numeric": "sum of lattice quads over the B-spline evaluator",
+   "derivation": "The paraboloid z = (x^2 + y^2) / 10 over x in [-3, 4], y in [-2, 2.5] as a clamped uniform bicubic B-spline with 7 x 5 control points (four spans by two). A polynomial is reproduced exactly when each control value is its blossom at three consecutive knots t1, t2, t3: for x = x0 + L u that is x0 + L (t1 + t2 + t3) / 3, and for x^2 it is x0^2 + 2 x0 L (t1 + t2 + t3) / 3 + L^2 (t1 t2 + t1 t3 + t2 t3) / 3. A patch that reads only its first 4 x 4 points, or treats the net as one Bezier patch, is a different surface. Area of a graph: the integral of sqrt(1 + z_x^2 + z_y^2) = sqrt(1 + (x^2 + y^2) / 25) over the rectangle, by Simpson's rule on a 1000 x 1000 grid in Python."
+  },
+  {
+   "id": "gauss-hypar-off-centre",
+   "probe": "surface.curvature",
+   "inputs": {
+    "surface": {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        -3,
+        -3,
+        1.5
+       ],
+       [
+        -3,
+        -1,
+        0.5
+       ],
+       [
+        -3,
+        1,
+        -0.5
+       ],
+       [
+        -3,
+        3,
+        -1.5
+       ]
+      ],
+      [
+       [
+        -1,
+        -3,
+        0.5
+       ],
+       [
+        -1,
+        -1,
+        0.16666666666666666
+       ],
+       [
+        -1,
+        1,
+        -0.16666666666666666
+       ],
+       [
+        -1,
+        3,
+        -0.5
+       ]
+      ],
+      [
+       [
+        1,
+        -3,
+        -0.5
+       ],
+       [
+        1,
+        -1,
+        -0.16666666666666666
+       ],
+       [
+        1,
+        1,
+        0.16666666666666666
+       ],
+       [
+        1,
+        3,
+        0.5
+       ]
+      ],
+      [
+       [
+        3,
+        -3,
+        -1.5
+       ],
+       [
+        3,
+        -1,
+        -0.5
+       ],
+       [
+        3,
+        1,
+        0.5
+       ],
+       [
+        3,
+        3,
+        1.5
+       ]
+      ]
+     ]
+    },
+    "at": [
+     0.2,
+     0.7
+    ]
+   },
+   "value": {
+    "gauss_per_m2": -0.021754074538161
+   },
+   "tol_rel": 1e-05,
+   "numeric": "Cox-de Boor evaluation with finite differences",
+   "derivation": "The saddle z = x y / 6 of oracle gauss-hypar away from its centre, at (x, y) = (-1.8, 1.2): z_x = y/6, z_y = x/6, z_xy = 1/6, so K = -(1/36) / (1 + (x^2 + y^2) / 36)^2 = -(1/36) / 1.13^2. All three terms of the second fundamental form matter here; at the centre two of them vanish."
+  },
+  {
+   "id": "area-torus-sweep-135",
+   "probe": "surface.area",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 135,
+     "profile": {
+      "start": [
+       5,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         3,
+         0
+        ],
+        "radius_m": 1,
+        "bulge": "right"
+       }
+      ]
+     }
+    }
+   },
+   "value": 29.608813203268074,
+   "numeric": "sum of thin frusta along the profile",
+   "derivation": "The upper half of a torus tube (tube radius 1 about a circle of radius 4) swept through 135 degrees only. By Pappus the integral of x ds along the half circle is 4 x pi (its centroid is at x = 4), and the area is that times the sweep in radians, 3 pi / 4: 3 pi^2 = 29.608813."
+  },
+  {
+   "id": "point-barrel-quarter",
+   "probe": "surface.point",
+   "inputs": {
+    "surface": {
+     "kind": "extrude",
+     "length_m": 10,
+     "profile": {
+      "start": [
+       -4,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         0
+        ],
+        "radius_m": 5,
+        "bulge": "left"
+       }
+      ]
+     }
+    },
+    "at": [
+     0.25,
+     0.5
+    ]
+   },
+   "value": [
+    -2.23606797749979,
+    5,
+    1.4721359549995796
+   ],
+   "scale": 1,
+   "numeric": "position by accumulated chords over a dense polyline",
+   "derivation": "Barrel vault of oracle area-barrel (radius 5 about (0, -3), length 10): u is the fraction of the arc's length, so u = 0.25 is half the half-angle asin(0.8) left of the crown; v = 0.5 is half-way along the 10 m extrusion, y = 5. Point (-5 sin 26.565, 5, 5 cos 26.565 - 3)."
+  },
+  {
+   "id": "point-zone-sweep-135",
+   "probe": "surface.point",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 135,
+     "profile": {
+      "start": [
+       5,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         3
+        ],
+        "radius_m": 5,
+        "bulge": "right"
+       }
+      ]
+     }
+    },
+    "at": [
+     0.5,
+     0.5
+    ]
+   },
+   "value": [
+    1.8152269036270208,
+    4.382345409520872,
+    1.5811388300841898
+   ],
+   "scale": 1,
+   "numeric": "position by accumulated chords over a dense polyline",
+   "derivation": "The sphere zone of area-sphere-zone swept through 135 degrees: u = 0.5 is elevation atan2(3,4) / 2, v = 0.5 is 67.5 degrees round from +x. Point 5 (cos e cos 67.5, cos e sin 67.5, sin e)."
+  },
+  {
+   "id": "summary-apex-cone",
+   "probe": "surface.summary",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       4,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         0,
+         3
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "value": {
+    "area_m2": 62.83185307179586,
+    "curvature": "single"
+   },
+   "numeric": "sum of thin frusta along the profile; curvature class from finite differences on an interior lattice",
+   "derivation": "A conical roof closed at its apex on the axis: radius 4, height 3, slant 5. Lateral area pi r s = 20 pi. The surface is developable (class single) everywhere except the apex, which is one point of zero area; a summary must not fail because of it."
+  },
+  {
+   "id": "summary-sphere-octant",
+   "probe": "surface.summary",
+   "inputs": {
+    "surface": {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        4.0,
+        0.0,
+        0.0,
+        1
+       ],
+       [
+        4.0,
+        2.34314575050762,
+        0.0,
+        0.8047378541243649
+       ],
+       [
+        2.34314575050762,
+        4.0,
+        0.0,
+        0.8047378541243649
+       ],
+       [
+        0.0,
+        4.0,
+        0.0,
+        1
+       ]
+      ],
+      [
+       [
+        4.0,
+        0.0,
+        2.34314575050762,
+        0.8047378541243649
+       ],
+       [
+        4.0,
+        2.34314575050762,
+        2.34314575050762,
+        0.6476030138606876
+       ],
+       [
+        2.34314575050762,
+        4.0,
+        2.34314575050762,
+        0.6476030138606876
+       ],
+       [
+        0.0,
+        4.0,
+        2.34314575050762,
+        0.8047378541243649
+       ]
+      ],
+      [
+       [
+        2.34314575050762,
+        0.0,
+        4.0,
+        0.8047378541243649
+       ],
+       [
+        2.34314575050762,
+        1.3725830020304792,
+        4.0,
+        0.6476030138606876
+       ],
+       [
+        1.3725830020304792,
+        2.34314575050762,
+        4.0,
+        0.6476030138606876
+       ],
+       [
+        0.0,
+        2.34314575050762,
+        4.0,
+        0.8047378541243649
+       ]
+      ],
+      [
+       [
+        0.0,
+        0.0,
+        4.0,
+        1
+       ],
+       [
+        0.0,
+        0.0,
+        4.0,
+        0.8047378541243649
+       ],
+       [
+        0.0,
+        0.0,
+        4.0,
+        0.8047378541243649
+       ],
+       [
+        0.0,
+        0.0,
+        4.0,
+        1
+       ]
+      ]
+     ]
+    },
+    "analytic": {
+     "kind": "sphere-octant",
+     "radius_m": 4.0
+    }
+   },
+   "value": {
+    "area_m2": 25.132741228718345,
+    "curvature": "double"
+   },
+   "tol_rel": 0.0001,
+   "numeric": "sum of lattice quads; curvature class from finite differences on an interior lattice",
+   "derivation": "One octant of a sphere of radius 4 as a rational bicubic patch. A quarter circle is the rational quadratic with points (1,0), (1,1), (0,1) and weights 1, 1/sqrt(2), 1; raised to a cubic its homogeneous coefficients are c0 = b0, c1 = (b0 + 2 b1) / 3, c2 = (2 b1 + b2) / 3, c3 = b2 for each of x w, y w and w. With elevation along u and azimuth along v the sphere's homogeneous coordinates are products (R X_i X_j, R X_i Y_j, R Y_i W_j, W_i W_j), and each control point is that divided by its weight W_i W_j. The last row collapses to the pole (0, 0, 4). A patch that ignores the weights is not a sphere. Its last control row is one repeated point (the pole), where du x dv vanishes. The surface is a regular sphere there; a summary reports 8 pi and class double and does not fail on the collapsed edge."
+  },
+  {
+   "id": "refuse-identical-net",
+   "probe": "surface.normalise",
+   "inputs": {
+    "input": {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        2,
+        3
+       ]
+      ],
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        2,
+        3
+       ]
+      ],
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        2,
+        3
+       ]
+      ],
+      [
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        2,
+        3
+       ],
+       [
+        1,
+        2,
+        3
+       ]
+      ]
+     ]
+    }
+   },
+   "refuses": "control.*(coincid|identical|same point|zero area|degenerate)|(coincid|identical|same point|zero area|degenerate).*control",
+   "numeric": null,
+   "derivation": "Sixteen identical control points are not a surface: the area is zero. This is the one degenerate net that normalise refuses, and the refusal names the control points as the cause. The oracle passes when the probe throws a message that matches the pattern."
+  },
+  {
+   "id": "gauss-apex-cone-interior",
+   "probe": "surface.curvature",
+   "inputs": {
+    "surface": {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       4,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         0,
+         3
+        ]
+       }
+      ]
+     }
+    },
+    "at": [
+     0.5,
+     0.3
+    ]
+   },
+   "value": {
+    "gauss_per_m2": 0
+   },
+   "scale": 1,
+   "tol_rel": 1e-09,
+   "numeric": "finite differences on the revolved point function",
+   "derivation": "Half-way up the apex cone of summary-apex-cone: a cone is developable, so its Gaussian curvature is 0 away from the apex. The comparison is absolute (scale 1)."
   }
  ]
 }

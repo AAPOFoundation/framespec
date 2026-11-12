@@ -45,6 +45,55 @@ export function buildVault(ctx, p) {
     panels: { sheet, joint_m, items }, connections, loads: loads(ctx, sheet), notice: NOTICE };
 }
 
+// Three-centred arch (haunch, crown, haunch; tangent at both joints) extruded one bay and clad in cylinder pieces only: one per
+// haunch and `crown_panels` equal pieces over the crown. Two panels start (corners[0]) exactly on a joint between arcs of
+// different radius and two end there. Points are kept at full precision, as the product emits them: rounding would move a
+// joint corner off one of its two arcs and hide the case this base exists for. No frame; it serves the panel checks.
+export function buildJoint(ctx, p) {
+  const { span_m: span, rise_m: rise, haunch_radius_m: r, length_m: L, crown_panels: n, sheet, joint_m = 0.01, id = 'shell-joint' } = p;
+  const a = span / 2 - r, R = (a * a + rise * rise - r * r) / (2 * (rise - r));   // tangency: a^2 + (R - rise)^2 = (R - r)^2
+  const theta = Math.asin(a / (R - r)), jx = R * Math.sin(theta), jz = rise - R + R * Math.cos(theta);   // the joint lies on the line of centres
+  const crown = phi => [R * Math.sin(phi), rise - R + R * Math.cos(phi)], items = [];
+  const piece = (from, to, radius, width) => items.push({ id: `P${items.length + 1}`, type: radius === r ? 'T1' : 'T2', kind: 'cylinder', radius_m: radius,
+    corners: [[from[0], 0, from[1]], [to[0], 0, to[1]], [to[0], L, to[1]], [from[0], L, from[1]]], developed: { width_m: r6(width - joint_m), length_m: r6(L - joint_m) }, area_m2: r6(width * L) });
+  piece([-span / 2, 0], [-jx, jz], r, r * (Math.PI / 2 - theta));
+  for (let k = 0; k < n; k++) piece(crown(-theta + 2 * theta * k / n), crown(-theta + 2 * theta * (k + 1) / n), R, R * 2 * theta / n);
+  piece([jx, jz], [span / 2, 0], r, r * (Math.PI / 2 - theta));
+  return { framespec: 1, id, units: { length: 'm', section: 'mm', mass: 'kg', force: 'kN' }, region: 'AU',
+    surface: { kind: 'extrude', length_m: L, profile: { start: [-span / 2, 0], segments: [{ to: [-jx, jz], radius_m: r, bulge: 'left' }, { to: [jx, jz], radius_m: R, bulge: 'left' }, { to: [span / 2, 0], radius_m: r, bulge: 'left' }] } },
+    frame: { rules: {}, members: [], supports: [] }, panels: { sheet, joint_m, items }, connections: [], loads: loads(ctx, sheet), notice: NOTICE };
+}
+
+// The whole house shell on the same three-centred arch: at every rib station three rolled arcs (haunch, crown, haunch) joined at
+// the tangent joints, straight purlins bay by bay along every seam between cladding pieces, and cylinder pieces half a bay long,
+// so that one end of every piece falls between ribs and its long edges have to be carried by purlin lines. With
+// `joint_purlins: false` the two purlin lines on the tangent joints are left out, which is what a frame laid out at equal
+// divisions of the whole profile does: the pieces on either side of each joint then have one long edge with nothing behind it.
+// Points are kept at full precision, as in buildJoint.
+export function buildShell(ctx, p) {
+  const { span_m: span, rise_m: rise, haunch_radius_m: r, length_m: L, crown_panels: n, rib_section, purlin_section, sheet, joint_m = 0.01, id = 'shell', joint_purlins = true } = p;
+  const a = span / 2 - r, R = (a * a + rise * rise - r * r) / (2 * (rise - r)), theta = Math.asin(a / (R - r)), psi = (Math.PI / 2 + theta) / 2;
+  const crown = phi => [R * Math.sin(phi), rise - R + R * Math.cos(phi)], haunch = (side, angle) => [side * (a + r * Math.sin(angle)), r * Math.cos(angle)];   // angle from the vertical
+  const seams = [haunch(-1, Math.PI / 2), ...Array.from({ length: n + 1 }, (_, k) => crown(-theta + 2 * theta * k / n)), haunch(1, Math.PI / 2)];   // foot, joint, crown seams, joint, foot
+  const hw = r * (Math.PI / 2 - theta), cw = 2 * R * theta / n, at = (q, y) => [q[0], y, q[1]];
+  const nr = Math.max(1, Math.ceil(L / p.rib_spacing_m - 1e-9)), ys = Array.from({ length: nr + 1 }, (_, i) => L * i / nr), members = [], supports = [], connections = [];
+  const join = (ids, where) => connections.push({ id: `C${connections.length + 1}`, members: ids, at: where, type: 'unresolved' });
+  ys.forEach((y, i) => { const rib = (k, start, mid, end, radius, length) => members.push({ id: `R${i + 1}-${k}`, role: 'rib', section: rib_section, shape: 'arc', start: at(start, y), mid: at(mid, y), end: at(end, y), radius_m: radius, length_m: r6(length), mass_kg: mass(ctx, rib_section, length) });
+    rib(1, seams[0], haunch(-1, psi), seams[1], r, hw); rib(2, seams[1], crown(0), seams[n + 1], R, n * cw); rib(3, seams[n + 1], haunch(1, psi), seams[n + 2], r, hw);
+    join([`R${i + 1}-1`, `R${i + 1}-2`], at(seams[1], y)); join([`R${i + 1}-2`, `R${i + 1}-3`], at(seams[n + 1], y)); supports.push({ at: at(seams[0], y) }, { at: at(seams[n + 2], y) }); });
+  seams.forEach((q, j) => { if (!joint_purlins && (j === 1 || j === n + 1)) return; const piece = j <= 1 ? 1 : j <= n ? 2 : 3;
+    for (let i = 0; i < nr; i++) { const idp = `U${j + 1}-${i + 1}`, bay = L / nr;
+      members.push({ id: idp, role: 'purlin', section: purlin_section, shape: 'straight', start: at(q, ys[i]), end: at(q, ys[i + 1]), length_m: r6(bay), mass_kg: mass(ctx, purlin_section, bay) });
+      join([idp, `R${i + 1}-${piece}`], at(q, ys[i])); join([idp, `R${i + 2}-${piece}`], at(q, ys[i + 1])); } });
+  const items = [], dy = L / (2 * nr);
+  for (let j = 0; j < n + 2; j++) for (let i = 0; i < 2 * nr; i++) { const edge = j === 0 || j === n + 1, width = edge ? hw : cw, y0 = i * dy, y1 = y0 + dy;
+    items.push({ id: `P${items.length + 1}`, type: edge ? 'T1' : 'T2', kind: 'cylinder', radius_m: edge ? r : R, corners: [at(seams[j], y0), at(seams[j + 1], y0), at(seams[j + 1], y1), at(seams[j], y1)],
+      developed: { width_m: r6(width - joint_m), length_m: r6(dy - joint_m) }, area_m2: r6(width * dy) }); }
+  return { framespec: 1, id, units: { length: 'm', section: 'mm', mass: 'kg', force: 'kN' }, region: 'AU',
+    surface: { kind: 'extrude', length_m: L, profile: { start: seams[0], segments: [{ to: seams[1], radius_m: r, bulge: 'left' }, { to: seams[n + 1], radius_m: R, bulge: 'left' }, { to: seams[n + 2], radius_m: r, bulge: 'left' }] } },
+    frame: { rules: { rib_spacing_m: r6(L / nr), purlin_spacing_m: r6(cw) }, members, supports }, panels: { sheet, joint_m, items }, connections, loads: loads(ctx, sheet), notice: NOTICE };
+}
+
 // Cone frustum pavilion: a straight profile from radius r1 at z1 to radius r2 at z2, revolved about z.
 // Meridian rafters are straight; the two rings are rolled arcs between rafters; every panel is one developable cone piece.
 export function buildCone(ctx, p) {
@@ -70,24 +119,27 @@ export function buildCone(ctx, p) {
 // Free-form shell: a bicubic patch over a square plan, raised in the middle. Members follow the iso-parametric lines as free
 // 3D paths; every panel is double-curved and carries a grid of surface points. Nothing here can be rolled conventionally.
 export function buildFree(ctx, p) {
-  const { size_m: size, edge_m: edge, crown_m: crown, lines: n, section, sheet, joint_m = 0.01, id = 'shell-free' } = p;
+  const { size_m: size, edge_m: edge, crown_m: crown, lines: n, section, sheet, joint_m = 0.01, id = 'shell-free', purlins = false } = p;
   const h = [[0, edge, edge, 0], [edge, crown, crown, edge], [edge, crown, crown, edge], [0, edge, edge, 0]];
   const surface = { kind: 'patch', control: h.map((row, i) => row.map((z, j) => [r6(-size / 2 + size * i / 3), r6(-size / 2 + size * j / 3), z])) };
   const at = (u, v) => pt(patchPoint(surface, u, v)), members = [], supports = [], connections = [], items = [];
   for (let k = 0; k <= n; k++) for (const dir of ['u', 'v']) {
     const path = Array.from({ length: 2 * n + 1 }, (_, i) => (dir === 'u' ? at(k / n, i / (2 * n)) : at(i / (2 * n), k / n)));
     const length = path.slice(1).reduce((sum, q, i) => sum + Math.hypot(q[0] - path[i][0], q[1] - path[i][1], q[2] - path[i][2]), 0);
-    members.push({ id: `${dir.toUpperCase()}${k + 1}`, role: 'rib', section, shape: 'spline', approval: 'engineer', start: path[0], end: path.at(-1), path, length_m: r6(length), mass_kg: mass(ctx, section, length) });
+    members.push({ id: `${dir.toUpperCase()}${k + 1}`, role: purlins && dir === 'v' ? 'purlin' : 'rib', section, shape: 'spline', approval: 'engineer', start: path[0], end: path.at(-1), path, length_m: r6(length), mass_kg: mass(ctx, section, length) });
     supports.push({ at: path[0] }, { at: path.at(-1) });
   }
+  // With `purlins`, the v-lines are purlins running over every u-line rib: one connection at each crossing, listed rib by rib.
+  if (purlins) for (let a = 0; a <= n; a++) for (let b = 0; b <= n; b++) connections.push({ id: `C${connections.length + 1}`, members: [`V${b + 1}`, `U${a + 1}`], at: at(a / n, b / n), type: 'unresolved' });
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     const uv = [i / n, j / n, (i + 1) / n, (j + 1) / n], grid = Array.from({ length: 5 }, (_, a) => Array.from({ length: 5 }, (_, b) => at(uv[0] + a / (4 * n), uv[1] + b / (4 * n))));
     const g = panelGeom({ id: 'x', kind: 'double', grid });
     items.push({ id: `P${items.length + 1}`, type: `T${items.length + 1}`, kind: 'double', uv, grid, developed: { width_m: r6(g.box[0] - joint_m), length_m: r6(g.box[1] - joint_m) }, area_m2: r6(g.area) });
   }
   return { framespec: 1, id, units: { length: 'm', section: 'mm', mass: 'kg', force: 'kN' }, region: 'AU', surface,
-    frame: { rules: { rib_spacing_m: r6(size / n) }, members, supports }, panels: { sheet, joint_m, items }, connections, loads: loads(ctx, sheet), notice: NOTICE };
+    frame: { rules: { rib_spacing_m: r6(size / n), ...(purlins ? { purlin_spacing_m: r6(size / n) } : {}) }, members, supports }, panels: { sheet, joint_m, items }, connections, loads: loads(ctx, sheet), notice: NOTICE };
 }
 export const FREE = { id: 'shell-free', size_m: 6, edge_m: 1, crown_m: 3, lines: 5, section: 'CHS88.9x4.0', sheet: 'AL5005-3.0-1500x3600' };
 export const VAULT = { id: 'vault', span_m: 6, rise_m: 2.4, length_m: 9, rib_spacing_m: 3, purlin_spacing_m: 1.2, rib_section: 'SHS100x100x5.0', purlin_section: 'SHS75x75x4.0', sheet: 'AL5005-3.0-1500x3600' };
+export const SHELL = { id: 'shell', span_m: 8, rise_m: 3, haunch_radius_m: 1.5, length_m: 12, rib_spacing_m: 3, crown_panels: 8, rib_section: 'SHS100x100x5.0', purlin_section: 'SHS75x75x4.0', sheet: 'AL5005-3.0-1500x3600' };
 export const CONE = { id: 'cone', r1_m: 3, r2_m: 1, z1_m: 0, z2_m: 1.5, meridians: 16, rafter_section: 'SHS75x75x4.0', ring_section: 'CHS88.9x4.0', sheet: 'AL5005-3.0-1500x3600' };

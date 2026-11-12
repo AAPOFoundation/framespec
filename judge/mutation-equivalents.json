@@ -1,1 +1,13 @@
-{ "version": 1, "note": "Surviving mutants the orchestrator has read and judged equivalent (the mutated code cannot change any score). Each entry: file, line, from, to, reason.", "equivalents": [] }
+{
+ "version": 1,
+ "note": "Surviving mutants the orchestrator has read and judged equivalent (the mutated code cannot change any score). Each entry: file, line, from, to, reason.",
+ "equivalents": [
+  {
+   "file": "checks/design/panel-support.mjs",
+   "line": 10,
+   "from": "||",
+   "to": "&&",
+   "reason": "e[0] && e[2] is c0 && c1 && c2 && c3, and e[1] && e[3] is c1 && c2 && c3 && c0: the two operands are the same condition (all four corners on the frame), so joining them with || or with && gives the same value for every input. Entered by the judge's author on 12 Nov 2026 by reading the line; the orchestrator has not reviewed it."
+  }
+ ]
+}

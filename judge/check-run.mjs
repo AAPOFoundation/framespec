@@ -2,8 +2,12 @@
 // check-run.mjs: the score runner. Every acceptance decision in Framespec is one call to this script.
 //   node check-run.mjs --suite design --input <design.json> [--profile <id>|all]    score one design document
 //   node check-run.mjs --suite stage [--package <id>]                               score the repository for a package or stage
+//   node check-run.mjs --suite stage --all-packages                                 rescore every package with a recorded best and
+//                                                                                   show each against it (run at every merge)
 // Options: --root <repo> (default: the folder above the judge)   --json (one JSON object)   --line (the last line only)
 //          --seal <hex> (the lock seal the orchestrator holds)    --record (orchestrator: write the ratchet, then re-lock)
+//          --seed <text> (orchestrator: the seed of the seeded questions put to the product's probes; a value kept outside
+//          the builder's worktree. Without it the seed is the lock seal, which changes at every re-lock.)
 // Output:  one row per check (score, weight, fix), then one line: total, bar, ACCEPT or BELOW, and what limits the total.
 // Accept:  total >= bar, where total = weighted mean x critical factor and bar = min(max_bar, max(accept, best - slack));
 //          every number comes from thresholds.json and ratchet.json. Nothing is refused for being below 1.
@@ -12,7 +16,7 @@
 // Exit:    0 accepted; 1 below the bar; 2 usage or set-up fault; 3 an absolute condition failed.
 import { existsSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { JUDGE, aggregate, dataDirOf, loadChecks, loadContext, profileIds, readJson, runCheck, textRow } from './lib/api.mjs';
+import { JUDGE, aggregate, dataDirOf, loadChecks, loadContext, profileIds, readJson, round, runCheck, textRow } from './lib/api.mjs';
 import { drivers, scoreDesign } from './lib/score.mjs';
 import { selftest } from './selftest.mjs';
 import { verifyLock } from './lock.mjs';
@@ -37,14 +41,19 @@ if (suite === 'design') {
     reports.push({ subject: key, ...r, drivers: drivers(doc, ctx), notice: 'Preliminary. Not certified: a licensed structural engineer verifies the structure before fabrication.' });
   }
 } else if (suite === 'stage') {
-  const pkgId = flag('--package'), pkg = pkgId ? thresholds.packages[pkgId] ?? fail(`unknown package ${pkgId}; packages: ${Object.keys(thresholds.packages).join(', ')}`) : null;
-  const local = structuredClone(thresholds), input = { root, package: pkg, selftest: self, absoluteFailed: [] };
-  if (pkg) for (const [id, cfg] of Object.entries(pkg.checks)) local.checks[id] = { ...local.checks[id], ...cfg };
-  const ctx = { ...loadContext({ root, thresholds: local }), judge: JUDGE }, rows = [];
-  for (const check of await loadChecks(join(JUDGE, 'checks', 'stage'))) if (!pkg || pkg.checks[check.id]) rows.push(await runCheck(check, input, ctx));
-  for (const id of input.absoluteFailed) absolute.push(`${id}: the invariant row failed`);
-  const key = `stage:${pkgId ?? 'all'}`, cfg = { ...thresholds.suites.stage, ...(pkg ? { accept: pkg.accept } : {}) };
-  reports.push({ subject: key, ...aggregate(rows, cfg, ratchet.best[key] ?? null), rows, kill_rate: self.kill_rate });
+  const seed = flag('--seed') ?? lock.seal ?? 'unlocked', checks = await loadChecks(join(JUDGE, 'checks', 'stage'));
+  const ids = has('--all-packages') ? Object.keys(thresholds.packages).filter(id => ratchet.best[`stage:${id}`] != null) : [flag('--package')];
+  if (has('--all-packages') && !ids.length) fail('no package has a recorded best yet; record each accepted package with --record so that a later drop shows');
+  for (const pkgId of ids) {
+    const pkg = pkgId ? thresholds.packages[pkgId] ?? fail(`unknown package ${pkgId}; packages: ${Object.keys(thresholds.packages).join(', ')}`) : null;
+    const local = structuredClone(thresholds), input = { root, package: pkg, selftest: self, seed, absoluteFailed: [] };
+    if (pkg) for (const [id, cfg] of Object.entries(pkg.checks)) local.checks[id] = { ...local.checks[id], ...cfg };
+    const ctx = { ...loadContext({ root, thresholds: local }), judge: JUDGE }, rows = [];
+    for (const check of checks) if (!pkg || pkg.checks[check.id]) rows.push(await runCheck(check, input, ctx));
+    for (const id of input.absoluteFailed) if (!absolute.includes(`${id}: the invariant row failed`)) absolute.push(`${id}: the invariant row failed`);
+    const key = `stage:${pkgId ?? 'all'}`, cfg = { ...thresholds.suites.stage, ...(pkg ? { accept: pkg.accept } : {}) }, best = ratchet.best[key] ?? null, r = aggregate(rows, cfg, best);
+    reports.push({ subject: key, ...r, dropped: best != null && r.total < best ? round(best - r.total) : 0, rows, kill_rate: self.kill_rate });
+  }
 } else fail(`unknown suite ${suite}`);
 
 for (const r of reports) if (absolute.length) r.accepted = false;
@@ -55,7 +64,7 @@ if (has('--record')) {
   const { spawnSync } = await import('node:child_process'); console.error(spawnSync(process.execPath, [join(JUDGE, 'lock.mjs'), 'lock'], { encoding: 'utf8' }).stdout.trim());
 }
 const line = r => `${r.subject}: ${r.total.toFixed(3)} ${r.accepted ? '>=' : absolute.length ? 'with' : '<'} bar ${r.bar.toFixed(3)} ${r.accepted ? 'ACCEPT' : absolute.length ? 'ABSOLUTE FAULT' : 'BELOW'}` +
-  ` (mean ${r.mean.toFixed(3)} x factor ${r.factor.toFixed(2)}${r.limited_by ? ', limited by ' + r.limited_by : ''}${r.best != null ? `, best ${r.best}` : ''})`;
+  ` (mean ${r.mean.toFixed(3)} x factor ${r.factor.toFixed(2)}${r.limited_by ? ', limited by ' + r.limited_by : ''}${r.best != null ? `, best ${r.best}` : ''}${r.dropped ? `, DROPPED ${r.dropped.toFixed(3)} below its best` : ''})`;
 if (has('--json')) console.log(JSON.stringify({ absolute, selftest: { intact: self.intact, kill_rate: self.kill_rate, quarantined: self.quarantined }, lock: { locked: lock.locked, intact: lock.intact, seal: lock.seal }, reports }));
 else {
   for (const r of reports) { if (!has('--line')) { for (const row of r.rows) console.log(textRow(row)); if (r.drivers) console.log(`drivers: ${JSON.stringify(r.drivers)}`); } console.log(line(r)); }

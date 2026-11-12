@@ -63,5 +63,223 @@
    }
   ],
   "why": "an arc purlin and a purlin of unknown section are left out (24 - 2 = 22); a straight rib is not a purlin"
+ },
+ {
+  "id": "good-purlins-over-ribs",
+  "kind": "good",
+  "base": "free-purlins",
+  "score": 1.0,
+  "evidence": {
+   "purlins": 6,
+   "over": 0,
+   "worst": "V3",
+   "kind": "span",
+   "span_m": 1.459,
+   "deflection_mm": 0.1,
+   "allowed_mm": 5.8
+  },
+  "why": "free-purlins: the free-form shell with six purlins (V1..V6, CHS88.9x4.0) that each run over six ribs, connected at every crossing; purlin spacing 1.2 m, load 0.25 + 0.079461 kPa. Stretch lengths are the sums of the path chords between crossings (worked in Python from the document's points). Each purlin is five spans of 1.2 to 1.46 m between the ribs that carry it; the longest, 1.459 m on V3, deflects 5 w L^4 / (384 E I) = 0.15 mm against L / 250. Taken as one span of its whole 6.67 m the same purlin would show 63.8 mm, which is the reading this case exists to rule out."
+ },
+ {
+  "id": "bad-purlin-is-one-span",
+  "kind": "bad",
+  "base": "free-purlins",
+  "score": 0.133333,
+  "evidence": {
+   "purlins": 6,
+   "over": 4,
+   "worst": "V3",
+   "kind": "span",
+   "span_m": 6.668,
+   "deflection_mm": 63.8,
+   "allowed_mm": 26.7
+  },
+  "why": "free-purlins: the free-form shell with six purlins (V1..V6, CHS88.9x4.0) that each run over six ribs, connected at every crossing; purlin spacing 1.2 m, load 0.25 + 0.079461 kPa. Stretch lengths are the sums of the path chords between crossings (worked in Python from the document's points). With no connection to any rib, a purlin is carried at its two end supports only and really is one span of its whole length: V3, 6.668 m, 63.8 mm against 26.7 mm, ratio 2.39 on the 1 to 2 ramp; the other five lie between 1.9 and 2.4. Hand-working corrected after the first run: the two edge purlins V1 and V6 lie on the ribs' foot supports, which carry them at every rib whatever the connections say, so they remain five short spans and score 1; the four interior purlins are single spans.",
+  "ops": [
+   {
+    "op": "del",
+    "path": "connections"
+   }
+  ],
+  "fix": "over a span of 6\\.67 m"
+ },
+ {
+  "id": "graded-weak-purlins",
+  "kind": "graded",
+  "base": "free-purlins",
+  "score": 0.789685,
+  "evidence": {
+   "purlins": 6,
+   "over": 4,
+   "worst": "V3",
+   "kind": "span",
+   "span_m": 1.459,
+   "deflection_mm": 7.4,
+   "allowed_mm": 5.8
+  },
+  "why": "free-purlins: the free-form shell with six purlins (V1..V6, CHS88.9x4.0) that each run over six ribs, connected at every crossing; purlin spacing 1.2 m, load 0.25 + 0.079461 kPa. Stretch lengths are the sums of the path chords between crossings (worked in Python from the document's points). 25 mm SHS purlins on the same bays: I = (25^4 - 21^4) / 12; V3's 1.459 m span deflects 7.4 mm against 5.8 mm (ratio 1.27); four purlins are over and two under: 0.4 x mean + 0.6 x lowest.",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[1].section",
+    "value": "SHS25x25x2.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[3].section",
+    "value": "SHS25x25x2.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[5].section",
+    "value": "SHS25x25x2.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[7].section",
+    "value": "SHS25x25x2.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[9].section",
+    "value": "SHS25x25x2.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[11].section",
+    "value": "SHS25x25x2.0"
+   }
+  ],
+  "fix": "over a span of 1\\.46 m"
+ },
+ {
+  "id": "good-overhang-stiff",
+  "kind": "good",
+  "base": "free-purlins",
+  "score": 1.0,
+  "evidence": {
+   "purlins": 6,
+   "over": 0,
+   "worst": "V3",
+   "kind": "cantilever",
+   "span_m": 1.459,
+   "deflection_mm": 1.4,
+   "allowed_mm": 11.7
+  },
+  "why": "free-purlins: the free-form shell with six purlins (V1..V6, CHS88.9x4.0) that each run over six ribs, connected at every crossing; purlin spacing 1.2 m, load 0.25 + 0.079461 kPa. Stretch lengths are the sums of the path chords between crossings (worked in Python from the document's points). The frame supports and the first rib's six connections removed: each purlin now overhangs its first carrying rib by one bay. A cantilever of length a deflects w a^4 / (8 E I) and is judged on twice its length: V3, a = 1.459 m, 1.4 mm against 2a / 250 = 11.7 mm.",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.supports"
+   },
+   {
+    "op": "del",
+    "path": "connections[0]"
+   },
+   {
+    "op": "del",
+    "path": "connections[0]"
+   },
+   {
+    "op": "del",
+    "path": "connections[0]"
+   },
+   {
+    "op": "del",
+    "path": "connections[0]"
+   },
+   {
+    "op": "del",
+    "path": "connections[0]"
+   },
+   {
+    "op": "del",
+    "path": "connections[0]"
+   }
+  ]
+ },
+ {
+  "id": "bad-overhang-weak",
+  "kind": "bad",
+  "base": "free-purlins",
+  "score": 0.0,
+  "evidence": {
+   "purlins": 6,
+   "over": 6,
+   "worst": "V3",
+   "kind": "cantilever",
+   "span_m": 1.459,
+   "deflection_mm": 71.0,
+   "allowed_mm": 11.7
+  },
+  "why": "free-purlins: the free-form shell with six purlins (V1..V6, CHS88.9x4.0) that each run over six ribs, connected at every crossing; purlin spacing 1.2 m, load 0.25 + 0.079461 kPa. Stretch lengths are the sums of the path chords between crossings (worked in Python from the document's points). The same overhang in 25 mm SHS: 71 mm at the tip against 11.7 mm, ratio 6.1.",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.supports"
+   },
+   {
+    "op": "del",
+    "path": "connections[0]"
+   },
+   {
+    "op": "del",
+    "path": "connections[0]"
+   },
+   {
+    "op": "del",
+    "path": "connections[0]"
+   },
+   {
+    "op": "del",
+    "path": "connections[0]"
+   },
+   {
+    "op": "del",
+    "path": "connections[0]"
+   },
+   {
+    "op": "del",
+    "path": "connections[0]"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[1].section",
+    "value": "SHS25x25x2.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[3].section",
+    "value": "SHS25x25x2.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[5].section",
+    "value": "SHS25x25x2.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[7].section",
+    "value": "SHS25x25x2.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[9].section",
+    "value": "SHS25x25x2.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[11].section",
+    "value": "SHS25x25x2.0"
+   }
+  ],
+  "fix": "over a cantilever of 1\\.46 m"
+ },
+ {
+  "id": "good-shell",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1,
+  "why": "The three-centred house shell built by construction in fixtures/builders.mjs (buildShell): ribs of three rolled arcs, a purlin line on every seam, cylinder pieces that break at the tangent joints."
  }
 ]

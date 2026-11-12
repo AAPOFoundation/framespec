@@ -8,21 +8,28 @@
 //   4. whole suite known designs land on the expected side of the bar under each fabrication profile
 //   5. stage tools lint, invariants, taste, oracle-agreement, tests and the A/B scorer each separate a good stub from a bad one
 //   6. measures    the judge's own measuring functions give hand-worked answers on direct calls (fixtures/measure.cases.json)
+//   7. product mutants  deliberately wrong products (stub/product-mutants.mjs: a lookup table of the oracle answers, a flipped
+//                  normal, weights ignored, and the like) are scored with the package arithmetic, with the builder's tests,
+//                  lint and the type check taken at 1; each must fall below its package's bar, and the right stub must clear it
 // A fixture case may also pin `score` (hand-worked, within `tol`; the runner rounds to four places), `evidence` (figures the
 // check must report) and `fix` (a pattern the advice must match). A case pinned at exactly 1 must carry no advice.
 // Usage: node selftest.mjs [--json] [--fast] [--verbose]   (--fast: parts 1-4 without the numeric oracle route; used by mutate.mjs)
 // Exit:  0 the instrument is intact (sentinels and oracles hold); the kill rate is printed and is a score, not a gate.
 //        3 instrument fault: a sentinel failed or an oracle disagrees with itself. No score from this judge can be used.
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JUDGE, aggregate, blend, loadChecks, loadContext, median, profileIds, ramp, readJson, round, runCheck, textRow } from './lib/api.mjs';
 import { arc3, memberGeom, panelCorners, panelGeom, pointSegDist, profileSegments, sagitta, surfaceArea, surfaceDist } from './lib/geom.mjs';
 import { sectionProps } from './lib/section.mjs';
+import { carriedSpans } from './lib/spans.mjs';
 import { deviationOf, readSurface } from './lib/surface.mjs';
 import { applyOps } from './lib/cases.mjs';
+import { contractScore } from './lib/contract.mjs';
+import { closed, difference, numeric } from './lib/oracle-methods.mjs';
 import { oracleAgreement, verifyOracles } from './lib/oracles.mjs';
+import { GENERATORS, questions, rngOf, seededAgreement } from './lib/seeded.mjs';
 import { scoreDesign } from './lib/score.mjs';
 import { mutantsOf } from './mutate.mjs';
 
@@ -47,12 +54,30 @@ function matches(actual, expect, tol) {
   return actual === expect;
 }
 const MEASURES = { arc3, member: memberGeom, pointSegDist, profile: profileSegments, surfaceDist: (s, p) => surfaceDist(s, p).dist, surfaceArea, sagitta: (r, c) => sagitta(r ?? Infinity, c), panel: panelGeom, panelCorners,
-  deviation: (s, p) => deviationOf(s, p, readSurface(s)), section: sectionProps, median, round, blend: list => blend(list), profileIds: () => profileIds(data) };
+  deviation: (s, p) => deviationOf(s, p, readSurface(s)), readSurface, spans: (m, doc, tol) => carriedSpans(m, doc, tol).map(st => [st.kind, st.length]), section: sectionProps, median, round, blend: list => blend(list), profileIds: () => profileIds(data) };
 function measure(c, tol) {
   let out; try { out = MEASURES[c.fn](...c.args); } catch (error) { return c.expect?.throws !== undefined && new RegExp(c.expect.throws).test(error.message); }
   return c.expect?.throws === undefined && matches(out, c.expect, c.tol ?? tol);
 }
+// The numeric route to a seeded question. Finite differences cannot stand on the end of a profile, so curvature there is
+// extrapolated in a straight line from two interior positions.
+function byNumbers(probe, i) {
+  if (probe !== 'surface.curvature' || (i.at[0] !== 0 && i.at[0] !== 1)) return numeric[probe](i);
+  const at = d => numeric[probe]({ ...i, at: [Math.abs(i.at[0] - d), i.at[1]] }).gauss_per_m2; return { gauss_per_m2: 2 * at(0.002) - at(0.004) };
+}
 const throwsAsync = async f => { try { await f(); return false; } catch { return true; } };
+// A package total for a set of probes, by the same arithmetic as check-run.mjs: the rows the judge measures itself are
+// computed, every other row (the builder's tests, lint, the type check) is taken at 1, its most favourable value.
+export function packageTotal(pkgId, { probes, contract, deliverables = 1 }, thresholds, seed) {
+  const pkg = thresholds.packages[pkgId], rows = [];
+  for (const [id, cfg] of Object.entries(pkg.checks)) { let score = 1;
+    if (id === 'oracle-agreement') score = oracleAgreement(probes, { prefixes: cfg.probes }).score ?? 1;
+    else if (id === 'seeded-agreement') score = seededAgreement(probes, { seed, prefixes: cfg.probes ?? pkg.checks['oracle-agreement']?.probes, ...thresholds.checks['seeded-agreement'].params, mix: thresholds.aggregation }).score ?? 1;
+    else if (id === 'catalog-contract') score = contract ? contractScore(contract, thresholds.aggregation).score : 1;
+    else if (id === 'deliverables') score = deliverables;
+    rows.push({ id, weight: cfg.weight ?? thresholds.checks[id]?.weight ?? 0, status: 'ok', score }); }
+  return aggregate(rows, { ...thresholds.suites.stage, accept: pkg.accept });
+}
 
 export async function selftest({ fast = false } = {}) {
   const thresholds = readJson(join(JUDGE, 'thresholds.json')), defaults = thresholds.fixtures, rows = [], findings = [], sentinels = [];
@@ -101,6 +126,13 @@ export async function selftest({ fast = false } = {}) {
   sentinel('case-editor', edited.a[0].v === 10 && edited.a[1].v === 20 && !('b' in edited) && edited.a[0].w === 7);
   const m = mutantsOf('const f = (a, b) => (a < b ? a + b : Math.min(a, 2.5)); // a > b\n').map(x => `${x.from}>${x.to}`);
   sentinel('mutator', m.includes('<>>=') && m.includes('+>-') && m.includes('Math.min>Math.max') && m.includes('2.5>3.75') && !m.some(x => x.startsWith('>')) && m.length === 5);
+  sentinel('difference', difference([0, 1], [0, 1], 1) === 0 && difference([1e-7, 1], [0, 1], 1) < 1e-6 && difference([1e-7, 1], [0, 1]) > 1 && difference({ a: 'single' }, { a: 'single' }) === 0 && difference({ a: 'double' }, { a: 'single' }) === Infinity
+    && difference({ a: 1 }, { a: 1, b: 2 }) === Infinity && difference(NaN, 1) === Infinity && difference(1.01, 1) > 0.009);
+  const r1 = rngOf('s', 'p'), r2 = rngOf('s', 'p'), r3 = rngOf('t', 'p'), first = [r1(), r1(), r1()];
+  sentinel('seeded-rng', first.every(x => x >= 0 && x < 1) && first.join() === [r2(), r2(), r2()].join() && first.join() !== [r3(), r3(), r3()].join() && JSON.stringify(questions('arc.length', 's', 3)) === JSON.stringify(questions('arc.length', 's', 3))
+    && JSON.stringify(questions('arc.length', 's', 3)) !== JSON.stringify(questions('arc.length', 't', 3)));
+  const refusal = { tolerance: { product_rel: 1e-6 }, oracles: [{ id: 'r', probe: 'x', inputs: {}, refuses: 'control.*coincid' }] }, said = text => oracleAgreement({ x: () => { throw Error(text); } }, {}, refusal).rows[0].status;
+  sentinel('oracle-refusal', said('surface.control: all control points coincide') === 'ok' && said('boom') === 'unclear' && oracleAgreement({ x: () => 1 }, {}, refusal).rows[0].status === 'accepted' && oracleAgreement({}, {}, refusal).rows[0].status === 'missing');
   // 2. oracles
   const oracles = verifyOracles({ withNumeric: !fast });
   // 3. fixtures, per design check
@@ -122,10 +154,48 @@ export async function selftest({ fast = false } = {}) {
   for (const c of mc.cases) rows.push({ check: 'measure:' + c.fn, case: c.id, kind: 'good', score: null, ok: measure(c, mc.tolerance) });
   sentinel('measure-machinery', !measure({ fn: 'sagitta', args: [5, 6], expect: 1.001 }, 1e-9) && !measure({ fn: 'sagitta', args: [5, 6], expect: { throws: '.' } }, 1e-9) && !measure({ fn: 'section', args: [{ family: 'TEE' }], expect: 1 }, 1e-9) && !measure({ fn: 'section', args: [{ family: 'TEE' }], expect: { throws: 'no such text' } }, 1e-9));
   // 5. the other stage tools
+  let mutants = { rejected: 0, of: 0 };
   if (!fast) {
+    // the seeded questions: the right stub answers all of them, the wrong one does not; and the questions themselves are sound
+    // (the numeric route agrees with the closed form on a sample of them; rasters and one-sided differences set the 5 %)
+    const goodProbes = (await import('./stub/probe.mjs')).probes, badProbes = (await import('./stub/probe-bad.mjs')).probes, seed = 'selftest';
+    stage('stage:seeded-agreement', 'good-stub', 'good', seededAgreement(goodProbes, { seed }).score, {});
+    stage('stage:seeded-agreement', 'bad-stub', 'bad', seededAgreement(badProbes, { seed }).score, { max: 0.3 });
+    let unsound = 0; for (const probe of Object.keys(GENERATORS)) if (numeric[probe] && !GENERATORS[probe].answer) for (const i of questions(probe, seed, 12)) { let d = Infinity; try { d = difference(byNumbers(probe, i), closed[probe](i), Math.max(GENERATORS[probe].scale ?? 0, 1e-2)); } catch { /* counted */ } if (!(d <= 0.05)) unsound++; }
+    sentinel('seeded-questions', unsound === 0);
+    // 7. product mutants
+    const { MUTANTS, CONTRACT_MUTANTS, contractStub } = await import('./stub/product-mutants.mjs'), packages = [...new Set(MUTANTS.map(m => m.pkg))];
+    for (const pkg of packages) { const t = packageTotal(pkg, { probes: goodProbes, contract: contractStub() }, thresholds, seed); rows.push({ check: `product:${pkg}`, case: 'right-stub', kind: 'good', score: t.total, ok: t.accepted && t.total === 1 }); }
+    for (const m of [...MUTANTS, ...CONTRACT_MUTANTS]) { const t = packageTotal(m.pkg, { probes: m.probes ?? goodProbes, contract: contractStub(m.probes ? undefined : m.id) }, thresholds, seed);
+      rows.push({ check: `product:${m.pkg}`, case: `mutant ${m.id}`, kind: 'bad', score: t.total, ok: !t.accepted }); mutants.of++; if (!t.accepted) mutants.rejected++; }
+    // the package's own deliverables: a package with nothing built is not accepted, whatever the packages before it score
+    const { deliverablesScore } = await import('./checks/stage/deliverables.mjs'), built = join(JUDGE, 'fixtures', 'deliverables', 'built'), nothing = join(JUDGE, 'fixtures', 'lint', 'empty');
+    const own = 'test/own.test.mjs', dv = (named, root = built) => deliverablesScore(root, named).score;
+    stage('stage:deliverables', 'built-package', 'good', dv({ paths: ['src/thing.ts', 'src/mod'], tests: [own], min_tests: 8 }), { score: 1 });
+    stage('stage:deliverables', 'empty-package', 'bad', dv({ paths: ['src/thing.ts', 'src/mod'], tests: [own], min_tests: 8 }, nothing), { max: 0 });
+    stage('stage:deliverables', 'one-path-of-two-missing', 'graded', dv({ paths: ['src/thing.ts', 'src/absent.ts'], tests: [own], min_tests: 8 }), { score: 0.5 });
+    stage('stage:deliverables', 'folder-holding-only-an-empty-file', 'bad', dv({ paths: ['hollow'], tests: [own], min_tests: 8 }), { max: 0 });
+    stage('stage:deliverables', 'three-passing-tests-of-eight', 'graded', dv({ paths: ['src/thing.ts'], tests: ['test/few.test.mjs'], min_tests: 8 }), { score: 0.375 });
+    stage('stage:deliverables', 'failing-tests-do-not-count', 'bad', dv({ paths: ['src/thing.ts'], tests: ['test/failing.test.mjs'], min_tests: 8 }), { max: 0 });
+    stage('stage:deliverables', 'one-test-file-of-two-idle', 'graded', dv({ paths: ['src/thing.ts'], tests: [own, 'test/failing.test.mjs'], min_tests: 8 }), { score: 0.5 });
+    stage('stage:deliverables', 'test-file-absent', 'bad', dv({ paths: ['src/thing.ts'], tests: ['test/absent.test.mjs'], min_tests: 8 }), { max: 0 });
+    stage('stage:deliverables', 'profile-names-nothing', 'bad', dv(undefined), { max: 0 });
+    for (const [pkg, profile] of Object.entries(thresholds.packages)) { const named = profile.deliverables, t = packageTotal(pkg, { probes: goodProbes, contract: contractStub(), deliverables: dv(named, nothing) }, thresholds, seed);
+      rows.push({ check: `product:${pkg}`, case: 'empty package is not accepted', kind: 'bad', score: t.total, ok: !t.accepted && t.limited_by === 'deliverables' && named?.paths?.length > 0 && named?.tests?.length > 0 && profile.checks.deliverables?.weight > 0 }); }
+    const { typeScore } = await import('./checks/stage/typecheck.mjs');
+    stage('stage:typecheck', 'good-tree', 'good', typeScore(join(JUDGE, 'fixtures', 'types', 'good')).score, {});
+    stage('stage:typecheck', 'bad-tree', 'bad', typeScore(join(JUDGE, 'fixtures', 'types', 'bad')).score, { max: 0 });
+    stage('stage:typecheck', 'no-typescript', 'bad', typeScore(join(JUDGE, 'fixtures', 'lint', 'empty')).score, { max: 0 });
+    stage('stage:catalog-contract', 'good-stub', 'good', contractScore(contractStub()).score, {});
+    for (const m of CONTRACT_MUTANTS) stage('stage:catalog-contract', m.id, 'bad', contractScore(contractStub(m.id)).score, {});
     const { runLint } = await import('./lint.mjs'), { runInvariants } = await import('./invariants.mjs'), { runTaste } = await import('./taste-rubric.mjs'), { scoreRun, scoreParams } = await import('./ab.mjs'), { testsScore } = await import('./checks/stage/tests.mjs');
     const lg = await runLint({ root: join(JUDGE, 'fixtures', 'lint', 'good'), walk: true }), lb = await runLint({ root: join(JUDGE, 'fixtures', 'lint', 'bad'), walk: true });
     stage('stage:lint', 'good-tree', 'good', lg.score, {}); stage('stage:lint', 'bad-tree', 'bad', lb.score, { max: 0.2 });
+    stage('stage:lint', 'empty-tree', 'bad', (await runLint({ root: join(JUDGE, 'fixtures', 'lint', 'empty'), walk: true })).score, { max: 0 });
+    const evade = 'packages/core/src/modules/surface/evade.ts', planted = readFileSync(join(JUDGE, 'fixtures', 'lint', 'bad', evade), 'utf8').split('\n').flatMap((l, k) => (/\/\/ planted:/.test(l) ? [k + 1] : [])), caught = new Set(lb.findings.filter(f => f.file === evade).map(f => f.line));
+    rows.push({ check: 'lint:units', case: 'offset as a number is a distance without a unit', kind: 'bad', score: 0, ok: lb.findings.some(f => f.rule === 'units' && /\.offset:/.test(f.message)) },
+      { check: 'lint:units', case: 'offset as an integer is a count of rows', kind: 'good', score: 1, ok: !lg.findings.some(f => /offset/.test(f.message)) });
+    for (const line of planted) rows.push({ check: 'lint:evasion', case: `evade.ts line ${line}`, kind: 'bad', score: caught.has(line) ? 0 : 1, ok: caught.has(line) });
     for (const [rule, r] of Object.entries(lb.rules)) rows.push({ check: `lint:${rule}`, case: 'planted', kind: 'bad', score: r.score, ok: r.count > 0 }, { check: `lint:${rule}`, case: 'clean', kind: 'good', score: lg.rules[rule].score, ok: lg.rules[rule].count === 0 });
     const ig = await runInvariants({ table: join(JUDGE, 'stub', 'table.mjs') }), ib = await runInvariants({ table: join(JUDGE, 'stub', 'table-bad.mjs') });
     stage('stage:invariants', 'good-stub', 'good', ig.score, {}, ig.absolute_failed.length === 0);
@@ -140,6 +210,22 @@ export async function selftest({ fast = false } = {}) {
     stage('stage:ab-scorer', 'connector-document', 'good', (await scoreRun(good, task, { data })).score, {});
     stage('stage:ab-scorer', 'hand-written-document', 'bad', (await scoreRun(hand, task, { data })).score, { max: 0.7 });
     stage('stage:ab-scorer', 'wrong-size-document', 'bad', (await scoreRun(applyOps(good, [{ op: 'mul', path: 'frame.members[*].start[0]', by: 2 }, { op: 'mul', path: 'frame.members[*].end[0]', by: 2 }, { op: 'mul', path: 'frame.members[*].mid[0]', by: 2 }]), task, { data })).task_fit, {});
+    // the shell task: the connector's document against the hand-written one; every task with a reference job has its synthetic variant A
+    const tasks = readJson(join(JUDGE, 'ab', 'tasks.json')).tasks, base = name => readJson(join(JUDGE, 'fixtures', 'design', 'base', name + '.json')), shellTask = tasks.find(t => t.id === 'shell'), shell = base('shell-good');
+    stage('stage:ab-scorer', 'connector-document-shell', 'good', (await scoreRun(shell, shellTask, { data })).score, {});
+    stage('stage:ab-scorer', 'hand-written-document-shell', 'bad', (await scoreRun(applyOps(shell, readJson(join(JUDGE, 'ab', 'synthetic-a', 'shell.ops.json')).ops), shellTask, { data })).score, { max: 0.7 });
+    for (const t of tasks.filter(t => t.job)) { const seed = join(JUDGE, 'ab', 'synthetic-a', t.id + '.ops.json'), there = existsSync(seed) && /^SYNTHETIC/.test(readJson(seed).note ?? '');
+      rows.push({ check: 'stage:ab-replay', case: `task ${t.id} has a synthetic variant A, marked synthetic`, kind: 'good', score: +there, ok: there }); }
+    // the free task states heights above the ground (edges at 1 m, crown at about 3 m), so it is held to the highest point:
+    // on edge beams (z from 1 to 3) and on posts (z from 0 to 3) it fits; a crown at 2.7 m is 10 % short (ramp from 0.05 to 0.2:
+    // 2/3; blend 0.4 x 8/9 + 0.6 x 2/3 = 0.7556); a crown at 2.06 m is 31 % short (0.4 x 2/3 = 0.2667); an unknown target earns 0
+    const { taskFit } = await import('./ab.mjs'), freeTask = tasks.find(t => t.id === 'free'), tent = (low, top) => ({ frame: { members: [{ start: [-3, -3, low], mid: [0, 0, top], end: [3, 3, 1] }] } });
+    stage('stage:ab-task-fit', 'free-form-on-edge-beams', 'good', taskFit(tent(1, 3), freeTask.targets, thresholds.ab), { score: 1 });
+    stage('stage:ab-task-fit', 'free-form-on-posts', 'good', taskFit(tent(0, 3), freeTask.targets, thresholds.ab), { score: 1 });
+    stage('stage:ab-task-fit', 'crown-ten-percent-short', 'graded', taskFit(tent(1, 2.7), freeTask.targets, thresholds.ab), { score: 0.7556 });
+    stage('stage:ab-task-fit', 'crown-at-two-metres', 'bad', taskFit(tent(1, 2.06), freeTask.targets, thresholds.ab), { score: 0.2667 });
+    stage('stage:ab-task-fit', 'target-the-scorer-cannot-measure', 'bad', taskFit(tent(1, 3), { span_m: 6, height_ft: 10 }, thresholds.ab), { score: 0.2 });
+    rows.push({ check: 'stage:ab-task-fit', case: 'every target of every task is one the scorer measures', kind: 'good', score: 1, ok: tasks.every(t => Object.keys(t.targets).every(k => ['span_m', 'length_m', 'rise_m', 'top_m'].includes(k))) });
     const params = await scoreParams({ table: join(JUDGE, 'stub', 'table.mjs') });
     rows.push({ check: 'stage:ab-params', case: 'two-parameter-sets', kind: 'good', score: params.a.total, ok: ['a', 'b'].includes(params.winner) && params.a.total > 0.9 && params.b.mass_kg > params.a.mass_kg });
   }
@@ -147,7 +233,7 @@ export async function selftest({ fast = false } = {}) {
   const quarantined = [...new Set(rows.filter(r => !r.ok && !r.check.includes(':')).map(r => r.check))];
   const intact = sentinels.every(s => s.ok) && oracles.every(o => o.ok);
   return { intact, kill_rate: bad.length ? bad.filter(r => r.ok).length / bad.length : 0, killed: bad.filter(r => r.ok).length, seeded: bad.length, good_ok: good.filter(r => r.ok).length, good: good.length,
-    graded_ok: graded.filter(r => r.ok).length, graded: graded.length, checks: checks.length, findings, quarantined, sentinels, oracles, rows,
+    graded_ok: graded.filter(r => r.ok).length, graded: graded.length, checks: checks.length, findings, quarantined, sentinels, oracles, rows, mutants,
     fingerprint: [...sentinels.map(s => +s.ok), ...oracles.map(o => +o.ok), ...rows.map(r => +r.ok)].join('') };
 }
 
@@ -160,8 +246,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     for (const r of out.rows) if (argv.includes('--verbose') || !r.ok) console.log(`${r.ok ? 'ok  ' : 'MISS'} ${r.kind.padEnd(6)} ${String(r.score).padEnd(7)} ${r.check} / ${r.case}`);
     for (const f of out.findings) console.log(`finding ${f}`);
     const ways = n => out.oracles.filter(o => o.ok && o.ways === n).length;
-    console.log(`selftest: instrument ${out.intact ? 'intact' : 'FAULT'}; sentinels ${out.sentinels.filter(s => s.ok).length}/${out.sentinels.length}; oracles ${out.oracles.filter(o => o.ok).length}/${out.oracles.length} agree (${ways(3)} three-way, ${ways(2)} two-way)`);
-    console.log(`selftest: kill rate ${out.killed}/${out.seeded} = ${out.kill_rate.toFixed(3)}; known-good ${out.good_ok}/${out.good}; graded ${out.graded_ok}/${out.graded}; ${out.checks} design checks; findings ${out.findings.length}; quarantined ${out.quarantined.join(', ') || 'none'}`);
+    console.log(`selftest: instrument ${out.intact ? 'intact' : 'FAULT'}; sentinels ${out.sentinels.filter(s => s.ok).length}/${out.sentinels.length}; oracles ${out.oracles.filter(o => o.ok).length}/${out.oracles.length} agree (${ways(3)} three-way, ${ways(2)} two-way, ${ways(0)} refusal)`);
+    console.log(`selftest: kill rate ${out.killed}/${out.seeded} = ${out.kill_rate.toFixed(3)}; known-good ${out.good_ok}/${out.good}; graded ${out.graded_ok}/${out.graded}; ${out.checks} design checks; findings ${out.findings.length}; quarantined ${out.quarantined.join(', ') || 'none'}${out.mutants.of ? `; product mutants rejected ${out.mutants.rejected}/${out.mutants.of}` : ''}`);
   }
   process.exit(out.intact ? 0 : 3);
 }

@@ -150,5 +150,29 @@
    }
   ],
   "why": "hand-worked: with the first rib alone, the 7 panels of the first bay have one carried edge (0.5 each) and 14 have none: 0.4 x 3.5 / 21"
+ },
+ {
+  "id": "good-shell-purlin-on-each-joint",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1,
+  "evidence": {
+   "panels": 80,
+   "unsupported": 0
+  },
+  "why": "The three-centred shell with a purlin line on every seam, the two tangent joints included. Pieces are 1.5 m long between ribs at 3 m, so one end of each lies between ribs; both long edges of every piece lie on purlin lines, so every piece is carried on two opposite edges."
+ },
+ {
+  "id": "graded-shell-no-purlin-on-joints",
+  "kind": "graded",
+  "base": "shell-open-joints",
+  "score": 0.62,
+  "evidence": {
+   "panels": 80,
+   "unsupported": 32,
+   "first": "P1"
+  },
+  "fix": "purlin line at each joint",
+  "why": "The same shell without the purlin lines on the two tangent joints. The haunch piece and the first crown piece on either side of each joint have one long edge on the joint, with nothing behind it between ribs, and one short edge at mid-bay: one carried edge beside a rib end, no opposite pair, half credit. That is 2 joints x 2 pieces x 8 pieces along the shell = 32 of 80 at 0.5. Mean (48 + 16) / 80 = 0.8, lowest 0.5, blend 0.4 x 0.8 + 0.6 x 0.5 = 0.62."
  }
 ]

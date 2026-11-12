@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "note": "A/B tasks. Variant A: an agent with no connector, given the prompt, docs/DESIGN-DOC.md and the data/ folder, writes design.json by its own script. Variant B: the same agent and prompt with the Framespec connector. Both documents go through the same scorer. Hash-locked.",
+  "note": "A/B tasks. Variant A: an agent with no connector, given the prompt, docs/DESIGN-DOC.md and the data/ folder, writes design.json by its own script. Variant B: the same agent and prompt with the Framespec connector. Both documents go through the same scorer. Targets are read from the member points: span_m, length_m and rise_m are the extents in x, y and z, and top_m is the highest z. The free task states heights above the ground (edges at 1 m, crown at about 3 m), so it is held to top_m: its z extent is 2 m on edge beams and 3 m on posts, and either is a fair reading of the prompt. The free task has no reference job: the `free` job of jobs.json is a different shape (corners on the ground, crown at 2.06 m), so a scripted replay of it would not be a baseline for this task; it is compared in live runs only. Hash-locked.",
   "tasks": [
     { "id": "vault", "job": "vault", "profile": "conventional-2026", "targets": { "span_m": 6, "rise_m": 2.4, "length_m": 9 },
       "prompt": "Design a barrel-vault garden pavilion: 6 m span, 2.4 m rise at the crown, 9 m long. Steel frame from standard hollow sections, 3 mm aluminium cladding panels that fit standard sheet. Deliver the design document with member and panel schedules." },
     { "id": "shell", "job": "shell", "profile": "conventional-2026", "targets": { "span_m": 8, "rise_m": 3, "length_m": 12 },
       "prompt": "Design a single-storey curved house shell on a three-centred arch: 8 m span, 3 m rise, 12 m long, with 1.5 m radius haunches. Steel frame from standard hollow sections, 3 mm aluminium cladding. Deliver the design document with member and panel schedules." },
-    { "id": "free", "job": null, "profile": "robotic-forming", "targets": { "span_m": 6, "rise_m": 3, "length_m": 6 },
+    { "id": "free", "job": null, "profile": "robotic-forming", "targets": { "span_m": 6, "top_m": 3, "length_m": 6 },
       "prompt": "Design a free-form, double-curved garden shell over a 6 m square plan, rising from 1 m at the edges to about 3 m at the crown, with no straight ridge. State which fabrication profile can build it and what drives its cost. Deliver the design document with member and panel schedules." }
   ]
 }

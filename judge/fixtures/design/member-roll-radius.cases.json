@@ -31,5 +31,12 @@
   },
   "fix": "rolled to 0\\.75 m; its section needs at least 1\\.00 m",
   "why": "hand-worked: 100 mm SHS needs 10 x 0.1 = 1.0 m; a 0.75 m rib is at ratio 0.75, half way up the 0.5 to 1 ramp"
+ },
+ {
+  "id": "good-shell",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1,
+  "why": "The three-centred house shell built by construction in fixtures/builders.mjs (buildShell): ribs of three rolled arcs, a purlin line on every seam, cylinder pieces that break at the tangent joints."
  }
 ]

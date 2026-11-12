@@ -1,6 +1,6 @@
 // Every panel lies on the design surface within the cladding tolerance. Flat and cone pieces that stand in for a curved
 // surface are measured at their corners, ruling midpoints and (flat) centre; a cylinder piece also has its claimed radius
-// compared with the profile arc it sits on, as the difference in sagitta over its chord.
+// compared with the profile arc it sits on (the segment nearest to all four corners), as the difference in sagitta over its chord.
 import { blend, ramp } from '../../lib/api.mjs';
 import { deviationOf, readSurface } from '../../lib/surface.mjs';
 export default { id: 'panel-surface-deviation', run(d, ctx) {

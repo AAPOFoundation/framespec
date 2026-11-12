@@ -5,13 +5,16 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { JUDGE, loadContext } from '../lib/api.mjs';
-import { buildCone, buildFree, buildVault, CONE, FREE, VAULT } from './builders.mjs';
+import { buildCone, buildFree, buildJoint, buildShell, buildVault, CONE, FREE, SHELL, VAULT } from './builders.mjs';
 const ctx = loadContext({ data: join(JUDGE, 'fixtures', 'data') }), out = join(JUDGE, 'fixtures', 'design', 'base');
 const bases = {
   'vault-good': buildVault(ctx, VAULT),
   'cone-good': buildCone(ctx, CONE),
   // A free-form, double-curved shell: buildable under robotic-forming, not under conventional-2026.
   'shell-free': buildFree(ctx, FREE),
+  // The same shell with its v-lines as purlins that run over all six ribs, connected at every crossing: a purlin is judged
+  // bay by bay between the ribs that carry it, not as one span of its whole length.
+  'free-purlins': buildFree(ctx, { ...FREE, id: 'free-purlins', purlins: true }),
   // A semicircle of 0.25 m radius framed in 100 mm SHS: far below the fixture roll limits for section and sheet.
   'vault-tight': buildVault(ctx, { ...VAULT, id: 'vault-tight', span_m: 0.5, rise_m: 0.25, length_m: 1.2, rib_spacing_m: 0.6, purlin_spacing_m: 0.3 }),
   // Mid-ramp cases with hand-worked scores (see the .cases.json files): radii at 0.75 of each roll limit, and single bays whose
@@ -20,6 +23,13 @@ const bases = {
   'vault-mid-form': buildVault(ctx, { ...VAULT, id: 'vault-mid-form', span_m: 0.9, rise_m: 0.45, length_m: 2.4, rib_spacing_m: 1.2, purlin_spacing_m: 0.6 }),
   'vault-mid-defl': buildVault(ctx, { ...VAULT, id: 'vault-mid-defl', length_m: 5.694, rib_spacing_m: 5.694 }),
   'vault-mid-bend': buildVault(ctx, { ...VAULT, id: 'vault-mid-bend', length_m: 12.97, rib_spacing_m: 12.97 }),
+  // A three-centred arch (8 m span, 3 m rise, 1.5 m haunches; crown radius 13/3 m) in cylinder pieces: panels P2 and P10 start on a
+  // tangent joint between the two radii, P1 and P9 end on one. A panel is judged against the arc it lies on, not the arc next door.
+  'shell-joint': buildJoint(ctx, { id: 'shell-joint', span_m: 8, rise_m: 3, haunch_radius_m: 1.5, length_m: 1.5, crown_panels: 8, sheet: VAULT.sheet }),
+  // The house shell of the `shell` job (8 m span, 3 m rise, 1.5 m haunches, 12 m long, ribs at 3 m): a purlin line on every seam,
+  // the two tangent joints included, and pieces 1.5 m long. The second base leaves the purlin lines off the two joints.
+  'shell-good': buildShell(ctx, SHELL),
+  'shell-open-joints': buildShell(ctx, { ...SHELL, id: 'shell-open-joints', joint_purlins: false }),
   // One 9 m bay carried on 25 mm SHS purlins: far beyond the preliminary deflection and bending parameters.
   'vault-long-bay': buildVault(ctx, { ...VAULT, id: 'vault-long-bay', rib_spacing_m: 9, purlin_section: 'SHS25x25x2.0' }),
 };

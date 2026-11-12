@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+test('case 1', () => assert.equal(1, 2));
+test('case 2', () => assert.equal(2, 3));
+test('case 3', () => assert.equal(3, 4));
+test('case 4', () => assert.equal(4, 5));
+test('case 5', () => assert.equal(5, 6));
+test('case 6', () => assert.equal(6, 7));
+test('case 7', () => assert.equal(7, 8));
+test('case 8', () => assert.equal(8, 9));

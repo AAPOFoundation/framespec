@@ -1,4 +1,4 @@
-// Every panel is carried on two opposite edges: both corners of each of those edges lie on a frame member.
+// Every panel is carried on two opposite edges. An edge counts as carried when both its corners lie on a frame member (any member: the check reads corners, not whether one member runs along the edge), so full credit means all four corners lie on the frame.
 // One carried edge earns half credit. Fixing type, spacing and the unsupported span are not judged here.
 import { blend } from '../../lib/api.mjs';
 import { memberGeom, panelCorners, pointLineDist } from '../../lib/geom.mjs';
@@ -10,5 +10,5 @@ export default { id: 'panel-support', run(d, ctx) {
     return { id: p.id, score: (e[0] && e[2]) || (e[1] && e[3]) ? 1 : e.some(Boolean) ? 0.5 : 0 }; });
   const bad = rows.filter(r => r.score < 1);
   return { score: blend(rows.map(r => r.score), ctx.thresholds.aggregation), evidence: { panels: rows.length, unsupported: bad.length, first: bad[0]?.id ?? null },
-    fix: bad.length ? `${bad[0].id} and ${bad.length - 1} more lack two carried edges; set align:"frame" or tighten purlin_spacing_m to the panel width` : '' };
+    fix: bad.length ? `${bad[0].id} and ${bad.length - 1} more lack two carried edges; every seam needs a frame line behind it (a purlin line at each joint between profile arcs), or purlin_spacing_m at the panel width` : '' };
 } };

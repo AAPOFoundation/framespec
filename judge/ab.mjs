@@ -23,8 +23,8 @@ const cfg = () => readJson(join(JUDGE, 'thresholds.json')), tasks = () => readJs
 export function taskFit(doc, targets, ab) {
   const pts = (doc.frame?.members ?? []).flatMap(m => [m.start, m.end, m.mid, ...(m.path ?? [])]).filter(p => Array.isArray(p) && p.length === 3);
   if (!pts.length) return 0;
-  const extent = k => Math.max(...pts.map(p => p[k])) - Math.min(...pts.map(p => p[k])), got = { span_m: extent(0), length_m: extent(1), rise_m: extent(2) };
-  const parts = Object.entries(targets).map(([k, want]) => ramp(Math.abs(got[k] - want) / want, ab.fit_bad_error, ab.fit_good_error));
+  const extent = k => Math.max(...pts.map(p => p[k])) - Math.min(...pts.map(p => p[k])), got = { span_m: extent(0), length_m: extent(1), rise_m: extent(2), top_m: Math.max(...pts.map(p => p[2])) };
+  const parts = Object.entries(targets).map(([k, want]) => (k in got ? ramp(Math.abs(got[k] - want) / want, ab.fit_bad_error, ab.fit_good_error) : 0));   // a target the scorer cannot measure earns nothing
   return blend(parts, cfg().aggregation);   // one dimension badly off is a miss of the brief, so the minimum carries weight
 }
 export async function scoreRun(doc, task, { data }) {

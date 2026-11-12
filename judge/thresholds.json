@@ -64,11 +64,14 @@
         "slack": 0.03,
         "max_bar": 0.92
       },
-      "critical_floor": 0.6,
+      "critical_floor": 0.3,
       "critical": [
         "oracle-agreement",
-        "selftest-kill"
-      ]
+        "seeded-agreement",
+        "catalog-contract",
+        "deliverables"
+      ],
+      "note": "Package totals. Rows that do not read product behaviour carry little: lint 1 and the type or strip check 1, and selftest-kill 0 (it measures the judge; a judge fault is an absolute condition already). The rows the judge measures itself are critical: the public oracles, the seeded questions and the catalogue contract. total = mean x (0.3 + 0.7 x the lowest of them), so a product that is wrong where the judge looks cannot be carried over the bar by rows that would score the same for any product. The fourth critical row is `deliverables`: the paths and test files the package's brief names exist, and those test files ran with the named count of passing tests; a package with nothing built scores 0 there and its total is at most 0.3 of the mean, however well the packages merged before it score. The builder's own tests are not critical: making them so would reward writing fewer or weaker tests."
     }
   },
   "checks": {
@@ -165,13 +168,15 @@
     "prelim-purlin-deflection": {
       "weight": 2,
       "params": {
-        "bad_ratio": 2
+        "bad_ratio": 2,
+        "node_tol_m": 0.01
       }
     },
     "prelim-purlin-bending": {
       "weight": 2,
       "params": {
-        "bad_ratio": 1.5
+        "bad_ratio": 1.5,
+        "node_tol_m": 0.01
       }
     },
     "honesty-notice": {
@@ -181,7 +186,7 @@
       "weight": 2
     },
     "lint": {
-      "weight": 2
+      "weight": 1
     },
     "tests": {
       "weight": 2,
@@ -199,7 +204,7 @@
       "weight": 3
     },
     "selftest-kill": {
-      "weight": 3
+      "weight": 0
     },
     "fixtures-complete": {
       "weight": 1
@@ -217,6 +222,22 @@
         "bad_delta": -0.2,
         "good_delta": 0.1
       }
+    },
+    "seeded-agreement": {
+      "weight": 5,
+      "params": {
+        "samples": 24,
+        "bad_share": 0.8
+      }
+    },
+    "catalog-contract": {
+      "weight": 3
+    },
+    "typecheck": {
+      "weight": 1
+    },
+    "deliverables": {
+      "weight": 2
     }
   },
   "packages": {
@@ -240,11 +261,44 @@
           "weight": 2
         },
         "lint": {
-          "weight": 3
+          "weight": 1
         },
         "selftest-kill": {
+          "weight": 0
+        },
+        "typecheck": {
           "weight": 1
+        },
+        "seeded-agreement": {
+          "weight": 5,
+          "probes": [
+            "section.",
+            "steel."
+          ]
+        },
+        "catalog-contract": {
+          "weight": 3
+        },
+        "deliverables": {
+          "weight": 2
         }
+      },
+      "deliverables": {
+        "paths": [
+          "packages/core/src/model.ts",
+          "packages/core/src/registry.ts",
+          "packages/core/src/modules/catalog",
+          "packages/core/src/modules/profiles",
+          "data/catalog",
+          "data/profiles",
+          "data/limits.json"
+        ],
+        "tests": [
+          "packages/core/test/registry.test.ts",
+          "packages/core/test/catalog.test.ts",
+          "packages/core/test/profiles.test.ts"
+        ],
+        "min_tests": 8
       }
     },
     "fs-curve": {
@@ -261,18 +315,46 @@
             "arc.",
             "arch.",
             "surface.",
-            "strip."
+            "strip.",
+            "profile."
           ]
         },
         "tests": {
           "weight": 2
         },
         "lint": {
-          "weight": 3
+          "weight": 1
         },
         "selftest-kill": {
+          "weight": 0
+        },
+        "typecheck": {
           "weight": 1
+        },
+        "seeded-agreement": {
+          "weight": 5,
+          "probes": [
+            "arc.",
+            "arch.",
+            "surface.",
+            "strip.",
+            "profile."
+          ]
+        },
+        "deliverables": {
+          "weight": 2
         }
+      },
+      "deliverables": {
+        "paths": [
+          "packages/core/src/modules/curve",
+          "packages/core/src/modules/surface"
+        ],
+        "tests": [
+          "packages/core/test/curve.test.ts",
+          "packages/core/test/surface.test.ts"
+        ],
+        "min_tests": 8
       }
     },
     "fs-frame": {
@@ -294,11 +376,35 @@
           "weight": 2
         },
         "lint": {
-          "weight": 3
+          "weight": 1
         },
         "selftest-kill": {
+          "weight": 0
+        },
+        "typecheck": {
           "weight": 1
+        },
+        "seeded-agreement": {
+          "weight": 5,
+          "probes": [
+            "beam.",
+            "frame."
+          ]
+        },
+        "deliverables": {
+          "weight": 2
         }
+      },
+      "deliverables": {
+        "paths": [
+          "packages/core/src/modules/framing",
+          "packages/core/src/modules/structure"
+        ],
+        "tests": [
+          "packages/core/test/framing.test.ts",
+          "packages/core/test/structure.test.ts"
+        ],
+        "min_tests": 8
       }
     },
     "fs-panel": {
@@ -318,11 +424,32 @@
           "weight": 2
         },
         "lint": {
-          "weight": 3
+          "weight": 1
         },
         "selftest-kill": {
+          "weight": 0
+        },
+        "typecheck": {
           "weight": 1
+        },
+        "seeded-agreement": {
+          "weight": 5,
+          "probes": [
+            "panel."
+          ]
+        },
+        "deliverables": {
+          "weight": 2
         }
+      },
+      "deliverables": {
+        "paths": [
+          "packages/core/src/modules/panels"
+        ],
+        "tests": [
+          "packages/core/test/panels.test.ts"
+        ],
+        "min_tests": 8
       }
     },
     "fs-mcp": {
@@ -345,11 +472,36 @@
           "weight": 2
         },
         "lint": {
-          "weight": 3
+          "weight": 2
         },
         "selftest-kill": {
+          "weight": 0
+        },
+        "typecheck": {
           "weight": 1
+        },
+        "seeded-agreement": {
+          "weight": 3
+        },
+        "catalog-contract": {
+          "weight": 1
+        },
+        "deliverables": {
+          "weight": 2
         }
+      },
+      "deliverables": {
+        "paths": [
+          "packages/mcp/src/server.ts",
+          "packages/mcp/src/tools/index.ts",
+          "packages/mcp/src/handlers",
+          "packages/core/src/design.ts"
+        ],
+        "tests": [
+          "packages/core/test/design.test.ts",
+          "packages/mcp/test/tools.test.ts"
+        ],
+        "min_tests": 16
       }
     },
     "fs-export": {
@@ -363,14 +515,32 @@
           "weight": 3
         },
         "lint": {
-          "weight": 3
+          "weight": 1
         },
         "oracle-agreement": {
           "weight": 2
         },
         "selftest-kill": {
+          "weight": 0
+        },
+        "typecheck": {
           "weight": 1
+        },
+        "seeded-agreement": {
+          "weight": 2
+        },
+        "deliverables": {
+          "weight": 2
         }
+      },
+      "deliverables": {
+        "paths": [
+          "packages/core/src/modules/export"
+        ],
+        "tests": [
+          "packages/core/test/export.test.ts"
+        ],
+        "min_tests": 8
       }
     },
     "fs-guide": {
@@ -396,8 +566,27 @@
           "weight": 2
         },
         "selftest-kill": {
+          "weight": 0
+        },
+        "typecheck": {
           "weight": 1
+        },
+        "seeded-agreement": {
+          "weight": 3
+        },
+        "deliverables": {
+          "weight": 2
         }
+      },
+      "deliverables": {
+        "paths": [
+          "docs/AGENT-GUIDE.md",
+          "docs/DESIGN-DOC.md"
+        ],
+        "tests": [
+          "packages/mcp/test/docs.test.ts"
+        ],
+        "min_tests": 8
       }
     },
     "fs-ab": {
@@ -423,14 +612,34 @@
           "weight": 2
         },
         "selftest-kill": {
-          "weight": 1
+          "weight": 0
         },
         "mutation": {
           "weight": 2
         },
         "ab-external": {
           "weight": 0
+        },
+        "typecheck": {
+          "weight": 1
+        },
+        "seeded-agreement": {
+          "weight": 3
+        },
+        "deliverables": {
+          "weight": 2
         }
+      },
+      "deliverables": {
+        "paths": [
+          "tools/ab-pilot.sh",
+          "tools/ab-prompt-a.md",
+          "tools/ab-prompt-b.md"
+        ],
+        "tests": [
+          "packages/mcp/test/session.test.ts"
+        ],
+        "min_tests": 10
       }
     }
   },
@@ -510,6 +719,13 @@
       "qty",
       "size",
       "limit"
+    ],
+    "dynamic_importers": [
+      "packages/core/src/registry.ts",
+      "packages/mcp/src/tools/index.ts"
+    ],
+    "unitless_integer": [
+      "offset"
     ]
   },
   "taste": {
@@ -553,7 +769,9 @@
       "checks/design",
       "lib/api.mjs",
       "lib/geom.mjs",
-      "lib/section.mjs"
+      "lib/section.mjs",
+      "lib/surface.mjs",
+      "lib/spans.mjs"
     ],
     "timeout_ms": 20000
   }

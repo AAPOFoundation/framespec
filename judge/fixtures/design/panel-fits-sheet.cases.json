@@ -79,5 +79,12 @@
    }
   ],
   "why": "hand-worked: usable 0.96 x 3.56; the short edge governs at 1.1756 / 0.96 = 1.2246"
+ },
+ {
+  "id": "good-shell",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1,
+  "why": "The three-centred house shell built by construction in fixtures/builders.mjs (buildShell): ribs of three rolled arcs, a purlin line on every seam, cylinder pieces that break at the tangent joints."
  }
 ]

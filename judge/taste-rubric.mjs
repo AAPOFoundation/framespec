@@ -24,7 +24,7 @@ export async function runTaste({ root = resolve(JUDGE, '..'), table, scratch = j
   d.descriptions = share(defs.filter(x => { const n = Buffer.byteLength(x.description ?? ''); return n >= tc.description_bytes[0] && n <= tc.description_bytes[1] && /default|return/i.test(x.description); }).length, defs.length);
   const numeric = props.filter(x => x.p.type === 'number' || x.p.type === 'integer'), objects = [...defs.map(x => x.inputSchema), ...props.map(x => x.p).filter(p => p.type === 'object' && p.properties)];
   d.schemas = (share(objects.filter(o => o.additionalProperties === false).length, objects.length)
-    + share(numeric.filter(x => cfg.lint.unit_suffixes.some(s => x.k.endsWith(s)) || cfg.lint.unitless.includes(x.k)).length, numeric.length)
+    + share(numeric.filter(x => cfg.lint.unit_suffixes.some(s => x.k.endsWith(s)) || cfg.lint.unitless.includes(x.k) || (x.p.type === 'integer' && (cfg.lint.unitless_integer ?? []).includes(x.k))).length, numeric.length)
     + share(numeric.filter(x => x.p.minimum !== undefined || x.p.exclusiveMinimum !== undefined || x.p.description).length, numeric.length)) / 3;
   notes.schemas = `${numeric.length} numeric arguments`;
   const runs = [], skipped = [];
@@ -33,7 +33,7 @@ export async function runTaste({ root = resolve(JUDGE, '..'), table, scratch = j
   const keys = steps.flatMap(s => Object.entries(s.result ?? {}).filter(([, v]) => typeof v === 'number').map(([k]) => k));
   d.results = runs.length ? (share(steps.filter(s => s.result && s.bytes <= tc.typical_result_bytes).length, steps.length)
     + share(edits.filter(s => s.result?.score && ['total', 'bar', 'accepted', 'worst'].every(k => k in s.result.score)).length, edits.length)
-    + share(keys.filter(k => cfg.lint.unit_suffixes.some(s => k.endsWith(s)) || ['total', 'bar', 'members', 'ribs', 'purlins', 'panels', 'unique_types', 'panel_count', 'page', 'more'].includes(k)).length, keys.length)) / 3 : 0;
+    + share(keys.filter(k => cfg.lint.unit_suffixes.some(s => k.endsWith(s)) || ['total', 'bar', 'members', 'ribs', 'purlins', 'panels', 'unique_types', 'panel_count', 'page', 'more', 'count', 'next_offset', 'needs_engineer_approval'].includes(k)).length, keys.length)) / 3 : 0;
   notes.results = `largest result ${Math.max(0, ...steps.map(s => s.bytes))} bytes`;
   const ws = runs[0]?.ws ?? freshWorkspace(scratch, 'refusals'), cases = jobs.refusals.filter(r => runnable(t, r)); let taught = 0;
   for (const r of cases) { const s = await call(t, ws, r.tool, r.args); if (s.error && s.bytes <= tc.refusal_bytes && /^[a-z]+_[a-z]+\.[A-Za-z0-9_.\[\]]+: .+; .+/.test(s.error) && new RegExp(r.mentions).test(s.error)) taught++; }

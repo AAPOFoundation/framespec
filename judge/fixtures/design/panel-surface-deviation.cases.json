@@ -74,5 +74,131 @@
    }
   ],
   "why": "hand-worked: the panel chord is 1.17829 m and its true sagitta 0.05696 m; a claimed radius of 3.92519 m has a sagitta 12.5 mm less; 12.5 / 5 = 2.5 on the 1 to 4 ramp = 0.5"
+ },
+ {
+  "id": "good-tangent-joint",
+  "kind": "good",
+  "base": "shell-joint",
+  "score": 1,
+  "evidence": {
+   "panels": 10,
+   "over": 0,
+   "deviation_mm": 0
+  },
+  "why": "three-centred arch 8 / 3 / 1.5: crown radius 13/3, joints at (+-65/17, 12/17). Every corner lies on its own arc and every claimed radius is that arc's; panels P2 and P10 start on a joint, where the corner belongs to both arcs"
+ },
+ {
+  "id": "bad-joint-haunch-claims-crown-radius",
+  "kind": "bad",
+  "base": "shell-joint",
+  "score": 0.36,
+  "evidence": {
+   "over": 1,
+   "worst": "P10",
+   "deviation_mm": 29.5
+  },
+  "fix": "P10 stands 29 mm off the surface",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[9].radius_m",
+    "value": 4.333333333333333
+   }
+  ],
+  "why": "the right haunch piece, which starts on the joint, claims the crown's 4.3333 m: over its 0.727607 m chord the sagittas are 44.786 mm at 1.5 m and 15.298 mm at 13/3 m, 29.488 mm apart, beyond 4 x the 5 mm tolerance; 0.4 x 9/10 + 0.6 x 0"
+ },
+ {
+  "id": "bad-joint-crown-claims-haunch-radius",
+  "kind": "bad",
+  "base": "shell-joint",
+  "score": 0.36,
+  "evidence": {
+   "over": 1,
+   "worst": "P2",
+   "deviation_mm": 78.7
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[1].radius_m",
+    "value": 1.5
+   }
+  ],
+  "why": "the first crown piece, which starts on the left joint, claims the haunch's 1.5 m over a chord of 2 x 13/3 x sin(theta / 8), theta = asin(15/17): the sagittas differ by far more than 20 mm"
+ },
+ {
+  "id": "graded-joint-radius-12mm",
+  "kind": "graded",
+  "base": "shell-joint",
+  "score": 0.68,
+  "evidence": {
+   "over": 1,
+   "worst": "P10",
+   "deviation_mm": 12.5
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[9].radius_m",
+    "value": 2.0658228193448718
+   }
+  ],
+  "why": "the right haunch piece claims the radius whose sagitta over its chord is 12.5 mm less than the haunch's (2.5 x tolerance, item score 0.5): 0.4 x 9.5/10 + 0.6 x 0.5. Measured against the crown instead, the figure would be 17.0 mm"
+ },
+ {
+  "id": "good-free-form",
+  "kind": "good",
+  "base": "shell-free",
+  "score": 1,
+  "evidence": {
+   "panels": 25,
+   "over": 0
+  },
+  "why": "every grid point of every formed piece was taken from the patch at its own parameters"
+ },
+ {
+  "id": "bad-free-form-lifted",
+  "kind": "bad",
+  "base": "shell-free",
+  "score": 0,
+  "evidence": {
+   "panels": 25,
+   "over": 25,
+   "deviation_mm": 100
+  },
+  "ops": [
+   {
+    "op": "add",
+    "path": "panels.items[*].grid[*][*][2]",
+    "by": 0.1
+   }
+  ],
+  "why": "every grid point of every formed piece lifted 100 mm: 20 x the 5 mm tolerance"
+ },
+ {
+  "id": "bad-free-form-one-point",
+  "kind": "bad",
+  "base": "shell-free",
+  "score": 0.384,
+  "evidence": {
+   "over": 1,
+   "worst": "P13",
+   "deviation_mm": 50
+  },
+  "ops": [
+   {
+    "op": "add",
+    "path": "panels.items[12].grid[2][2][2]",
+    "by": 0.05
+   }
+  ],
+  "why": "the middle grid point of one piece of 25 lifted 50 mm (10 x tolerance, item score 0): 0.4 x 24/25 + 0.6 x 0"
+ },
+ {
+  "id": "good-shell",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1,
+  "why": "The three-centred house shell built by construction in fixtures/builders.mjs (buildShell): ribs of three rolled arcs, a purlin line on every seam, cylinder pieces that break at the tangent joints."
  }
 ]
