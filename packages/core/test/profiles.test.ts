@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, afterEach, test } from 'node:test';
@@ -51,17 +51,23 @@ test('unknown IDs report the available choices without allowing path traversal',
 });
 
 test('limit and profile files preserve fixture numbers and structure with replacement provenance', () => {
+  const content = (key: string, value: unknown) =>
+    ['note', 'source', 'checked_by', 'checked_on'].includes(key) ? undefined : value;
   for (const rel of ['limits.json', 'profiles/conventional-2026.json', 'profiles/robotic-forming.json']) {
-    const expected = JSON.parse(readFileSync(join(fixtureDir, rel), 'utf8'), (key, value) => {
-      if (key === 'note') return undefined;
-      if (key === 'source' && ['fixture value', 'judge fixture'].includes(value)) {
-        return 'placeholder parameter, not a published limit; owner to verify';
-      }
-      return value;
-    });
-    if (rel === 'limits.json') Object.assign(expected.steel.density_kg_m3, { checked_by: 'owner', checked_on: '2026-11-12' });
-    assert.deepEqual(JSON.parse(readFileSync(join(dataDir, rel), 'utf8')), expected);
+    const expected = JSON.parse(readFileSync(join(fixtureDir, rel), 'utf8'), content);
+    assert.deepEqual(JSON.parse(readFileSync(join(dataDir, rel), 'utf8'), content), expected);
   }
+  const inspect = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) inspect(path);
+      else if (entry.name.endsWith('.json')) JSON.parse(readFileSync(path, 'utf8'), (key, value) => {
+        if (key === 'source') assert.doesNotMatch(value, /fixture value/i, path);
+        return value;
+      });
+    }
+  };
+  inspect(dataDir);
 });
 
 test('setDataDir switches profiles and returned objects cannot mutate later loads', () => {

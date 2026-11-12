@@ -13,6 +13,7 @@ function point2(value: unknown, path: string): Point2 {
   if (!Array.isArray(value) || value.length !== 2 || !value.every(Number.isFinite)) {
     fault(path, 'invalid point', 'use [x, z] with finite metre coordinates');
   }
+  if (value.some(x => Math.abs(x) > 1e6)) fault(path, 'coordinate exceeds 1e6 m', 'use metre coordinates within [-1e6, 1e6]');
   return [value[0], value[1]];
 }
 
@@ -63,12 +64,12 @@ export function pointAt(profile: Profile, s: number): ProfilePoint {
   positive(length_m, 'profile.length_m');
   let distance_m = s * length_m;
   let seg = segments[segments.length - 1]!;
-  for (const candidate of segments) {
-    seg = candidate;
-    if (distance_m <= seg.length_m) break;
+  for (let i = 0; i < segments.length; i++) {
+    seg = segments[i]!;
+    if (i === segments.length - 1 || distance_m <= seg.length_m) break;
     distance_m -= seg.length_m;
   }
-  const t = Math.max(0, Math.min(1, distance_m / seg.length_m));
+  const t = s === 1 ? 1 : Math.max(0, Math.min(1, distance_m / seg.length_m));
   if (seg.type === 'line') {
     return { x: s === 1 ? seg.b[0] : seg.a[0] + t * (seg.b[0] - seg.a[0]),
       z: s === 1 ? seg.b[1] : seg.a[1] + t * (seg.b[1] - seg.a[1]),

@@ -1,6 +1,19 @@
-import type { Curvature, CurveApi, Surface, Vec3 } from './types.ts';
-import { classify, cross, fault, parameter, patchCurvature, unit } from './math.ts';
+import type { Curvature, CurveApi, Profile, Surface, Vec3 } from './types.ts';
+import { classify, cross, fault, parameter, patchCurvature, singular, unit } from './math.ts';
 import { patchArea, patchJet } from './patch.ts';
+import { exteriorSign } from './orientation.ts';
+
+/** Incoming segment at joints; never walk beyond the last segment on rounding. */
+function segmentAt(profile: Profile, u: number, curve: CurveApi) {
+  const segments = curve.segmentsOf(profile);
+  let distance_m = u * segments.reduce((sum, seg) => sum + seg.length_m, 0);
+  for (let i = 0; i < segments.length; i++) {
+    const seg = segments[i]!;
+    if (i === segments.length - 1 || distance_m <= seg.length_m) return seg;
+    distance_m -= seg.length_m;
+  }
+  throw new Error('surface.profile: no segments; supply at least one line or arc');
+}
 
 export function point(s: Surface, u: number, v: number, curve: CurveApi): Vec3 {
   parameter(u, 'u');
@@ -15,43 +28,41 @@ export function point(s: Surface, u: number, v: number, curve: CurveApi): Vec3 {
 export function normal(s: Surface, u: number, v: number, curve: CurveApi): Vec3 {
   parameter(u, 'u');
   parameter(v, 'v');
+  const sign = exteriorSign(s, curve);
+  const orient = (n: Vec3): Vec3 => unit(n).map(x => sign * x) as Vec3;
   if (s.kind === 'patch') {
     const j = patchJet(s, u, v);
-    return unit(cross(j.du, j.dv));
+    return orient(cross(j.du, j.dv));
   }
   const p = curve.pointAt(s.profile, u);
-  if (s.kind === 'extrude') return unit([-p.tz, 0, p.tx]);
+  if (s.kind === 'extrude') return orient([-p.tz, 0, p.tx]);
   if (p.x === 0 && Math.abs(p.tz) > 1e-12) {
-    fault('normal', 'non-smooth point on the rotation axis', 'use x > 0 or a profile perpendicular to the axis');
+    singular('non-smooth point on the rotation axis');
   }
   const angle_rad = v * s.sweep_deg * Math.PI / 180;
-  return unit([-p.tz * Math.cos(angle_rad), -p.tz * Math.sin(angle_rad), p.tx]);
+  return orient([-p.tz * Math.cos(angle_rad), -p.tz * Math.sin(angle_rad), p.tx]);
 }
 
 export function curvature(s: Surface, u: number, v: number, curve: CurveApi): Curvature {
   parameter(u, 'u');
   parameter(v, 'v');
-  if (s.kind === 'patch') return patchCurvature(patchJet(s, u, v));
-  const p = curve.pointAt(s.profile, u), meridian_per_m = p.radius_m === null ? 0 : 1 / p.radius_m;
+  const sign = exteriorSign(s, curve);
+  if (s.kind === 'patch') return patchCurvature(patchJet(s, u, v), sign);
+  const p = curve.pointAt(s.profile, u), seg = segmentAt(s.profile, u, curve);
+  const meridian_per_m = seg.type === 'line' ? 0 : sign * Math.sign(seg.sweep_rad) / seg.radius_m;
   if (s.kind === 'extrude') return classify(0, meridian_per_m);
-  // For an arc, the radial normal pointing away from its centre is sign(sweep)*tz.
-  // The sign is essential: an inner torus has negative Gaussian curvature.
-  const segments = curve.segmentsOf(s.profile);
-  let distance_m = u * curve.lengthOf(s.profile), seg = segments[segments.length - 1]!;
-  for (const candidate of segments) {
-    seg = candidate;
-    if (distance_m <= seg.length_m) break;
-    distance_m -= seg.length_m;
-  }
   let parallel_per_m: number;
   if (p.x === 0) {
-    if (Math.abs(p.tz) > 1e-12) fault('curvature', 'non-smooth axis point', 'use x > 0 or a smooth sphere pole');
+    if (Math.abs(p.tz) > 1e-12) {
+      if (seg.type === 'line') return classify(0, sign * Math.sign(p.tz) * Infinity);
+      fault('curvature', 'non-smooth curved axis point', 'use x > 0 or a smooth sphere pole');
+    }
     // Removable singularity at a sphere pole or the centre of a planar disk.
     parallel_per_m = meridian_per_m;
   } else {
-    parallel_per_m = seg.type === 'arc' ? Math.sign(seg.sweep_rad) * p.tz / p.x : p.tz / p.x;
+    parallel_per_m = sign * p.tz / p.x;
   }
-  return classify(meridian_per_m * parallel_per_m, Math.max(meridian_per_m, Math.abs(parallel_per_m)));
+  return classify(meridian_per_m, parallel_per_m);
 }
 
 export function area(s: Surface, curve: CurveApi): number {

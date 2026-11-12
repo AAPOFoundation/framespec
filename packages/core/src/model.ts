@@ -5,12 +5,13 @@ export const NOTICE = 'Preliminary design data. Not certified. A licensed struct
 /** Coordinates in metres; Point3 is [x, y, z], with z up. */
 export type Point2 = [number, number];
 export type Point3 = [number, number, number];
+export type ControlPoint = Point3 | [number, number, number, number];
 export type ProfileSegment = { to: Point2; radius_m?: number; bulge?: 'left' | 'right' };
 export type CurveProfile = { start: Point2; segments: ProfileSegment[] };
 export type Surface =
   | { kind: 'extrude'; length_m: number; profile: CurveProfile }
   | { kind: 'revolve'; sweep_deg: number; profile: CurveProfile }
-  | { kind: 'patch'; control: Point3[][] };
+  | { kind: 'patch'; control: ControlPoint[][] };
 
 export type SectionDimensions =
   | { family: 'SHS' | 'RHS'; b_mm: number; d_mm: number; t_mm: number; r_out_mm?: number }
@@ -39,7 +40,7 @@ export type FrameRules = {
   purlin_section?: string;
   purlin_spacing_m?: number;
 };
-export type PanelRules = { sheet: string; joint_m: number };
+export type PanelRules = { sheet: string; joint_m: number; max_width_m?: number; max_length_m?: number };
 export type Spec = { id: string; profile: string; surface: Surface; frame?: FrameRules; panels?: PanelRules };
 
 type MemberBase = {
