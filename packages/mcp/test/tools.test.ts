@@ -39,8 +39,14 @@ for (const job of jobsFile.jobs) test(`${job.id}: five calls, all edit scores ag
   const doc = await document(ws), ctx = loadContext({ root, profile: doc.profile });
   const card = await scoreDesign(doc, ctx), described = await call(ws, 'design_score');
   assert.equal(last.total, card.total); assert.equal(last.accepted, card.accepted); assert.equal(last.limited_by, card.limited_by);
-  assert.equal(card.accepted, job.id === 'vault' || job.id === 'cone');
-  if (!card.accepted) assert.ok(card.limited_by);
+  assert.equal(card.accepted, true);
+  if (job.id === 'free') {
+    const conventional = await scoreDesign(doc, loadContext({ root, profile: 'conventional-2026' }));
+    assert.equal(conventional.accepted, false);
+    assert.ok(conventional.rows.some((r: any) => r.id === conventional.limited_by && r.score < 1));
+    const reported = described.profiles['conventional-2026'];
+    assert.equal(reported.total, conventional.total); assert.equal(reported.limited_by, conventional.limited_by);
+  }
   assert.deepEqual(described.profiles, (await scoreProfiles(doc, { root })).profiles);
   assert.deepEqual(described.checks, card.rows.filter((r: any) => r.status !== 'n/a').map((r: any) =>
     ({ id: r.id, score: r.score, weight: r.weight, preliminary: r.preliminary === true, ...(r.score < 1 ? { fix: r.fix } : {}) })));

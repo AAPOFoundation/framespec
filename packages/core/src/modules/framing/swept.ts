@@ -5,8 +5,18 @@ import { attach, connect, largestRadius, member, piecesOf } from './geometry.ts'
 export function swept(surface: Exclude<Surface, { kind: 'patch' }>, rules: Rules, deps: Dependencies,
   mass: { rib_kg_m: number; purlin_kg_m: number }, frame: Frame): void {
   const segments = deps.curve.segmentsOf(surface.profile), length_m = deps.curve.lengthOf(surface.profile);
-  const divisions = Math.max(1, Math.ceil(length_m / rules.purlin_spacing_m));
-  frame.rules.purlin_spacing_m = length_m / divisions;
+  // Divide each segment independently so every profile joint has a carried line.
+  let offset_m = 0;
+  const stations = [0], spacings_m: number[] = [];
+  for (const [index, segment] of segments.entries()) {
+    const divisions = Math.max(1, Math.ceil(segment.length_m / rules.purlin_spacing_m));
+    spacings_m.push(segment.length_m / divisions);
+    for (let i = 1; i <= divisions; i++) stations.push((offset_m + segment.length_m * i / divisions) / length_m);
+    offset_m += segment.length_m;
+    stations[stations.length - 1] = index === segments.length - 1 ? 1 : offset_m / length_m;
+  }
+  frame.rules.purlin_spacing_m = Math.max(...spacings_m);
+  if (segments.length > 1) frame.notes.push(`Purlin spacing per profile segment (m): ${spacings_m.join(', ')}; reported spacing is the largest.`);
   const point = (u: number, v: number) => deps.surface.point(surface, u, v);
   const closed = surface.kind === 'revolve' && surface.sweep_deg === 360;
   const sweep_length_m = surface.kind === 'extrude' ? surface.length_m :
@@ -19,7 +29,7 @@ export function swept(surface: Exclude<Surface, { kind: 'patch' }>, rules: Rules
   frame.counts[role === 'rib' ? 'ribs' : 'rafters'] = ribCount;
   if (bays > requestedBays) frame.notes.push(`${ribCount} rafters in ${bays} bays: the 120 degree arc minimum increased the count.`);
 
-  const lines = Array.from({ length: divisions + 1 }, (_, i) => i / divisions).filter(u =>
+  const lines = stations.filter(u =>
     surface.kind === 'extrude' || Math.hypot(...point(u, 0).slice(0, 2)) >= 0.001);
   frame.counts.purlin_lines = lines.length;
   let foot = 0;

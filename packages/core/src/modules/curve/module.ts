@@ -11,6 +11,10 @@ function angle(angle_deg: number): number {
 
 export const api = { segmentsOf, lengthOf, pointAt, segmental, threeCentred };
 export const probes = {
+  'profile.point': ({ profile, s }: { profile: Parameters<typeof pointAt>[0]; s: number }) => {
+    const { x, z, tx, tz } = pointAt(profile, s);
+    return { x, z, tx, tz };
+  },
   'arc.length': ({ radius_m, angle_deg }: { radius_m: number; angle_deg: number }) =>
     positive(radius_m, 'radius_m') * angle(angle_deg),
   'arc.sagitta': ({ radius_m, chord_m }: { radius_m: number; chord_m: number }) => {

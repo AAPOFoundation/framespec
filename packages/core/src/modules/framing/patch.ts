@@ -1,9 +1,12 @@
+import type { Point3 } from '../../model.ts';
 import type { Dependencies, Frame, Rules, Surface } from './types.ts';
-import { connect, member, pathLength } from './geometry.ts';
+import { connect, distance, member, pathLength } from './geometry.ts';
 
 /** Refine the centre isoline deterministically; use extrapolated chord length for layout only. */
-function isoLength(surface: Surface, dir: 'u' | 'v', deps: Dependencies): number {
-  let previous_m = pathLength(deps.surface.isoLine(surface, dir, 0.5, 33));
+function isoLength(surface: Surface, dir: 'u' | 'v', deps: Dependencies, tolerance_m: number): number {
+  const path = deps.surface.isoLine(surface, dir, 0.5, 33);
+  if (path.every(p => distance(p, path[0]!) <= tolerance_m)) return 0;
+  let previous_m = pathLength(path);
   let length_m = previous_m;
   for (let divisions = 64; divisions <= 4096; divisions *= 2) {
     const chords_m = pathLength(deps.surface.isoLine(surface, dir, 0.5, divisions + 1));
@@ -17,26 +20,44 @@ function isoLength(surface: Surface, dir: 'u' | 'v', deps: Dependencies): number
 
 export function patch(surface: Extract<Surface, { kind: 'patch' }>, rules: Rules, deps: Dependencies,
   mass: { rib_kg_m: number; purlin_kg_m: number }, frame: Frame): void {
-  const lu_m = isoLength(surface, 'u', deps), lv_m = isoLength(surface, 'v', deps);
-  if (!(lu_m > 0) || !(lv_m > 0) || !Number.isFinite(lu_m + lv_m)) {
-    throw new Error('framing.patch: centre isolines must have positive finite lengths');
-  }
+  // Ignore only coordinate-scale roundoff at a pole, including translated weighted nets.
+  const control = surface.control.map(row => row.map(p => p.slice(0, 3) as Point3));
+  let scale_m = 0;
+  for (const row of control) for (const p of row) scale_m = Math.max(scale_m, ...p.map(Math.abs));
+  const tolerance_m = 32 * Number.EPSILON * scale_m;
+  const layoutLength = (dir: 'u' | 'v') => {
+    const centre_m = isoLength(surface, dir, deps, tolerance_m);
+    if (centre_m > 0) return centre_m;
+    // A valid patch may have collapsed centre isolines. Its control polygons still span both directions.
+    const paths = dir === 'v' ? control : control[0]!.map((_, j) => control.map(row => row[j]!));
+    frame.notes.push(`Collapsed ${dir} centre isoline: layout uses the longest ${dir} control polygon.`);
+    return Math.max(...paths.map(pathLength));
+  };
+  const lu_m = layoutLength('u'), lv_m = layoutLength('v');
   const nu = Math.max(1, Math.ceil(lu_m / rules.rib_spacing_m)), nv = Math.max(1, Math.ceil(lv_m / rules.purlin_spacing_m));
   frame.rules = { rib_spacing_m: lu_m / nu, purlin_spacing_m: lv_m / nv };
-  frame.counts = { ribs: nu + 1, rafters: 0, purlin_lines: nv + 1 };
-  frame.notes.push('Patch spacing uses numerically integrated centre isolines; all free paths require engineer approval.');
+  frame.notes.push('Patch spacing uses numerically integrated centre isolines unless a control polygon fallback is noted; all free paths require engineer approval.');
+  let skipped = 0;
+  const make = (id: string, role: 'rib' | 'purlin', path: Point3[]) => {
+    if (path.every(p => distance(p, path[0]!) <= tolerance_m)) { skipped++; return null; }
+    return member(id, role, role === 'rib' ? rules.rib_section : rules.purlin_section,
+      role === 'rib' ? mass.rib_kg_m : mass.purlin_kg_m,
+      { shape: 'spline', start: path[0]!, end: path[path.length - 1]!, path });
+  };
   const ribs = Array.from({ length: nu + 1 }, (_, i) => {
     const path = deps.surface.isoLine(surface, 'v', i / nu, 2 * nv + 1);
-    return member(`rib-${i + 1}`, 'rib', rules.rib_section, mass.rib_kg_m,
-      { shape: 'spline', start: path[0]!, end: path[path.length - 1]!, path });
+    return make(`rib-${i + 1}`, 'rib', path);
   });
   const purlins = Array.from({ length: nv + 1 }, (_, j) => {
     const path = deps.surface.isoLine(surface, 'u', j / nv, 2 * nu + 1);
-    return member(`purlin-${j + 1}`, 'purlin', rules.purlin_section, mass.purlin_kg_m,
-      { shape: 'spline', start: path[0]!, end: path[path.length - 1]!, path });
+    return make(`purlin-${j + 1}`, 'purlin', path);
   });
-  frame.members.push(...ribs, ...purlins);
+  frame.members.push(...ribs.filter(m => m !== null), ...purlins.filter(m => m !== null));
+  frame.counts = { ribs: ribs.filter(m => m !== null).length, rafters: 0, purlin_lines: purlins.filter(m => m !== null).length };
+  if (skipped) frame.notes.push(`Skipped ${skipped} zero-length members on collapsed patch isolines.`);
   for (const m of frame.members) frame.supports.push({ at: m.start }, { at: m.end });
   // Every crossing is already an exact sample of both paths, including every boundary path end.
-  ribs.forEach((rib, i) => purlins.forEach((purlin, j) => connect(frame, rib, purlin, deps.surface.point(surface, i / nu, j / nv))));
+  ribs.forEach((rib, i) => purlins.forEach((purlin, j) => {
+    if (rib && purlin) connect(frame, rib, purlin, deps.surface.point(surface, i / nu, j / nv));
+  }));
 }

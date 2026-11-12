@@ -31,13 +31,8 @@ for (const job of jobs) {
     assert.equal(a.spec_hash, specHash(a.spec)); assert.equal(a.framespec, 1); assert.equal(a.notice, NOTICE);
     assert.deepEqual(a.units, { length: 'm', section: 'mm', mass: 'kg', force: 'kN' }); assert.equal(a.region, 'AU');
     const card = await scoreDesign(a, loadContext({ root, profile: spec.profile }));
-    if (job.id === 'vault' || job.id === 'cone') {
-      assert.ok(card.total >= 0.8); assert.equal(card.accepted, true);
-    } else {
-      // The dispatch ruling permits these known judge-side limitations; never tune the job to pass.
-      assert.equal(card.accepted, false); assert.ok(Number.isFinite(card.total));
-      assert.ok(card.rows.some((row: any) => row.id === card.limited_by && row.score < 1));
-    }
+    assert.equal(card.accepted, true); assert.ok(Number.isFinite(card.total));
+    assert.ok(card.total >= card.bar);
     assert.equal(JSON.stringify(built(a.spec)), JSON.stringify(a));
   });
 }
@@ -46,7 +41,7 @@ test('free-form under conventional fabrication names the limiting check', async 
   const doc = built(specFor(jobs.find((j: any) => j.id === 'free')));
   const card = await scoreDesign(doc, loadContext({ root, profile: 'conventional-2026' }));
   assert.equal(card.accepted, false); assert.ok(card.limited_by);
-  assert.ok(card.rows.some((r: any) => r.id === card.limited_by));
+  assert.ok(card.rows.some((r: any) => r.id === card.limited_by && r.score < 1));
 });
 
 test('unframed and unpanelled document has empty schedules and preliminary live loads', () => {

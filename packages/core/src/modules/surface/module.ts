@@ -29,6 +29,13 @@ export const api = {
   summary: (s: unknown) => evaluate('summary', s, summary),
 };
 export const probes = {
+  'surface.point': ({ surface, at }: { surface: Surface; at: [number, number] }) => api.point(surface, at[0], at[1]),
+  'surface.normal': ({ surface, at }: { surface: Surface; at: [number, number] }) => api.normal(surface, at[0], at[1]),
+  'surface.summary': ({ surface }: { surface: Surface }) => {
+    const { area_m2, curvature } = api.summary(surface);
+    return { area_m2, curvature };
+  },
+  'surface.normalise': ({ input }: { input: unknown }) => api.normalise(input),
   'surface.area': ({ surface }: { surface: Surface; analytic?: unknown }) => api.area(surface),
   'surface.curvature': ({ surface, at }: { surface: Surface; at: [number, number] }) => {
     const c = api.curvature(surface, at[0], at[1]);

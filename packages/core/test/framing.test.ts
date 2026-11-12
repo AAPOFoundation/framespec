@@ -9,6 +9,8 @@ import framing from '../src/modules/framing/module.ts';
 import type { Frame, Rules, Surface } from '../src/modules/framing/module.ts';
 import surface from '../src/modules/surface/module.ts';
 import catalog from '../src/modules/catalog/module.ts';
+import curve from '../src/modules/curve/module.ts';
+import { buildDoc } from '../src/design.ts';
 import { scoreDesign } from '../../../judge/lib/score.mjs';
 import { loadContext } from '../../../judge/lib/api.mjs';
 
@@ -113,7 +115,7 @@ test('vault counts and total rib length come through the frame despite required 
   near(probe.rib_length_m, 2 * 3.075 * Math.asin(3 / 3.075));
 });
 
-test('mixed line and arc profiles retain their geometry and put purlins at equal arc-length divisions', () => {
+test('mixed line and arc profiles retain geometry and divide each segment into equal purlin bays', () => {
   const s = surface.api.normalise({ kind: 'extrude', length_m: 5, profile: { start: [-2, 0],
     segments: [{ to: [-2, 1] }, { to: [2, 1], radius_m: 2, bulge: 'left' }, { to: [2, 0] }] } });
   const f = framing.api.frame(s, rules), ribs = f.members.filter(m => m.role === 'rib');
@@ -121,7 +123,48 @@ test('mixed line and arc profiles retain their geometry and put purlins at equal
   assert.deepEqual(ribs.slice(0, 4).map(m => m.shape), ['straight', 'arc', 'arc', 'straight']);
   near(ribs.slice(0, 4).reduce((total, m) => total + m.length_m, 0), 2 + 2 * Math.PI);
   const purlins = f.members.filter(m => m.role === 'purlin');
-  for (let i = 0; i < f.counts.purlin_lines; i++) pointNear(purlins[2 * i]!.start, surface.api.point(s, i / (f.counts.purlin_lines - 1), 0));
+  const stations_m = [0, 1, ...Array.from({ length: 6 }, (_, i) => 1 + 2 * Math.PI * (i + 1) / 6), 2 + 2 * Math.PI];
+  assert.equal(f.counts.purlin_lines, stations_m.length);
+  stations_m.forEach((station_m, i) => pointNear(purlins[2 * i]!.start, surface.api.point(s, station_m / (2 + 2 * Math.PI), 0)));
+  near(f.rules.purlin_spacing_m, Math.PI / 3);
+  assert.match(f.notes.join(' '), /Purlin spacing per profile segment \(m\): 1, .*?, 1; reported spacing is the largest/);
+  arcBounds(f); checkConnections(f);
+});
+
+test('shell carries every tangent joint and every panel corner after panelling', async () => {
+  const job = jobs.find((j: any) => j.id === 'shell');
+  const s = surface.api.normalise(job.steps[0][1].surface), f = framing.api.frame(s, job.steps[1][1]);
+  assert.equal(s.kind, 'extrude');
+  if (s.kind !== 'extrude') return;
+  for (const segment of s.profile.segments.slice(0, -1)) {
+    const at: Point3 = [segment.to[0], 0, segment.to[1]];
+    const line = f.members.find(m => m.role === 'purlin' && distance(m.start, at) < 1e-9);
+    assert.ok(line, `no purlin at ${at}`);
+    assert.equal(f.connections.filter(c => c.members.includes(line.id) && distance(c.at, at) < 1e-9).length, 2);
+  }
+  assert.equal(f.counts.purlin_lines, 11);
+  const design = buildDoc({ id: 'shell', profile: 'conventional-2026', surface: s, frame: job.steps[1][1],
+    panels: { joint_m: 0.01, ...job.steps[2][1] } }, registry);
+  const result = await scoreDesign(design, loadContext({ root, profile: 'conventional-2026' }));
+  assert.equal(row(result, 'panel-support').score, 1);
+});
+
+test('multi-segment revolutions place rings on every joint with equal spacing inside each segment', () => {
+  const s = surface.api.normalise({ kind: 'revolve', sweep_deg: 180,
+    profile: { start: [3, 0], segments: [{ to: [2, 1] }, { to: [1, 3] }] } });
+  if (s.kind !== 'revolve') return assert.fail('expected revolve');
+  const f = framing.api.frame(s, rules), segments = curve.api.segmentsOf(s.profile);
+  const total_m = curve.api.lengthOf(s.profile), stations_m = [0];
+  let offset_m = 0;
+  for (const segment of segments) {
+    const divisions = Math.ceil(segment.length_m / rules.purlin_spacing_m);
+    for (let i = 1; i <= divisions; i++) stations_m.push(offset_m + segment.length_m * i / divisions);
+    offset_m += segment.length_m;
+  }
+  assert.equal(f.counts.purlin_lines, 5);
+  stations_m.forEach((station_m, i) => pointNear(f.members.find(m => m.id === `ring-${i + 1}-1`)!.start,
+    surface.api.point(s, station_m / total_m, 0)));
+  near(f.rules.purlin_spacing_m, Math.sqrt(5) / 2);
   arcBounds(f); checkConnections(f);
 });
 
@@ -288,7 +331,43 @@ test('both spacing ranges reject out-of-range and non-finite input and accept in
   }
 });
 
-test('collapsed patches refuse zero-length geometry instead of emitting unusable members', () => {
-  const collapsed = surface.api.normalise({ kind: 'patch', control: Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => [0, 0, 0])) });
-  assert.throws(() => framing.api.frame(collapsed, rules), /framing.patch: centre isolines must have positive finite lengths/);
+test('zero-area nets are refused by surface normalisation and framing propagates that refusal', () => {
+  const collapsed = { kind: 'patch', control: Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => [0, 0, 0])) } as Surface;
+  assert.throws(() => surface.api.normalise(collapsed), /surface.control: zero-area net/);
+  assert.throws(() => framing.api.frame(collapsed, rules), /surface.control: zero-area net/);
+});
+
+test('collapsed patch rows and columns skip the pole member and retain valid crossings and counts', () => {
+  for (const transpose of [false, true]) for (const end of [0, 3]) for (const weighted of [false, true]) {
+    const control = Array.from({ length: 4 }, (_, i) => Array.from({ length: 4 }, (_, j) => {
+      const p = [17 + Math.abs(i - end), -11 + Math.abs(i - end) * j / 3, 5];
+      return weighted ? [...p, 1 + (i + j) / 7] : p;
+    }));
+    const s = surface.api.normalise({ kind: 'patch', control: transpose ? control[0]!.map((_, j) => control.map(row => row[j])) : control });
+    const f = framing.api.frame(s, rules);
+    assert.deepEqual(f, framing.api.frame(s, rules));
+    assert.ok(f.members.every(m => m.length_m > 1e-9 && Number.isFinite(m.mass_kg)));
+    assert.match(f.notes.join(' '), /Skipped 1 zero-length members/);
+    assert.equal(f.counts.ribs, f.members.filter(m => m.role === 'rib').length);
+    assert.equal(f.counts.purlin_lines, f.members.filter(m => m.role === 'purlin').length);
+    assert.equal(f.supports.length, 2 * f.members.length);
+    assert.equal(f.connections.length, f.counts.ribs * f.counts.purlin_lines);
+    for (const c of f.connections) for (const id of c.members) {
+      const m = f.members.find(m => m.id === id)!;
+      assert.ok(m?.shape === 'spline' && m.path.some(p => distance(p, c.at) < 1e-9));
+    }
+  }
+});
+
+test('valid patches with two collapsed centre isolines use control polygon lengths and skip collapsed paths', () => {
+  // This nonzero-area bicubic has S(u,v) = (a*b, q*b, 0), with a=b=6t-3 and q=12(u-0.5)^2.
+  const a = [-3, -1, 1, 3], q = [3, -1, -1, 3];
+  const s = surface.api.normalise({ kind: 'patch', control: a.map((x, i) => a.map(y => [x * y, q[i]! * y, 0])) });
+  for (const dir of ['u', 'v'] as const) assert.ok(surface.api.isoLine(s, dir, 0.5, 33).every(p => distance(p, [0, 0, 0]) < 1e-12));
+  const requested = { ...rules, rib_spacing_m: 2.9, purlin_spacing_m: 2.2 };
+  const f = framing.api.frame(s, requested);
+  assert.deepEqual(f, framing.api.frame(s, requested));
+  assert.ok(f.members.length > 0 && f.members.every(m => m.length_m > 1e-9 && Number.isFinite(m.mass_kg)));
+  for (const dir of ['u', 'v']) assert.match(f.notes.join(' '), new RegExp(`Collapsed ${dir} centre isoline`));
+  assert.match(f.notes.join(' '), /Skipped 2 zero-length members/);
 });

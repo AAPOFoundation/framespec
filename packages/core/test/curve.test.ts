@@ -15,7 +15,14 @@ function tangent(seg: Seg, end: boolean): [number, number] {
 test('curve exposes the geometry module contract', () => {
   assert.equal(curve.id, 'curve');
   assert.equal(curve.kind, 'geometry');
-  assert.equal(Object.keys(curve.probes).length, 6);
+  assert.equal(Object.keys(curve.probes).length, 7);
+});
+
+test('profile.point probe forwards whole-profile position and tangent at distinct inputs', () => {
+  for (const [profile, s] of [[segmental(9, 3.2), 0.37], [threeCentred(10, 3.4, 0.8), 0.82]] as const) {
+    const { x, z, tx, tz } = pointAt(profile, s);
+    assert.deepEqual(curve.probes['profile.point']({ profile, s }), { x, z, tx, tz });
+  }
 });
 
 test('straight segments use cumulative arc length and unit tangents', () => {

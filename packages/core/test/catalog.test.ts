@@ -26,6 +26,17 @@ function dataFiles(dir: string): string[] {
 }
 function read(file: string) { return JSON.parse(readFileSync(file, 'utf8')); }
 
+test('section.properties probe includes both inertias and section modulus from the API', () => {
+  const inputs: SectionDimensions[] = [
+    { family: 'RHS', b_mm: 65, d_mm: 125, t_mm: 3, r_out_mm: 7 },
+    { family: 'CHS', od_mm: 101, t_mm: 3.5 },
+  ];
+  for (const input of inputs) {
+    const { area_mm2, ix_mm4, iy_mm4, zx_mm3, mass_kg_m } = catalog.api.properties(input);
+    assert.deepEqual(catalog.probes['section.properties'](input), { area_mm2, ix_mm4, iy_mm4, zx_mm3, mass_kg_m });
+  }
+});
+
 test('all nine required sections resolve with the designation dimensions', () => {
   const required = [
     ['SHS50x50x3.0', 50, 50, 3], ['SHS75x75x4.0', 75, 75, 4], ['SHS100x100x5.0', 100, 100, 5],
