@@ -262,5 +262,28 @@
     "path": "frame.members[32]"
    }
   ]
+ },
+ {
+  "id": "bad-validator-dome",
+  "kind": "bad",
+  "base": "dome-validator",
+  "profile": "robotic-forming",
+  "max": 0.57,
+  "evidence": {
+   "panels": 576,
+   "unsupported": 384
+  },
+  "why": "Unmodified final validator dome-r export: 577 panels including the crown cap. Geometry is independently measured; no claimed panel sizes or supports are trusted."
+ },
+ {
+  "id": "good-rationalised-five-metre-dome",
+  "kind": "good",
+  "base": "dome-rationalised",
+  "profile": "robotic-forming",
+  "score": 1,
+  "evidence": {
+   "unsupported": 0
+  },
+  "why": "Same 5 m hemisphere: 20 equal profile bands, 32 meridians aligned to every panel corner, .72 m crown ring. No leftover strips, minimum developed width above .1 m."
  }
 ]

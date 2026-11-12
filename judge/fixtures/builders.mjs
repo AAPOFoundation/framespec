@@ -112,7 +112,8 @@ export function buildCone(ctx, p) {
     const before = (k + n - 1) % n + 1;   // the ring arc that ends where this one starts; one connection names every member at a node
     connections.push({ id: `C${2 * k + 1}`, members: [`M${k + 1}`, `B${k + 1}`, `B${before}`], at: at(r1, k, z1), type: 'unresolved' }, { id: `C${2 * k + 2}`, members: [`M${k + 1}`, `T${k + 1}`, `T${before}`], at: at(r2, k, z2), type: 'unresolved' });
     items.push({ id: `P${k + 1}`, type: 'T1', kind: 'cone', corners: [at(r1, k, z1), at(r1, k + 1, z1), at(r2, k + 1, z2), at(r2, k, z2)],
-      developed: { width_m: r6(2 * outer * Math.sin(phi / 2) - joint_m), length_m: r6(outer - inner * Math.cos(phi / 2) - joint_m) },
+      developed: { width_m: r6(2 * (outer - joint_m / 2) * Math.sin((phi - 2 * joint_m / (inner + outer)) / 2)),
+        length_m: r6((outer - inner - joint_m) + 2 * (inner + joint_m / 2) * Math.sin((phi - 2 * joint_m / (inner + outer)) / 4) ** 2) },
       sector: { inner_radius_m: r6(inner), outer_radius_m: r6(outer), angle_deg: r6(phi * 180 / Math.PI) }, area_m2: r6(phi * (outer * outer - inner * inner) / 2) });
   }
   return { framespec: 1, id, units: { length: 'm', section: 'mm', mass: 'kg', force: 'kN' }, region: 'AU',
@@ -140,7 +141,8 @@ export function buildDome(ctx, p) {
   }
   for (let j = 0; j < K; j++) { const a = top * j / K, b = top * (j + 1) / K, r1 = R * Math.cos(a), r2 = R * Math.cos(b), slant = 2 * R * Math.sin((b - a) / 2), outer = r1 * slant / (r1 - r2), inner = outer - slant, phi = turn * r1 / outer;
     for (let k = 0; k < n; k++) items.push({ id: `P${items.length + 1}`, type: `T${j + 1}`, kind: 'cone', corners: [at(a, k), at(a, k + 1), at(b, k + 1), at(b, k)],
-      developed: { width_m: r6(2 * outer * Math.sin(phi / 2) - joint_m), length_m: r6(outer - inner * Math.cos(phi / 2) - joint_m) },
+      developed: { width_m: r6(2 * (outer - joint_m / 2) * Math.sin((phi - 2 * joint_m / (inner + outer)) / 2)),
+        length_m: r6((outer - inner - joint_m) + 2 * (inner + joint_m / 2) * Math.sin((phi - 2 * joint_m / (inner + outer)) / 4) ** 2) },
       sector: { inner_radius_m: r6(inner), outer_radius_m: r6(outer), angle_deg: r6(phi * 180 / Math.PI) }, area_m2: r6(phi * (outer * outer - inner * inner) / 2) }); }
   const zc = R * Math.sin(top); if (p.cap !== false) items.push({ id: `P${items.length + 1}`, type: 'CAP', kind: 'flat', disc: { radius_m: rc, centre: [0, 0, zc] }, corners: [[-rc, -rc, zc], [rc, -rc, zc], [rc, rc, zc], [-rc, rc, zc]],
     developed: { width_m: r6(2 * rc - joint_m), length_m: r6(2 * rc - joint_m) }, area_m2: r6(Math.PI * rc * rc) });

@@ -11349,6 +11349,342 @@
    ],
    "expect": [],
    "derivation": "Straight members have no rise: none is an arch."
+  },
+  {
+   "id": "cone-inset-reference-box",
+   "fn": "developedBox",
+   "args": [
+    {
+     "sector": {
+      "inner_radius_m": 1.25,
+      "outer_radius_m": 3.75,
+      "angle_deg": 18
+     }
+    },
+    0.01
+   ],
+   "expect": [
+    1.1568962383088595,
+    2.5050609614036063
+   ],
+   "derivation": "a=1.255, b=3.745, half angle=(pi/10-.01/2.5)/2. Extremal coordinates give width=2b sin(half), height=b-a cos(half)."
+  },
+  {
+   "id": "cone-zero-joint-box",
+   "fn": "developedBox",
+   "args": [
+    {
+     "sector": {
+      "inner_radius_m": 1,
+      "outer_radius_m": 3,
+      "angle_deg": 60
+     }
+    },
+    0
+   ],
+   "expect": [
+    2.1339745962155616,
+    3
+   ],
+   "derivation": "A 60 degree sector has width 2*3*sin30=3 and height 3-cos30; shortest side first."
+  },
+  {
+   "id": "rectangle-joint-box",
+   "fn": "developedBox",
+   "args": [
+    {
+     "box": [
+      1,
+      3
+     ]
+    },
+    0.01
+   ],
+   "expect": [
+    0.99,
+    2.99
+   ],
+   "derivation": "For a rectangle, an inward offset j/2 on both opposite edges removes j from each dimension."
+  },
+  {
+   "id": "net-shared-diagonal",
+   "fn": "netCrossings",
+   "args": [
+    [
+     [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ]
+   ],
+   "expect": false,
+   "derivation": "Two triangles cover a square and share only their diagonal."
+  },
+  {
+   "id": "net-adjacent-coplanar-fold",
+   "fn": "netCrossings",
+   "args": [
+    [
+     [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       2,
+       0,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ]
+   ],
+   "expect": true,
+   "derivation": "The return row folds across the preceding cell: interiors overlap in the same plane."
+  },
+  {
+   "id": "net-vertical-wall",
+   "fn": "netCrossings",
+   "args": [
+    [
+     [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       2
+      ],
+      [
+       0,
+       1,
+       2
+      ]
+     ]
+    ]
+   ],
+   "expect": false,
+   "derivation": "A vertical net has zero z-normal; shared edges are still allowed."
+  },
+  {
+   "id": "net-crossing-ribbon",
+   "fn": "netCrossings",
+   "args": [
+    [
+     [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       2,
+       0,
+       2
+      ],
+      [
+       2,
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       2,
+       0,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       2
+      ],
+      [
+       0,
+       1,
+       2
+      ]
+     ]
+    ]
+   ],
+   "expect": true,
+   "derivation": "First and last ribbon faces meet at x=z=1, away from their shared vertices."
+  },
+  {
+   "id": "net-curled-ribbon",
+   "fn": "netCrossings",
+   "args": [
+    [
+     [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       2,
+       0,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       2,
+       0,
+       2
+      ],
+      [
+       2,
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       2
+      ],
+      [
+       0,
+       1,
+       2
+      ]
+     ]
+    ]
+   ],
+   "expect": false,
+   "derivation": "Open square C section: a reversal in global x with two ninety-degree turns is not a fold."
+  },
+  {
+   "id": "cone-joint-consumes-angle-only",
+   "fn": "developedBox",
+   "args": [
+    {
+     "sector": {
+      "inner_radius_m": 1.25,
+      "outer_radius_m": 3.75,
+      "angle_deg": 18
+     }
+    },
+    1
+   ],
+   "expect": [
+    0,
+    0
+   ],
+   "derivation": "A 1 m joint leaves 1.5 m radial thickness, but phi=pi/10-1/2.5<0; no sector remains."
+  },
+  {
+   "id": "cone-joint-consumes-thickness-only",
+   "fn": "developedBox",
+   "args": [
+    {
+     "sector": {
+      "inner_radius_m": 1,
+      "outer_radius_m": 1.1,
+      "angle_deg": 60
+     }
+    },
+    0.2
+   ],
+   "expect": [
+    0,
+    0
+   ],
+   "derivation": "A .2 m joint exceeds the .1 m radial thickness although phi=pi/3-.2/1.05 stays positive; no sector remains."
   }
  ]
 }

@@ -2,12 +2,13 @@
 // share a type label are one pattern (same size and roll radius): a label that covers two patterns scores 0 for its panels.
 import { blend, label, ramp } from '../../lib/api.mjs';
 import { panelGeom } from '../../lib/geom.mjs';
+import { developedBox } from '../../lib/developed.mjs';
 import { samePattern } from '../../lib/skin.mjs';
 const rel = (claim, real) => Number.isFinite(claim) && real > 0 ? Math.abs(claim - real) / real : Infinity;
 export default { id: 'panel-claims', run(d, ctx) {
   const joint = d.panels?.joint_m ?? 0, rows = (d.panels?.items ?? []).map(p => {
-    const g = panelGeom(p), claim = [p.developed?.width_m, p.developed?.length_m].sort((a, b) => a - b);
-    return { id: p.id, error: Math.max(rel(claim[0], g.box[0] - joint), rel(claim[1], g.box[1] - joint), rel(p.area_m2, g.area)), claim, real: g.box.map(x => +(x - joint).toFixed(4)) };
+    const g = panelGeom(p), box = developedBox(g, joint), claim = [p.developed?.width_m, p.developed?.length_m].sort((a, b) => a - b);
+    return { id: p.id, error: Math.max(rel(claim[0], box[0]), rel(claim[1], box[1]), rel(p.area_m2, g.area)), claim, real: box.map(x => +x.toFixed(4)) };
   });
   if (!rows.length) return null;
   const first = new Map(), mixed = [];   // a type label stands for the pattern of its first panel; any other panel under it must match

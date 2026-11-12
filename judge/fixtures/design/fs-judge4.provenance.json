@@ -1,0 +1,25 @@
+{
+ "note": "Judge repair evidence. Saved validator exports are immutable inputs; computed cases are independent fixture constructions. No source catalogue or limit data changed.",
+ "fixtures": [
+  {
+   "file": "base/drum-good.json",
+   "sha256": "8951652e33803b17a36a44c3615ea5b0a138299661baacd88a7bc67831dd4795",
+   "source": "Rebuilt using the unchanged product buildDoc and the final validator ws-drum/designs/drum/state.json spec; archived as a static fixture, no runtime product import."
+  },
+  {
+   "file": "base/dome-validator.json",
+   "sha256": "7f2e6b783dcc45f66606723da9b4008ff2648616334ed52e1f0c0e7fce0e0891",
+   "source": "Exact copy of the final validator ws-dome/designs/dome-r/exports/latest/design.json (577 panels); review/final-validator.md finding 3."
+  },
+  {
+   "file": "base/cone-reference.json",
+   "sha256": "d9f51623488dab65edaae848224e5bd60f715684bd6f48fccd2176164d7ce943",
+   "source": "Exact reference cone export from fs-fix3 guide-og9CFM, cone/designs/cone/exports/latest/design.json; P13 provides the independent inset-sector dimensions."
+  },
+  {
+   "file": "base/dome-rationalised.json",
+   "sha256": "745387e7fa1894a534b743d8dcc26eeaad23ac97f987e1f44c2418b05105618f",
+   "source": "judge/fixtures/builders.mjs buildDome(ctx, {...DOME, radius_m:5, bands:20, meridians:32, id:\"dome-rationalised\"}). Same 5 m hemisphere as the validator, .72 m crown and meridians at all panel corners."
+  }
+ ]
+}

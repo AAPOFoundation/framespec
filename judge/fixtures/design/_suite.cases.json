@@ -61,5 +61,23 @@
   "base": "vault-unspliced",
   "max": 0.75,
   "why": "every other row is at or near 1 (the purlins are continuous over ribs at 3 m), and the eight purlin lines are single pieces of 36 m against a 12 m stock: member-stock-length is 0.4 x 13 / 21 = 0.2476 and critical, so the factor is 0.6 + 0.4 x 0.2476 = 0.699 and the total falls below the 0.80 bar"
+ },
+ {
+  "id": "bad-validator-dome-robotic",
+  "kind": "bad",
+  "base": "dome-validator",
+  "profile": "robotic-forming",
+  "data": "design/absurd/data",
+  "max": 0.79,
+  "limited_by": "panel-min-size",
+  "why": "The 48 slivers measure 59 mm after joints (panel-min-size .4846); its critical factor .79384 limits the previously accepted .9665 dome below .8. Panel-support independently reports 384 unsupported pieces (.5667)."
+ },
+ {
+  "id": "good-rationalised-five-metre-dome",
+  "kind": "good",
+  "base": "dome-rationalised",
+  "profile": "robotic-forming",
+  "min": 0.9,
+  "why": "A 5 m closed dome can pass with all panels wide enough and carried on two edges."
  }
 ]

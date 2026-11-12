@@ -127,5 +127,66 @@
   "base": "dome-good",
   "score": 1,
   "why": "the cap's flat size is the square around the disc less the joint (1.43 m) and its area is that of the disc, pi x 0.72^2"
+ },
+ {
+  "id": "good-reference-inset-cone",
+  "kind": "good",
+  "base": "cone-reference",
+  "score": 1,
+  "evidence": {
+   "wrong": 0
+  },
+  "why": "P13 has nominal a=1.25,b=3.75,phi=18 degrees,j=.01: box of the inset annular sector is 1.1568962383 x 2.5050609614 m. Area remains nominal coverage."
+ },
+ {
+  "id": "bad-cone-understated-cut",
+  "kind": "bad",
+  "base": "cone-reference",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "panels.items[*].developed.width_m",
+    "by": 0.9
+   }
+  ],
+  "why": "All cut widths understated 10%, beyond the 5% error ramp."
+ },
+ {
+  "id": "bad-cone-joint-consumes-pattern",
+  "kind": "bad",
+  "base": "cone-reference",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.joint_m",
+    "value": 3
+   }
+  ],
+  "why": "A 3 m joint consumes the 2.5 m slant; no positive cut dimensions can be claimed."
+ },
+ {
+  "id": "bad-one-reference-cone-width",
+  "kind": "bad",
+  "base": "cone-reference",
+  "score": 0.375,
+  "evidence": {
+   "wrong": 1,
+   "worst": "P13",
+   "measured_m": [
+    1.1569,
+    2.5051
+   ]
+  },
+  "fix": "P13: developed size",
+  "ops": [
+   {
+    "op": "mul",
+    "path": "panels.items[12].developed.width_m",
+    "by": 0.9
+   }
+  ],
+  "why": "One of 16 cut widths is 10% short: item score 0; blend .4*15/16+.6*0=.375. The worst panel must be P13, with the independently derived inset box."
  }
 ]
