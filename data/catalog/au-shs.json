@@ -12,7 +12,7 @@
       "d_mm": 50,
       "t_mm": 3,
       "r_out_mm": 6,
-      "source": "designation dimensions; to be confirmed against a manufacturer's table to AS/NZS 1163; corner radius is a placeholder pending a published table",
+      "source": "placeholder corner radius (2.5 t above 3 mm, 2 t otherwise), recalled and unverified; to be confirmed against a manufacturer's table to AS/NZS 1163",
       "verified": false
     },
     {
@@ -20,8 +20,8 @@
       "b_mm": 75,
       "d_mm": 75,
       "t_mm": 4,
-      "r_out_mm": 8,
-      "source": "designation dimensions; to be confirmed against a manufacturer's table to AS/NZS 1163; corner radius is a placeholder pending a published table",
+      "r_out_mm": 10,
+      "source": "placeholder corner radius (2.5 t above 3 mm, 2 t otherwise), recalled and unverified; to be confirmed against a manufacturer's table to AS/NZS 1163",
       "verified": false
     },
     {
@@ -29,8 +29,8 @@
       "b_mm": 100,
       "d_mm": 100,
       "t_mm": 5,
-      "r_out_mm": 10,
-      "source": "designation dimensions; to be confirmed against a manufacturer's table to AS/NZS 1163; corner radius is a placeholder pending a published table",
+      "r_out_mm": 12.5,
+      "source": "placeholder corner radius (2.5 t above 3 mm, 2 t otherwise), recalled and unverified; to be confirmed against a manufacturer's table to AS/NZS 1163",
       "verified": false
     },
     {
@@ -38,8 +38,8 @@
       "b_mm": 150,
       "d_mm": 150,
       "t_mm": 6,
-      "r_out_mm": 12,
-      "source": "designation dimensions; to be confirmed against a manufacturer's table to AS/NZS 1163; corner radius is a placeholder pending a published table",
+      "r_out_mm": 15,
+      "source": "placeholder corner radius (2.5 t above 3 mm, 2 t otherwise), recalled and unverified; to be confirmed against a manufacturer's table to AS/NZS 1163",
       "verified": false
     }
   ]

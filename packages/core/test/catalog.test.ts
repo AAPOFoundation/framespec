@@ -34,8 +34,8 @@ test('all nine required sections resolve with the designation dimensions', () =>
   for (const [name, d_mm, b_mm, t_mm] of required) {
     const row = catalog.api.section(name)!;
     assert.ok(row.family === 'SHS' || row.family === 'RHS');
-    assert.deepEqual([row.d_mm, row.b_mm, row.t_mm, row.r_out_mm], [d_mm, b_mm, t_mm, 2 * t_mm]);
-    assert.match(row.source, /corner radius is a placeholder/);
+    assert.deepEqual([row.d_mm, row.b_mm, row.t_mm, row.r_out_mm], [d_mm, b_mm, t_mm, (t_mm > 3 ? 2.5 : 2) * t_mm]);
+    assert.equal(row.source, "placeholder corner radius (2.5 t above 3 mm, 2 t otherwise), recalled and unverified; to be confirmed against a manufacturer's table to AS/NZS 1163");
   }
   for (const [name, od_mm, t_mm] of [['CHS88.9x4.0', 88.9, 4], ['CHS114.3x4.5', 114.3, 4.5], ['CHS168.3x6.4', 168.3, 6.4]] as const) {
     const row = catalog.api.section(name)!;
@@ -52,7 +52,7 @@ test('all nine required sections resolve with the designation dimensions', () =>
   }
   assert.equal(catalog.api.sections().length, 9);
   assert.equal(catalog.api.sections({ family: 'RHS' }).length, 2);
-  assert.deepEqual(catalog.api.sections({ family: 'absent' }), []);
+  assert.throws(() => catalog.api.sections({ family: 'absent' }), /use one of SHS, RHS, CHS, I/);
   assert.equal(catalog.api.section('unknown'), undefined);
 });
 
@@ -214,4 +214,45 @@ test('every datum has provenance; only the owner-checked steel density is verifi
   }
   assert.deepEqual(verified, ['limits.json.steel.density_kg_m3']);
   assert.equal(catalog.api.limit('steel.density_kg_m3'), 7850);
+});
+
+test('catalogue diagnostics name supported families and at most twelve known limit paths', () => {
+  assert.throws(() => catalog.api.properties({ family: 'other' } as unknown as SectionDimensions),
+    /unsupported section family; use one of SHS, RHS, CHS, I/);
+  const profile = profiles.api.get('robotic-forming');
+  profile.limits.extra = Object.fromEntries(Array.from({ length: 15 }, (_, i) =>
+    [`limit_${i}`, { value: i, source: 'test limit', verified: false }]));
+  assert.throws(() => catalog.api.limit('nope.nothing', profile), error => {
+    assert.ok(error instanceof Error);
+    assert.match(error.message, /nope.nothing; use a known limit path: /);
+    const [listed, remainder] = error.message.split('known limit path: ')[1]!.split(' (+');
+    assert.equal(listed!.split(', ').length, 12);
+    assert.match(remainder!, /^\d+ more; \d+ total\)$/);
+    for (const path of listed!.split(', ')) assert.ok(Number.isFinite(catalog.api.limit(path, profile)));
+    return true;
+  });
+});
+
+test('bad catalogue provenance identifies the file and row for both sections and sheets', () => {
+  const dir = join(run, 'bad-provenance');
+  cpSync(dataDir, dir, { recursive: true });
+  catalog.api.setDataDir(dir);
+  const sectionPath = join(dir, 'catalog/au-shs.json'), file = read(sectionPath);
+  file.sections[1].source = '';
+  writeFileSync(sectionPath, JSON.stringify(file));
+  assert.throws(() => catalog.api.sections(), error => {
+    assert.ok(error instanceof Error);
+    assert.ok(error.message.includes(`${sectionPath} sections[1] (SHS75x75x4.0)`));
+    assert.match(error.message, /supply source and verified/);
+    return true;
+  });
+  const sheetPath = join(dir, 'cladding/au-aluminium.json'), sheets = read(sheetPath);
+  sheets.sheets[0].verified = true; // A row override must not inherit the file's stamp.
+  writeFileSync(sheetPath, JSON.stringify(sheets));
+  assert.throws(() => catalog.api.sheets(), error => {
+    assert.ok(error instanceof Error);
+    assert.ok(error.message.includes(`${sheetPath} sheets[0] (`));
+    assert.match(error.message, /checked_by and checked_on/);
+    return true;
+  });
 });

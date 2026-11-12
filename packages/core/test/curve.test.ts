@@ -135,3 +135,39 @@ test('geometry evaluation does not mutate or alias input endpoints', () => {
   pointAt(p, 0.4);
   assert.deepEqual(p, before);
 });
+
+test('end tangent regression: threeCentred(7.5, 2.5, 1.1) finishes vertically', () => {
+  const p = pointAt(threeCentred(7.5, 2.5, 1.1), 1);
+  near(p.tx, 0, 1e-9); near(p.tz, -1, 1e-9);
+});
+
+test('200 seeded arches have vertical endpoint tangents and continuous joint tangents', () => {
+  let seed = 0x5eeda6;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  for (let i = 0; i < 200; i++) {
+    const span = 0.5 + 30 * random(), rise = span * (0.02 + 0.47 * random());
+    const p = threeCentred(span, rise, rise * (0.02 + 0.96 * random()));
+    const start = pointAt(p, 0), end = pointAt(p, 1);
+    near(start.tx, 0, 1e-9); near(start.tz, 1, 1e-9);
+    near(end.tx, 0, 1e-9); near(end.tz, -1, 1e-9);
+    const segments = segmentsOf(p), total = lengthOf(p);
+    let walked = 0;
+    for (let j = 0; j < 2; j++) {
+      walked += segments[j]!.length_m;
+      const s = walked / total, expected = tangent(segments[j]!, true);
+      const epsilon = 1e-12 * Math.min(segments[j]!.length_m, segments[j + 1]!.length_m) / total;
+      for (const sample of [s - epsilon, s, s + epsilon]) {
+        const q = pointAt(p, sample);
+        near(q.tx, expected[0], 1e-9); near(q.tz, expected[1], 1e-9);
+      }
+    }
+  }
+});
+
+test('profile coordinates reject non-finite values and magnitudes above one million metres', () => {
+  for (const x of [NaN, Infinity, -Infinity, 1e6 + 1, -1e6 - 1, 1e200]) {
+    assert.throws(() => lengthOf({ start: [x, 0], segments: [{ to: [0, 1] }] }), /curve.profile.start:.*; use/);
+    assert.throws(() => lengthOf({ start: [0, 0], segments: [{ to: [0, x] }] }), /curve.profile.segments\[0\].to:.*; use/);
+  }
+  assert.equal(lengthOf({ start: [-1e6, 0], segments: [{ to: [1e6, 0] }] }), 2e6);
+});

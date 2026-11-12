@@ -115,3 +115,36 @@ test('specHash is the first 16 SHA-256 hex digits, ignores only the top-level id
   assert.equal(spec.id, 'first');
   assert.equal(NOTICE, 'Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.');
 });
+
+test('catalog and profiles share the data directory through init in both setter directions', async () => {
+  const registry = await loadModules(), catalog = registry.get('catalog').api!, profiles = registry.get('profiles').api!;
+  const original = catalog.getDataDir(), alternate = join(run, 'shared-data');
+  mkdirSync(join(alternate, 'profiles'), { recursive: true });
+  writeFileSync(join(alternate, 'profiles/custom.json'), JSON.stringify({ id: 'custom', title: 'Alternate folder' }));
+  writeFileSync(join(alternate, 'limits.json'), JSON.stringify({ marker: { value: 42 } }));
+  try {
+    catalog.setDataDir(alternate);
+    assert.equal(profiles.getDataDir(), alternate);
+    assert.deepEqual(profiles.list(), ['custom']);
+    assert.equal(profiles.get('custom').title, 'Alternate folder');
+    assert.equal(catalog.limit('marker'), 42);
+    profiles.setDataDir(original);
+    assert.equal(catalog.getDataDir(), original);
+    assert.equal(catalog.limit('steel.density_kg_m3'), 7850);
+    profiles.setDataDir(alternate);
+    assert.equal(catalog.getDataDir(), alternate);
+    assert.equal(catalog.limit('marker'), 42);
+    catalog.setDataDir(original);
+    assert.ok(profiles.list().includes('conventional-2026'));
+  } finally {
+    catalog.setDataDir(original);
+  }
+});
+
+test('model admits rational patch weights and panel size constraints', () => {
+  const spec: Spec = { id: 'weighted', profile: 'robotic-forming',
+    surface: { kind: 'patch', control: [[[0, 0, 0, 0.5]]] },
+    panels: { sheet: 'test', joint_m: 0.01, max_width_m: 1, max_length_m: 2 } };
+  assert.equal(spec.surface.kind === 'patch' && spec.surface.control[0]![0]![3], 0.5);
+  assert.deepEqual([spec.panels!.max_width_m, spec.panels!.max_length_m], [1, 2]);
+});

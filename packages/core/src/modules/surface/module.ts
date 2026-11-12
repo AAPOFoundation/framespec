@@ -9,14 +9,24 @@ function curve(): CurveApi {
   if (!dependency) throw new Error('surface.init: curve dependency is missing; call init(get) with a curve module');
   return dependency;
 }
+function evaluate<T>(method: string, input: unknown, run: (s: Surface, c: CurveApi) => T): T {
+  try {
+    const c = curve();
+    return run(normalise(input, c), c);
+  } catch (error) {
+    if (!(error instanceof Error)) throw error;
+    const detail = error.message.replace(/^surface\./, '').replace(new RegExp(`^${method}(?=[:.])\\.?`), '');
+    throw new Error(`surface.${method}${detail.startsWith(':') ? '' : '.'}${detail}`, { cause: error });
+  }
+}
 export const api = {
   normalise: (input: unknown) => normalise(input, curve()),
-  point: (s: Surface, u: number, v: number) => point(s, u, v, curve()),
-  normal: (s: Surface, u: number, v: number) => normal(s, u, v, curve()),
-  curvature: (s: Surface, u: number, v: number) => curvature(s, u, v, curve()),
-  area: (s: Surface) => area(s, curve()),
-  isoLine: (s: Surface, dir: 'u' | 'v', t: number, samples: number) => isoLine(s, dir, t, samples, curve()),
-  summary: (s: Surface) => summary(s, curve()),
+  point: (s: unknown, u: number, v: number) => evaluate('point', s, (s, c) => point(s, u, v, c)),
+  normal: (s: unknown, u: number, v: number) => evaluate('normal', s, (s, c) => normal(s, u, v, c)),
+  curvature: (s: unknown, u: number, v: number) => evaluate('curvature', s, (s, c) => curvature(s, u, v, c)),
+  area: (s: unknown) => evaluate('area', s, area),
+  isoLine: (s: unknown, dir: 'u' | 'v', t: number, samples: number) => evaluate('isoLine', s, (s, c) => isoLine(s, dir, t, samples, c)),
+  summary: (s: unknown) => evaluate('summary', s, summary),
 };
 export const probes = {
   'surface.area': ({ surface }: { surface: Surface; analytic?: unknown }) => api.area(surface),

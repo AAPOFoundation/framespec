@@ -8,6 +8,7 @@ export type SectionProperties = {
   depth_mm: number;
   mass_kg_m: number;
 };
+export const families = ['SHS', 'RHS', 'CHS', 'I'] as const;
 
 function positive(value: number, name: string): void {
   if (!Number.isFinite(value) || value <= 0) throw new Error(`catalog: ${name} must be finite and positive`);
@@ -67,7 +68,7 @@ export function sectionProperties(dims: SectionDimensions, density_kg_m3: number
       depth_mm = d_mm;
       break;
     }
-    default: throw new Error('catalog: unsupported section family');
+    default: throw new Error(`catalog: unsupported section family; use one of ${families.join(', ')}`);
   }
   return { area_mm2, ix_mm4, iy_mm4, zx_mm3: ix_mm4 / (depth_mm / 2), depth_mm, mass_kg_m: area_mm2 * 1e-6 * density_kg_m3 };
 }

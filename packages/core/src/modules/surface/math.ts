@@ -10,20 +10,28 @@ export const cross = (a: Vec3, b: Vec3): Vec3 =>
   [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const norm = (a: Vec3): number => Math.hypot(...a);
+export class SingularNormalError extends Error {}
+export function singular(what: string): never {
+  throw new SingularNormalError(`surface.normal: ${what}; use a regular patch or a smooth axis pole`);
+}
 export function unit(a: Vec3): Vec3 {
   const length = norm(a);
   if (!(length > 0) || !Number.isFinite(length)) {
-    fault('normal', 'singular surface point', 'use a regular patch or a smooth axis pole');
+    singular('singular surface point');
   }
   return [a[0] / length, a[1] / length, a[2] / length];
 }
-export function classify(gauss_per_m2: number, k_max_per_m: number): Curvature {
+export function classify(k1: number, k2: number): Curvature {
+  // A developable cone has a zero meridional curvature even at its apex limit.
+  const gauss_per_m2 = k1 === 0 || k2 === 0 ? 0 : k1 * k2;
+  const k_max_per_m = Math.max(Math.abs(k1), Math.abs(k2));
   const single = Math.abs(gauss_per_m2) < 1e-6 * k_max_per_m ** 2 || Math.abs(gauss_per_m2) < k_max_per_m * 1e-6;
-  return { gauss_per_m2, k_max_per_m, class: k_max_per_m < 1e-6 ? 'flat' : single ? 'single' : 'double' };
+  return { gauss_per_m2, k_max_per_m, k1_per_m: Math.max(k1, k2), k2_per_m: Math.min(k1, k2),
+    class: k_max_per_m < 1e-6 ? 'flat' : single ? 'single' : 'double' };
 }
 
-export function patchCurvature(j: Jet): Curvature {
-  const n = unit(cross(j.du, j.dv));
+export function patchCurvature(j: Jet, sign = 1): Curvature {
+  const n = unit(cross(j.du, j.dv)).map(x => sign * x) as Vec3;
   // Express the second fundamental form in an orthonormal tangent frame. This avoids
   // subtracting two nearly equal numbers for the first form's determinant E*G-F*F.
   const uLength_m = norm(j.du), along_m = dot(j.du, j.dv) / uLength_m;
@@ -34,7 +42,7 @@ export function patchCurvature(j: Jet): Curvature {
   const c_per_m = (g_m - 2 * along_m * f_m / uLength_m + along_m ** 2 * a_per_m) / across_m ** 2;
   const mean_per_m = (a_per_m + c_per_m) / 2;
   const halfDifference_per_m = Math.hypot((a_per_m - c_per_m) / 2, b_per_m);
-  return classify(a_per_m * c_per_m - b_per_m ** 2, Math.abs(mean_per_m) + halfDifference_per_m);
+  return classify(mean_per_m + halfDifference_per_m, mean_per_m - halfDifference_per_m);
 }
 
 /** Fractions of a minor arc at coordinate extrema, including both endpoints. */

@@ -60,7 +60,43 @@ export function patchJet(patch: Patch, u: number, v: number): Jet {
     dvv[k] = (hvv[k]! - 2 * hv[3]! * dv[k] - hvv[3]! * p[k]) / w;
     p[k] += origin[k];
   }
+  // Preserve exact collapsed boundary rows/columns instead of normalising
+  // quotient-rule roundoff into a spurious direction at a pole.
+  const collapsed = (edge: Patch['control'][number]) => edge.every(c => c.slice(0, 3).every((x, k) => x === edge[0]![k]));
+  if (u === 0 || u === 1) {
+    const edge = patch.control[u === 0 ? 0 : rows - 1]!;
+    if (collapsed(edge)) { dv.fill(0); dvv.fill(0); }
+  }
+  if (v === 0 || v === 1) {
+    const edge = patch.control.map(row => row[v === 0 ? 0 : columns - 1]!);
+    if (collapsed(edge)) { du.fill(0); duu.fill(0); }
+  }
   return { p, du, dv, duu, duv, dvv };
+}
+
+/** Seek a regular point in each polynomial knot cell; collapsed edges are valid. */
+export function patchHasArea(patch: Patch): boolean {
+  const points = patch.control.flat(), origin = points[0]!;
+  const delta = (p: typeof origin): Vec3 => [p[0] - origin[0], p[1] - origin[1], p[2] - origin[2]];
+  const direction = points.map(delta).find(d => norm(d) > 0);
+  if (!direction || points.every(p => norm(cross(direction, delta(p))) === 0)) return false;
+  const sameCurve = (a: typeof points, b: typeof points) => a.every((c, j) =>
+    c.slice(0, 3).every((x, k) => x === b[j]![k]) &&
+    (c[3] ?? 1) / (a[0]![3] ?? 1) === (b[j]![3] ?? 1) / (b[0]![3] ?? 1));
+  if (patch.control.every(row => sameCurve(row, patch.control[0]!))) return false;
+  const columns = patch.control[0]!.map((_, j) => patch.control.map(row => row[j]!));
+  if (columns.every(col => sameCurve(col, columns[0]!))) return false;
+  const nu = patch.control.length - 3, nv = patch.control[0]!.length - 3;
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+    // A rational bicubic Jacobian numerator has degree at most 11 in each
+    // variable. Twelve distinct interior samples cannot all be roots unless
+    // it vanishes on the cell. Usually the first sample establishes area.
+    for (let a = 0; a < 12; a++) for (let b = 0; b < 12; b++) {
+      const jet = patchJet(patch, (i + (a + 0.5) / 12) / nu, (j + (b + 0.5) / 12) / nv);
+      if (norm(cross(jet.du, jet.dv)) > 32 * Number.EPSILON * norm(jet.du) * norm(jet.dv)) return true;
+    }
+  }
+  return false;
 }
 
 /** Composite Simpson quadrature, >=96 x 96 cells, with every knot on a cell edge. */

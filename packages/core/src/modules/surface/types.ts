@@ -21,8 +21,9 @@ export type Revolve = { kind: 'revolve'; profile: Profile; sweep_deg: number };
 export type Patch = { kind: 'patch'; control: ControlPoint[][] };
 export type Surface = Extrude | Revolve | Patch;
 export type CurvatureClass = 'flat' | 'single' | 'double';
-export type Curvature = { gauss_per_m2: number; k_max_per_m: number; class: CurvatureClass };
+export type Curvature = { gauss_per_m2: number; k_max_per_m: number; k1_per_m: number; k2_per_m: number; class: CurvatureClass };
 export type Jet = { p: Vec3; du: Vec3; dv: Vec3; duu: Vec3; duv: Vec3; dvv: Vec3 };
 export type Summary = {
   kind: Surface['kind']; curvature: CurvatureClass; area_m2: number; min_radius_m: number; bounds_m: [Vec3, Vec3];
+  singular_samples: number;
 };

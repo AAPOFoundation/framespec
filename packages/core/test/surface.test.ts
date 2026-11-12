@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import curve from '../src/modules/curve/module.ts';
+import type { Profile as CurveProfile } from '../src/modules/curve/module.ts';
 import surface from '../src/modules/surface/module.ts';
 import type { ControlPoint, Patch, Vec3 } from '../src/modules/surface/module.ts';
 
@@ -182,13 +183,13 @@ test('rational weights reproduce a circular cylinder with exact derivatives', ()
     near(c.gauss_per_m2, 0);
     near(c.k_max_per_m, 0.5);
     assert.equal(c.class, 'single');
-    vectorNear(normal(s, u, 0.4), [-p[0] / 2, 0, -p[2] / 2]);
+    vectorNear(normal(s, u, 0.4), [p[0] / 2, 0, p[2] / 2]);
   }
   near(area(s), 3 * Math.PI, 1e-7);
 });
 
 test('rational patches are invariant to weight scaling and site translation', () => {
-  const original = rationalCylinder(), shift: Vec3 = [1e6, -2e6, 5e5];
+  const original = rationalCylinder(), shift: Vec3 = [5e5, -9e5, 5e5];
   const moved: Patch = { kind: 'patch', control: original.control.map(row => row.map(c =>
     [c[0] + shift[0], c[1] + shift[1], c[2] + shift[2], c[3]! * 1e100])) };
   vectorNear(difference(point(moved, 0.37, 0.61), shift), point(original, 0.37, 0.61), 1e-8);
@@ -283,7 +284,7 @@ test('revolution rejects interior axis crossings even when endpoints are positiv
 test('smooth spherical and planar poles have well-defined curvature and normals', () => {
   const hemisphere = normalise({ kind: 'revolve', profile: { start: [5, 0], segments: [{ to: [0, 5], radius_m: 5, bulge: 'right' }] } });
   near(curvature(hemisphere, 1, 0.3).gauss_per_m2, 0.04);
-  vectorNear(normal(hemisphere, 1, 0.3), [0, 0, -1]);
+  vectorNear(normal(hemisphere, 1, 0.3), [0, 0, 1]);
   near(area(hemisphere), 50 * Math.PI);
   const disk = normalise({ kind: 'revolve', profile: { start: [0, 0], segments: [{ to: [2, 0] }] } });
   vectorNear(normal(disk, 0, 0.6), [0, 0, 1]);
@@ -291,20 +292,21 @@ test('smooth spherical and planar poles have well-defined curvature and normals'
   near(area(disk), 4 * Math.PI);
 });
 
-test('singular normals and non-smooth cone tips fail explicitly', () => {
-  const collapsed = normalise({ kind: 'patch', control: Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => [0, 0, 0])) });
-  assert.throws(() => normal(collapsed, 0.5, 0.5), /singular surface point/);
-  assert.throws(() => curvature(collapsed, 0.5, 0.5), /singular surface point/);
+test('zero-area nets are refused and cone tips have a developable curvature limit', () => {
+  const collapsed = { kind: 'patch', control: Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => [0, 0, 0])) };
+  assert.throws(() => normalise(collapsed), /zero-area net; coincident rows \(0-based\): 0=1, 0=2, 0=3/);
   const tip = normalise({ kind: 'revolve', profile: { start: [2, 0], segments: [{ to: [0, 3] }] } });
   assert.throws(() => normal(tip, 1, 0.3), /non-smooth/);
-  assert.throws(() => curvature(tip, 1, 0.3), /non-smooth/);
+  assert.equal(curvature(tip, 1, 0.3).class, 'single');
+  assert.equal(curvature(tip, 1, 0.3).gauss_per_m2, 0);
+  assert.equal(curvature(tip, 1, 0.3).k_max_per_m, Infinity);
 });
 
 test('evaluation rejects out-of-domain parameters and invalid isoline counts', () => {
   for (const value of [-0.01, 1.01, NaN, Infinity]) {
-    assert.throws(() => point(plane, value, 0.5), /surface.u:/);
-    assert.throws(() => normal(barrel, 0.5, value), /surface.v:/);
-    assert.throws(() => curvature(cone, value, 0.5), /surface.u:/);
+    assert.throws(() => point(plane, value, 0.5), /surface.point.u:/);
+    assert.throws(() => normal(barrel, 0.5, value), /surface.normal.v:/);
+    assert.throws(() => curvature(cone, value, 0.5), /surface.curvature.u:/);
   }
   for (const count of [0, 1, 1.5, Infinity]) assert.throws(() => isoLine(plane, 'u', 0.5, count), /integer >= 2/);
 });
@@ -321,4 +323,145 @@ test('normalisation copies control/profile inputs and evaluation is deterministi
   const normalised = normalise(raw);
   raw.profile.start[0] = -100;
   vectorNear(point(normalised, 0, 0), [-4, 0, 0]);
+});
+
+function reverseProfile(p: CurveProfile): CurveProfile {
+  const starts = [p.start, ...p.segments.slice(0, -1).map(seg => seg.to)];
+  return { start: [...p.segments.at(-1)!.to], segments: p.segments.map((seg, i): CurveProfile['segments'][number] => ({
+    to: [...starts[i]!], ...(seg.radius_m === undefined ? {} : {
+      radius_m: seg.radius_m, bulge: seg.bulge === 'right' ? 'left' : 'right',
+    }),
+  })).reverse() };
+}
+
+test('reported worst arch has the correct extrude normal and two-arc revolve curvature at u=1', () => {
+  const profile = curve.api.threeCentred(18.19, 1.97, 1.77);
+  vectorNear(normal({ kind: 'extrude', profile, length_m: 7 }, 1, 0.4), [1, 0, 0]);
+  const twoArcs = { start: [10 + profile.segments[0]!.to[0], profile.segments[0]!.to[1]],
+    segments: profile.segments.slice(1).map(seg => ({ ...seg, to: [10 + seg.to[0], seg.to[1]] })) };
+  near(curvature({ kind: 'revolve', profile: twoArcs, sweep_deg: 135 }, 1, 0.4).gauss_per_m2,
+    1 / (1.77 * (10 + 18.19 / 2)));
+});
+
+test('barrel and sphere normals and signed principal curvatures are independent of drawing direction', () => {
+  const profiles: [CurveProfile, CurveProfile] = [curve.api.segmental(7.5, 2.5),
+    { start: [5, 0], segments: [{ to: [4, 3], radius_m: 5, bulge: 'right' }] }];
+  for (const kind of ['extrude', 'revolve'] as const) {
+    const profile = profiles[kind === 'extrude' ? 0 : 1];
+    const a = { kind, profile, length_m: 3, sweep_deg: 140 }, b = { ...a, profile: reverseProfile(profile) };
+    for (const u of [0, 0.13, 0.5, 0.87, 1]) {
+      vectorNear(normal(a, u, 0.27), normal(b, 1 - u, 0.27));
+      const c = curvature(a, u, 0.27), d = curvature(b, 1 - u, 0.27);
+      near(c.k1_per_m, d.k1_per_m); near(c.k2_per_m, d.k2_per_m);
+      near(c.gauss_per_m2, d.gauss_per_m2);
+      assert.ok(c.k1_per_m <= 1e-12 && c.k2_per_m < 0);
+      if (kind === 'revolve') {
+        const p = point(a, u, 0.27);
+        vectorNear(normal(a, u, 0.27), p.map(x => x / 5) as Vec3);
+        near(c.k1_per_m, -0.2); near(c.k2_per_m, -0.2);
+      }
+    }
+  }
+  vectorNear(normal({ kind: 'extrude', profile: reverseProfile(profiles[0]), length_m: 3 }, 0.5, 0.5), [0, 0, 1]);
+});
+
+test('the exterior orientation sign stays constant, including vertical and equal-height fallbacks', () => {
+  for (const kind of ['extrude', 'revolve'] as const) {
+    const profile: CurveProfile = { start: [2, 0], segments: [{ to: [2, 4] }] };
+    for (const p of [profile, reverseProfile(profile)]) {
+      vectorNear(normal({ kind, profile: p, length_m: 3, sweep_deg: 360 }, 0.3, 0), [1, 0, 0]);
+    }
+  }
+  // A semicircular side profile has a vertical tangent at its highest point.
+  const side: CurveProfile = { start: [0, -1], segments: [{ to: [0, 1], radius_m: 1, bulge: 'right' }] };
+  for (const u of [0, 0.25, 0.5, 0.75, 1]) {
+    const a = { kind: 'extrude', profile: side, length_m: 2 };
+    vectorNear(normal(a, u, 0.5), normal({ ...a, profile: reverseProfile(side) }, 1 - u, 0.5));
+  }
+  const torus = { kind: 'revolve', sweep_deg: 360,
+    profile: { start: [5, 0], segments: [{ to: [3, 0], radius_m: 1, bulge: 'right' }] } };
+  assert.ok(normal(torus, 0.25, 0)[0] > 0);
+  assert.ok(normal(torus, 0.75, 0)[0] < 0); // Never flip the sign locally at the inner ring.
+  const p = rationalCylinder(), reversed: Patch = { kind: 'patch', control: [...p.control].reverse() };
+  for (const u of [0, 0.3, 0.8, 1]) {
+    vectorNear(normal(p, u, 0.4), normal(reversed, 1 - u, 0.4));
+    near(curvature(p, u, 0.4).k2_per_m, -0.5);
+    near(curvature(reversed, 1 - u, 0.4).k2_per_m, -0.5);
+  }
+  const vertical: Patch = { kind: 'patch', control: Array.from({ length: 4 }, (_, i) =>
+    Array.from({ length: 4 }, (_, j) => [0, i, j])) };
+  vectorNear(normal(vertical, 0.5, 0.5), [1, 0, 0]);
+  vectorNear(normal({ ...vertical, control: [...vertical.control].reverse() }, 0.5, 0.5), [-1, 0, 0]);
+});
+
+function sphereOctant(radius: number): Patch {
+  const coords = [[1, 0], [1, 1], [0, 1]], weights = [1, Math.SQRT1_2, 1];
+  const quadratic = coords.map(([r, z], i) => coords.map(([x, y], j) => {
+    const w = weights[i]! * weights[j]!;
+    return [radius * r! * x! * w, radius * r! * y! * w, radius * z! * w, w];
+  }));
+  const elevate = (p: number[][]) => [p[0]!, p[0]!.map((x, k) => (x + 2 * p[1]![k]!) / 3),
+    p[1]!.map((x, k) => (2 * x + p[2]![k]!) / 3), p[2]!];
+  const columns = [0, 1, 2].map(j => elevate(quadratic.map(row => row[j]!)));
+  const cubic = [0, 1, 2, 3].map(i => elevate(columns.map(col => col[i]!)));
+  return { kind: 'patch', control: cubic.map(row => row.map(([x, y, z, w]) =>
+    [x! / w! + 2, y! / w! - 3, z! / w! + 1, w!])) };
+}
+
+test('summary skips singular samples on the report cone, triangular patch and rational sphere octant', () => {
+  const tip = { kind: 'revolve', profile: { start: [4, 0], segments: [{ to: [0, 3] }] } };
+  const c = summary(tip);
+  assert.equal(c.curvature, 'single'); assert.equal(c.singular_samples, 9);
+  near(c.area_m2, 20 * Math.PI);
+  const triangle: Patch = { kind: 'patch', control: Array.from({ length: 4 }, (_, i) =>
+    Array.from({ length: 4 }, (_, j) => [i, i * j / 3, 0])) };
+  const t = summary(triangle);
+  assert.equal(t.curvature, 'flat'); assert.equal(t.singular_samples, 9); near(t.area_m2, 4.5);
+  const octant = sphereOctant(7.3), s = summary(octant);
+  assert.equal(s.curvature, 'double'); assert.equal(s.singular_samples, 9);
+  near(s.area_m2, Math.PI * 7.3 ** 2 / 2, 1e-6);
+  for (const u of [0, 0.23, 0.71, 0.95]) for (const v of [0, 0.37, 1]) {
+    near(curvature(octant, u, v).gauss_per_m2, 1 / 7.3 ** 2);
+    near(Math.hypot(...difference(point(octant, u, v), [2, -3, 1])), 7.3);
+  }
+});
+
+test('normalise allows repeated rows in positive-area patches and refuses only wholly degenerate nets', () => {
+  const repeated: Patch = { kind: 'patch', control: Array.from({ length: 4 }, (_, i) =>
+    Array.from({ length: 4 }, (_, j) => [i === 1 ? 0 : i, j, 0])) };
+  near(area(normalise(repeated)), 9);
+  assert.equal(summary(repeated).singular_samples, 9);
+  const collinear: Patch = { kind: 'patch', control: Array.from({ length: 4 }, (_, i) =>
+    Array.from({ length: 4 }, (_, j) => [i + j, 2 * (i + j), 3 * (i + j), 1 + i + j])) };
+  assert.throws(() => normalise(collinear), /zero-area net; coincident rows \(0-based\): none/);
+  const repeatedCurve: Patch = { kind: 'patch', control: Array.from({ length: 4 }, (_, i) =>
+    Array.from({ length: 4 }, (_, j) => [j, j * j, 0, (i + 1) * (j + 1)])) };
+  assert.throws(() => normalise(repeatedCurve), /zero-area net/);
+  const tiny: Patch = { kind: 'patch', control: repeated.control.map(row => row.map(c => [c[0] * 1e-9, c[1] * 1e-9, 0])) };
+  assert.ok(area(normalise(tiny)) > 0);
+  assert.throws(() => summary(collinear), /^Error: surface.summary.control: zero-area/);
+  assert.throws(() => summary({ kind: 'extrude', length_m: 2, profile: { start: [0, 0], segments: [] } }),
+    /surface.summary.profile.segments:/);
+});
+
+test('every surface API entry validates raw shapes and normalises the missing-sweep shorthand', () => {
+  const calls: Record<string, (input: unknown) => unknown> = {
+    normalise, point: s => point(s, 0.3, 0.4), normal: s => normal(s, 0.3, 0.4),
+    curvature: s => curvature(s, 0.3, 0.4), area, isoLine: s => isoLine(s, 'u', 0.4, 3), summary,
+  };
+  const nan = rationalCylinder(); nan.control[1]![1]![2] = NaN;
+  const tooLarge = rationalCylinder(); tooLarge.control[1]![1]![0] = 1e6 + 1;
+  const invalid = [nan, tooLarge, { kind: 'patch', size_m: [3, 3], heights_m: grid(3, 3, () => 0) },
+    { kind: 'unknown', profile: curve.api.segmental(8, 2) },
+    { kind: 'extrude', length_m: 1e200, profile: curve.api.segmental(8, 2) }];
+  for (const [name, call] of Object.entries(calls)) {
+    for (const input of invalid) assert.throws(() => call(input), error => {
+      assert.ok(error instanceof Error);
+      assert.match(error.message, /^surface\..*: .*; (use|a patch)/);
+      if (name !== 'normalise') assert.ok(error.message.startsWith(`surface.${name}.`));
+      return true;
+    });
+    const raw = { kind: 'revolve', profile: { start: [2, 0], segments: [{ to: [2, 3] }] } };
+    assert.deepEqual(call(raw), call({ ...raw, sweep_deg: 360 }));
+  }
 });

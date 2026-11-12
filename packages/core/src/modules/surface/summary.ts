@@ -1,6 +1,6 @@
 import type { CurvatureClass, CurveApi, Surface, Summary, Vec3 } from './types.ts';
-import { area, curvature } from './geometry.ts';
-import { extrema } from './math.ts';
+import { area, curvature, normal } from './geometry.ts';
+import { extrema, SingularNormalError } from './math.ts';
 
 /** Exact swept-profile bounds; a positive-weight patch stays inside its control hull. */
 function bounds(s: Surface, curve: CurveApi): [Vec3, Vec3] {
@@ -30,12 +30,17 @@ function bounds(s: Surface, curve: CurveApi): [Vec3, Vec3] {
 
 export function summary(s: Surface, curve: CurveApi): Summary {
   const rank: Record<CurvatureClass, number> = { flat: 0, single: 1, double: 2 };
-  let highest: CurvatureClass = 'flat', k_max_per_m = 0;
+  let highest: CurvatureClass = 'flat', k_max_per_m = 0, singular_samples = 0;
   for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) {
+    try { normal(s, i / 8, j / 8, curve); } catch (error) {
+      if (!(error instanceof SingularNormalError)) throw error;
+      singular_samples++;
+      continue;
+    }
     const c = curvature(s, i / 8, j / 8, curve);
     if (rank[c.class] > rank[highest]) highest = c.class;
     k_max_per_m = Math.max(k_max_per_m, c.k_max_per_m);
   }
-  return { kind: s.kind, curvature: highest, area_m2: area(s, curve),
+  return { kind: s.kind, curvature: highest, area_m2: area(s, curve), singular_samples,
     min_radius_m: k_max_per_m === 0 ? Infinity : 1 / k_max_per_m, bounds_m: bounds(s, curve) };
 }
