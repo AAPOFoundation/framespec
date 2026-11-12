@@ -1,0 +1,17 @@
+import { handler, opened, score, surfaceSummary } from '../common.ts';
+import { memberRows, panelRows, typeRows } from '../schedules.ts';
+
+export default handler('design_describe', async (args, env) => {
+  const { spec, doc, reg } = await opened(env, args.design), base = { id: doc.id, hash: doc.spec_hash };
+  if (!args.list) return { ...base, summary: surfaceSummary(doc, reg), profile: doc.profile,
+    frame: spec.frame ?? null, panels: spec.panels ?? null, members: doc.frame.members.length,
+    panel_count: doc.panels.items.length, score: await score(doc), notice: doc.notice };
+  const all = args.list === 'members' ? memberRows(doc) : args.list === 'panels' ? panelRows(doc) : typeRows(doc);
+  const offset = args.offset ?? 0, limit = args.limit ?? 20, rows = [];
+  for (const row of all.slice(offset, offset + limit)) {
+    if (Buffer.byteLength(JSON.stringify([...rows, row])) > 7200) break;
+    rows.push(row);
+  }
+  return { ...base, list: args.list, rows, total: all.length,
+    next_offset: offset + rows.length < all.length ? offset + rows.length : null, preliminary: true };
+});
