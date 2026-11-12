@@ -31,6 +31,14 @@ export function memberPoints(member: Member, curve: CurveApi): Point3[] {
 }
 
 export function panelOutline(panel: Panel): Point3[] {
+  const disc = (panel as Panel & { disc?: { radius_m: number; centre: Point3; sweep_deg: number } }).disc;
+  if (disc) {
+    const points: Point3[] = Array.from({ length: 65 }, (_, i) => {
+      const a = disc.sweep_deg * Math.PI / 180 * i / 64;
+      return [disc.centre[0] + disc.radius_m * Math.cos(a), disc.centre[1] + disc.radius_m * Math.sin(a), disc.centre[2]];
+    });
+    return disc.sweep_deg === 360 ? points : [disc.centre, ...points];
+  }
   if (panel.kind !== 'double') return panel.corners;
   const grid = panel.grid;
   if (!grid.length || !grid[0]!.length) return [];

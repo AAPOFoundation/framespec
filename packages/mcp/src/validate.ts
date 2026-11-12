@@ -18,12 +18,13 @@ function present(v: any, s: Schema): boolean {
 }
 export function validate(tool: string, value: any, schema: Schema, arg = 'arguments', defs = schema.$defs ?? {}): void {
   if (schema.$ref) return validate(tool, value, defs[schema.$ref.split('/').at(-1)], arg, defs);
-  const fail = (what: string, fix: string): never => refuse(tool, arg, what, fix);
+  const primary = tool === 'design_new' ? 'surface' : tool === 'catalog_find' ? 'kind' : tool === 'design_export' ? 'format' : 'design';
+  const fail = (what: string, fix: string): never => refuse(tool, arg === 'arguments' ? primary : arg, what, fix);
   if (schema.type === 'object') {
     if (!isObject(value)) fail('expected an object', 'use named fields in an object');
     const known = Object.keys(schema.properties);
     for (const key of Object.keys(value)) if (!known.includes(key)) {
-      refuse(tool, arg === 'arguments' ? key : `${arg}.${key}`, 'unknown argument', `use ${known.join(', ')}`);
+      refuse(tool, arg === 'arguments' ? primary : arg, `unknown argument ${arg === 'arguments' ? '' : arg + '.'}${key.slice(0, 50)}`, `use ${known.join(', ')}`);
     }
     for (const key of schema.required ?? []) if (value[key] === undefined) {
       refuse(tool, arg === 'arguments' ? key : `${arg}.${key}`, 'required argument', 'supply this field; see tools/list for allowed values');
@@ -46,12 +47,13 @@ export function validate(tool: string, value: any, schema: Schema, arg = 'argume
   if (schema.type === 'array') {
     if (!Array.isArray(value)) fail('expected an array', `use at least ${schema.minItems ?? 0} entries`);
     if (value.length < (schema.minItems ?? 0) || value.length > (schema.maxItems ?? Infinity)) {
-      fail('wrong number of entries', `use ${schema.minItems ?? 0} to ${schema.maxItems ?? 'more'} entries`);
+      fail('wrong number of entries', schema.maxItems === undefined ? `use at least ${schema.minItems ?? 0} entries` : `use ${schema.minItems ?? 0} to ${schema.maxItems} entries`);
     }
     value.forEach((v: unknown, i: number) => validate(tool, v, schema.items, `${arg}[${i}]`, defs));
   }
   if (schema.type === 'number' || schema.type === 'integer') {
-    if (typeof value !== 'number' || !Number.isFinite(value) || (schema.type === 'integer' && !Number.isSafeInteger(value)) ||
+    if (typeof value !== 'number') fail('expected a number', 'use a numeric value such as 1, without quotes');
+    if (!Number.isFinite(value) || (schema.type === 'integer' && !Number.isSafeInteger(value)) ||
       value < (schema.minimum ?? -Infinity) || value > (schema.maximum ?? Infinity) || value <= (schema.exclusiveMinimum ?? -Infinity)) {
       fail('number outside the allowed range', `use ${schema.type === 'integer' ? 'an integer' : 'a finite number'} ` +
         `from ${schema.exclusiveMinimum === undefined ? schema.minimum ?? '-1e6' : 'greater than ' + schema.exclusiveMinimum} to ${schema.maximum ?? '1e6'}`);
@@ -59,14 +61,35 @@ export function validate(tool: string, value: any, schema: Schema, arg = 'argume
   }
   if (schema.type === 'string' && typeof value !== 'string') fail('expected text', 'use a string; see catalog_find for names');
   if (schema.type === 'boolean' && typeof value !== 'boolean') fail('expected boolean', 'use true or false');
-  if (schema.pattern && !new RegExp(schema.pattern).test(value)) fail('invalid name', 'use a simple lowercase name such as latest, at most 40 characters');
+  if (schema.pattern && !new RegExp(schema.pattern).test(value)) fail('invalid name', `use a lowercase name such as ${arg === 'out' ? 'latest' : 'design-copy'}, at most 40 characters`);
   if (schema.enum && !schema.enum.includes(value)) fail('unknown value', `use ${schema.enum.join(', ')}`);
 }
 
-export function translate(tool: string, error: unknown): never {
+export function translate(tool: string, error: unknown, input: any = {}): never {
   const text = error instanceof Error ? error.message : '';
   if (text.startsWith(tool + '.') && Buffer.byteLength(text) <= 300) throw error;
-  const match = /^(surface|framing|panels|curve)\.([A-Za-z0-9_.\[\]]+): ([\s\S]*?); ([\s\S]*)$/.exec(text);
-  if (match) refuse(tool, (tool === 'design_new' && ['surface', 'curve'].includes(match[1]) ? 'surface.' : '') + match[2], match[3], match[4]);
-  refuse(tool, 'arguments', 'unable to build or read this design', 'use design_new with a valid surface and catalog_find for allowed names');
+  const match = /^(surface|framing|panels|curve|export|structure)(?:\.([A-Za-z0-9_.\[\]]+))?: ([\s\S]*)$/.exec(text);
+  if (match) {
+    const module = match[1]!, field = match[2] ?? '', detail = match[3]!;
+    const [what = '', ...fix] = detail.split('; ');
+    let arg = tool === 'design_new' ? (input.spec ? 'spec.surface' : 'surface') : 'design';
+    if (tool === 'design_export' && module === 'export') arg = 'format';
+    if (tool === 'design_new') {
+      if (module === 'surface' || module === 'curve') {
+        const path = field.replace(/^(?:normalise|point|curvature|summary)\.?/, '');
+        if (/^(profile|arch|control|heights_m|length_m|sweep_deg|size_m)([.\[]|$)/.test(path)) arg += '.' + path;
+      } else if (input.spec && ['framing', 'panels', 'structure'].includes(module)) {
+        const group = module === 'panels' ? 'panels' : 'frame';
+        arg = `spec.${group}`;
+      }
+    }
+    const fields = tool === 'frame_set' ? ['rib_section', 'rib_spacing_m', 'purlin_section', 'purlin_spacing_m', 'supports'] :
+      tool === 'panels_set' ? ['sheet', 'max_width_m', 'max_length_m', 'joint_m'] : [];
+    if (fields.includes(field)) arg = field;
+    if (module === 'structure' && tool === 'frame_set') arg = 'purlin_section';
+    refuse(tool, arg, what, fix.join('; ') || (module === 'export' ? 'use another format or reduce the design size' :
+      'review this value; use design_new to revise the surface or catalog_find for allowed names'));
+  }
+  refuse(tool, tool === 'design_new' ? 'surface' : tool === 'catalog_find' ? 'kind' : 'design',
+    'unable to build or read this design', 'use design_describe to inspect the design and catalog_find for allowed names');
 }

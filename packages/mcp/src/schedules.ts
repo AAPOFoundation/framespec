@@ -10,7 +10,9 @@ export function memberRows(doc: DesignDoc) {
 export function panelRows(doc: DesignDoc) {
   return doc.panels.items.map(p => ({ id: p.id, type: p.type, kind: p.kind,
     width_m: round(p.developed.width_m), length_m: round(p.developed.length_m), area_m2: round(p.area_m2),
-    ...(p.kind === 'cylinder' ? { radius_m: round(p.radius_m) } : {}) }));
+    ...(p.kind === 'cylinder' ? { radius_m: round(p.radius_m) } : {}),
+    ...(p.kind === 'cone' && p.sector ? { sector: p.sector } : {}),
+    ...('disc' in p ? { disc: p.disc } : {}) }));
 }
 export function typeRows(doc: DesignDoc) {
   const types = new Map<string, any>();
@@ -22,11 +24,18 @@ export function typeRows(doc: DesignDoc) {
     }
     types.get(key).count++;
   }
-  for (const p of panelRows(doc)) {
-    const key = 'panel:' + p.type;
+  for (const [i, p] of panelRows(doc).entries()) {
+    const raw = doc.panels.items[i]!;
+    const disc = (raw as typeof raw & { disc?: { radius_m: number; sweep_deg: number } }).disc;
+    const sizes = [raw.developed.width_m, raw.developed.length_m].map(n => Math.round(n * 1000)).sort((a, b) => a - b);
+    const key = ['panel', p.type, p.kind, ...sizes, raw.kind === 'cylinder' ? Math.round(raw.radius_m * 1000) : '',
+      ...(p.sector ? [p.sector.inner_radius_m, p.sector.outer_radius_m, p.sector.angle_deg].map(n => Math.round(n * 1000)) : []),
+      ...(disc ? ['disc', Math.round(disc.radius_m * 1000), Math.round(disc.sweep_deg * 1000)] : [])].join(':');
     if (!types.has(key)) {
       const { id, kind, ...dimensions } = p;
-      types.set(key, { kind: 'panel', shape: kind, ...dimensions, count: 0 });
+      let label = p.type, index = 2;
+      while ([...types.values()].some(t => t.kind === 'panel' && t.type === label)) label = `${p.type}-${index++}`;
+      types.set(key, { kind: 'panel', shape: kind, ...dimensions, type: label, count: 0 });
     }
     types.get(key).count++;
   }

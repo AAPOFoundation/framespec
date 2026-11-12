@@ -1,5 +1,6 @@
 import type { Point3 } from '../../model.ts';
 import type { Dependencies, Frame, Rules, Surface } from './types.ts';
+import { count, guard } from './stock.ts';
 import { connect, distance, member, pathLength } from './geometry.ts';
 
 /** Refine the centre isoline deterministically; use extrapolated chord length for layout only. */
@@ -34,7 +35,9 @@ export function patch(surface: Extract<Surface, { kind: 'patch' }>, rules: Rules
     return Math.max(...paths.map(pathLength));
   };
   const lu_m = layoutLength('u'), lv_m = layoutLength('v');
-  const nu = Math.max(1, Math.ceil(lu_m / rules.rib_spacing_m)), nv = Math.max(1, Math.ceil(lv_m / rules.purlin_spacing_m));
+  const nu = count(lu_m / rules.rib_spacing_m), nv = count(lv_m / rules.purlin_spacing_m);
+  guard(nu + nv + 2);
+  Object.assign(frame.layout, { u_bays: nu, v_bays: nv });
   frame.rules = { rib_spacing_m: lu_m / nu, purlin_spacing_m: lv_m / nv };
   frame.notes.push('Patch spacing uses numerically integrated centre isolines unless a control polygon fallback is noted; all free paths require engineer approval.');
   let skipped = 0;
@@ -55,7 +58,12 @@ export function patch(surface: Extract<Surface, { kind: 'patch' }>, rules: Rules
   frame.members.push(...ribs.filter(m => m !== null), ...purlins.filter(m => m !== null));
   frame.counts = { ribs: ribs.filter(m => m !== null).length, rafters: 0, purlin_lines: purlins.filter(m => m !== null).length };
   if (skipped) frame.notes.push(`Skipped ${skipped} zero-length members on collapsed patch isolines.`);
-  for (const m of frame.members) frame.supports.push({ at: m.start }, { at: m.end });
+  const ends = frame.members.flatMap(m => [m.start, m.end]);
+  const perimeter = [...deps.surface.isoLine(surface, 'u', 0, 257), ...deps.surface.isoLine(surface, 'u', 1, 257),
+    ...deps.surface.isoLine(surface, 'v', 0, 257), ...deps.surface.isoLine(surface, 'v', 1, 257)];
+  const low_m = Math.min(...perimeter.map(p => p[2]), ...ends.map(p => p[2]));
+  for (const at of ends) if (rules.supports === 'perimeter' || at[2] <= low_m + 0.05 + 1e-9) frame.supports.push({ at });
+  frame.notes.push(`Patch supports: ${rules.supports ?? 'low'}; low selects member ends within 0.05 m of the sampled lowest perimeter height.`);
   // Every crossing is already an exact sample of both paths, including every boundary path end.
   ribs.forEach((rib, i) => purlins.forEach((purlin, j) => {
     if (rib && purlin) connect(frame, rib, purlin, deps.surface.point(surface, i / nu, j / nv));

@@ -33,7 +33,7 @@ for (const job of jobsFile.jobs) test(`${job.id}: five calls, all edit scores ag
     last = await call(ws, tool, args);
     if (['design_new', 'frame_set', 'panels_set'].includes(tool)) {
       const doc = await document(ws), ctx = loadContext({ root, profile: doc.profile });
-      assert.deepEqual(last.score, scoreSummary(await scoreDesign(doc, ctx)));
+      assert.deepEqual(last.score, { ...scoreSummary(await scoreDesign(doc, ctx)), scope: 'fabrication score only; not a strength check' });
     }
   }
   const doc = await document(ws), ctx = loadContext({ root, profile: doc.profile });
@@ -47,9 +47,11 @@ for (const job of jobsFile.jobs) test(`${job.id}: five calls, all edit scores ag
     const reported = described.profiles['conventional-2026'];
     assert.equal(reported.total, conventional.total); assert.equal(reported.limited_by, conventional.limited_by);
   }
-  assert.deepEqual(described.profiles, (await scoreProfiles(doc, { root })).profiles);
+  for (const [id, expected] of Object.entries((await scoreProfiles(doc, { root })).profiles)) {
+    assert.deepEqual(described.profiles[id], { ...(expected as object), scope: 'fabrication score only; not a strength check' });
+  }
   assert.deepEqual(described.checks, card.rows.filter((r: any) => r.status !== 'n/a').map((r: any) =>
-    ({ id: r.id, score: r.score, weight: r.weight, preliminary: r.preliminary === true, ...(r.score < 1 ? { fix: r.fix } : {}) })));
+    ({ id: r.id, score: r.score, weight: r.weight, ...(r.preliminary === true ? { preliminary: true } : {}), ...(r.score < 1 ? { fix: r.fix } : {}) })));
   for (const format of ['json', 'schedule', 'dxf', 'svg']) {
     const output = await call(ws, 'design_export', { format, out: format });
     const expected = reg.get('export').api!.formats[format](doc);
@@ -159,12 +161,12 @@ test('path escapes, symlink parents and hard-linked state cannot write outside t
     await assert.rejects(call(ws, 'design_export', { format: 'json', out }), fault(/out/));
   }
   symlinkSync(outside, join(ws, 'designs/vault/exports'));
-  await assert.rejects(call(ws, 'design_export', { format: 'json' }), fault(/workspace.*linked/));
+  await assert.rejects(call(ws, 'design_export', { format: 'json' }), fault(/(?:out|name): linked/));
   const linked = join(parent, 'linked'); mkdirSync(linked); symlinkSync(outside, join(linked, 'designs'));
-  await assert.rejects(call(linked, 'design_new', args), fault(/workspace.*linked/));
+  await assert.rejects(call(linked, 'design_new', args), fault(/(?:out|name): linked/));
   const hard = join(parent, 'hard'); mkdirSync(join(hard, 'designs/vault'), { recursive: true });
   linkSync(join(outside, 'sentinel'), join(hard, 'designs/vault/state.json'));
-  await assert.rejects(call(hard, 'design_new', { ...args, replace: true }), fault(/workspace.*linked/));
+  await assert.rejects(call(hard, 'design_new', { ...args, replace: true }), fault(/(?:out|name): linked/));
   await assert.rejects(call(ws, 'design_new', { ...args, name: '../escape' }), fault(/name/));
   assert.deepEqual(tree(outside), original);
 });

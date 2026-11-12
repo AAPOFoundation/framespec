@@ -5,13 +5,15 @@ export type Surface = Exclude<ModelSurface, { kind: 'patch' }> | {
   kind: 'patch'; control: (Point3 | [number, number, number, number])[][];
 };
 export type Rules = { sheet: string; max_width_m?: number; max_length_m?: number; joint_m?: number };
-export type Bays = { rib_spacing_m: number; purlin_spacing_m: number } | null;
+export type Bays = { rib_spacing_m: number; purlin_spacing_m: number; u_stations?: number[]; u_bays?: number;
+  v_bays?: number; segment_bays?: number[]; u_start?: number; u_end?: number;
+  crowns?: { u: number; radius_m: number; z_m: number; sweep_deg: number }[] } | null;
 export type UV = [number, number, number, number];
 export type Corners = [Point3, Point3, Point3, Point3];
 export type Sector = { inner_radius_m: number; outer_radius_m: number; angle_deg: number };
 export type Pattern = { width_m: number; length_m: number; area_m2: number; sector?: Sector };
 export type Piece = { developed: { width_m: number; length_m: number }; area_m2: number } & (
-  | { kind: 'flat'; corners: Corners; uv?: UV }
+  | { kind: 'flat'; corners: Corners; uv?: UV; disc?: { radius_m: number; centre: Point3; sweep_deg: number } }
   | { kind: 'cylinder'; corners: Corners; radius_m: number }
   | { kind: 'cone'; corners: Corners; sector?: Sector }
   | { kind: 'double'; grid: Point3[][]; uv: UV }

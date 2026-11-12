@@ -36,7 +36,7 @@ export function piecesOf(segments: Segment[], length_m: number, breaks: number[]
     const lo = offset_m / length_m;
     offset_m += seg.length_m;
     const hi = index === segments.length - 1 ? 1 : offset_m / length_m;
-    const parts = seg.type === 'arc' ? Math.ceil(Math.abs(seg.sweep_rad) / (2 * Math.PI / 3)) : 1;
+    const parts = seg.type === 'arc' ? Math.ceil(Math.abs(seg.sweep_rad) / (2 * Math.PI / 3) - 1e-9) : 1;
     const cuts = Array.from({ length: parts + 1 }, (_, i) => lo + (hi - lo) * i / parts);
     cuts[parts] = hi;
     for (const t of breaks) if (t > lo && t < hi && !cuts.some(cut => Math.abs(cut - t) < 1e-12)) cuts.push(t);

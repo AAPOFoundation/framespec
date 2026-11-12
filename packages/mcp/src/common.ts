@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { buildDoc, registry } from '../../core/src/design.ts';
 import type { DesignDoc, Spec } from '../../core/src/model.ts';
 import { loadContext } from '../../../judge/lib/api.mjs';
-import { scoreDesign, scoreSummary } from '../../../judge/lib/score.mjs';
+import { drivers, scoreDesign, scoreSummary } from '../../../judge/lib/score.mjs';
 import { definitions } from './tools/index.ts';
 import { openDesign, saveDesign } from './store.ts';
 import { refuse, translate, validate } from './validate.ts';
@@ -10,7 +10,27 @@ import { refuse, translate, validate } from './validate.ts';
 export type Env = { workspace: string; tool: string };
 export const root = fileURLToPath(new URL('../../../', import.meta.url));
 export const context = (profile: string) => loadContext({ root, profile });
-export const score = async (doc: DesignDoc) => scoreSummary(await scoreDesign(doc, context(doc.profile!)));
+export const scope = 'fabrication score only; not a strength check';
+const cards = new Map<string, Promise<any>>();
+export function scored(doc: DesignDoc, profile = doc.profile!) {
+  const key = `${doc.spec_hash}:${profile}`;
+  if (!cards.has(key)) {
+    const pending = scoreDesign(doc, context(profile));
+    cards.set(key, pending);
+    pending.catch(() => { if (cards.get(key) === pending) cards.delete(key); });
+    while (cards.size > 32) cards.delete(cards.keys().next().value!);
+  }
+  return cards.get(key)!;
+}
+export const score = async (doc: DesignDoc) => ({ ...scoreSummary(await scored(doc)), scope });
+export async function profiles(doc: DesignDoc) {
+  const reg = await registry(), result: Record<string, object> = {};
+  for (const id of reg.get('profiles').api!.list()) {
+    const card = await scored(doc, id);
+    result[id] = { total: card.total, accepted: card.accepted, limited_by: card.limited_by, scope };
+  }
+  return { profiles: result, drivers: drivers(doc, context(doc.profile!)) };
+}
 export const round = (value: number) => Number(value.toFixed(6));
 export function handler(tool: string, run: (args: any, env: Env) => Promise<object>) {
   return async (input: any, env: Env): Promise<object> => {
@@ -18,10 +38,10 @@ export function handler(tool: string, run: (args: any, env: Env) => Promise<obje
       validate(tool, input, definitions.find(d => d.name === tool)!.inputSchema);
       const result = await run(structuredClone(input), { workspace: env.workspace, tool });
       if (Buffer.byteLength(JSON.stringify(result)) > 8192) {
-        refuse(tool, 'arguments', 'result exceeds 8192 bytes', 'use design_describe with limit 1, or catalog_find with a family filter');
+        refuse(tool, tool === 'design_new' ? 'surface' : tool === 'catalog_find' ? 'kind' : 'design', 'result exceeds 8192 bytes', 'use design_describe with limit 1, or catalog_find with a family filter');
       }
       return result;
-    } catch (error) { return translate(tool, error); }
+    } catch (error) { return translate(tool, error, input); }
   };
 }
 export async function opened(env: Env, design?: string) {

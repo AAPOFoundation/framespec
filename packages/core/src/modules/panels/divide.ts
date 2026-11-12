@@ -1,10 +1,10 @@
 import type { Fit, Piece, UV } from './types.ts';
 
 // A resource guard, not a fabrication limit. Reject impractically dense requests before allocating a grid.
-const maxPieces = 100_000;
+const maxPieces = 50_000;
 export function checkCount(count: number): number {
   if (!Number.isSafeInteger(count) || count < 1 || count > maxPieces) {
-    throw new Error(`panels.grid: exceeds ${maxPieces} pieces; increase panel dimensions or bay spacings`);
+    throw new Error(`panels.max_width_m: panel count ${count} exceeds limit ${maxPieces}; increase max_width_m or max_length_m, or reduce the surface`);
   }
   return count;
 }
@@ -35,14 +35,14 @@ export function fitCell(uv: UV, fit: Fit, make: (uv: UV) => Piece, widthAlongU =
       lengthRatio = Math.max(lengthRatio, piece.developed.length_m / fit.length_m);
       pieces.push(piece);
     }
-    if (widthRatio <= 1 + 1e-12 && lengthRatio <= 1 + 1e-12) {
+    if (widthRatio <= 1 + 1e-9 && lengthRatio <= 1 + 1e-9) {
       for (const p of pieces) if (!(p.developed.width_m > 0 && p.developed.length_m > 0 && p.area_m2 > 0)) {
         throw new Error('panels.joint_m: joint consumes a panel; reduce joint_m or use larger bays');
       }
       return pieces;
     }
-    const across = widthRatio <= 1 + 1e-12 ? 1 : Math.ceil(widthRatio);
-    const along = lengthRatio <= 1 + 1e-12 ? 1 : Math.ceil(lengthRatio);
+    const across = widthRatio <= 1 + 1e-9 ? 1 : Math.ceil(widthRatio - 1e-9);
+    const along = lengthRatio <= 1 + 1e-9 ? 1 : Math.ceil(lengthRatio - 1e-9);
     nu *= widthAlongU ? across : along;
     nv *= widthAlongU ? along : across;
   }

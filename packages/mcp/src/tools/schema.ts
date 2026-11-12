@@ -7,9 +7,11 @@ const array = (items: object, minItems: number, maxItems?: number) =>
   ({ type: 'array', items, minItems, ...(maxItems === undefined ? {} : { maxItems }) });
 const point = array(number(-1e6, 1e6), 2, 2);
 const profile = object({ start: point, segments: array(object({ to: point,
-  radius_m: { type: 'number', exclusiveMinimum: 0 }, bulge: { enum: ['left', 'right'] } }, ['to']), 1) }, ['start', 'segments']);
-export const frame = object({ rib_section: text, rib_spacing_m: number(0.3, 12),
-  purlin_section: text, purlin_spacing_m: number(0.3, 6) }, ['rib_section', 'rib_spacing_m', 'purlin_section', 'purlin_spacing_m']);
+  radius_m: { type: 'number', exclusiveMinimum: 0 }, bulge: { enum: ['left', 'right'],
+    description: 'Required for arcs. Looking from start to end in x-z (x right, z up), left bulges left of travel; right is opposite.' } }, ['to']), 1) }, ['start', 'segments']);
+export const frame = object({ rib_section: text, rib_spacing_m: { ...number(0.3, 12), description: 'Upper limit; revolve uses largest ring. Patch ribs run along v at fixed u, purlins along u at fixed v.' },
+  purlin_section: text, purlin_spacing_m: number(0.3, 6), supports: { enum: ['perimeter', 'low'], default: 'low',
+    description: 'Patch: low selects ends within 0.05 m of lowest sampled perimeter height; perimeter selects all boundary ends.' } }, ['rib_section', 'rib_spacing_m', 'purlin_section', 'purlin_spacing_m']);
 export const panels = object({ sheet: text, max_width_m: number(0.2, 3), max_length_m: number(0.2, 12), joint_m: number(0, 0.05) }, ['sheet']);
 export const surface = { oneOf: [
   { ...object({ kind: { const: 'extrude' }, length_m: number(0.5, 200), profile,
@@ -18,9 +20,11 @@ export const surface = { oneOf: [
     oneOf: [{ required: ['arch'], not: { required: ['profile'] } }, { required: ['profile'], not: { required: ['arch'] } }] },
   object({ kind: { const: 'revolve' }, profile,
     sweep_deg: { type: 'number', exclusiveMinimum: 0, maximum: 360, default: 360 } }, ['kind', 'profile']),
-  { ...object({ kind: { const: 'patch' }, control: array(array(array(number(-1e6, 1e6), 3, 4), 4), 4),
+  { ...object({ kind: { const: 'patch' }, control: { ...array(array(array(number(-1e6, 1e6), 3, 4), 4), 4),
+      description: 'control[i][j] is [x,y,z] metres, z up, with optional positive weight. i advances u; j advances v. Limit 64 x 64.' },
     size_m: array({ type: 'number', exclusiveMinimum: 0, maximum: 1e6 }, 2, 2),
-    heights_m: array(array(number(-1e6, 1e6), 4), 4) }, ['kind']),
+    heights_m: { ...array(array(number(-1e6, 1e6), 4), 4),
+      description: 'heights_m[i][j]: i advances x, j advances y across size_m, centred at zero. Limit 64 x 64.' } }, ['kind']),
     oneOf: [{ required: ['control'], not: { anyOf: [{ required: ['size_m'] }, { required: ['heights_m'] }] } },
       { required: ['size_m', 'heights_m'], not: { required: ['control'] } }] },
 ] };

@@ -1,4 +1,4 @@
-import { closeSync, constants, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { canonical } from '../../core/src/model.ts';
@@ -17,14 +17,14 @@ function stat(path: string) {
 function inside(workspace: string, path: string, tool: string): string {
   const root = resolve(workspace), target = resolve(root, path), rel = relative(root, target);
   if (!rel || isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep)) {
-    refuse(tool, 'workspace', 'path leaves the workspace', 'use a file inside designs');
+    refuse(tool, tool === 'design_export' ? 'out' : tool === 'design_new' ? 'name' : 'design', 'path leaves the workspace', 'use a file inside designs');
   }
   let current = root;
   for (const part of ['', ...rel.split(sep)]) {
     current = join(current, part);
     const info = stat(current);
     if (info && ((!info.isDirectory() && !info.isFile()) || (info.isFile() && info.nlink > 1))) {
-      refuse(tool, 'workspace', 'linked or special path refused', 'use ordinary directories and unlinked files inside designs');
+      refuse(tool, tool === 'design_export' ? 'out' : tool === 'design_new' ? 'name' : 'design', `linked or special path refused: ${relative(root, current) || '.'}`, 'use ordinary directories and unlinked files inside designs');
     }
   }
   return target;
@@ -40,7 +40,7 @@ function write(workspace: string, path: string, data: string | Uint8Array, tool:
   const fd = openSync(target, constants.O_WRONLY | constants.O_CREAT | constants.O_NOFOLLOW, 0o600);
   try {
     const info = fstatSync(fd);
-    if (!info.isFile() || info.nlink !== 1) refuse(tool, 'workspace', 'linked or special file refused', 'use an ordinary unlinked file');
+    if (!info.isFile() || info.nlink !== 1) refuse(tool, tool === 'design_export' ? 'out' : tool === 'design_new' ? 'name' : 'design', 'linked or special file refused', 'use an ordinary unlinked file');
     ftruncateSync(fd, 0);
     writeFileSync(fd, data);
   } finally { closeSync(fd); }
@@ -49,7 +49,7 @@ export function designs(workspace: string, tool: string): string[] {
   const folder = inside(workspace, 'designs', tool);
   if (!stat(folder)) return [];
   return readdirSync(folder, { withFileTypes: true }).filter(e => e.isDirectory() && idPattern.test(e.name))
-    .filter(e => !!stat(inside(workspace, join('designs', e.name, 'state.json'), tool))).map(e => e.name).sort();
+    .filter(e => !!stat(join(folder, e.name, 'state.json'))).map(e => e.name).sort();
 }
 export function openDesign(workspace: string, tool: string, requested?: string): Spec {
   const all = designs(workspace, tool);
@@ -57,7 +57,7 @@ export function openDesign(workspace: string, tool: string, requested?: string):
     refuse(tool, 'design', all.length ? `several designs: ${all.join(', ')}` : 'no designs: []',
       all.length ? `use design: ${all.slice(0, 4).join(', ')}` : 'call design_new first');
   }
-  const id = requested ?? all[0];
+  const id = requested ?? all[0]!;
   name(id, tool, 'design');
   if (!all.includes(id)) refuse(tool, 'design', 'design does not exist', `use ${all.join(', ') || 'design_new first'}`);
   const spec = JSON.parse(readFileSync(inside(workspace, join('designs', id, 'state.json'), tool), 'utf8'));
@@ -71,7 +71,7 @@ export function saveDesign(workspace: string, tool: string, spec: Spec): void {
   write(workspace, join('designs', spec.id, 'state.json'), data, tool);
 }
 export type ExportFile = { name: string; content: string | Uint8Array };
-export function writeExports(workspace: string, id: string, out: string, files: ExportFile[]) {
+export function writeExports(workspace: string, id: string, out: string, files: ExportFile[], hash?: string) {
   const tool = 'design_export';
   name(id, tool, 'design');
   if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(out)) refuse(tool, 'out', 'invalid folder name', 'use latest or a lowercase name of at most 40 characters');
@@ -86,6 +86,29 @@ export function writeExports(workspace: string, id: string, out: string, files: 
     inside(workspace, join(folder, file.name), tool);
   }
   directory(workspace, folder, tool);
+  if (hash && out === 'latest') {
+    const moves: { from: string; to: string }[] = [], destinations = new Map<string, string>();
+    const existing = readdirSync(inside(workspace, folder, tool));
+    const jsonPath = join(folder, 'design.json');
+    const previous = existing.includes('design.json') ? JSON.parse(readFileSync(inside(workspace, jsonPath, tool), 'utf8')).spec_hash : undefined;
+    for (const filename of existing) {
+      const from = join(folder, filename), target = inside(workspace, from, tool);
+      if (!stat(target)?.isFile()) refuse(tool, 'out', 'latest contains a directory', 'use a plain export folder');
+      const text = readFileSync(target, 'utf8');
+      const oldHash = /spec_hash["' :]+([a-f0-9]{16,64})/.exec(text)?.[1] ?? previous ?? 'unknown';
+      if (oldHash === hash) continue;
+      if (!destinations.has(oldHash)) {
+        const base = join('designs', id, 'exports', `stale-${oldHash.slice(0, 8)}`);
+        let destination = base, index = 2;
+        while (stat(inside(workspace, destination, tool))) destination = `${base}-${index++}`;
+        destinations.set(oldHash, destination);
+      }
+      const to = join(destinations.get(oldHash)!, filename);
+      inside(workspace, to, tool); moves.push({ from, to });
+    }
+    for (const destination of destinations.values()) directory(workspace, destination, tool);
+    for (const move of moves) renameSync(inside(workspace, move.from, tool), inside(workspace, move.to, tool));
+  }
   return files.map(file => {
     const path = join(folder, file.name);
     write(workspace, path, file.content, tool);
