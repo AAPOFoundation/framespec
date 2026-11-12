@@ -58,8 +58,11 @@
     "surface-simple",
     "panel-overlap",
     "connections-listed",
-    "steel-excess"
+    "steel-excess",
+    "panel-min-size",
+    "panel-support"
    ],
+   "panel_critical_note": "Final validation supersedes the historical uncritical list in note: panel-min-size and panel-support are critical. The 577-panel dome has 48 slivers (cut-size row 0.4846) and 384 unsupported pieces (row 0.5667); the existing factor 0.6 + 0.4 x 0.4846 = 0.79384 makes these faults limit the total. Weights, ramp ends, critical floor and acceptance bar are unchanged.",
    "ratchet": {
     "enabled": true,
     "slack": 0.03,

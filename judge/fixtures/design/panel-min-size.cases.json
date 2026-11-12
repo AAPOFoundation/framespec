@@ -49,16 +49,16 @@
    "panels": 21,
    "slivers": 1,
    "narrowest": "P1",
-   "width_m": 0.029,
+   "width_m": 0.019,
    "min_width_m": 0.1
   },
-  "why": "The first panel cut to 29 mm along the vault: 0.29 of the 0.1 m least width, below the bad end 0.5. 0.4 x 20/21 + 0.6 x 0 = 0.380952."
+  "why": "The first panel is 29 mm nominal, 19 mm after its 10 mm joint. 0.19 of the 0.1 m least width is below the bad end .5; blend .4*20/21 = .380952."
  },
  {
-  "id": "graded-75mm-panel",
+  "id": "graded-65mm-cut-panel",
   "kind": "graded",
   "base": "vault-good",
-  "score": 0.690476,
+  "score": 0.566666667,
   "ops": [
    {
     "op": "set",
@@ -73,14 +73,38 @@
   ],
   "evidence": {
    "slivers": 1,
-   "width_m": 0.075
+   "width_m": 0.065
   },
-  "why": "The first panel cut to 75 mm: 0.75 of the least width, half-way along the ramp from 0.5 to 1. 0.4 x 20.5/21 + 0.6 x 0.5 = 0.690476."
+  "why": "75 mm nominal minus 10 mm joint gives 65 mm cut: item score (.65-.5)/.5=.3; blend .4*(20+.3)/21+.6*.3=.566666667."
  },
  {
   "id": "good-closed-dome",
   "kind": "good",
   "base": "dome-good",
   "score": 1
+ },
+ {
+  "id": "bad-validator-dome",
+  "kind": "bad",
+  "base": "dome-validator",
+  "profile": "robotic-forming",
+  "max": 0.49,
+  "evidence": {
+   "panels": 577,
+   "slivers": 48,
+   "width_m": 0.059
+  },
+  "why": "Unmodified final validator dome-r export: 577 panels including the crown cap. Geometry is independently measured; no claimed panel sizes or supports are trusted."
+ },
+ {
+  "id": "good-rationalised-five-metre-dome",
+  "kind": "good",
+  "base": "dome-rationalised",
+  "profile": "robotic-forming",
+  "score": 1,
+  "evidence": {
+   "slivers": 0
+  },
+  "why": "Same 5 m hemisphere: 20 equal profile bands, 32 meridians aligned to every panel corner, .72 m crown ring. No leftover strips, minimum developed width above .1 m."
  }
 ]

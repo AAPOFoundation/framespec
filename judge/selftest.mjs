@@ -32,6 +32,8 @@ import { frameModel, memberContacts, project, segSeg } from './lib/frame.mjs';
 import { areaWithin, census, crownCap, crownOf, crownOpening, patternKey, samePattern, selfCrossing } from './lib/skin.mjs';
 import { arches, beams, roofLoad } from './lib/prelim.mjs';
 import { deviationOf, readSurface } from './lib/surface.mjs';
+import { developedBox } from './lib/developed.mjs';
+import { netCrossings } from './lib/intersections.mjs';
 import { applyOps } from './lib/cases.mjs';
 import { contractScore } from './lib/contract.mjs';
 import { closed, difference, numeric } from './lib/oracle-methods.mjs';
@@ -39,9 +41,10 @@ import { oracleAgreement, verifyOracles } from './lib/oracles.mjs';
 import { GENERATORS, questions, rngOf, seededAgreement } from './lib/seeded.mjs';
 import { scoreDesign } from './lib/score.mjs';
 import { mutantsOf } from './mutate.mjs';
+import { buildCone, buildDome, CONE, DOME } from './fixtures/builders.mjs';
 
 const near = (a, b) => Math.abs(a - b) < 1e-9, data = join(JUDGE, 'fixtures', 'data');
-const ctxOf = profile => loadContext({ data, profile: profile ?? 'conventional-2026' });
+const ctxOf = (profile, fixtureData) => loadContext({ data: fixtureData ? join(JUDGE, 'fixtures', fixtureData) : data, profile: profile ?? 'conventional-2026' });
 const docOf = c => applyOps(readJson(join(JUDGE, 'fixtures', 'design', 'base', c.base + '.json')), c.ops);
 // Part 3b: a stressed variant of a known design. Every member, panel and connection stands `n` times over under a very long name,
 // and one family of faults is then applied to all of them, so that a report which grows with the count of parts or the length of
@@ -78,7 +81,7 @@ function matches(actual, expect, tol) {
   return actual === expect;
 }
 const MEASURES = { arc3, member: memberGeom, pointSegDist, profile: profileSegments, surfaceDist: (s, p) => surfaceDist(s, p).dist, surfaceArea, sagitta: (r, c) => sagitta(r ?? Infinity, c), panel: panelGeom, panelCorners,
-  deviation: (s, p) => deviationOf(s, p, readSurface(s)), readSurface,
+  deviation: (s, p) => deviationOf(s, p, readSurface(s)), readSurface, developedBox, netCrossings: points => netCrossings(points).crossings > 0,
   segSeg, project: (pts, p) => { const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + dist(pts[k - 1], pts[k])); const h = project(pts, cum, p); return { d: h.d, s: h.s }; },
   frame: (doc, opts) => frameModel(doc, opts).lines.map(L => ({ ids: [...L.ids].sort().join('+'), level: L.level, closed: L.closed, stretches: L.stretches.map(s => [s.kind, s.length, s.chord, s.rise_ratio, s.tributary]) })).sort((a, b) => (a.ids < b.ids ? -1 : 1)),
   contacts: (doc, tol) => memberContacts(doc, tol).map(c => [c.a, c.b].sort().join('~')).sort(),
@@ -120,9 +123,21 @@ export async function selftest({ fast = false } = {}) {
   const plain = aggregate(canned, { accept: 0.7 }), crit = aggregate(canned, { accept: 0.7, critical: ['b'], critical_floor: 0.6 });
   sentinel('aggregate-mean', near(plain.total, 0.75) && plain.accepted && plain.counted === 2);
   sentinel('aggregate-critical', near(crit.total, 0.45) && !crit.accepted && crit.limited_by === 'b');
+  // Either panel fault must limit a design independently; the dome's worst row must not mask a missing critical entry.
+  for (const id of ['panel-min-size', 'panel-support']) {
+    const r = aggregate([{ id, weight: 2, score: 0.4 }, { id: 'doc-wellformed', weight: 50, score: 1 }], thresholds.suites.design);
+    sentinel(`${id}-critical`, !r.accepted && r.limited_by === id && near(r.factor, 0.76));
+  }
   sentinel('aggregate-ratchet', near(aggregate(canned, { accept: 0.7, ratchet: { enabled: true, slack: 0.03, max_bar: 0.92 } }, 0.9).bar, 0.87) && near(aggregate(canned, { accept: 0.7, ratchet: { enabled: true, slack: 0.03, max_bar: 0.92 } }, 0.99).bar, 0.92));
   sentinel('aggregate-quarantine', near(aggregate(canned, { accept: 0.7 }, null, ['a']).total, 0));
   const ctx = ctxOf(), fake = (id, run) => ({ id, run });
+  // These saved patterns changed with the inset-sector derivation. Check their independent constructors too,
+  // so a later change to a fixture builder cannot silently leave its saved known-good geometry stale.
+  for (const [name, doc] of [['cone-good', buildCone(ctx, CONE)], ['dome-good', buildDome(ctx, DOME)],
+    ['dome-wide-crown', buildDome(ctx, { ...DOME, id: 'dome-wide-crown', crown_ring_radius_m: 1.2, bands: 8, cap: false })],
+    ['dome-rationalised', buildDome(ctx, { ...DOME, id: 'dome-rationalised', radius_m: 5, bands: 20, meridians: 32 })]]) {
+    sentinel(`${name}-reproducible`, JSON.stringify(doc) === JSON.stringify(readJson(join(JUDGE, 'fixtures', 'design', 'base', name + '.json'))));
+  }
   sentinel('runner-range', (await runCheck(fake('x', () => ({ score: 1.5, evidence: {}, fix: '' })), {}, ctx)).status === 'error');
   sentinel('runner-throw', (await runCheck(fake('x', () => { throw Error('boom'); }), {}, ctx)).score === 0);
   sentinel('runner-na', (await runCheck(fake('x', () => null), {}, ctx)).status === 'n/a');
@@ -172,7 +187,7 @@ export async function selftest({ fast = false } = {}) {
   for (const check of checks) {
     const file = join(JUDGE, 'fixtures', 'design', check.id + '.cases.json'), cases = existsSync(file) ? readJson(file) : [];
     for (const kind of ['good', 'bad']) if (!cases.some(c => c.kind === kind)) { findings.push(`${check.id}: no known-${kind} fixture`); rows.push({ check: check.id, case: `(no ${kind} fixture)`, kind, score: null, ok: false }); }
-    for (const c of cases) { let score = null, r; try { r = await runCheck(check, docOf(c), ctxOf(c.profile)); score = r.status === 'ok' ? r.score : null; } catch { /* a case that cannot be built counts as a miss */ }   // a check that errors on a seeded fault has not judged it: a miss
+    for (const c of cases) { let score = null, r; try { r = await runCheck(check, docOf(c), ctxOf(c.profile, c.data)); score = r.status === 'ok' ? r.score : null; } catch { /* a case that cannot be built counts as a miss */ }   // a check that errors on a seeded fault has not judged it: a miss
       rows.push({ check: check.id, case: c.id, kind: c.kind, score, ok: judge(c, score, defaults, r) }); }
   }
   // 3b. stressed designs: no design check may answer with an `error` row, whatever the count of parts and the length of their names
@@ -182,7 +197,7 @@ export async function selftest({ fast = false } = {}) {
     rows.push({ check: 'stress:design', case: `${kind}/${base}`, kind: 'good', score: +(1 - errors / count).toFixed(4), ok: errors === 0 }); }
   findings.push(...stressFaults);
   // 4. whole suite, per profile
-  for (const c of readJson(join(JUDGE, 'fixtures', 'design', '_suite.cases.json'))) { const total = (await scoreDesign(docOf(c), ctxOf(c.profile))).total; rows.push({ check: 'suite:design', case: c.id, kind: c.kind, score: total, ok: judge(c, total, defaults) }); }
+  for (const c of readJson(join(JUDGE, 'fixtures', 'design', '_suite.cases.json'))) { const r = await scoreDesign(docOf(c), ctxOf(c.profile, c.data)); rows.push({ check: 'suite:design', case: c.id, kind: c.kind, score: r.total, ok: judge(c, r.total, defaults) && (c.limited_by === undefined || r.limited_by === c.limited_by) }); }
   // 4b. absurd designs: whole documents nobody would build must not be accepted under any profile, each for the stated reason
   const absurdDir = join(JUDGE, 'fixtures', 'design', 'absurd'), absurd = readJson(join(absurdDir, 'index.json')), absurdData = join(absurdDir, 'data'), rejected = { rejected: 0, of: 0 };
   for (const a of absurd.absurd) { const doc = readJson(join(absurdDir, a.id + '.json')); let ok = true, worst = 0;

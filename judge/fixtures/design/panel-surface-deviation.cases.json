@@ -365,5 +365,86 @@
     "by": 0.05
    }
   ]
+ },
+ {
+  "id": "good-drum-wall",
+  "kind": "good",
+  "base": "drum-good",
+  "score": 1,
+  "evidence": {
+   "over": 0,
+   "deviation_mm": 0
+  },
+  "ops": [
+   {
+    "op": "filter",
+    "path": "panels.items",
+    "where": {
+     "kind": "cylinder"
+    }
+   }
+  ],
+  "why": "Validator drum profile (2.5,0)->(2.5,2.2)->(.6,3.2). Cylinder walls curve in plan at R=2.5; matching sagittas give zero deviation."
+ },
+ {
+  "id": "bad-drum-flat-wall",
+  "kind": "bad",
+  "base": "drum-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "filter",
+    "path": "panels.items",
+    "where": {
+     "kind": "cylinder"
+    }
+   },
+   {
+    "op": "set",
+    "path": "panels.items[*].kind",
+    "value": "flat"
+   }
+  ],
+  "why": "The same corners declared flat: at the chord midpoint the departure is R-sqrt(R^2-c^2/4), about 63 mm, beyond the 20 mm bad end."
+ },
+ {
+  "id": "bad-drum-wrong-wall-radius",
+  "kind": "bad",
+  "base": "drum-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "filter",
+    "path": "panels.items",
+    "where": {
+     "kind": "cylinder"
+    }
+   },
+   {
+    "op": "set",
+    "path": "panels.items[*].radius_m",
+    "value": 5
+   }
+  ],
+  "why": "Doubling the wall roll radius halves its sagitta: about 31 mm departure, so merely suppressing the radius comparison is wrong."
+ },
+ {
+  "id": "bad-sloping-revolve-claimed-cylinder",
+  "kind": "bad",
+  "base": "cone-reference",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].kind",
+    "value": "cylinder"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[*].radius_m",
+    "value": 3
+   }
+  ],
+  "why": "A sloping revolve profile has unequal ring radii, so it cannot use the vertical-wall cylinder exception. Declaring its pieces cylinders at the base ring radius must still fail."
  }
 ]

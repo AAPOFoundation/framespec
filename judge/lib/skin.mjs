@@ -4,6 +4,7 @@
 import { cross, dist, dot, len, memberGeom, panelGeom, pointLineDist, profileSegments, sub, surfaceDist } from './geom.mjs';
 import { patchPoint } from './patch.mjs';
 import { segSeg } from './frame.mjs';
+import { netCrossings } from './intersections.mjs';
 const TAU = 2 * Math.PI, OFF = (3 - Math.sqrt(5)) / 2;
 // Points [x, z] along the profile, n chords to an arc; and the profile point at length s from its start.
 export function profilePoints(segments, n = 24) {
@@ -49,33 +50,23 @@ export function edgeLines(surface) {
   return out;
 }
 export const edgeDist = (surface, p, lines = edgeLines(surface)) => Math.min(...lines.map(l => pointLineDist(p, l)));
-// Does the skin pass through itself? A profile is tested chord against chord (arcs in 24 chords); a roof of revolution also
-// when its profile crosses the axis. A patch is drawn as 16 x 16 cells of two triangles each, and every pair of triangles
-// that are not neighbours is tested for an edge of one passing through the other; `crossings` counts such pairs. `net_back`
-// is the share of steps of the control net that run against their own row or column: such a net doubles back even where the
-// surface it draws does not, and ribs and panels laid at even parameters bunch and stretch over it.
-function segTri(p, q, a, b, c) {   // does segment p-q pass through triangle a-b-c (Moller and Trumbore)
-  const e1 = sub(b, a), e2 = sub(c, a), d = sub(q, p), h = cross(d, e2), det = dot(e1, h); if (Math.abs(det) < 1e-14) return false;
-  const s = sub(p, a), u = dot(s, h) / det; if (u < 0 || u > 1) return false;
-  const k = cross(s, e1), v = dot(d, k) / det; if (v < 0 || u + v > 1) return false;
-  const t = dot(e2, k) / det; return t >= 0 && t <= 1;
-}
+// A profile is tested chord against chord (arcs in 24 chords); a revolve also against its axis. A patch is
+// tested as a 16 x 16 triangle mesh. Its control net is tested too: intersecting net faces are a reversal of
+// orientation, even when B-spline averaging hides the fold (the validator's fold). Negative z normals and
+// backwards steps alone are not faults: a lip or curled edge rotates continuously without crossing itself.
+// net_back is retained as a descriptive measure for existing callers; it no longer controls the score.
 export function selfCrossing(surface) {
-  if (surface.kind === 'patch') { const n = 16, P = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => patchPoint(surface, i / n, j / n))), tris = [];
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (const t of [[P[i][j], P[i + 1][j], P[i + 1][j + 1]], [P[i][j], P[i + 1][j + 1], P[i][j + 1]]]) { if (len(cross(sub(t[1], t[0]), sub(t[2], t[0]))) < 1e-12) continue;
-      tris.push({ i, j, t, lo: [0, 1, 2].map(k => Math.min(t[0][k], t[1][k], t[2][k])), hi: [0, 1, 2].map(k => Math.max(t[0][k], t[1][k], t[2][k])) }); }
-    let crossings = 0, at = null; const through = (A, B) => [[0, 1], [1, 2], [2, 0]].some(([x, y]) => segTri(A.t[x], A.t[y], ...B.t));
-    for (let a = 0; a < tris.length; a++) for (let b = a + 1; b < tris.length; b++) { const A = tris[a], B = tris[b]; if (Math.abs(A.i - B.i) <= 1 && Math.abs(A.j - B.j) <= 1) continue;
-      if ([0, 1, 2].some(k => A.lo[k] > B.hi[k] || B.lo[k] > A.hi[k])) continue; if (through(A, B) || through(B, A)) { crossings++; at ??= A.t[0].map(x => +x.toFixed(2)); } }
+  if (surface.kind === 'patch') { const n = 16, P = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => patchPoint(surface, i / n, j / n)));
+    const { crossings, at } = netCrossings(P), net = netCrossings(surface.control);
     // the control net itself: a step along a row or column that runs against that row's or column's overall direction
     const c = surface.control, xyz = p => [p[0], p[1], p[2]]; let steps = 0, back = 0;
     const run = pts => { const whole = sub(pts.at(-1), pts[0]); for (let k = 1; k < pts.length; k++) { steps++; if (dot(sub(pts[k], pts[k - 1]), whole) < 0) back++; } };
     for (const row of c) run(row.map(xyz)); for (let j = 0; j < c[0].length; j++) run(c.map(row => xyz(row[j])));
-    return { crossings, net_back: steps ? back / steps : 0, at }; }
+    return { crossings, net_crossings: net.crossings, net_back: steps ? back / steps : 0, at: at ?? net.at }; }
   const pts = profilePoints(profileSegments(surface)), P = pts.map(q => [q[0], 0, q[1]]), closed = dist(P[0], P.at(-1)) < 1e-9; let crossings = 0, at = null;
   for (let i = 1; i < P.length; i++) for (let j = i + 2; j < P.length; j++) { if (closed && i === 1 && j === P.length - 1) continue; const r = segSeg(P[i - 1], P[i], P[j - 1], P[j]); if (r.d < 1e-9) { crossings++; at ??= [+(P[i - 1][0] + (P[i][0] - P[i - 1][0]) * r.s).toFixed(3), +(P[i - 1][2] + (P[i][2] - P[i - 1][2]) * r.s).toFixed(3)]; } }
   if (surface.kind === 'revolve' && pts.some(q => q[0] < -1e-9)) { crossings++; at ??= [0, +pts.find(q => q[0] < -1e-9)[1].toFixed(3)]; }
-  return { crossings, net_back: 0, at };
+  return { crossings, net_crossings: 0, net_back: 0, at };
 }
 // A panel as a rectangle in the skin's parameters [a0, b0, a1, b1]: a is the length along the profile (u on a patch), b is y on
 // an extrusion, the angle about the axis on a roof of revolution (v on a patch). The angle runs the short way from c0 to c1.

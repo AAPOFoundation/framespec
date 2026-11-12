@@ -29,6 +29,11 @@ export function deviationOf(surface, panel, segments) {
   const points = panel.kind === 'double' ? panel.grid.flat() : panelGeom(panel).samples; let worst = 0;
   for (const p of points) worst = Math.max(worst, surfaceDist(surface, p, segments).dist);
   if (panel.kind === 'cylinder') { const chord = dist(panel.corners[0], panel.corners[1]), near = segmentOf(surface, panel.corners, segments);
-    worst = Math.max(worst, Math.abs(sagitta(panel.radius_m, chord) - sagitta(near?.type === 'arc' ? near.radius : Infinity, chord))); }
+    // A vertical profile line revolved about z is a cylinder: its rulings are vertical and its curved edges are
+    // circles in plan, of radius |profile.x|. An extrusion instead curves in the profile plane. For chord c the
+    // departure is the difference of sagittas R - sqrt(R^2 - c^2/4), zero when the two radii agree.
+    const radius = surface.kind === 'revolve' && near?.type === 'line' && Math.abs(near.a[0] - near.b[0]) < 1e-9
+      ? Math.abs(near.a[0]) : near?.type === 'arc' ? near.radius : Infinity;
+    worst = Math.max(worst, Math.abs(sagitta(panel.radius_m, chord) - sagitta(radius, chord))); }
   return worst;
 }
