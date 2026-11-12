@@ -1,0 +1,49 @@
+import type { Fit, Piece, UV } from './types.ts';
+
+// A resource guard, not a fabrication limit. Reject impractically dense requests before allocating a grid.
+const maxPieces = 100_000;
+export function checkCount(count: number): number {
+  if (!Number.isSafeInteger(count) || count < 1 || count > maxPieces) {
+    throw new Error(`panels.grid: exceeds ${maxPieces} pieces; increase panel dimensions or bay spacings`);
+  }
+  return count;
+}
+export function divisions(count: number): number[] {
+  checkCount(count);
+  return Array.from({ length: count + 1 }, (_, i) => i / count);
+}
+export function mergeCuts(...sets: number[][]): number[] {
+  const ordered = sets.flat().sort((a, b) => a - b);
+  return ordered.filter((value, i) => i === 0 || value - ordered[i - 1]! > 1e-12);
+}
+export function intervals(cuts: number[]): [number, number][] {
+  return cuts.slice(1).map((end, i) => [cuts[i]!, end]);
+}
+
+/** Keep equal divisions within each original cell, measuring every candidate rather than just its centre. */
+export function fitCell(uv: UV, fit: Fit, make: (uv: UV) => Piece, widthAlongU = true): Piece[] {
+  let nu = 1, nv = 1;
+  for (;;) {
+    checkCount(nu * nv);
+    let widthRatio = 1, lengthRatio = 1;
+    const pieces: Piece[] = [];
+    const u = (i: number) => i === nu ? uv[2] : uv[0] + (uv[2] - uv[0]) * i / nu;
+    const v = (j: number) => j === nv ? uv[3] : uv[1] + (uv[3] - uv[1]) * j / nv;
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const piece = make([u(i), v(j), u(i + 1), v(j + 1)]);
+      widthRatio = Math.max(widthRatio, piece.developed.width_m / fit.width_m);
+      lengthRatio = Math.max(lengthRatio, piece.developed.length_m / fit.length_m);
+      pieces.push(piece);
+    }
+    if (widthRatio <= 1 + 1e-12 && lengthRatio <= 1 + 1e-12) {
+      for (const p of pieces) if (!(p.developed.width_m > 0 && p.developed.length_m > 0 && p.area_m2 > 0)) {
+        throw new Error('panels.joint_m: joint consumes a panel; reduce joint_m or use larger bays');
+      }
+      return pieces;
+    }
+    const across = widthRatio <= 1 + 1e-12 ? 1 : Math.ceil(widthRatio);
+    const along = lengthRatio <= 1 + 1e-12 ? 1 : Math.ceil(lengthRatio);
+    nu *= widthAlongU ? across : along;
+    nv *= widthAlongU ? along : across;
+  }
+}
