@@ -1,0 +1,156 @@
+[
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "supports": 8,
+   "off_edge": 0,
+   "hang_ratio": 0
+  },
+  "why": "Eight supports at the rib feet, all on the eaves; nothing below them."
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1,
+  "why": "Sixteen supports on the base ring."
+ },
+ {
+  "id": "good-free",
+  "kind": "good",
+  "base": "shell-free",
+  "score": 1,
+  "why": "Supports at both ends of every line, all on the four sides of the patch."
+ },
+ {
+  "id": "good-shell",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1
+ },
+ {
+  "id": "bad-inverted-vault",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "frame.members[*].start[2]",
+    "by": -1
+   },
+   {
+    "op": "mul",
+    "path": "frame.members[*].end[2]",
+    "by": -1
+   },
+   {
+    "op": "mul",
+    "path": "frame.members[*].mid[2]",
+    "by": -1
+   }
+  ],
+  "evidence": {
+   "lowest_support_m": 0,
+   "lowest_frame_m": -2.4,
+   "hang_ratio": 1
+  },
+  "fix": "hangs 2\\.40 m below",
+  "why": "Every member mirrored in z: the frame hangs 2.4 m below supports that stay at z = 0, the whole of its height. hang ratio 1 against the bad end 0.25."
+ },
+ {
+  "id": "graded-one-purlin-below",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.555556,
+  "ops": [
+   {
+    "op": "add",
+    "path": "frame.members[4].start[2]",
+    "by": -0.3
+   },
+   {
+    "op": "add",
+    "path": "frame.members[4].end[2]",
+    "by": -0.3
+   }
+  ],
+  "evidence": {
+   "lowest_frame_m": -0.3,
+   "hang_ratio": 0.111
+  },
+  "why": "One eaves purlin lowered 0.3 m: the frame now runs from -0.3 m to 2.4 m and its lowest point is 0.3 m below the supports: 0.3 / 2.7 = 0.1111 on the ramp 0 (good) to 0.25 (bad): 1 - 0.1111 / 0.25 = 0.555556."
+ },
+ {
+  "id": "bad-one-support-inside",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0.35,
+  "max": 0.36,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.supports[0].at",
+    "value": [
+     0,
+     4.5,
+     2.4
+    ]
+   }
+  ],
+  "evidence": {
+   "supports": 8,
+   "off_edge": 1,
+   "first": [
+    0,
+    4.5,
+    2.4
+   ]
+  },
+  "fix": "1 supports lie inside the skin",
+  "why": "One of eight supports moved to the middle of the roof, under the crown: it stands for a column the model does not contain. 0.4 x 7/8 + 0.6 x 0 = 0.35."
+ },
+ {
+  "id": "bad-supports-off-the-edges",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "add",
+    "path": "frame.supports[*].at[0]",
+    "by": 1
+   }
+  ],
+  "evidence": {
+   "off_edge": 8
+  },
+  "why": "Every support moved 1 m sideways, off both eaves."
+ },
+ {
+  "id": "bad-no-supports",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.supports",
+    "value": []
+   }
+  ],
+  "why": "No supports at all."
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1
+ }
+]

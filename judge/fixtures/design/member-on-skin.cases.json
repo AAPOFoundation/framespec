@@ -1,0 +1,86 @@
+[
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "members": 28,
+   "off_skin": 0
+  }
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "good-shell",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1
+ },
+ {
+  "id": "good-free",
+  "kind": "good",
+  "base": "shell-free",
+  "score": 1,
+  "why": "Twelve free paths drawn on the patch."
+ },
+ {
+  "id": "bad-tie-across-the-span",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0.385714,
+  "max": 0.396,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[4].end",
+    "value": [
+     3,
+     0,
+     0
+    ]
+   }
+  ],
+  "evidence": {
+   "off_skin": 1,
+   "worst": "U1-1",
+   "distance_m": 2.4
+  },
+  "why": "One eaves purlin redrawn as a tie from foot to foot of the first rib: at mid-span it is 2.4 m below the skin. 0 for that member, 1 for the other 27: 0.4 x 27/28 = 0.385714."
+ },
+ {
+  "id": "graded-purlin-125mm-out",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.692857,
+  "ops": [
+   {
+    "op": "add",
+    "path": "frame.members[4].start[0]",
+    "by": -0.125
+   },
+   {
+    "op": "add",
+    "path": "frame.members[4].end[0]",
+    "by": -0.125
+   }
+  ],
+  "evidence": {
+   "off_skin": 1,
+   "worst": "U1-1",
+   "distance_m": 0.125,
+   "tolerance_m": 0.05
+  },
+  "why": "One eaves purlin moved 125 mm outward, beyond the foot of the arch: the nearest point of the skin is the eaves line itself, 0.125 m away, 2.5 times the 0.05 m tolerance, half-way along the ramp from 1 to 4: 0.5. 0.4 x 27.5/28 + 0.6 x 0.5 = 0.692857."
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1
+ }
+]

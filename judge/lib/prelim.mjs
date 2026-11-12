@@ -1,0 +1,33 @@
+// prelim.mjs: what the preliminary structural rows share. PRELIMINARY throughout: none of this is a code check.
+//   load      roof live load from limits.json and cladding dead load from the sheet's thickness and density; a document may
+//             declare more, never less (a declared load below these is ignored)
+//   width     the tributary width measured between lines (lib/frame.mjs); a member labelled purlin may declare more through
+//             frame.rules.purlin_spacing_m, never less
+//   beams     every stretch that is not an arch, whatever its role or shape, over its length along the member, with the
+//             weakest section it runs through
+//   arches    every stretch that rises above its chord by arch_min_rise_ratio or more, by its chord
+// Not covered by any of it: arch thrust and buckling, ring and shell action, wind, uplift, point loads, lateral stability,
+// torsion in members curved in plan, connections, foundations. An engineer covers these.
+import { stretches } from './frame.mjs';
+export const frameOpts = ctx => ({ tol: ctx.thresholds.frame.node_tol_m, kink_deg: ctx.thresholds.frame.kink_deg });
+export function roofLoad(d, ctx) {
+  const sheet = ctx.cladding.get(d.panels?.sheet), live = Math.max(Number(d.loads?.roof_live_kpa) || 0, ctx.lim('prelim.roof_live_kpa'));
+  return live + Math.max(Number(d.loads?.cladding_dead_kpa) || 0, sheet ? ctx.lim('cladding.density_kg_m3') * 9.81 * sheet.thickness_mm / 1e6 : 0);
+}
+const weakest = (st, ctx) => { const s = st.members.map(m => ctx.section(m)); if (s.some(x => !x)) return null;
+  return { ix: Math.min(...s.map(x => x.props.ix_mm4)), zx: Math.min(...s.map(x => x.props.zx_mm3)), depth: Math.min(...s.map(x => x.props.depth_mm)), fy: Math.min(...s.map(x => x.fy_mpa)), mass: Math.max(...s.map(x => x.props.mass_kg_m)) }; };
+export function beams(d, ctx) {
+  const kpa = roofLoad(d, ctx), declared = Number(d.frame?.rules?.purlin_spacing_m) || 0, min = ctx.thresholds.frame.arch_min_rise_ratio, out = [];
+  for (const st of stretches(d, frameOpts(ctx))) { if (st.rise_ratio >= min) continue; const s = weakest(st, ctx); if (!s) continue;
+    const width = Math.max(st.tributary, st.members.every(m => m.role === 'purlin') ? declared : 0);
+    out.push({ id: st.id, kind: st.kind, length: st.length, width, w: kpa * width + s.mass * 9.81 / 1000, ...s }); }
+  return out;
+}
+export function arches(d, ctx) {
+  const min = ctx.thresholds.frame.arch_min_rise_ratio, out = [];
+  for (const st of stretches(d, frameOpts(ctx))) { if (st.rise_ratio < min) continue; const s = weakest(st, ctx); if (!s) continue;
+    out.push({ id: st.id, kind: st.kind, span: st.kind === 'span' ? st.chord : 2 * st.chord, rise_ratio: st.rise_ratio, depth: s.depth }); }
+  return out;
+}
+// One row per member: its worst stretch.
+export const worstPerMember = rows => { const by = new Map(); for (const r of rows) if (!by.has(r.id) || r.ratio > by.get(r.id).ratio) by.set(r.id, r); return [...by.values()]; };

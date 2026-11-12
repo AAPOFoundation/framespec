@@ -1,0 +1,167 @@
+[
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "connections": 48,
+   "unsound": 0,
+   "contacts": 64,
+   "unlisted": 0
+  },
+  "why": "Each purlin bay names the rib at either end; at an inner rib the two bays that meet there are both named at that point."
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1,
+  "why": "One connection at each node names the rafter and the two ring arcs that meet there."
+ },
+ {
+  "id": "good-shell",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1
+ },
+ {
+  "id": "good-free",
+  "kind": "good",
+  "base": "shell-free",
+  "score": 1
+ },
+ {
+  "id": "bad-no-connections",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections",
+    "value": []
+   }
+  ],
+  "evidence": {
+   "connections": 0,
+   "contacts": 64,
+   "unlisted": 64
+  },
+  "why": "The list emptied: 64 places where members touch, none listed."
+ },
+ {
+  "id": "bad-bogus-connections",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections[*].at",
+    "value": [
+     99,
+     99,
+     99
+    ]
+   }
+  ],
+  "evidence": {
+   "unsound": 48
+  },
+  "why": "Every connection placed 99 m away from the members it names."
+ },
+ {
+  "id": "bad-missing-member-named",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections[*].members",
+    "value": [
+     "R1",
+     "nobody"
+    ]
+   }
+  ],
+  "evidence": {
+   "unsound": 48
+  },
+  "why": "Every connection names a member that does not exist."
+ },
+ {
+  "id": "graded-one-missing",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.984375,
+  "ops": [
+   {
+    "op": "del",
+    "path": "connections[0]"
+   }
+  ],
+  "evidence": {
+   "connections": 47,
+   "contacts": 64,
+   "unlisted": 1
+  },
+  "why": "The connection of the first purlin bay to the first rib removed: of 64 places where members touch (48 purlin ends on ribs, 16 bay-to-bay joints) one is now unlisted: 63 / 64."
+ },
+ {
+  "id": "bad-end-connections-dropped",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0.375,
+  "max": 0.385,
+  "ops": [
+   {
+    "op": "thin",
+    "path": "connections",
+    "every": 2
+   }
+  ],
+  "evidence": {
+   "connections": 24,
+   "contacts": 64,
+   "unlisted": 40
+  },
+  "why": "Every second connection removed, which is the one at the far end of each purlin bay: the 24 far ends are unlisted, and so are the 16 bay-to-bay joints, where the nearer bay is no longer named: 40 of 64 unlisted, 0.375."
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1,
+  "evidence": {
+   "connections": 32,
+   "contacts": 96,
+   "unlisted": 0
+  },
+  "why": "sixteen rafters meet two rings: at each of the 32 nodes the rafter and two ring arcs touch in three pairs, and one connection there names all three"
+ },
+ {
+  "id": "graded-crown-unlisted",
+  "kind": "graded",
+  "base": "dome-good",
+  "score": 0.5,
+  "evidence": {
+   "connections": 16,
+   "contacts": 96,
+   "unlisted": 48
+  },
+  "fix": "touch with no connection",
+  "why": "the sixteen crown connections deleted: the 48 pairs at the crown ring are unlisted, half of all contacts",
+  "ops": [
+   {
+    "op": "thin",
+    "path": "connections",
+    "every": 2
+   }
+  ]
+ }
+]

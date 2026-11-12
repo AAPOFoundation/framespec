@@ -58,10 +58,10 @@
   "score": 0.875,
   "evidence": {
    "failed": [
-    "member_ids"
+    "member ids"
    ]
   },
-  "fix": "complete these parts of the design document: member_ids",
+  "fix": "complete these parts of the design document: member ids",
   "ops": [
    {
     "op": "set",
@@ -133,7 +133,7 @@
   "evidence": {
    "failed": [
     "members",
-    "member_ids"
+    "member ids"
    ]
   },
   "ops": [
@@ -152,7 +152,7 @@
   "evidence": {
    "failed": [
     "panels",
-    "panel_ids"
+    "panel ids"
    ]
   },
   "ops": [

@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { JUDGE, loadContext } from '../lib/api.mjs';
-import { buildCone, buildFree, buildJoint, buildShell, buildVault, CONE, FREE, SHELL, VAULT } from './builders.mjs';
+import { buildCone, buildDome, buildFree, buildJoint, buildShell, buildVault, CONE, DOME, FREE, SHELL, VAULT } from './builders.mjs';
 const ctx = loadContext({ data: join(JUDGE, 'fixtures', 'data') }), out = join(JUDGE, 'fixtures', 'design', 'base');
 const bases = {
   'vault-good': buildVault(ctx, VAULT),
@@ -30,6 +30,15 @@ const bases = {
   // the two tangent joints included, and pieces 1.5 m long. The second base leaves the purlin lines off the two joints.
   'shell-good': buildShell(ctx, SHELL),
   'shell-open-joints': buildShell(ctx, { ...SHELL, id: 'shell-open-joints', joint_purlins: false }),
+  // A vault 36 m long on thirteen ribs at 3 m, each purlin line one piece of 36 m: sound as a continuous beam over the ribs,
+  // and three stock lengths long, so it cannot be delivered or lifted as drawn.
+  'vault-unspliced': buildVault(ctx, { ...VAULT, id: 'vault-unspliced', length_m: 36, whole_purlins: true }),
+  // A hemispherical dome of 2 m radius closed at the crown: rafters and skin stop at a crown ring of 0.72 m radius, closed by a
+  // flat cap disc. The radius sits in a narrow window: CHS88.9 rolls to 0.711 m at the tightest, and the cap, 1.43 m across
+  // after the joint, must come out of a sheet 1.46 m wide between its edge allowances. The second base has an uncapped ring of
+  // 1.2 m radius: wider than the 1 m the thresholds allow as an opening, so the skin inside it counts as bare.
+  'dome-good': buildDome(ctx, DOME),
+  'dome-wide-crown': buildDome(ctx, { ...DOME, id: 'dome-wide-crown', crown_ring_radius_m: 1.2, bands: 8, cap: false }),
   // One 9 m bay carried on 25 mm SHS purlins: far beyond the preliminary deflection and bending parameters.
   'vault-long-bay': buildVault(ctx, { ...VAULT, id: 'vault-long-bay', rib_spacing_m: 9, purlin_section: 'SHS25x25x2.0' }),
 };

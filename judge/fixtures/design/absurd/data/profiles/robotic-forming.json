@@ -1,0 +1,82 @@
+{
+  "id": "robotic-forming",
+  "title": "Robotic bending of members along free 3D paths and incremental forming of double-curved sheet",
+  "source": "placeholder parameter, not a published limit; owner to verify",
+  "verified": false,
+  "rules": {
+    "catalogue_only": false,
+    "member_shapes": [
+      "straight",
+      "arc",
+      "spline"
+    ],
+    "panel_classes": [
+      "flat",
+      "single",
+      "double"
+    ],
+    "printed_nodes": true
+  },
+  "limits": {
+    "roll": {
+      "min_radius_per_depth": {
+        "SHS": {
+          "value": 3,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        },
+        "RHS": {
+          "value": 3,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        },
+        "CHS": {
+          "value": 3,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        },
+        "I": {
+          "value": 3,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        }
+      },
+      "stock_length_m": {
+        "value": 12,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      }
+    },
+    "cladding": {
+      "edge_allowance_m": {
+        "value": 0.02,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      },
+      "surface_tolerance_m": {
+        "value": 0.005,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      },
+      "support_tolerance_m": {
+        "value": 0.05,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      },
+      "min_form_radius_m": {
+        "value": 0.3,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      }
+    }
+  },
+  "weights": {
+    "section-in-catalog": 1,
+    "member-unique-types": 2,
+    "panel-unique-types": 2,
+    "developable-share": 1
+  },
+  "not_critical": [
+    "section-in-catalog"
+  ]
+}

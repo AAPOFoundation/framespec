@@ -10,8 +10,8 @@ export default { id: 'doc-wellformed', run(d) {
     version: Number(d.framespec === 1), units: Number(d.units?.length === 'm' && d.units?.section === 'mm'),
     surface: Number(ok(() => ['extrude', 'revolve', 'patch'].includes(d.surface.kind) && readSurface(d.surface) !== false)),
     members: share(members, m => typeof m.section === 'string' && typeof m.role === 'string' && memberGeom(m).length > 0),
-    member_ids: Number(members.length > 0 && unique(members)),
-    panels: share(panels, p => panelGeom(p).area > 0), panel_ids: Number(panels.length > 0 && unique(panels)),
+    'member ids': Number(members.length > 0 && unique(members)),
+    panels: share(panels, p => panelGeom(p).area > 0), 'panel ids': Number(panels.length > 0 && unique(panels)),
     supports: Number((d.frame?.supports ?? []).length > 0 && d.frame.supports.every(s => Array.isArray(s.at) && s.at.length === 3)),
   };
   const values = Object.values(parts), failed = Object.keys(parts).filter(k => parts[k] < 1);

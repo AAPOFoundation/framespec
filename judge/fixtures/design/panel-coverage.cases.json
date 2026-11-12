@@ -76,5 +76,117 @@
   "base": "shell-good",
   "score": 1,
   "why": "The three-centred house shell built by construction in fixtures/builders.mjs (buildShell): ribs of three rolled arcs, a purlin line on every seam, cylinder pieces that break at the tangent joints."
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1,
+  "evidence": {
+   "crown_ring_radius_m": 0.72,
+   "crown_cap": "P161"
+  },
+  "why": "hemisphere of 2 m radius whose rafters and panels stop at a closed crown ring of 0.72 m radius: the skin inside the ring (2 pi R (R - sqrt(R^2 - rc^2)) = 1.685 m2) is a crown opening, left out of the surface the panels must cover, and the flat cap that closes it is left out of the panels"
+ },
+ {
+  "id": "good-crown-ring-left-open",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1,
+  "evidence": {
+   "crown_ring_radius_m": 0.72,
+   "crown_cap": null
+  },
+  "why": "the cap deleted: an opening inside an allowed ring may stay open (an oculus); the row reports that no cap closes it",
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[160]"
+   }
+  ]
+ },
+ {
+  "id": "bad-crown-ring-wider-than-an-opening",
+  "kind": "bad",
+  "base": "dome-wide-crown",
+  "max": 0,
+  "why": "the ring is 1.2 m in radius, wider than frame.crown_opening_max_radius_m (1.0), so nothing is left out: the bare cap is 2 pi 2 (2 - 1.6) = 5.027 m2 of 25.133, 20 % of the skin, beyond the 15 % at which the row reaches 0"
+ },
+ {
+  "id": "graded-crown-ring-and-cap-removed",
+  "kind": "graded",
+  "base": "dome-good",
+  "score": 0.580474,
+  "why": "the sixteen crown ring arcs and the cap deleted: with no closed ring there is no opening, and the ten cone bands (pi (r1 + r2) s each, 23.405 m2) cover 0.9313 of the 25.133 m2 hemisphere; ramp(0.0687, 0.15, 0.01)",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[2]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[4]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[6]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[8]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[10]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[12]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[14]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[16]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[18]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[20]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[22]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[24]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[26]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[28]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[30]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[32]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[160]"
+   }
+  ]
  }
 ]

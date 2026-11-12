@@ -1,0 +1,172 @@
+[
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "arches": 4,
+   "over": 0,
+   "span_m": 6,
+   "depth_mm": 100,
+   "span_over_depth": 60
+  },
+  "why": "Four ribs, each one arc of 6 m chord and 2.4 m rise on SHS100x100x5.0: span over depth 6000 / 100 = 60, inside the band (good up to 100)."
+ },
+ {
+  "id": "good-shell",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1,
+  "evidence": {
+   "arches": 5,
+   "over": 0,
+   "span_m": 8,
+   "span_over_depth": 80
+  },
+  "why": "Five ribs, each three rolled arcs that meet tangent at the joints and so are one line from foot to foot: chord 8 m on SHS100x100x5.0, 80."
+ },
+ {
+  "id": "good-free",
+  "kind": "good",
+  "base": "shell-free",
+  "score": 1,
+  "evidence": {
+   "span_m": 6,
+   "depth_mm": 88.9,
+   "span_over_depth": 67.5
+  },
+  "why": "The free-form shell: every interior line is an arch of 6 m chord on CHS88.9x4.0, 6000 / 88.9 = 67.5."
+ },
+ {
+  "id": "graded-12m-arch",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.8,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "frame.members[*].start[0]",
+    "by": 2
+   },
+   {
+    "op": "mul",
+    "path": "frame.members[*].end[0]",
+    "by": 2
+   },
+   {
+    "op": "mul",
+    "path": "frame.members[*].mid[0]",
+    "by": 2
+   }
+  ],
+  "evidence": {
+   "arches": 4,
+   "over": 4,
+   "span_m": 12,
+   "depth_mm": 100,
+   "span_over_depth": 120
+  },
+  "fix": "span over depth 120 against 100",
+  "why": "The vault stretched to twice its width: ribs of 12 m chord and 2.4 m rise (rise over chord 0.2, an arch) on SHS100x100x5.0. 12000 / 100 = 120 on the band 100 (good) to 200 (bad): (200 - 120) / 100 = 0.8 for every rib."
+ },
+ {
+  "id": "graded-12m-arch-shs75",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.4,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "frame.members[*].start[0]",
+    "by": 2
+   },
+   {
+    "op": "mul",
+    "path": "frame.members[*].end[0]",
+    "by": 2
+   },
+   {
+    "op": "mul",
+    "path": "frame.members[*].mid[0]",
+    "by": 2
+   },
+   {
+    "op": "set",
+    "path": "frame.members[*].section",
+    "value": "SHS75x75x4.0"
+   }
+  ],
+  "evidence": {
+   "span_m": 12,
+   "depth_mm": 75,
+   "span_over_depth": 160
+  },
+  "why": "The same 12 m ribs on SHS75x75x4.0: 12000 / 75 = 160; (200 - 160) / 100 = 0.4."
+ },
+ {
+  "id": "bad-30m-arch-shs100",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "frame.members[*].start[0]",
+    "by": 5
+   },
+   {
+    "op": "mul",
+    "path": "frame.members[*].end[0]",
+    "by": 5
+   },
+   {
+    "op": "mul",
+    "path": "frame.members[*].mid[0]",
+    "by": 5
+   }
+  ],
+  "evidence": {
+   "arches": 4,
+   "over": 4,
+   "span_m": 30,
+   "span_over_depth": 300
+  },
+  "why": "The vault stretched to five times its width: 30 m chord, 2.4 m rise (0.08, still an arch) on SHS100x100x5.0: 300, beyond the bad end of the band."
+ },
+ {
+  "id": "bad-weakest-piece-governs",
+  "kind": "bad",
+  "base": "shell-good",
+  "score": 0.32,
+  "max": 0.33,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[0].section",
+    "value": "SHS25x25x2.0"
+   }
+  ],
+  "evidence": {
+   "arches": 5,
+   "over": 1,
+   "span_m": 8,
+   "depth_mm": 25,
+   "span_over_depth": 320
+  },
+  "why": "One haunch piece of the first rib (0.73 m long) is 25 mm SHS. A rib is one line from foot to foot, so its shallowest piece governs the whole stretch: 8000 / 25 = 320, score 0 for that rib and 1 for the other four: 0.4 x 4/5 + 0.6 x 0 = 0.32."
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1,
+  "evidence": {
+   "arches": 16,
+   "span_m": 2.263,
+   "depth_mm": 88.9
+  },
+  "why": "each rafter is held at its foot and at the crown ring: chord^2 = (R - rc)^2 + (R^2 - rc^2) = 2 R (R - rc) = 5.12, so 2.263 m on an 88.9 mm tube, span over depth 25"
+ }
+]

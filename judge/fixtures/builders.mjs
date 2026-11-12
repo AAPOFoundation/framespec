@@ -25,7 +25,10 @@ export function buildVault(ctx, p) {
       radius_m: r6(R), length_m: r6(S), mass_kg: mass(ctx, rib_section, S) });
     supports.push({ at: at(-theta, y) }, { at: at(theta, y) });
   });
-  phis.forEach((phi, j) => { for (let i = 0; i < nr; i++) {
+  if (p.whole_purlins) phis.forEach((phi, j) => {   // one piece per purlin line, running over every rib, with a connection at each
+    members.push({ id: `U${j + 1}`, role: 'purlin', section: purlin_section, shape: 'straight', start: at(phi, 0), end: at(phi, L), length_m: r6(L), mass_kg: mass(ctx, purlin_section, L) });
+    ys.forEach((y, i) => connections.push({ id: `C${connections.length + 1}`, members: [`U${j + 1}`, `R${i + 1}`], at: at(phi, y), type: 'unresolved' })); });
+  else phis.forEach((phi, j) => { for (let i = 0; i < nr; i++) {
     const idp = `U${j + 1}-${i + 1}`, bay = L / nr;
     members.push({ id: idp, role: 'purlin', section: purlin_section, shape: 'straight', start: at(phi, ys[i]), end: at(phi, ys[i + 1]), length_m: r6(bay), mass_kg: mass(ctx, purlin_section, bay) });
     connections.push({ id: `C${connections.length + 1}`, members: [idp, `R${i + 1}`], at: at(phi, ys[i]), type: 'unresolved' },
@@ -106,7 +109,8 @@ export function buildCone(ctx, p) {
     for (const [tag, r, z] of [['B', r1, z1], ['T', r2, z2]]) members.push({ id: `${tag}${k + 1}`, role: 'ring', section: ring_section, shape: 'arc',
       start: at(r, k, z), mid: at(r, k + 0.5, z), end: at(r, k + 1, z), radius_m: r6(r), length_m: r6(r * turn), mass_kg: mass(ctx, ring_section, r * turn) });
     supports.push({ at: at(r1, k, z1) });
-    connections.push({ id: `C${k + 1}`, members: [`M${k + 1}`, `B${k + 1}`], at: at(r1, k, z1), type: 'unresolved' });
+    const before = (k + n - 1) % n + 1;   // the ring arc that ends where this one starts; one connection names every member at a node
+    connections.push({ id: `C${2 * k + 1}`, members: [`M${k + 1}`, `B${k + 1}`, `B${before}`], at: at(r1, k, z1), type: 'unresolved' }, { id: `C${2 * k + 2}`, members: [`M${k + 1}`, `T${k + 1}`, `T${before}`], at: at(r2, k, z2), type: 'unresolved' });
     items.push({ id: `P${k + 1}`, type: 'T1', kind: 'cone', corners: [at(r1, k, z1), at(r1, k + 1, z1), at(r2, k + 1, z2), at(r2, k, z2)],
       developed: { width_m: r6(2 * outer * Math.sin(phi / 2) - joint_m), length_m: r6(outer - inner * Math.cos(phi / 2) - joint_m) },
       sector: { inner_radius_m: r6(inner), outer_radius_m: r6(outer), angle_deg: r6(phi * 180 / Math.PI) }, area_m2: r6(phi * (outer * outer - inner * inner) / 2) });
@@ -118,6 +122,33 @@ export function buildCone(ctx, p) {
 
 // Free-form shell: a bicubic patch over a square plan, raised in the middle. Members follow the iso-parametric lines as free
 // 3D paths; every panel is double-curved and carries a grid of surface points. Nothing here can be rolled conventionally.
+// A dome closed at the crown: a quarter circle of `radius_m` from the base to the axis, revolved. Rafters are meridian arcs
+// from the base ring up to a crown ring of `crown_ring_radius_m`; the skin is `bands` rings of cone pieces between meridians and
+// stops at the crown ring, as the frame does. No gore runs to the apex, so no sheet is rolled to a point, and the opening inside
+// the ring is closed by a cap: one flat disc of the ring's radius at the ring's height, listed as a panel with `disc` and with
+// the corners of the square around it (the shape the product writes); `cap: false` leaves the opening uncapped. One connection at each node names the rafter and the two ring arcs that
+// meet there. Points are kept at full precision.
+export function buildDome(ctx, p) {
+  const { radius_m: R, crown_ring_radius_m: rc, bands: K, meridians: n, rafter_section, ring_section, sheet, joint_m = 0.01, id = 'dome' } = p;
+  const top = Math.acos(rc / R), turn = 2 * Math.PI / n, at = (alpha, k) => [R * Math.cos(alpha) * Math.cos(turn * k), R * Math.cos(alpha) * Math.sin(turn * k), R * Math.sin(alpha)];
+  const members = [], supports = [], connections = [], items = [];
+  for (let k = 0; k < n; k++) { const before = (k + n - 1) % n + 1;
+    members.push({ id: `M${k + 1}`, role: 'rafter', section: rafter_section, shape: 'arc', start: at(0, k), mid: at(top / 2, k), end: at(top, k), radius_m: R, length_m: r6(R * top), mass_kg: mass(ctx, rafter_section, R * top) });
+    for (const [tag, alpha, r] of [['B', 0, R], ['T', top, rc]]) members.push({ id: `${tag}${k + 1}`, role: 'ring', section: ring_section, shape: 'arc', start: at(alpha, k), mid: at(alpha, k + 0.5), end: at(alpha, k + 1), radius_m: r, length_m: r6(r * turn), mass_kg: mass(ctx, ring_section, r * turn) });
+    supports.push({ at: at(0, k) });
+    connections.push({ id: `C${2 * k + 1}`, members: [`M${k + 1}`, `B${k + 1}`, `B${before}`], at: at(0, k), type: 'unresolved' }, { id: `C${2 * k + 2}`, members: [`M${k + 1}`, `T${k + 1}`, `T${before}`], at: at(top, k), type: 'unresolved' });
+  }
+  for (let j = 0; j < K; j++) { const a = top * j / K, b = top * (j + 1) / K, r1 = R * Math.cos(a), r2 = R * Math.cos(b), slant = 2 * R * Math.sin((b - a) / 2), outer = r1 * slant / (r1 - r2), inner = outer - slant, phi = turn * r1 / outer;
+    for (let k = 0; k < n; k++) items.push({ id: `P${items.length + 1}`, type: `T${j + 1}`, kind: 'cone', corners: [at(a, k), at(a, k + 1), at(b, k + 1), at(b, k)],
+      developed: { width_m: r6(2 * outer * Math.sin(phi / 2) - joint_m), length_m: r6(outer - inner * Math.cos(phi / 2) - joint_m) },
+      sector: { inner_radius_m: r6(inner), outer_radius_m: r6(outer), angle_deg: r6(phi * 180 / Math.PI) }, area_m2: r6(phi * (outer * outer - inner * inner) / 2) }); }
+  const zc = R * Math.sin(top); if (p.cap !== false) items.push({ id: `P${items.length + 1}`, type: 'CAP', kind: 'flat', disc: { radius_m: rc, centre: [0, 0, zc] }, corners: [[-rc, -rc, zc], [rc, -rc, zc], [rc, rc, zc], [-rc, rc, zc]],
+    developed: { width_m: r6(2 * rc - joint_m), length_m: r6(2 * rc - joint_m) }, area_m2: r6(Math.PI * rc * rc) });
+  return { framespec: 1, id, units: { length: 'm', section: 'mm', mass: 'kg', force: 'kN' }, region: 'AU',
+    surface: { kind: 'revolve', sweep_deg: 360, profile: { start: [R, 0], segments: [{ to: [0, R], radius_m: R, bulge: 'right' }] } },
+    frame: { rules: { rib_spacing_m: r6(R * turn) }, members, supports }, panels: { sheet, joint_m, items }, connections, loads: loads(ctx, sheet), notice: NOTICE };
+}
+
 export function buildFree(ctx, p) {
   const { size_m: size, edge_m: edge, crown_m: crown, lines: n, section, sheet, joint_m = 0.01, id = 'shell-free', purlins = false } = p;
   const h = [[0, edge, edge, 0], [edge, crown, crown, edge], [edge, crown, crown, edge], [0, edge, edge, 0]];
@@ -127,10 +158,11 @@ export function buildFree(ctx, p) {
     const path = Array.from({ length: 2 * n + 1 }, (_, i) => (dir === 'u' ? at(k / n, i / (2 * n)) : at(i / (2 * n), k / n)));
     const length = path.slice(1).reduce((sum, q, i) => sum + Math.hypot(q[0] - path[i][0], q[1] - path[i][1], q[2] - path[i][2]), 0);
     members.push({ id: `${dir.toUpperCase()}${k + 1}`, role: purlins && dir === 'v' ? 'purlin' : 'rib', section, shape: 'spline', approval: 'engineer', start: path[0], end: path.at(-1), path, length_m: r6(length), mass_kg: mass(ctx, section, length) });
-    supports.push({ at: path[0] }, { at: path.at(-1) });
+    if (!purlins || dir === 'u') supports.push({ at: path[0] }, { at: path.at(-1) });   // with purlins, only the ribs stand on supports
   }
-  // With `purlins`, the v-lines are purlins running over every u-line rib: one connection at each crossing, listed rib by rib.
-  if (purlins) for (let a = 0; a <= n; a++) for (let b = 0; b <= n; b++) connections.push({ id: `C${connections.length + 1}`, members: [`V${b + 1}`, `U${a + 1}`], at: at(a / n, b / n), type: 'unresolved' });
+  // One connection at each crossing of a u-line and a v-line, listed u-line by u-line. With `purlins`, the v-lines are purlins
+  // carried by the u-line ribs: only the ribs have supports, so the frame's levels make each purlin a run of bays between ribs.
+  for (let a = 0; a <= n; a++) for (let b = 0; b <= n; b++) connections.push({ id: `C${connections.length + 1}`, members: [`V${b + 1}`, `U${a + 1}`], at: at(a / n, b / n), type: 'unresolved' });
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     const uv = [i / n, j / n, (i + 1) / n, (j + 1) / n], grid = Array.from({ length: 5 }, (_, a) => Array.from({ length: 5 }, (_, b) => at(uv[0] + a / (4 * n), uv[1] + b / (4 * n))));
     const g = panelGeom({ id: 'x', kind: 'double', grid });
@@ -142,4 +174,5 @@ export function buildFree(ctx, p) {
 export const FREE = { id: 'shell-free', size_m: 6, edge_m: 1, crown_m: 3, lines: 5, section: 'CHS88.9x4.0', sheet: 'AL5005-3.0-1500x3600' };
 export const VAULT = { id: 'vault', span_m: 6, rise_m: 2.4, length_m: 9, rib_spacing_m: 3, purlin_spacing_m: 1.2, rib_section: 'SHS100x100x5.0', purlin_section: 'SHS75x75x4.0', sheet: 'AL5005-3.0-1500x3600' };
 export const SHELL = { id: 'shell', span_m: 8, rise_m: 3, haunch_radius_m: 1.5, length_m: 12, rib_spacing_m: 3, crown_panels: 8, rib_section: 'SHS100x100x5.0', purlin_section: 'SHS75x75x4.0', sheet: 'AL5005-3.0-1500x3600' };
+export const DOME = { id: 'dome', radius_m: 2, crown_ring_radius_m: 0.72, bands: 10, meridians: 16, rafter_section: 'CHS88.9x4.0', ring_section: 'CHS88.9x4.0', sheet: 'AL5005-3.0-1500x3600' };
 export const CONE = { id: 'cone', r1_m: 3, r2_m: 1, z1_m: 0, z2_m: 1.5, meridians: 16, rafter_section: 'SHS75x75x4.0', ring_section: 'CHS88.9x4.0', sheet: 'AL5005-3.0-1500x3600' };

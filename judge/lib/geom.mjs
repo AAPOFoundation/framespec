@@ -112,7 +112,7 @@ export function panelGeom(panel) {
   const rulings = [mid(c[1], c[2]), mid(c[0], c[3])];
   let area, w, l, minRadius = Infinity, samples = [...c], sector;
   if (panel.kind === 'flat') {
-    area = len(cross(sub(c[2], c[0]), sub(c[3], c[1]))) / 2;
+    area = len(cross(sub(c[2], c[0]), sub(c[3], c[1]))) / 2; if (panel.disc) area *= Math.PI / 4;   // a disc is cut from the square its corners give
     w = Math.max(dist(c[0], c[1]), dist(c[3], c[2])); l = Math.max(dist(c[1], c[2]), dist(c[0], c[3]));
     samples.push(mul(add(add(c[0], c[1]), add(c[2], c[3])), 0.25), mid(c[0], c[1]), mid(c[3], c[2]), ...rulings);
   } else if (panel.kind === 'cylinder') {

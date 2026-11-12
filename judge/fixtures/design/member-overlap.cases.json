@@ -1,0 +1,101 @@
+[
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "members": 28,
+   "doubled": 0
+  },
+  "why": "Purlins meet ribs and each other end to end; none runs along another."
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "good-shell",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1
+ },
+ {
+  "id": "good-free",
+  "kind": "good",
+  "base": "shell-free",
+  "score": 1,
+  "why": "Lines that cross are not doubled."
+ },
+ {
+  "id": "bad-twin-member",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0.371429,
+  "max": 0.381,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[5].start",
+    "value": [
+     -3,
+     0,
+     0
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[5].end",
+    "value": [
+     -3,
+     3,
+     0
+    ]
+   }
+  ],
+  "evidence": {
+   "members": 28,
+   "doubled": 2
+  },
+  "why": "The second bay of an eaves purlin redrawn on top of the first: two of 28 members lie on one line. 0.4 x 26/28 + 0.6 x 0 = 0.371429."
+ },
+ {
+  "id": "bad-short-member-along-a-longer",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0.371429,
+  "max": 0.381,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[5].start",
+    "value": [
+     -3,
+     0.5,
+     0
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[5].end",
+    "value": [
+     -3,
+     2,
+     0
+    ]
+   }
+  ],
+  "evidence": {
+   "doubled": 2
+  },
+  "why": "A 1.5 m member drawn inside the length of a 3 m one: the short one lies along the long one."
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1
+ }
+]

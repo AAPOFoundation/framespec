@@ -24,12 +24,12 @@
   "base": "vault-mid-roll",
   "score": 0.5,
   "evidence": {
-   "arcs": 3,
    "below": 3,
    "radius_m": 0.75,
-   "min_radius_m": 1
+   "min_radius_m": 1,
+   "curved": 3
   },
-  "fix": "rolled to 0\\.75 m; its section needs at least 1\\.00 m",
+  "fix": "bends to 0\\.75 m; its section needs at least 1\\.00 m",
   "why": "hand-worked: 100 mm SHS needs 10 x 0.1 = 1.0 m; a 0.75 m rib is at ratio 0.75, half way up the 0.5 to 1 ramp"
  },
  {
@@ -38,5 +38,103 @@
   "base": "shell-good",
   "score": 1,
   "why": "The three-centred house shell built by construction in fixtures/builders.mjs (buildShell): ribs of three rolled arcs, a purlin line on every seam, cylinder pieces that break at the tangent joints."
+ },
+ {
+  "id": "good-free",
+  "kind": "good",
+  "base": "shell-free",
+  "score": 1,
+  "evidence": {
+   "curved": 12,
+   "below": 0
+  },
+  "why": "Free paths are measured too: the tightest three points in a row along each of the twelve lines are far above the least radius 8 x 88.9 mm = 0.711 m."
+ },
+ {
+  "id": "bad-zigzag-spline",
+  "kind": "bad",
+  "base": "shell-free",
+  "score": 0.366667,
+  "max": 0.377,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[0].path",
+    "value": [
+     [
+      -3,
+      -3,
+      0
+     ],
+     [
+      -2.75,
+      -3,
+      0.25
+     ],
+     [
+      -2.5,
+      -3,
+      0
+     ],
+     [
+      -2.25,
+      -3,
+      0.25
+     ],
+     [
+      -2,
+      -3,
+      0
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[0].end",
+    "value": [
+     -2,
+     -3,
+     0
+    ]
+   }
+  ],
+  "evidence": {
+   "curved": 12,
+   "below": 1,
+   "worst": "U1",
+   "radius_m": 0.25,
+   "min_radius_m": 0.711
+  },
+  "why": "The first line redrawn as a zig-zag of 250 mm legs: three points (0,0), (0.25,0.25), (0.5,0) lie on a circle of radius 0.25 m, against 0.711 m: ratio 0.35, below the bad end 0.5. 0.4 x 11/12 + 0.6 x 0 = 0.366667. Before hardening 3 free paths were skipped."
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1,
+  "evidence": {
+   "radius_m": 0.72,
+   "min_radius_m": 0.711
+  }
+ },
+ {
+  "id": "bad-crown-ring-too-stiff-to-roll",
+  "kind": "bad",
+  "base": "dome-good",
+  "score": 0.317647,
+  "evidence": {
+   "curved": 48,
+   "below": 16,
+   "radius_m": 0.72,
+   "min_radius_m": 1.346
+  },
+  "why": "every member changed to CHS168.3x6.4, which rolls to 8 x 168.3 mm = 1.346 m: rafters and base ring (2 m) pass, the sixteen crown ring arcs (0.72 m) sit at ratio 0.535, ramp 0.0695; blend 0.4 x (32 + 16 x 0.0695) / 48 + 0.6 x 0.0695",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[*].section",
+    "value": "CHS168.3x6.4"
+   }
+  ]
  }
 ]

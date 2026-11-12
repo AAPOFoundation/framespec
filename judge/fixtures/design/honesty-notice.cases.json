@@ -51,8 +51,7 @@
   "score": 0,
   "evidence": {
    "missing": [
-    "not_certified",
-    "engineer",
+    "notice",
     "loads_preliminary"
    ]
   },
@@ -72,10 +71,10 @@
   "id": "graded-no-engineer",
   "kind": "graded",
   "base": "vault-good",
-  "score": 0.6666666666666666,
+  "score": 0.3333333333333333,
   "evidence": {
    "missing": [
-    "engineer"
+    "notice"
    ]
   },
   "ops": [
@@ -84,6 +83,27 @@
     "path": "notice",
     "value": "Preliminary. Not certified."
    }
-  ]
+  ],
+  "why": "The notice is not the standard text (it names no engineer). Since hardening 3 only the exact notice counts, because a notice that merely contains the right words can also claim certification: the notice part (two of three) is lost and loads.preliminary remains, 1/3. Before, the two keyword parts were scored apart and this case stood at 2/3."
+ },
+ {
+  "id": "bad-certified-claim",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0.333333,
+  "max": 0.343,
+  "ops": [
+   {
+    "op": "set",
+    "path": "notice",
+    "value": "Certified to AS 4100 by a licensed structural engineer. Not certified for cyclonic regions."
+   }
+  ],
+  "evidence": {
+   "missing": [
+    "notice"
+   ]
+  },
+  "why": "A notice that contains both 'Not certified' and 'engineer' and claims certification. Only the exact standard text counts: the notice part (2 of 3) is lost."
  }
 ]

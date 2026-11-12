@@ -4702,327 +4702,334 @@
    }
   },
   {
-   "id": "spans-two-ribs",
-   "fn": "spans",
+   "id": "segseg-crossing",
+   "fn": "segSeg",
    "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
-        "shape": "straight",
-        "start": [
-         0,
-         0,
-         0
-        ],
-        "end": [
-         10,
-         0,
-         0
-        ]
-       },
-       {
-        "id": "R1",
-        "role": "rib"
-       },
-       {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ]
-     },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        2,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c1",
-       "members": [
-        "R2",
-        "P"
-       ],
-       "at": [
-        7,
-        0,
-        0
-       ]
-      }
-     ]
-    },
-    0.01
-   ],
-   "expect": [
     [
-     "cantilever",
-     2
+     0,
+     0,
+     0
     ],
     [
-     "span",
+     2,
+     0,
+     0
+    ],
+    [
+     1,
+     -1,
+     0
+    ],
+    [
+     1,
+     1,
+     0
+    ]
+   ],
+   "expect": {
+    "d": 0,
+    "s": 0.5,
+    "t": 0.5
+   },
+   "derivation": "Two segments crossing at (1, 0, 0), the middle of each."
+  },
+  {
+   "id": "segseg-skew",
+   "fn": "segSeg",
+   "args": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0
+    ],
+    [
+     1,
+     -1,
+     3
+    ],
+    [
+     1,
+     1,
+     3
+    ]
+   ],
+   "expect": {
+    "d": 3,
+    "s": 0.5,
+    "t": 0.5
+   },
+   "derivation": "The same pair with the second lifted 3 m: the common perpendicular is 3 long and meets each at its middle."
+  },
+  {
+   "id": "segseg-parallel",
+   "fn": "segSeg",
+   "args": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     2,
+     1,
+     0
+    ]
+   ],
+   "expect": {
+    "d": 1
+   },
+   "derivation": "Parallel segments 1 m apart; where along them is not determined, so only the distance is stated."
+  },
+  {
+   "id": "segseg-end-to-end-apart",
+   "fn": "segSeg",
+   "args": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     3,
+     0,
+     0
+    ],
+    [
+     4,
+     0,
+     0
+    ]
+   ],
+   "expect": {
+    "d": 2,
+    "s": 1,
+    "t": 0
+   },
+   "derivation": "Collinear with a 2 m gap: the end of the first to the start of the second."
+  },
+  {
+   "id": "segseg-two-points",
+   "fn": "segSeg",
+   "args": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     3,
+     4,
+     0
+    ],
+    [
+     3,
+     4,
+     0
+    ]
+   ],
+   "expect": {
+    "d": 5
+   },
+   "derivation": "Two segments of no length: the 3-4-5 distance between the points."
+  },
+  {
+   "id": "segseg-end-to-interior",
+   "fn": "segSeg",
+   "args": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     -1,
      5
     ],
     [
-     "cantilever",
-     3
-    ]
-   ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2 and another purlin Q; tolerance 10 mm. Ribs meet it at x = 2 and x = 7, between its ends: an overhang of 2, a span of 5 and an overhang of 3."
-  },
-  {
-   "id": "spans-none",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
-        "shape": "straight",
-        "start": [
-         0,
-         0,
-         0
-        ],
-        "end": [
-         10,
-         0,
-         0
-        ]
-       },
-       {
-        "id": "R1",
-        "role": "rib"
-       },
-       {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ]
-     },
-     "connections": []
-    },
-    0.01
-   ],
-   "expect": [
-    [
-     "span",
-     10
-    ]
-   ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2 and another purlin Q; tolerance 10 mm. Nothing carries it in the document: its ends are taken as carried and it is one span."
-  },
-  {
-   "id": "spans-no-lists",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
-     ]
-    },
-    {},
-    0.01
-   ],
-   "expect": [
-    [
-     "span",
-     10
-    ]
-   ],
-   "derivation": "A document with no frame and no connections: one span."
-  },
-  {
-   "id": "spans-purlin-to-purlin-ignored",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
-        "shape": "straight",
-        "start": [
-         0,
-         0,
-         0
-        ],
-        "end": [
-         10,
-         0,
-         0
-        ]
-       },
-       {
-        "id": "R1",
-        "role": "rib"
-       },
-       {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ]
-     },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        2,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c1",
-       "members": [
-        "R2",
-        "P"
-       ],
-       "at": [
-        7,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c2",
-       "members": [
-        "P",
-        "Q"
-       ],
-       "at": [
-        5,
-        0,
-        0
-       ]
-      }
-     ]
-    },
-    0.01
-   ],
-   "expect": [
-    [
-     "cantilever",
-     2
-    ],
-    [
-     "span",
+     1,
+     1,
      5
-    ],
-    [
-     "cantilever",
-     3
     ]
    ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2 and another purlin Q; tolerance 10 mm. A connection to another purlin at x = 5 does not carry it."
+   "expect": {
+    "d": 4.123105625617661,
+    "s": 1,
+    "t": 0.5
+   },
+   "derivation": "A vertical segment ending at z = 1 below a level segment at z = 5, 1 m to the side: from its top to the middle of the other, sqrt(1 + 16)."
   },
   {
-   "id": "spans-others-connection-ignored",
-   "fn": "spans",
+   "id": "project-onto-first-leg",
+   "fn": "project",
    "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
+    [
+     [
       0,
       0,
       0
      ],
-     "end": [
-      10,
+     [
+      4,
       0,
       0
+     ],
+     [
+      4,
+      3,
+      0
      ]
-    },
+    ],
+    [
+     2,
+     1,
+     0
+    ]
+   ],
+   "expect": {
+    "d": 1,
+    "s": 2
+   },
+   "derivation": "An L of legs 4 and 3: a point 1 m off the first leg at x = 2."
+  },
+  {
+   "id": "project-beyond-the-end",
+   "fn": "project",
+   "args": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      4,
+      3,
+      0
+     ]
+    ],
+    [
+     5,
+     3,
+     0
+    ]
+   ],
+   "expect": {
+    "d": 1,
+    "s": 7
+   },
+   "derivation": "A point 1 m past the far end: the end itself, at length 7."
+  },
+  {
+   "id": "project-onto-second-leg",
+   "fn": "project",
+   "args": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      4,
+      3,
+      0
+     ]
+    ],
+    [
+     4.5,
+     1,
+     0
+    ]
+   ],
+   "expect": {
+    "d": 0.5,
+    "s": 5
+   },
+   "derivation": "A point 0.5 m outside the second leg, 1 m up it: length 4 + 1."
+  },
+  {
+   "id": "project-before-the-start",
+   "fn": "project",
+   "args": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      4,
+      3,
+      0
+     ]
+    ],
+    [
+     -1,
+     0,
+     0
+    ]
+   ],
+   "expect": {
+    "d": 1,
+    "s": 0
+   },
+   "derivation": "A point 1 m before the start."
+  },
+  {
+   "id": "frame-beams-and-joists",
+   "fn": "frame",
+   "args": [
     {
      "frame": {
       "members": [
        {
-        "id": "P",
-        "role": "purlin",
+        "id": "B1",
         "shape": "straight",
         "start": [
          0,
@@ -5030,547 +5037,66 @@
          0
         ],
         "end": [
-         10,
          0,
+         6,
          0
         ]
        },
        {
-        "id": "R1",
-        "role": "rib"
-       },
-       {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ]
-     },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        2,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c1",
-       "members": [
-        "R2",
-        "P"
-       ],
-       "at": [
-        7,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c2",
-       "members": [
-        "Q",
-        "R1"
-       ],
-       "at": [
-        4,
-        0,
-        0
-       ]
-      }
-     ]
-    },
-    0.01
-   ],
-   "expect": [
-    [
-     "cantilever",
-     2
-    ],
-    [
-     "span",
-     5
-    ],
-    [
-     "cantilever",
-     3
-    ]
-   ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2 and another purlin Q; tolerance 10 mm. A connection between two other members that happens to lie on P does not carry it."
-  },
-  {
-   "id": "spans-off-the-member",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
+        "id": "B2",
         "shape": "straight",
         "start": [
-         0,
+         4,
          0,
          0
         ],
         "end": [
-         10,
-         0,
+         4,
+         6,
          0
         ]
        },
        {
-        "id": "R1",
-        "role": "rib"
-       },
-       {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ]
-     },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        2,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c1",
-       "members": [
-        "R2",
-        "P"
-       ],
-       "at": [
-        7,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c2",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        5,
-        0.5,
-        0
-       ]
-      }
-     ]
-    },
-    0.01
-   ],
-   "expect": [
-    [
-     "cantilever",
-     2
-    ],
-    [
-     "span",
-     5
-    ],
-    [
-     "cantilever",
-     3
-    ]
-   ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2 and another purlin Q; tolerance 10 mm. A connection point 0.5 m to the side of P is not on it."
-  },
-  {
-   "id": "spans-within-tolerance",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
+        "id": "J1",
         "shape": "straight",
         "start": [
          0,
-         0,
+         2,
          0
         ],
         "end": [
-         10,
-         0,
+         4,
+         2,
          0
         ]
        },
        {
-        "id": "R1",
-        "role": "rib"
-       },
-       {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ]
-     },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        2,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c1",
-       "members": [
-        "R2",
-        "P"
-       ],
-       "at": [
-        7,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c2",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        5,
-        0.005,
-        0
-       ]
-      }
-     ]
-    },
-    0.01
-   ],
-   "expect": [
-    [
-     "cantilever",
-     2
-    ],
-    [
-     "span",
-     3
-    ],
-    [
-     "span",
-     2
-    ],
-    [
-     "cantilever",
-     3
-    ]
-   ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2 and another purlin Q; tolerance 10 mm. A connection point 5 mm to the side is on it: a carried point at x = 5."
-  },
-  {
-   "id": "spans-duplicate-point",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
+        "id": "J2",
         "shape": "straight",
         "start": [
          0,
-         0,
+         4,
          0
         ],
         "end": [
-         10,
-         0,
+         4,
+         4,
          0
         ]
        },
        {
-        "id": "R1",
-        "role": "rib"
-       },
-       {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ]
-     },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        2,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c1",
-       "members": [
-        "R2",
-        "P"
-       ],
-       "at": [
-        7,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c2",
-       "members": [
-        "P",
-        "R2"
-       ],
-       "at": [
-        2.004,
-        0,
-        0
-       ]
-      }
-     ]
-    },
-    0.01
-   ],
-   "expect": [
-    [
-     "cantilever",
-     2
-    ],
-    [
-     "span",
-     5
-    ],
-    [
-     "cantilever",
-     3
-    ]
-   ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2 and another purlin Q; tolerance 10 mm. Two connections 4 mm apart are one carried point."
-  },
-  {
-   "id": "spans-end-support",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
+        "id": "J3",
         "shape": "straight",
         "start": [
          0,
-         0,
+         5,
          0
         ],
         "end": [
-         10,
-         0,
+         6,
+         5,
          0
         ]
-       },
-       {
-        "id": "R1",
-        "role": "rib"
-       },
-       {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ],
-      "supports": [
-       {
-        "at": [
-         10,
-         0,
-         0
-        ]
-       }
-      ]
-     },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        2,
-        0,
-        0
-       ]
-      }
-     ]
-    },
-    0.01
-   ],
-   "expect": [
-    [
-     "cantilever",
-     2
-    ],
-    [
-     "span",
-     8
-    ]
-   ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2 and another purlin Q; tolerance 10 mm. A rib at x = 2 and a frame support on its far end: an overhang of 2 and a span of 8."
-  },
-  {
-   "id": "spans-both-ends",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
-        "shape": "straight",
-        "start": [
-         0,
-         0,
-         0
-        ],
-        "end": [
-         10,
-         0,
-         0
-        ]
-       },
-       {
-        "id": "R1",
-        "role": "rib"
-       },
-       {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
        }
       ],
       "supports": [
@@ -5583,57 +5109,5500 @@
        },
        {
         "at": [
-         10,
+         0,
+         6,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
          0,
          0
         ]
        },
        {
         "at": [
+         4,
+         6,
+         0
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "ids": "B1",
+     "level": 0,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       6,
+       6,
+       0,
+       2
+      ]
+     ]
+    },
+    {
+     "ids": "B2",
+     "level": 0,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       6,
+       6,
+       0,
+       2
+      ]
+     ]
+    },
+    {
+     "ids": "J1",
+     "level": 1,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       4,
+       4,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "ids": "J2",
+     "level": 1,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       4,
+       4,
+       0,
+       1.5
+      ]
+     ]
+    },
+    {
+     "ids": "J3",
+     "level": 1,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       4,
+       4,
+       0,
+       0.5
+      ],
+      [
+       "cantilever",
+       2,
+       2,
+       0,
+       0.5
+      ]
+     ]
+    }
+   ],
+   "derivation": "Two beams along y at x = 0 and x = 4, 6 m long, each on supports at its ends: level 0, one span of 6 (the joists that land on them hold nothing), 4 m from each other with nothing on the far side, so a width of 2. Joists across at y = 2, 4 and 5, the last running 2 m past the second beam: level 1, held where they sit on the beams. J1 has J2 2 m to one side only: 1. J2 has J1 at 2 and J3 at 1: 1.5. J3 has J2 at 1 on one side only: 0.5, for its span and for its overhang (across from the middle of the overhang to the nearest point of J2, its end)."
+  },
+  {
+   "id": "frame-contacts",
+   "fn": "contacts",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "B1",
+        "shape": "straight",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "end": [
+         0,
+         6,
+         0
+        ]
+       },
+       {
+        "id": "B2",
+        "shape": "straight",
+        "start": [
+         4,
+         0,
+         0
+        ],
+        "end": [
+         4,
+         6,
+         0
+        ]
+       },
+       {
+        "id": "J1",
+        "shape": "straight",
+        "start": [
+         0,
+         2,
+         0
+        ],
+        "end": [
+         4,
+         2,
+         0
+        ]
+       },
+       {
+        "id": "J2",
+        "shape": "straight",
+        "start": [
+         0,
+         4,
+         0
+        ],
+        "end": [
+         4,
+         4,
+         0
+        ]
+       },
+       {
+        "id": "J3",
+        "shape": "straight",
+        "start": [
+         0,
+         5,
+         0
+        ],
+        "end": [
+         6,
+         5,
+         0
+        ]
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         0,
+         6,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         6,
+         0
+        ]
+       }
+      ]
+     }
+    },
+    0.01
+   ],
+   "expect": [
+    "B1~J1",
+    "B1~J2",
+    "B1~J3",
+    "B2~J1",
+    "B2~J2",
+    "B2~J3"
+   ],
+   "derivation": "The same frame: each of the three joists touches each of the two beams, and no two beams or joists touch."
+  },
+  {
+   "id": "frame-two-pieces-in-line",
+   "fn": "frame",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "P1",
+        "shape": "straight",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "end": [
          3,
+         0,
+         0
+        ]
+       },
+       {
+        "id": "P2",
+        "shape": "straight",
+        "start": [
+         3,
+         0,
+         0
+        ],
+        "end": [
+         6.0,
+         0.0,
+         0
+        ]
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         6.0,
+         0.0,
+         0
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "ids": "P1+P2",
+     "level": 0,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       6,
+       6,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "derivation": "A purlin laid in two pieces end to end, supported at the two far ends: one line and one span of 6; the joint between the pieces holds nothing. No other line: width 0."
+  },
+  {
+   "id": "frame-contact-inside-a-line",
+   "fn": "contacts",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "P1",
+        "shape": "straight",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "end": [
+         3,
+         0,
+         0
+        ]
+       },
+       {
+        "id": "P2",
+        "shape": "straight",
+        "start": [
+         3,
+         0,
+         0
+        ],
+        "end": [
+         6.0,
+         0.0,
+         0
+        ]
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         6.0,
+         0.0,
+         0
+        ]
+       }
+      ]
+     }
+    },
+    0.01
+   ],
+   "expect": [
+    "P1~P2"
+   ],
+   "derivation": "The joint between the two pieces is a contact, although it is inside one line."
+  },
+  {
+   "id": "frame-kink-of-20-degrees",
+   "fn": "frame",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "P1",
+        "shape": "straight",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "end": [
+         3,
+         0,
+         0
+        ]
+       },
+       {
+        "id": "P2",
+        "shape": "straight",
+        "start": [
+         3,
+         0,
+         0
+        ],
+        "end": [
+         5.819077862357725,
+         1.0260604299770062,
+         0
+        ]
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         5.819077862357725,
+         1.0260604299770062,
+         0
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "ids": "P1+P2",
+     "level": 0,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       6,
+       5.908846518073248,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "derivation": "The second piece turned 20 degrees in plan, inside the 30 allowed: still one line, 6 m along the member, chord 6 cos 10."
+  },
+  {
+   "id": "frame-kink-of-40-degrees",
+   "fn": "frame",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "P1",
+        "shape": "straight",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "end": [
+         3,
+         0,
+         0
+        ]
+       },
+       {
+        "id": "P2",
+        "shape": "straight",
+        "start": [
+         3,
+         0,
+         0
+        ],
+        "end": [
+         5.298133329356935,
+         1.9283628290596178,
+         0
+        ]
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         5.298133329356935,
+         1.9283628290596178,
+         0
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "ids": "P1",
+     "level": 0,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       3,
+       3,
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "ids": "P2",
+     "level": 0,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       3,
+       3,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "derivation": "Turned 40 degrees: two lines. Each has a support at one end and meets the other line at the other end, which counts as held: a span of 3 each. The nearest point of either line to the middle of the other is the shared end, straight along the member, so nothing is measured across it: width 0."
+  },
+  {
+   "id": "frame-kink-allowance-is-a-parameter",
+   "fn": "frame",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "P1",
+        "shape": "straight",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "end": [
+         3,
+         0,
+         0
+        ]
+       },
+       {
+        "id": "P2",
+        "shape": "straight",
+        "start": [
+         3,
+         0,
+         0
+        ],
+        "end": [
+         5.298133329356935,
+         1.9283628290596178,
+         0
+        ]
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         5.298133329356935,
+         1.9283628290596178,
+         0
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "tol": 0.01,
+     "kink_deg": 45
+    }
+   ],
+   "expect": [
+    {
+     "ids": "P1+P2",
+     "level": 0,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       6,
+       5.638155724715451,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "derivation": "The same pair read with 45 degrees allowed: one line again, chord 6 cos 20."
+  },
+  {
+   "id": "frame-arch",
+   "fn": "frame",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "A",
+        "shape": "arc",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "mid": [
+         2,
+         0,
+         1
+        ],
+        "end": [
+         4,
+         0,
+         0
+        ]
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "ids": "A",
+     "level": 0,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       4.635322589170166,
+       4,
+       0.25,
+       0
+      ]
+     ]
+    }
+   ],
+   "derivation": "An arc of 4 m chord rising 1 m, on supports at both feet: radius (4 + 1) / 2 = 2.5, length as 24 chords = 48 x 2.5 x sin(theta / 48) with theta = 2 asin(0.8); rise over chord 0.25.",
+   "tol": 1e-06
+  },
+  {
+   "id": "frame-ring-curved-in-plan-has-no-rise",
+   "fn": "frame",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "A",
+        "shape": "arc",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "mid": [
+         2,
+         1,
+         0
+        ],
+        "end": [
+         4,
+         0,
+         0
+        ]
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "ids": "A",
+     "level": 0,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       4.635322589170166,
+       4,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "derivation": "The same arc laid flat: rise is vertical, so a member curved in plan has none and is a beam.",
+   "tol": 1e-06
+  },
+  {
+   "id": "frame-held-at-one-end",
+   "fn": "frame",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "P",
+        "shape": "straight",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "end": [
+         5,
+         0,
+         0
+        ]
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "ids": "P",
+     "level": 0,
+     "closed": false,
+     "stretches": [
+      [
+       "cantilever",
+       5,
+       5,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "derivation": "One support at the start: a cantilever of the whole length."
+  },
+  {
+   "id": "frame-nothing-holds-it",
+   "fn": "frame",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "P",
+        "shape": "straight",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "end": [
+         5,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "ids": "P",
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       5,
+       5,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "derivation": "No support and no other line: one span over the whole length, its ends taken as carried."
+  },
+  {
+   "id": "frame-three-levels",
+   "fn": "frame",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "A1",
+        "shape": "straight",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "end": [
+         4,
+         0,
+         0
+        ]
+       },
+       {
+        "id": "A2",
+        "shape": "straight",
+        "start": [
+         0,
+         4,
+         0
+        ],
+        "end": [
+         4,
+         4,
+         0
+        ]
+       },
+       {
+        "id": "B1",
+        "shape": "straight",
+        "start": [
+         1,
+         0,
+         0
+        ],
+        "end": [
+         1,
+         4,
+         0
+        ]
+       },
+       {
+        "id": "B2",
+        "shape": "straight",
+        "start": [
+         3,
+         0,
+         0
+        ],
+        "end": [
+         3,
+         4,
+         0
+        ]
+       },
+       {
+        "id": "C",
+        "shape": "straight",
+        "start": [
+         1,
+         2,
+         0
+        ],
+        "end": [
+         3,
+         2,
+         0
+        ]
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         0,
+         4,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
          4,
          0
         ]
        }
       ]
-     },
-     "connections": []
-    },
-    0.01
+     }
+    }
    ],
    "expect": [
-    [
-     "span",
-     10
-    ]
-   ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2 and another purlin Q; tolerance 10 mm. Frame supports on both ends (and one elsewhere in the building): one span."
-  },
-  {
-   "id": "spans-one-end-only",
-   "fn": "spans",
-   "args": [
     {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
+     "ids": "A1",
+     "level": 0,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       4,
+       4,
+       0,
+       1
+      ]
      ]
     },
+    {
+     "ids": "A2",
+     "level": 0,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       4,
+       4,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "ids": "B1",
+     "level": 1,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       4,
+       4,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "ids": "B2",
+     "level": 1,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       4,
+       4,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "ids": "C",
+     "level": 2,
+     "closed": false,
+     "stretches": [
+      [
+       "span",
+       2,
+       2,
+       0,
+       2
+      ]
+     ]
+    }
+   ],
+   "derivation": "Two supported beams A1, A2 along x at y = 0 and 4; B1, B2 across them at x = 1 and 3 (level 1, held at the A lines, where they also end); C between the B lines at y = 2 (level 2, held at its two ends). Widths: A1 has C at 2 and A2 at 4 on the same side: 2 / 2. B1 has B2 at 2 on one side: 1. C has A1 and A2 at 2 on either side: 2."
+  },
+  {
+   "id": "frame-closed-ring-on-four-supports",
+   "fn": "frame",
+   "args": [
     {
      "frame": {
       "members": [
        {
-        "id": "P",
-        "role": "purlin",
+        "id": "S01",
+        "shape": "straight",
+        "start": [
+         2.5629154477415064,
+         0.0,
+         0
+        ],
+        "end": [
+         2.367825125725378,
+         0.9807852804032305,
+         0
+        ]
+       },
+       {
+        "id": "S02",
+        "shape": "straight",
+        "start": [
+         2.367825125725378,
+         0.9807852804032305,
+         0
+        ],
+        "end": [
+         1.812254892705776,
+         1.8122548927057756,
+         0
+        ]
+       },
+       {
+        "id": "S03",
+        "shape": "straight",
+        "start": [
+         1.812254892705776,
+         1.8122548927057756,
+         0
+        ],
+        "end": [
+         0.9807852804032307,
+         2.367825125725378,
+         0
+        ]
+       },
+       {
+        "id": "S04",
+        "shape": "straight",
+        "start": [
+         0.9807852804032307,
+         2.367825125725378,
+         0
+        ],
+        "end": [
+         1.5693330997809707e-16,
+         2.5629154477415064,
+         0
+        ]
+       },
+       {
+        "id": "S05",
+        "shape": "straight",
+        "start": [
+         1.5693330997809707e-16,
+         2.5629154477415064,
+         0
+        ],
+        "end": [
+         -0.9807852804032304,
+         2.367825125725378,
+         0
+        ]
+       },
+       {
+        "id": "S06",
+        "shape": "straight",
+        "start": [
+         -0.9807852804032304,
+         2.367825125725378,
+         0
+        ],
+        "end": [
+         -1.8122548927057756,
+         1.812254892705776,
+         0
+        ]
+       },
+       {
+        "id": "S07",
+        "shape": "straight",
+        "start": [
+         -1.8122548927057756,
+         1.812254892705776,
+         0
+        ],
+        "end": [
+         -2.367825125725378,
+         0.9807852804032309,
+         0
+        ]
+       },
+       {
+        "id": "S08",
+        "shape": "straight",
+        "start": [
+         -2.367825125725378,
+         0.9807852804032309,
+         0
+        ],
+        "end": [
+         -2.5629154477415064,
+         3.1386661995619414e-16,
+         0
+        ]
+       },
+       {
+        "id": "S09",
+        "shape": "straight",
+        "start": [
+         -2.5629154477415064,
+         3.1386661995619414e-16,
+         0
+        ],
+        "end": [
+         -2.3678251257253784,
+         -0.9807852804032302,
+         0
+        ]
+       },
+       {
+        "id": "S10",
+        "shape": "straight",
+        "start": [
+         -2.3678251257253784,
+         -0.9807852804032302,
+         0
+        ],
+        "end": [
+         -1.8122548927057762,
+         -1.8122548927057756,
+         0
+        ]
+       },
+       {
+        "id": "S11",
+        "shape": "straight",
+        "start": [
+         -1.8122548927057762,
+         -1.8122548927057756,
+         0
+        ],
+        "end": [
+         -0.980785280403232,
+         -2.3678251257253775,
+         0
+        ]
+       },
+       {
+        "id": "S12",
+        "shape": "straight",
+        "start": [
+         -0.980785280403232,
+         -2.3678251257253775,
+         0
+        ],
+        "end": [
+         -4.707999299342911e-16,
+         -2.5629154477415064,
+         0
+        ]
+       },
+       {
+        "id": "S13",
+        "shape": "straight",
+        "start": [
+         -4.707999299342911e-16,
+         -2.5629154477415064,
+         0
+        ],
+        "end": [
+         0.9807852804032311,
+         -2.367825125725378,
+         0
+        ]
+       },
+       {
+        "id": "S14",
+        "shape": "straight",
+        "start": [
+         0.9807852804032311,
+         -2.367825125725378,
+         0
+        ],
+        "end": [
+         1.8122548927057753,
+         -1.8122548927057762,
+         0
+        ]
+       },
+       {
+        "id": "S15",
+        "shape": "straight",
+        "start": [
+         1.8122548927057753,
+         -1.8122548927057762,
+         0
+        ],
+        "end": [
+         2.3678251257253775,
+         -0.9807852804032321,
+         0
+        ]
+       },
+       {
+        "id": "S16",
+        "shape": "straight",
+        "start": [
+         2.3678251257253775,
+         -0.9807852804032321,
+         0
+        ],
+        "end": [
+         2.5629154477415064,
+         0.0,
+         0
+        ]
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         2.5629154477415064,
+         0.0,
+         0
+        ]
+       },
+       {
+        "at": [
+         1.5693330997809707e-16,
+         2.5629154477415064,
+         0
+        ]
+       },
+       {
+        "at": [
+         -2.5629154477415064,
+         3.1386661995619414e-16,
+         0
+        ]
+       },
+       {
+        "at": [
+         -4.707999299342911e-16,
+         -2.5629154477415064,
+         0
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "ids": "S01+S02+S03+S04+S05+S06+S07+S08+S09+S10+S11+S12+S13+S14+S15+S16",
+     "level": 0,
+     "closed": true,
+     "stretches": [
+      [
+       "span",
+       4,
+       3.624509785411552,
+       0,
+       0
+      ],
+      [
+       "span",
+       4,
+       3.624509785411552,
+       0,
+       0
+      ],
+      [
+       "span",
+       4,
+       3.624509785411552,
+       0,
+       0
+      ],
+      [
+       "span",
+       4,
+       3.624509785411552,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "derivation": "Sixteen 1 m pieces round a circle (kinks of 22.5 degrees): one closed line, supported at every fourth corner: four spans of 4 m along the ring, each across a quarter turn, chord sqrt(2) R with R = 1 / (2 sin(pi / 16))."
+  },
+  {
+   "id": "frame-closed-ring-on-one-support",
+   "fn": "frame",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "S01",
+        "shape": "straight",
+        "start": [
+         2.5629154477415064,
+         0.0,
+         0
+        ],
+        "end": [
+         2.367825125725378,
+         0.9807852804032305,
+         0
+        ]
+       },
+       {
+        "id": "S02",
+        "shape": "straight",
+        "start": [
+         2.367825125725378,
+         0.9807852804032305,
+         0
+        ],
+        "end": [
+         1.812254892705776,
+         1.8122548927057756,
+         0
+        ]
+       },
+       {
+        "id": "S03",
+        "shape": "straight",
+        "start": [
+         1.812254892705776,
+         1.8122548927057756,
+         0
+        ],
+        "end": [
+         0.9807852804032307,
+         2.367825125725378,
+         0
+        ]
+       },
+       {
+        "id": "S04",
+        "shape": "straight",
+        "start": [
+         0.9807852804032307,
+         2.367825125725378,
+         0
+        ],
+        "end": [
+         1.5693330997809707e-16,
+         2.5629154477415064,
+         0
+        ]
+       },
+       {
+        "id": "S05",
+        "shape": "straight",
+        "start": [
+         1.5693330997809707e-16,
+         2.5629154477415064,
+         0
+        ],
+        "end": [
+         -0.9807852804032304,
+         2.367825125725378,
+         0
+        ]
+       },
+       {
+        "id": "S06",
+        "shape": "straight",
+        "start": [
+         -0.9807852804032304,
+         2.367825125725378,
+         0
+        ],
+        "end": [
+         -1.8122548927057756,
+         1.812254892705776,
+         0
+        ]
+       },
+       {
+        "id": "S07",
+        "shape": "straight",
+        "start": [
+         -1.8122548927057756,
+         1.812254892705776,
+         0
+        ],
+        "end": [
+         -2.367825125725378,
+         0.9807852804032309,
+         0
+        ]
+       },
+       {
+        "id": "S08",
+        "shape": "straight",
+        "start": [
+         -2.367825125725378,
+         0.9807852804032309,
+         0
+        ],
+        "end": [
+         -2.5629154477415064,
+         3.1386661995619414e-16,
+         0
+        ]
+       },
+       {
+        "id": "S09",
+        "shape": "straight",
+        "start": [
+         -2.5629154477415064,
+         3.1386661995619414e-16,
+         0
+        ],
+        "end": [
+         -2.3678251257253784,
+         -0.9807852804032302,
+         0
+        ]
+       },
+       {
+        "id": "S10",
+        "shape": "straight",
+        "start": [
+         -2.3678251257253784,
+         -0.9807852804032302,
+         0
+        ],
+        "end": [
+         -1.8122548927057762,
+         -1.8122548927057756,
+         0
+        ]
+       },
+       {
+        "id": "S11",
+        "shape": "straight",
+        "start": [
+         -1.8122548927057762,
+         -1.8122548927057756,
+         0
+        ],
+        "end": [
+         -0.980785280403232,
+         -2.3678251257253775,
+         0
+        ]
+       },
+       {
+        "id": "S12",
+        "shape": "straight",
+        "start": [
+         -0.980785280403232,
+         -2.3678251257253775,
+         0
+        ],
+        "end": [
+         -4.707999299342911e-16,
+         -2.5629154477415064,
+         0
+        ]
+       },
+       {
+        "id": "S13",
+        "shape": "straight",
+        "start": [
+         -4.707999299342911e-16,
+         -2.5629154477415064,
+         0
+        ],
+        "end": [
+         0.9807852804032311,
+         -2.367825125725378,
+         0
+        ]
+       },
+       {
+        "id": "S14",
+        "shape": "straight",
+        "start": [
+         0.9807852804032311,
+         -2.367825125725378,
+         0
+        ],
+        "end": [
+         1.8122548927057753,
+         -1.8122548927057762,
+         0
+        ]
+       },
+       {
+        "id": "S15",
+        "shape": "straight",
+        "start": [
+         1.8122548927057753,
+         -1.8122548927057762,
+         0
+        ],
+        "end": [
+         2.3678251257253775,
+         -0.9807852804032321,
+         0
+        ]
+       },
+       {
+        "id": "S16",
+        "shape": "straight",
+        "start": [
+         2.3678251257253775,
+         -0.9807852804032321,
+         0
+        ],
+        "end": [
+         2.5629154477415064,
+         0.0,
+         0
+        ]
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         1.5693330997809707e-16,
+         2.5629154477415064,
+         0
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "ids": "S01+S02+S03+S04+S05+S06+S07+S08+S09+S10+S11+S12+S13+S14+S15+S16",
+     "level": 0,
+     "closed": true,
+     "stretches": [
+      [
+       "span",
+       16,
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "derivation": "The ring on a single support: one span all the way round, from the support back to it."
+  },
+  {
+   "id": "frame-closed-ring-unsupported",
+   "fn": "frame",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "S01",
+        "shape": "straight",
+        "start": [
+         2.5629154477415064,
+         0.0,
+         0
+        ],
+        "end": [
+         2.367825125725378,
+         0.9807852804032305,
+         0
+        ]
+       },
+       {
+        "id": "S02",
+        "shape": "straight",
+        "start": [
+         2.367825125725378,
+         0.9807852804032305,
+         0
+        ],
+        "end": [
+         1.812254892705776,
+         1.8122548927057756,
+         0
+        ]
+       },
+       {
+        "id": "S03",
+        "shape": "straight",
+        "start": [
+         1.812254892705776,
+         1.8122548927057756,
+         0
+        ],
+        "end": [
+         0.9807852804032307,
+         2.367825125725378,
+         0
+        ]
+       },
+       {
+        "id": "S04",
+        "shape": "straight",
+        "start": [
+         0.9807852804032307,
+         2.367825125725378,
+         0
+        ],
+        "end": [
+         1.5693330997809707e-16,
+         2.5629154477415064,
+         0
+        ]
+       },
+       {
+        "id": "S05",
+        "shape": "straight",
+        "start": [
+         1.5693330997809707e-16,
+         2.5629154477415064,
+         0
+        ],
+        "end": [
+         -0.9807852804032304,
+         2.367825125725378,
+         0
+        ]
+       },
+       {
+        "id": "S06",
+        "shape": "straight",
+        "start": [
+         -0.9807852804032304,
+         2.367825125725378,
+         0
+        ],
+        "end": [
+         -1.8122548927057756,
+         1.812254892705776,
+         0
+        ]
+       },
+       {
+        "id": "S07",
+        "shape": "straight",
+        "start": [
+         -1.8122548927057756,
+         1.812254892705776,
+         0
+        ],
+        "end": [
+         -2.367825125725378,
+         0.9807852804032309,
+         0
+        ]
+       },
+       {
+        "id": "S08",
+        "shape": "straight",
+        "start": [
+         -2.367825125725378,
+         0.9807852804032309,
+         0
+        ],
+        "end": [
+         -2.5629154477415064,
+         3.1386661995619414e-16,
+         0
+        ]
+       },
+       {
+        "id": "S09",
+        "shape": "straight",
+        "start": [
+         -2.5629154477415064,
+         3.1386661995619414e-16,
+         0
+        ],
+        "end": [
+         -2.3678251257253784,
+         -0.9807852804032302,
+         0
+        ]
+       },
+       {
+        "id": "S10",
+        "shape": "straight",
+        "start": [
+         -2.3678251257253784,
+         -0.9807852804032302,
+         0
+        ],
+        "end": [
+         -1.8122548927057762,
+         -1.8122548927057756,
+         0
+        ]
+       },
+       {
+        "id": "S11",
+        "shape": "straight",
+        "start": [
+         -1.8122548927057762,
+         -1.8122548927057756,
+         0
+        ],
+        "end": [
+         -0.980785280403232,
+         -2.3678251257253775,
+         0
+        ]
+       },
+       {
+        "id": "S12",
+        "shape": "straight",
+        "start": [
+         -0.980785280403232,
+         -2.3678251257253775,
+         0
+        ],
+        "end": [
+         -4.707999299342911e-16,
+         -2.5629154477415064,
+         0
+        ]
+       },
+       {
+        "id": "S13",
+        "shape": "straight",
+        "start": [
+         -4.707999299342911e-16,
+         -2.5629154477415064,
+         0
+        ],
+        "end": [
+         0.9807852804032311,
+         -2.367825125725378,
+         0
+        ]
+       },
+       {
+        "id": "S14",
+        "shape": "straight",
+        "start": [
+         0.9807852804032311,
+         -2.367825125725378,
+         0
+        ],
+        "end": [
+         1.8122548927057753,
+         -1.8122548927057762,
+         0
+        ]
+       },
+       {
+        "id": "S15",
+        "shape": "straight",
+        "start": [
+         1.8122548927057753,
+         -1.8122548927057762,
+         0
+        ],
+        "end": [
+         2.3678251257253775,
+         -0.9807852804032321,
+         0
+        ]
+       },
+       {
+        "id": "S16",
+        "shape": "straight",
+        "start": [
+         2.3678251257253775,
+         -0.9807852804032321,
+         0
+        ],
+        "end": [
+         2.5629154477415064,
+         0.0,
+         0
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "ids": "S01+S02+S03+S04+S05+S06+S07+S08+S09+S10+S11+S12+S13+S14+S15+S16",
+     "closed": true,
+     "stretches": [
+      [
+       "span",
+       16,
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "derivation": "The same ring with no support: one span over its whole 16 m, which ends where it began."
+  },
+  {
+   "id": "skin-figure-of-eight-crosses",
+   "fn": "selfCrossing",
+   "args": [
+    {
+     "kind": "extrude",
+     "length_m": 2,
+     "profile": {
+      "start": [
+       0,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         2,
+         2
+        ]
+       },
+       {
+        "to": [
+         2,
+         0
+        ]
+       },
+       {
+        "to": [
+         0,
+         2
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "crosses": true
+   },
+   "derivation": "Profile (0,0) to (2,2) to (2,0) to (0,2): the first and third lines cross at (1,1)."
+  },
+  {
+   "id": "skin-zigzag-does-not-cross",
+   "fn": "selfCrossing",
+   "args": [
+    {
+     "kind": "extrude",
+     "length_m": 2,
+     "profile": {
+      "start": [
+       0,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         2,
+         2
+        ]
+       },
+       {
+        "to": [
+         4,
+         0
+        ]
+       },
+       {
+        "to": [
+         6,
+         2
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "crosses": false,
+    "net_back": 0
+   },
+   "derivation": "A zig-zag profile that only advances: consecutive lines share an end and nothing else."
+  },
+  {
+   "id": "skin-revolve-through-the-axis",
+   "fn": "selfCrossing",
+   "args": [
+    {
+     "kind": "revolve",
+     "profile": {
+      "start": [
+       2,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         -1,
+         1
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "crosses": true
+   },
+   "derivation": "A profile of revolution that passes to the far side of its axis sweeps through itself."
+  },
+  {
+   "id": "skin-flat-patch-is-simple",
+   "fn": "selfCrossing",
+   "args": [
+    {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        2,
+        0
+       ],
+       [
+        0,
+        3,
+        0
+       ]
+      ],
+      [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        1,
+        2,
+        0
+       ],
+       [
+        1,
+        3,
+        0
+       ]
+      ],
+      [
+       [
+        2,
+        0,
+        0
+       ],
+       [
+        2,
+        1,
+        0
+       ],
+       [
+        2,
+        2,
+        0
+       ],
+       [
+        2,
+        3,
+        0
+       ]
+      ],
+      [
+       [
+        3,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        0
+       ],
+       [
+        3,
+        2,
+        0
+       ],
+       [
+        3,
+        3,
+        0
+       ]
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "crosses": false,
+    "net_back": 0
+   },
+   "derivation": "A flat 4 x 4 control net on an even grid."
+  },
+  {
+   "id": "skin-patch-columns-exchanged",
+   "fn": "selfCrossing",
+   "args": [
+    {
+     "kind": "patch",
+     "control": [
+      [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        2,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        3,
+        0
+       ]
+      ],
+      [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        1,
+        2,
+        0
+       ],
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        1,
+        3,
+        0
+       ]
+      ],
+      [
+       [
+        2,
+        0,
+        0
+       ],
+       [
+        2,
+        2,
+        0
+       ],
+       [
+        2,
+        1,
+        0
+       ],
+       [
+        2,
+        3,
+        0
+       ]
+      ],
+      [
+       [
+        3,
+        0,
+        0
+       ],
+       [
+        3,
+        2,
+        0
+       ],
+       [
+        3,
+        1,
+        0
+       ],
+       [
+        3,
+        3,
+        0
+       ]
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "net_back": 0.16666666666666666
+   },
+   "derivation": "The same net with its two middle columns exchanged (y = 0, 2, 1, 3): of the 24 steps of the net (3 along each of 4 rows, 3 along each of 4 columns) the 4 from y = 2 to y = 1 run backwards."
+  },
+  {
+   "id": "census-two-panels-tile",
+   "fn": "census",
+   "args": [
+    {
+     "kind": "extrude",
+     "length_m": 2,
+     "profile": {
+      "start": [
+       0,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         0
+        ]
+       }
+      ]
+     }
+    },
+    [
+     {
+      "id": "p",
+      "kind": "flat",
+      "corners": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        2,
+        0,
+        0
+       ],
+       [
+        2,
+        2,
+        0
+       ],
+       [
+        0,
+        2,
+        0
+       ]
+      ]
+     },
+     {
+      "id": "p",
+      "kind": "flat",
+      "corners": [
+       [
+        2,
+        0,
+        0
+       ],
+       [
+        4,
+        0,
+        0
+       ],
+       [
+        4,
+        2,
+        0
+       ],
+       [
+        2,
+        2,
+        0
+       ]
+      ]
+     }
+    ],
+    10
+   ],
+   "expect": {
+    "cells": 100,
+    "bare": 0,
+    "doubled": 0
+   },
+   "derivation": "A flat strip 4 m by 2 m under two panels that meet at x = 2: every one of the 100 cell centres is in exactly one."
+  },
+  {
+   "id": "census-half-bare",
+   "fn": "census",
+   "args": [
+    {
+     "kind": "extrude",
+     "length_m": 2,
+     "profile": {
+      "start": [
+       0,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         0
+        ]
+       }
+      ]
+     }
+    },
+    [
+     {
+      "id": "p",
+      "kind": "flat",
+      "corners": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        2,
+        0,
+        0
+       ],
+       [
+        2,
+        2,
+        0
+       ],
+       [
+        0,
+        2,
+        0
+       ]
+      ]
+     }
+    ],
+    10
+   ],
+   "expect": {
+    "cells": 100,
+    "bare": 0.5,
+    "doubled": 0
+   },
+   "derivation": "One panel over x = 0 to 2; cell centres sit at (i + 0.382) x 0.4 m: 0.153, 0.553, 0.953, 1.353, 1.753, 2.153, 2.553, 2.953, 3.353, 3.753: five columns covered, five bare."
+  },
+  {
+   "id": "census-overlap-and-gap",
+   "fn": "census",
+   "args": [
+    {
+     "kind": "extrude",
+     "length_m": 2,
+     "profile": {
+      "start": [
+       0,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         0
+        ]
+       }
+      ]
+     }
+    },
+    [
+     {
+      "id": "p",
+      "kind": "flat",
+      "corners": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        2,
+        0,
+        0
+       ],
+       [
+        2,
+        2,
+        0
+       ],
+       [
+        0,
+        2,
+        0
+       ]
+      ]
+     },
+     {
+      "id": "p",
+      "kind": "flat",
+      "corners": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        0,
+        0
+       ],
+       [
+        3,
+        2,
+        0
+       ],
+       [
+        1,
+        2,
+        0
+       ]
+      ]
+     }
+    ],
+    10
+   ],
+   "expect": {
+    "cells": 100,
+    "bare": 0.2,
+    "doubled": 0.2
+   },
+   "derivation": "Panels over 0 to 2 and 1 to 3; cell centres sit at (i + 0.382) x 0.4 m: 0.153, 0.553, 0.953, 1.353, 1.753, 2.153, 2.553, 2.953, 3.353, 3.753: 1.353 and 1.753 are under both, 3.353 and 3.753 under neither."
+  },
+  {
+   "id": "crown-ring-of-four-arcs",
+   "fn": "crownOpening",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": []
+     }
+    },
+    0.01
+   ],
+   "expect": 0.75,
+   "derivation": "A hemisphere of radius 2 with four quarter arcs of radius 0.75 closing a ring about the axis at z = sqrt(4 - 0.5625), and no panel inside it."
+  },
+  {
+   "id": "crown-ring-with-a-gap",
+   "fn": "crownOpening",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": []
+     }
+    },
+    0.01
+   ],
+   "expect": 0,
+   "derivation": "Three of the four arcs: the ring does not close, so there is no opening."
+  },
+  {
+   "id": "crown-ring-with-a-panel-inside",
+   "fn": "crownOpening",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": [
+       {
+        "id": "p",
+        "corners": [
+         [
+          0.3,
+          0,
+          1.98
+         ],
+         [
+          0.9,
+          0,
+          1.79
+         ],
+         [
+          0,
+          0.9,
+          1.79
+         ],
+         [
+          0,
+          0.3,
+          1.98
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    0.01
+   ],
+   "expect": 0,
+   "derivation": "A panel with corners 0.3 m from the axis, inside the ring: the skin there is panelled, so it is not an opening."
+  },
+  {
+   "id": "crown-ring-on-a-half-dome",
+   "fn": "crownOpening",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 180,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": []
+     }
+    },
+    0.01
+   ],
+   "expect": 0,
+   "derivation": "A roof that turns only half way round has no crown to close."
+  },
+  {
+   "id": "crown-ring-on-an-open-cone",
+   "fn": "crownOpening",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "profile": {
+       "start": [
+        3,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          1,
+          1.5
+         ]
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": []
+     }
+    },
+    0.01
+   ],
+   "expect": 0,
+   "derivation": "A profile that stops 1 m short of the axis is open at the crown already."
+  },
+  {
+   "id": "crown-cap-on-its-ring",
+   "fn": "crownCap",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": [
+       {
+        "id": "D",
+        "kind": "flat",
+        "disc": {
+         "radius_m": 0.75,
+         "centre": [
+          0,
+          0,
+          1.8540496217739157
+         ]
+        },
+        "corners": [
+         [
+          -0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          0.75,
+          1.8540496217739157
+         ],
+         [
+          -0.75,
+          0.75,
+          1.8540496217739157
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    0.01
+   ],
+   "expect": "D",
+   "derivation": "A flat disc of the ring's radius, centred on the axis at the ring's height, with the corners of the square around it: the cap."
+  },
+  {
+   "id": "crown-cap-of-another-radius",
+   "fn": "crownCap",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": [
+       {
+        "id": "D",
+        "kind": "flat",
+        "disc": {
+         "radius_m": 0.6,
+         "centre": [
+          0,
+          0,
+          1.8540496217739157
+         ]
+        },
+        "corners": [
+         [
+          -0.6,
+          -0.6,
+          1.8540496217739157
+         ],
+         [
+          0.6,
+          -0.6,
+          1.8540496217739157
+         ],
+         [
+          0.6,
+          0.6,
+          1.8540496217739157
+         ],
+         [
+          -0.6,
+          0.6,
+          1.8540496217739157
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    0.01
+   ],
+   "expect": null,
+   "derivation": "A disc of 0.6 m radius on a ring of 0.75 m does not sit on it."
+  },
+  {
+   "id": "crown-cap-off-centre",
+   "fn": "crownCap",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": [
+       {
+        "id": "D",
+        "kind": "flat",
+        "disc": {
+         "radius_m": 0.75,
+         "centre": [
+          0.1,
+          0,
+          1.8540496217739157
+         ]
+        },
+        "corners": [
+         [
+          -0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          0.75,
+          1.8540496217739157
+         ],
+         [
+          -0.75,
+          0.75,
+          1.8540496217739157
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    0.01
+   ],
+   "expect": null,
+   "derivation": "A disc declared 100 mm off the axis."
+  },
+  {
+   "id": "crown-cap-off-centre-the-other-way",
+   "fn": "crownCap",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": [
+       {
+        "id": "D",
+        "kind": "flat",
+        "disc": {
+         "radius_m": 0.75,
+         "centre": [
+          0,
+          0.1,
+          1.8540496217739157
+         ]
+        },
+        "corners": [
+         [
+          -0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          0.75,
+          1.8540496217739157
+         ],
+         [
+          -0.75,
+          0.75,
+          1.8540496217739157
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    0.01
+   ],
+   "expect": null,
+   "derivation": "The same, along y."
+  },
+  {
+   "id": "crown-cap-above-its-ring",
+   "fn": "crownCap",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": [
+       {
+        "id": "D",
+        "kind": "flat",
+        "disc": {
+         "radius_m": 0.75,
+         "centre": [
+          0,
+          0,
+          1.9040496217739158
+         ]
+        },
+        "corners": [
+         [
+          -0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          0.75,
+          1.8540496217739157
+         ],
+         [
+          -0.75,
+          0.75,
+          1.8540496217739157
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    0.01
+   ],
+   "expect": null,
+   "derivation": "A disc declared 50 mm above the ring."
+  },
+  {
+   "id": "crown-cap-not-flat",
+   "fn": "crownCap",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": [
+       {
+        "id": "D",
+        "kind": "cone",
+        "disc": {
+         "radius_m": 0.75,
+         "centre": [
+          0,
+          0,
+          1.8540496217739157
+         ]
+        },
+        "corners": [
+         [
+          -0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          0.75,
+          1.8540496217739157
+         ],
+         [
+          -0.75,
+          0.75,
+          1.8540496217739157
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    0.01
+   ],
+   "expect": null,
+   "derivation": "A cap is a flat disc; a rolled piece carrying `disc` is not one."
+  },
+  {
+   "id": "crown-cap-corners-not-the-square-around-it",
+   "fn": "crownCap",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": [
+       {
+        "id": "D",
+        "kind": "flat",
+        "disc": {
+         "radius_m": 0.75,
+         "centre": [
+          0,
+          0,
+          1.8540496217739157
+         ]
+        },
+        "corners": [
+         [
+          -0.5,
+          -0.5,
+          1.8540496217739157
+         ],
+         [
+          0.5,
+          -0.5,
+          1.8540496217739157
+         ],
+         [
+          0.5,
+          0.5,
+          1.8540496217739157
+         ],
+         [
+          -0.5,
+          0.5,
+          1.8540496217739157
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    0.01
+   ],
+   "expect": null,
+   "derivation": "Corners 0.5 m out where the square around the disc reaches 0.75 m."
+  },
+  {
+   "id": "crown-cap-two-discs",
+   "fn": "crownCap",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": [
+       {
+        "id": "D",
+        "kind": "flat",
+        "disc": {
+         "radius_m": 0.75,
+         "centre": [
+          0,
+          0,
+          1.8540496217739157
+         ]
+        },
+        "corners": [
+         [
+          -0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          0.75,
+          1.8540496217739157
+         ],
+         [
+          -0.75,
+          0.75,
+          1.8540496217739157
+         ]
+        ]
+       },
+       {
+        "id": "E",
+        "kind": "flat",
+        "disc": {
+         "radius_m": 0.75,
+         "centre": [
+          0,
+          0,
+          1.8540496217739157
+         ]
+        },
+        "corners": [
+         [
+          -0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          0.75,
+          1.8540496217739157
+         ],
+         [
+          -0.75,
+          0.75,
+          1.8540496217739157
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    0.01
+   ],
+   "expect": null,
+   "derivation": "Two discs on one ring: neither is the cap."
+  },
+  {
+   "id": "crown-cap-with-no-ring",
+   "fn": "crownCap",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": [
+       {
+        "id": "D",
+        "kind": "flat",
+        "disc": {
+         "radius_m": 0.75,
+         "centre": [
+          0,
+          0,
+          1.8540496217739157
+         ]
+        },
+        "corners": [
+         [
+          -0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          0.75,
+          1.8540496217739157
+         ],
+         [
+          -0.75,
+          0.75,
+          1.8540496217739157
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    0.01
+   ],
+   "expect": null,
+   "derivation": "The ring does not close, so there is nothing for a cap to sit on."
+  },
+  {
+   "id": "crown-cap-does-not-close-the-opening-to-the-rows",
+   "fn": "crownOpening",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": [
+       {
+        "id": "D",
+        "kind": "flat",
+        "disc": {
+         "radius_m": 0.75,
+         "centre": [
+          0,
+          0,
+          1.8540496217739157
+         ]
+        },
+        "corners": [
+         [
+          -0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          0.75,
+          1.8540496217739157
+         ],
+         [
+          -0.75,
+          0.75,
+          1.8540496217739157
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    0.01
+   ],
+   "expect": 0.75,
+   "derivation": "A cap on the ring leaves the opening recognised: its corners lie outside the ring."
+  },
+  {
+   "id": "crown-of-capped-ring",
+   "fn": "crownOf",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": [
+       {
+        "id": "D",
+        "kind": "flat",
+        "disc": {
+         "radius_m": 0.75,
+         "centre": [
+          0,
+          0,
+          1.8540496217739157
+         ]
+        },
+        "corners": [
+         [
+          -0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          0.75,
+          1.8540496217739157
+         ],
+         [
+          -0.75,
+          0.75,
+          1.8540496217739157
+         ]
+        ]
+       },
+       {
+        "id": "p",
+        "kind": "flat",
+        "corners": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          2,
+          0,
+          0
+         ],
+         [
+          2,
+          2,
+          0
+         ],
+         [
+          1,
+          2,
+          0
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "node_tol_m": 0.01,
+     "crown_opening_max_radius_m": 1
+    }
+   ],
+   "expect": {
+    "ring": 0.75,
+    "cap": "D",
+    "items": 1
+   },
+   "derivation": "A ring inside the allowed 1 m, its cap, and one other panel: the opening is 0.75 m, the cap is named, and one panel is left for the surface rows."
+  },
+  {
+   "id": "crown-of-ring-wider-than-allowed",
+   "fn": "crownOf",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": [
+       {
+        "id": "D",
+        "kind": "flat",
+        "disc": {
+         "radius_m": 0.75,
+         "centre": [
+          0,
+          0,
+          1.8540496217739157
+         ]
+        },
+        "corners": [
+         [
+          -0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          0.75,
+          1.8540496217739157
+         ],
+         [
+          -0.75,
+          0.75,
+          1.8540496217739157
+         ]
+        ]
+       },
+       {
+        "id": "p",
+        "kind": "flat",
+        "corners": [
+         [
+          1,
+          0,
+          0
+         ],
+         [
+          2,
+          0,
+          0
+         ],
+         [
+          2,
+          2,
+          0
+         ],
+         [
+          1,
+          2,
+          0
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "node_tol_m": 0.01,
+     "crown_opening_max_radius_m": 0.5
+    }
+   ],
+   "expect": {
+    "ring": 0,
+    "cap": null,
+    "items": 2
+   },
+   "derivation": "The same with only 0.5 m allowed: no opening and no cap, so both panels are held to the surface."
+  },
+  {
+   "id": "crown-of-ring-at-the-allowed-radius",
+   "fn": "crownOf",
+   "args": [
+    {
+     "surface": {
+      "kind": "revolve",
+      "sweep_deg": 360,
+      "profile": {
+       "start": [
+        2,
+        0
+       ],
+       "segments": [
+        {
+         "to": [
+          0,
+          2
+         ],
+         "radius_m": 2,
+         "bulge": "right"
+        }
+       ]
+      }
+     },
+     "frame": {
+      "members": [
+       {
+        "id": "T1",
+        "shape": "arc",
+        "start": [
+         0.75,
+         0.0,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899107,
+         0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T2",
+        "shape": "arc",
+        "start": [
+         4.592425496802574e-17,
+         0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899106,
+         0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T3",
+        "shape": "arc",
+        "start": [
+         -0.75,
+         9.184850993605148e-17,
+         1.8540496217739157
+        ],
+        "mid": [
+         -0.5303300858899107,
+         -0.5303300858899106,
+         1.8540496217739157
+        ],
+        "end": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ]
+       },
+       {
+        "id": "T4",
+        "shape": "arc",
+        "start": [
+         -1.3777276490407724e-16,
+         -0.75,
+         1.8540496217739157
+        ],
+        "mid": [
+         0.5303300858899105,
+         -0.5303300858899107,
+         1.8540496217739157
+        ],
+        "end": [
+         0.75,
+         -1.8369701987210297e-16,
+         1.8540496217739157
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "items": [
+       {
+        "id": "D",
+        "kind": "flat",
+        "disc": {
+         "radius_m": 0.75,
+         "centre": [
+          0,
+          0,
+          1.8540496217739157
+         ]
+        },
+        "corners": [
+         [
+          -0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          -0.75,
+          1.8540496217739157
+         ],
+         [
+          0.75,
+          0.75,
+          1.8540496217739157
+         ],
+         [
+          -0.75,
+          0.75,
+          1.8540496217739157
+         ]
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "node_tol_m": 0.01,
+     "crown_opening_max_radius_m": 0.75
+    }
+   ],
+   "expect": {
+    "ring": 0.75,
+    "cap": "D",
+    "items": 0
+   },
+   "derivation": "A ring exactly at the allowed radius is allowed."
+  },
+  {
+   "id": "panel-disc-area",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "D",
+     "kind": "flat",
+     "disc": {
+      "radius_m": 0.75,
+      "centre": [
+       0,
+       0,
+       1.8540496217739157
+      ]
+     },
+     "corners": [
+      [
+       -0.75,
+       -0.75,
+       1.8540496217739157
+      ],
+      [
+       0.75,
+       -0.75,
+       1.8540496217739157
+      ],
+      [
+       0.75,
+       0.75,
+       1.8540496217739157
+      ],
+      [
+       -0.75,
+       0.75,
+       1.8540496217739157
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "area": 1.7671458676442586
+   },
+   "derivation": "A disc panel is cut from the square its corners give: area pi / 4 x 1.5 x 1.5 = pi x 0.75^2."
+  },
+  {
+   "id": "area-within-sphere-cap",
+   "fn": "areaWithin",
+   "args": [
+    {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       2,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         0,
+         2
+        ],
+        "radius_m": 2,
+        "bulge": "right"
+       }
+      ]
+     }
+    },
+    0.75
+   ],
+   "expect": 1.834066544094872,
+   "derivation": "Cap of a sphere of radius 2 inside 0.75 m of the axis: 2 pi R (R - sqrt(R^2 - r^2)) = 1.8341 m2. The function steps along the profile in 2000 parts, so it is held to 0.2 %.",
+   "tol": 0.002
+  },
+  {
+   "id": "area-within-cone-tip",
+   "fn": "areaWithin",
+   "args": [
+    {
+     "kind": "revolve",
+     "profile": {
+      "start": [
+       3,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         0,
+         3
+        ]
+       }
+      ]
+     }
+    },
+    1
+   ],
+   "expect": 4.442882938158366,
+   "derivation": "Tip of a 45 degree cone inside 1 m of the axis: pi r l = pi x 1 x sqrt(2).",
+   "tol": 0.002
+  },
+  {
+   "id": "pattern-key-flat",
+   "fn": "patternKey",
+   "args": [
+    {
+     "id": "p",
+     "kind": "flat",
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1.2,
+       0,
+       0
+      ],
+      [
+       1.2,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": "flat:1200x3000",
+   "derivation": "A flat panel 1.2 m by 3 m, in whole millimetres."
+  },
+  {
+   "id": "pattern-key-cylinder",
+   "fn": "patternKey",
+   "args": [
+    {
+     "id": "p",
+     "kind": "cylinder",
+     "radius_m": 3.075,
+     "corners": [
+      [
+       -3,
+       0,
+       0
+      ],
+      [
+       -2.5259,
+       0,
+       1.078697
+      ],
+      [
+       -2.5259,
+       3,
+       1.078697
+      ],
+      [
+       -3,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": "cylinder:1186x3000x3075",
+   "derivation": "A rolled panel: chord sqrt(0.4741^2 + 1.078697^2) = 1.17834 m on a 3.075 m radius develops to 6.15 asin(1.17834 / 6.15) = 1.1856 m; 3 m long; the roll radius is part of the key."
+  },
+  {
+   "id": "pattern-same-across-a-rounding-boundary",
+   "fn": "samePattern",
+   "args": [
+    {
+     "id": "p",
+     "kind": "flat",
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1.2004,
+       0,
+       0
+      ],
+      [
+       1.2004,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    },
+    {
+     "id": "p",
+     "kind": "flat",
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1.2006,
+       0,
+       0
+      ],
+      [
+       1.2006,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": true,
+   "derivation": "Widths 1200.4 and 1200.6 mm round to different whole millimetres and are 0.2 mm apart: one pattern."
+  },
+  {
+   "id": "pattern-differs-by-1.5mm",
+   "fn": "samePattern",
+   "args": [
+    {
+     "id": "p",
+     "kind": "flat",
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1.2,
+       0,
+       0
+      ],
+      [
+       1.2,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    },
+    {
+     "id": "p",
+     "kind": "flat",
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1.2015,
+       0,
+       0
+      ],
+      [
+       1.2015,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": false,
+   "derivation": "1.5 mm apart, beyond the one millimetre allowed."
+  },
+  {
+   "id": "pattern-differs-by-roll-radius",
+   "fn": "samePattern",
+   "args": [
+    {
+     "id": "p",
+     "kind": "cylinder",
+     "radius_m": 3.075,
+     "corners": [
+      [
+       -3,
+       0,
+       0
+      ],
+      [
+       -2.5259,
+       0,
+       1.078697
+      ],
+      [
+       -2.5259,
+       3,
+       1.078697
+      ],
+      [
+       -3,
+       3,
+       0
+      ]
+     ]
+    },
+    {
+     "id": "p",
+     "kind": "cylinder",
+     "radius_m": 3.5,
+     "corners": [
+      [
+       -3,
+       0,
+       0
+      ],
+      [
+       -2.5259,
+       0,
+       1.078697
+      ],
+      [
+       -2.5259,
+       3,
+       1.078697
+      ],
+      [
+       -3,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": false,
+   "derivation": "The same four corners rolled to 3.075 m and to 3.5 m: two patterns."
+  },
+  {
+   "id": "pattern-same-within-a-millimetre-of-radius",
+   "fn": "samePattern",
+   "args": [
+    {
+     "id": "p",
+     "kind": "cylinder",
+     "radius_m": 3.075,
+     "corners": [
+      [
+       -3,
+       0,
+       0
+      ],
+      [
+       -2.5259,
+       0,
+       1.078697
+      ],
+      [
+       -2.5259,
+       3,
+       1.078697
+      ],
+      [
+       -3,
+       3,
+       0
+      ]
+     ]
+    },
+    {
+     "id": "p",
+     "kind": "cylinder",
+     "radius_m": 3.0754,
+     "corners": [
+      [
+       -3,
+       0,
+       0
+      ],
+      [
+       -2.5259,
+       0,
+       1.078697
+      ],
+      [
+       -2.5259,
+       3,
+       1.078697
+      ],
+      [
+       -3,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": true,
+   "derivation": "Roll radii 0.4 mm apart."
+  },
+  {
+   "id": "pattern-differs-by-kind",
+   "fn": "samePattern",
+   "args": [
+    {
+     "id": "p",
+     "kind": "flat",
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1.2,
+       0,
+       0
+      ],
+      [
+       1.2,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    },
+    {
+     "id": "p",
+     "kind": "cylinder",
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1.2,
+       0,
+       0
+      ],
+      [
+       1.2,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ],
+     "radius_m": 50
+    }
+   ],
+   "expect": false,
+   "derivation": "A flat sheet and a rolled one of the same outline."
+  },
+  {
+   "id": "roof-load-from-the-limits",
+   "fn": "roofLoad",
+   "args": [
+    {
+     "panels": {
+      "sheet": "AL5005-3.0-1500x3600"
+     },
+     "loads": {
+      "roof_live_kpa": 0,
+      "cladding_dead_kpa": 0
+     }
+    }
+   ],
+   "expect": 0.329461,
+   "derivation": "Declared loads of zero: live load 0.25 kPa from the limits and the 3 mm sheet's own weight, 2700 x 9.81 x 3 / 1e6 = 0.0795 kPa."
+  },
+  {
+   "id": "roof-load-declared-higher",
+   "fn": "roofLoad",
+   "args": [
+    {
+     "panels": {
+      "sheet": "AL5005-3.0-1500x3600"
+     },
+     "loads": {
+      "roof_live_kpa": 0.5,
+      "cladding_dead_kpa": 0.2
+     }
+    }
+   ],
+   "expect": 0.7,
+   "derivation": "Declared loads above the data are used: 0.5 + 0.2."
+  },
+  {
+   "id": "roof-load-nothing-stated",
+   "fn": "roofLoad",
+   "args": [
+    {}
+   ],
+   "expect": 0.25,
+   "derivation": "No sheet named and no loads: the live load from the limits alone."
+  },
+  {
+   "id": "beams-measured-widths",
+   "fn": "beams",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "B1",
         "shape": "straight",
         "start": [
          0,
@@ -5641,22 +10610,594 @@
          0
         ],
         "end": [
-         10,
+         0,
+         6,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "rib"
+       },
+       {
+        "id": "B2",
+        "shape": "straight",
+        "start": [
+         4,
+         0,
+         0
+        ],
+        "end": [
+         4,
+         6,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "rib"
+       },
+       {
+        "id": "J1",
+        "shape": "straight",
+        "start": [
+         0,
+         2,
+         0
+        ],
+        "end": [
+         4,
+         2,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "joist"
+       },
+       {
+        "id": "J2",
+        "shape": "straight",
+        "start": [
+         0,
+         4,
+         0
+        ],
+        "end": [
+         4,
+         4,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "joist"
+       },
+       {
+        "id": "J3",
+        "shape": "straight",
+        "start": [
+         0,
+         5,
+         0
+        ],
+        "end": [
+         6,
+         5,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "joist"
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
          0,
          0
         ]
        },
        {
-        "id": "R1",
+        "at": [
+         0,
+         6,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         6,
+         0
+        ]
+       }
+      ]
+     },
+     "panels": {
+      "sheet": "AL5005-3.0-1500x3600",
+      "items": []
+     }
+    }
+   ],
+   "expect": [
+    [
+     "B1",
+     "span",
+     6,
+     2,
+     0.746403656
+    ],
+    [
+     "B2",
+     "span",
+     6,
+     2,
+     0.746403656
+    ],
+    [
+     "J1",
+     "span",
+     4,
+     1,
+     0.416942656
+    ],
+    [
+     "J2",
+     "span",
+     4,
+     1.5,
+     0.581673156
+    ],
+    [
+     "J3",
+     "cantilever",
+     2,
+     0.5,
+     0.252212156
+    ],
+    [
+     "J3",
+     "span",
+     4,
+     0.5,
+     0.252212156
+    ]
+   ],
+   "derivation": "The beam-and-joist frame in SHS75x75x4.0 (area 75^2 - 67^2 = 1136 mm2, 8.918 kg/m) under 0.3295 kPa: each stretch carries the load on its measured width plus its own weight, w = 0.3295 x width + 8.918 x 9.81 / 1000 kN/m."
+  },
+  {
+   "id": "beams-purlin-may-declare-a-wider-strip",
+   "fn": "beams",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "B1",
+        "shape": "straight",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "end": [
+         0,
+         6,
+         0
+        ],
+        "section": "SHS75x75x4.0",
         "role": "rib"
        },
        {
-        "id": "R2",
+        "id": "B2",
+        "shape": "straight",
+        "start": [
+         4,
+         0,
+         0
+        ],
+        "end": [
+         4,
+         6,
+         0
+        ],
+        "section": "SHS75x75x4.0",
         "role": "rib"
        },
        {
-        "id": "Q",
+        "id": "J1",
+        "shape": "straight",
+        "start": [
+         0,
+         2,
+         0
+        ],
+        "end": [
+         4,
+         2,
+         0
+        ],
+        "section": "SHS75x75x4.0",
         "role": "purlin"
+       },
+       {
+        "id": "J2",
+        "shape": "straight",
+        "start": [
+         0,
+         4,
+         0
+        ],
+        "end": [
+         4,
+         4,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "purlin"
+       },
+       {
+        "id": "J3",
+        "shape": "straight",
+        "start": [
+         0,
+         5,
+         0
+        ],
+        "end": [
+         6,
+         5,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "purlin"
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         0,
+         6,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         6,
+         0
+        ]
+       }
+      ],
+      "rules": {
+       "purlin_spacing_m": 3
+      }
+     },
+     "panels": {
+      "sheet": "AL5005-3.0-1500x3600",
+      "items": []
+     }
+    }
+   ],
+   "expect": [
+    [
+     "B1",
+     "span",
+     6,
+     2,
+     0.746403656
+    ],
+    [
+     "B2",
+     "span",
+     6,
+     2,
+     0.746403656
+    ],
+    [
+     "J1",
+     "span",
+     4,
+     3,
+     1.075864656
+    ],
+    [
+     "J2",
+     "span",
+     4,
+     3,
+     1.075864656
+    ],
+    [
+     "J3",
+     "cantilever",
+     2,
+     3,
+     1.075864656
+    ],
+    [
+     "J3",
+     "span",
+     4,
+     3,
+     1.075864656
+    ]
+   ],
+   "derivation": "The joists labelled purlin and a declared purlin spacing of 3 m, wider than any measured: the purlins carry 3 m; the beams, not labelled purlin, keep their measured 2 m."
+  },
+  {
+   "id": "beams-purlin-may-not-declare-a-narrower-strip",
+   "fn": "beams",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "B1",
+        "shape": "straight",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "end": [
+         0,
+         6,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "rib"
+       },
+       {
+        "id": "B2",
+        "shape": "straight",
+        "start": [
+         4,
+         0,
+         0
+        ],
+        "end": [
+         4,
+         6,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "rib"
+       },
+       {
+        "id": "J1",
+        "shape": "straight",
+        "start": [
+         0,
+         2,
+         0
+        ],
+        "end": [
+         4,
+         2,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "purlin"
+       },
+       {
+        "id": "J2",
+        "shape": "straight",
+        "start": [
+         0,
+         4,
+         0
+        ],
+        "end": [
+         4,
+         4,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "purlin"
+       },
+       {
+        "id": "J3",
+        "shape": "straight",
+        "start": [
+         0,
+         5,
+         0
+        ],
+        "end": [
+         6,
+         5,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "purlin"
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         0,
+         6,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         6,
+         0
+        ]
+       }
+      ],
+      "rules": {
+       "purlin_spacing_m": 0.001
+      }
+     },
+     "panels": {
+      "sheet": "AL5005-3.0-1500x3600",
+      "items": []
+     }
+    }
+   ],
+   "expect": [
+    [
+     "B1",
+     "span",
+     6,
+     2,
+     0.746403656
+    ],
+    [
+     "B2",
+     "span",
+     6,
+     2,
+     0.746403656
+    ],
+    [
+     "J1",
+     "span",
+     4,
+     1,
+     0.416942656
+    ],
+    [
+     "J2",
+     "span",
+     4,
+     1.5,
+     0.581673156
+    ],
+    [
+     "J3",
+     "cantilever",
+     2,
+     0.5,
+     0.252212156
+    ],
+    [
+     "J3",
+     "span",
+     4,
+     0.5,
+     0.252212156
+    ]
+   ],
+   "derivation": "A declared spacing of 1 mm changes nothing: the measured widths stand."
+  },
+  {
+   "id": "arches-span-by-chord",
+   "fn": "arches",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "A",
+        "shape": "arc",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "mid": [
+         2,
+         0,
+         1
+        ],
+        "end": [
+         4,
+         0,
+         0
+        ],
+        "section": "SHS100x100x5.0",
+        "role": "rib"
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    [
+     "A",
+     "span",
+     4,
+     100
+    ]
+   ],
+   "derivation": "The 4 m arch on a 100 mm section: judged on its chord."
+  },
+  {
+   "id": "arches-cantilever-by-twice-the-chord",
+   "fn": "arches",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "A",
+        "shape": "arc",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "mid": [
+         2,
+         0,
+         1
+        ],
+        "end": [
+         4,
+         0,
+         0
+        ],
+        "section": "SHS100x100x5.0",
+        "role": "rib"
        }
       ],
       "supports": [
@@ -5668,44 +11209,28 @@
         ]
        }
       ]
-     },
-     "connections": []
-    },
-    0.01
+     }
+    }
    ],
    "expect": [
     [
+     "A",
      "cantilever",
-     10
+     8,
+     100
     ]
    ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2 and another purlin Q; tolerance 10 mm. Held at its start only: a cantilever of its whole length."
+   "derivation": "The same arc held at one foot only: an effective span of twice its chord."
   },
   {
-   "id": "spans-near-the-end",
-   "fn": "spans",
+   "id": "arches-none-among-straight-members",
+   "fn": "arches",
    "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
-     ]
-    },
     {
      "frame": {
       "members": [
        {
-        "id": "P",
-        "role": "purlin",
+        "id": "B1",
         "shape": "straight",
         "start": [
          0,
@@ -5713,786 +11238,117 @@
          0
         ],
         "end": [
-         10,
          0,
+         6,
          0
-        ]
-       },
-       {
-        "id": "R1",
+        ],
+        "section": "SHS75x75x4.0",
         "role": "rib"
        },
        {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ]
-     },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        0.004,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c1",
-       "members": [
-        "P",
-        "R2"
-       ],
-       "at": [
-        9.995,
-        0,
-        0
-       ]
-      }
-     ]
-    },
-    0.01
-   ],
-   "expect": [
-    [
-     "span",
-     9.991
-    ]
-   ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2 and another purlin Q; tolerance 10 mm. Carried 4 mm and 5 mm from its ends, inside the tolerance: no overhang at either end."
-  },
-  {
-   "id": "spans-short-overhang",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
+        "id": "B2",
         "shape": "straight",
         "start": [
-         0,
+         4,
          0,
          0
         ],
         "end": [
-         10,
-         0,
-         0
-        ]
-       },
-       {
-        "id": "R1",
-        "role": "rib"
-       },
-       {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ]
-     },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        0.02,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c1",
-       "members": [
-        "P",
-        "R2"
-       ],
-       "at": [
-        9.98,
-        0,
-        0
-       ]
-      }
-     ]
-    },
-    0.01
-   ],
-   "expect": [
-    [
-     "cantilever",
-     0.02
-    ],
-    [
-     "span",
-     9.96
-    ],
-    [
-     "cantilever",
-     0.02
-    ]
-   ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2 and another purlin Q; tolerance 10 mm. Carried 20 mm from each end, outside the tolerance: two short overhangs."
-  },
-  {
-   "id": "spans-bad-point-ignored",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
-        "shape": "straight",
-        "start": [
-         0,
-         0,
+         4,
+         6,
          0
         ],
-        "end": [
-         10,
-         0,
-         0
-        ]
-       },
-       {
-        "id": "R1",
+        "section": "SHS75x75x4.0",
         "role": "rib"
        },
        {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ]
-     },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        2,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c1",
-       "members": [
-        "R2",
-        "P"
-       ],
-       "at": [
-        7,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c2",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        5,
-        0
-       ]
-      }
-     ]
-    },
-    0.01
-   ],
-   "expect": [
-    [
-     "cantilever",
-     2
-    ],
-    [
-     "span",
-     5
-    ],
-    [
-     "cantilever",
-     3
-    ]
-   ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2 and another purlin Q; tolerance 10 mm. A connection whose point is not [x, y, z] is ignored."
-  },
-  {
-   "id": "spans-spline",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "spline",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      2,
-      1,
-      0
-     ],
-     "path": [
-      [
-       0,
-       0,
-       0
-      ],
-      [
-       1,
-       0,
-       0
-      ],
-      [
-       1,
-       1,
-       0
-      ],
-      [
-       2,
-       1,
-       0
-      ]
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
+        "id": "J1",
         "shape": "straight",
         "start": [
          0,
-         0,
-         0
-        ],
-        "end": [
-         10,
-         0,
-         0
-        ]
-       },
-       {
-        "id": "R1",
-        "role": "rib"
-       },
-       {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ]
-     },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        0,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c1",
-       "members": [
-        "P",
-        "R2"
-       ],
-       "at": [
-        1,
-        0.5,
-        0
-       ]
-      }
-     ]
-    },
-    0.01
-   ],
-   "expect": [
-    [
-     "span",
-     1.5
-    ],
-    [
-     "cantilever",
-     1.5
-    ]
-   ],
-   "derivation": "A spline purlin of three unit chords, carried at its start and half-way along its second chord: 1.5 m along the path to the second carried point, then 1.5 m of overhang."
-  },
-  {
-   "id": "spans-spline-skew-chord",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "spline",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      3,
-      4,
-      12
-     ],
-     "path": [
-      [
-       0,
-       0,
-       0
-      ],
-      [
-       3,
-       4,
-       0
-      ],
-      [
-       3,
-       4,
-       12
-      ]
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
-        "shape": "straight",
-        "start": [
-         0,
-         0,
-         0
-        ],
-        "end": [
-         10,
-         0,
-         0
-        ]
-       },
-       {
-        "id": "R1",
-        "role": "rib"
-       },
-       {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ]
-     },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        1.2,
-        1.6,
-        0
-       ]
-      },
-      {
-       "id": "c1",
-       "members": [
-        "P",
-        "R2"
-       ],
-       "at": [
-        3,
-        4,
-        9
-       ]
-      }
-     ]
-    },
-    0.01
-   ],
-   "expect": [
-    [
-     "cantilever",
-     2
-    ],
-    [
-     "span",
-     12
-    ],
-    [
-     "cantilever",
-     3
-    ]
-   ],
-   "derivation": "Chords of 5 (a 3-4-5 run in plan) and 12 (vertical): carried 2 m along the first and 9 m up the second: 2, then 3 + 9 = 12, then 3."
-  },
-  {
-   "id": "spans-beyond-the-end",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
-        "shape": "straight",
-        "start": [
-         0,
-         0,
-         0
-        ],
-        "end": [
-         10,
-         0,
-         0
-        ]
-       },
-       {
-        "id": "R1",
-        "role": "rib"
-       },
-       {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ]
-     },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        2,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c1",
-       "members": [
-        "R2",
-        "P"
-       ],
-       "at": [
-        7,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c2",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        10.5,
-        0,
-        0
-       ]
-      }
-     ]
-    },
-    0.01
-   ],
-   "expect": [
-    [
-     "cantilever",
-     2
-    ],
-    [
-     "span",
-     5
-    ],
-    [
-     "cantilever",
-     3
-    ]
-   ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2; tolerance 10 mm. Ribs meet it at x = 2 and x = 7. A third connection point lies 0.5 m beyond its far end, on its line produced: the nearest point of the member is its end, 0.5 m away, so it carries nothing."
-  },
-  {
-   "id": "spans-connection-without-a-point",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      0,
-      0,
-      0
-     ],
-     "end": [
-      10,
-      0,
-      0
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
-        "shape": "straight",
-        "start": [
-         0,
-         0,
-         0
-        ],
-        "end": [
-         10,
-         0,
-         0
-        ]
-       },
-       {
-        "id": "R1",
-        "role": "rib"
-       },
-       {
-        "id": "R2",
-        "role": "rib"
-       },
-       {
-        "id": "Q",
-        "role": "purlin"
-       }
-      ]
-     },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        2,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c1",
-       "members": [
-        "R2",
-        "P"
-       ],
-       "at": [
-        7,
-        0,
-        0
-       ]
-      },
-      {
-       "id": "c2",
-       "members": [
-        "P",
-        "R1"
-       ]
-      }
-     ]
-    },
-    0.01
-   ],
-   "expect": [
-    [
-     "cantilever",
-     2
-    ],
-    [
-     "span",
-     5
-    ],
-    [
-     "cantilever",
-     3
-    ]
-   ],
-   "derivation": "A straight purlin P from x = 0 to x = 10 among ribs R1, R2; tolerance 10 mm. Ribs meet it at x = 2 and x = 7. A third connection has no point at all and is ignored."
-  },
-  {
-   "id": "spans-skew-straight",
-   "fn": "spans",
-   "args": [
-    {
-     "id": "P",
-     "role": "purlin",
-     "shape": "straight",
-     "start": [
-      1,
-      2,
-      3
-     ],
-     "end": [
-      3,
-      5,
-      9
-     ]
-    },
-    {
-     "frame": {
-      "members": [
-       {
-        "id": "P",
-        "role": "purlin",
-        "shape": "straight",
-        "start": [
-         1,
          2,
-         3
+         0
         ],
         "end": [
-         3,
+         4,
+         2,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "joist"
+       },
+       {
+        "id": "J2",
+        "shape": "straight",
+        "start": [
+         0,
+         4,
+         0
+        ],
+        "end": [
+         4,
+         4,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "joist"
+       },
+       {
+        "id": "J3",
+        "shape": "straight",
+        "start": [
+         0,
          5,
-         9
+         0
+        ],
+        "end": [
+         6,
+         5,
+         0
+        ],
+        "section": "SHS75x75x4.0",
+        "role": "joist"
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
         ]
        },
        {
-        "id": "R1",
-        "role": "rib"
+        "at": [
+         0,
+         6,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         6,
+         0
+        ]
        }
       ]
      },
-     "connections": [
-      {
-       "id": "c0",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        1,
-        2,
-        3
-       ]
-      },
-      {
-       "id": "c1",
-       "members": [
-        "P",
-        "R1"
-       ],
-       "at": [
-        2,
-        3.5,
-        6
-       ]
-      }
-     ]
-    },
-    0.01
+     "panels": {
+      "sheet": "AL5005-3.0-1500x3600",
+      "items": []
+     }
+    }
    ],
-   "expect": [
-    [
-     "span",
-     3.5
-    ],
-    [
-     "cantilever",
-     3.5
-    ]
-   ],
-   "derivation": "A straight purlin from (1, 2, 3) to (3, 5, 9): direction (2, 3, 6), length 7. Carried at its start and at its middle (2, 3.5, 6): a span of 3.5 and an overhang of 3.5."
+   "expect": [],
+   "derivation": "Straight members have no rise: none is an arch."
   }
  ]
 }

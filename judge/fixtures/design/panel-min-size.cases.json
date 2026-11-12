@@ -1,0 +1,86 @@
+[
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "panels": 21,
+   "slivers": 0
+  }
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "good-shell",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1
+ },
+ {
+  "id": "good-free",
+  "kind": "good",
+  "base": "shell-free",
+  "score": 1
+ },
+ {
+  "id": "bad-sliver-panel",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0.380952,
+  "max": 0.391,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].corners[2][1]",
+    "value": 0.029
+   },
+   {
+    "op": "set",
+    "path": "panels.items[0].corners[3][1]",
+    "value": 0.029
+   }
+  ],
+  "evidence": {
+   "panels": 21,
+   "slivers": 1,
+   "narrowest": "P1",
+   "width_m": 0.029,
+   "min_width_m": 0.1
+  },
+  "why": "The first panel cut to 29 mm along the vault: 0.29 of the 0.1 m least width, below the bad end 0.5. 0.4 x 20/21 + 0.6 x 0 = 0.380952."
+ },
+ {
+  "id": "graded-75mm-panel",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.690476,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].corners[2][1]",
+    "value": 0.075
+   },
+   {
+    "op": "set",
+    "path": "panels.items[0].corners[3][1]",
+    "value": 0.075
+   }
+  ],
+  "evidence": {
+   "slivers": 1,
+   "width_m": 0.075
+  },
+  "why": "The first panel cut to 75 mm: 0.75 of the least width, half-way along the ramp from 0.5 to 1. 0.4 x 20.5/21 + 0.6 x 0.5 = 0.690476."
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1
+ }
+]

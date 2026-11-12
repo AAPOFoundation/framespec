@@ -6,6 +6,8 @@
 //   3. fixtures    every check scores its known-good cases high and its seeded faults low; the share of seeded faults
 //                  scored low is the KILL RATE. A check with no good case or no bad case is a finding and counts as a miss.
 //   4. whole suite known designs land on the expected side of the bar under each fabrication profile
+//   4b. absurd     the validator's absurd designs (fixtures/design/absurd/index.json) are not accepted under any profile, each with the
+//                  rows named for it low; the sound controls beside them stay accepted (--fast scores them under one profile)
 //   5. stage tools lint, invariants, taste, oracle-agreement, tests and the A/B scorer each separate a good stub from a bad one
 //   6. measures    the judge's own measuring functions give hand-worked answers on direct calls (fixtures/measure.cases.json)
 //   7. product mutants  deliberately wrong products (stub/product-mutants.mjs: a lookup table of the oracle answers, a flipped
@@ -21,9 +23,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JUDGE, aggregate, blend, loadChecks, loadContext, median, profileIds, ramp, readJson, round, runCheck, textRow } from './lib/api.mjs';
-import { arc3, memberGeom, panelCorners, panelGeom, pointSegDist, profileSegments, sagitta, surfaceArea, surfaceDist } from './lib/geom.mjs';
+import { arc3, dist, memberGeom, panelCorners, panelGeom, pointSegDist, profileSegments, sagitta, surfaceArea, surfaceDist } from './lib/geom.mjs';
 import { sectionProps } from './lib/section.mjs';
-import { carriedSpans } from './lib/spans.mjs';
+import { frameModel, memberContacts, project, segSeg } from './lib/frame.mjs';
+import { areaWithin, census, crownCap, crownOf, crownOpening, patternKey, samePattern, selfCrossing } from './lib/skin.mjs';
+import { arches, beams, roofLoad } from './lib/prelim.mjs';
 import { deviationOf, readSurface } from './lib/surface.mjs';
 import { applyOps } from './lib/cases.mjs';
 import { contractScore } from './lib/contract.mjs';
@@ -54,7 +58,14 @@ function matches(actual, expect, tol) {
   return actual === expect;
 }
 const MEASURES = { arc3, member: memberGeom, pointSegDist, profile: profileSegments, surfaceDist: (s, p) => surfaceDist(s, p).dist, surfaceArea, sagitta: (r, c) => sagitta(r ?? Infinity, c), panel: panelGeom, panelCorners,
-  deviation: (s, p) => deviationOf(s, p, readSurface(s)), readSurface, spans: (m, doc, tol) => carriedSpans(m, doc, tol).map(st => [st.kind, st.length]), section: sectionProps, median, round, blend: list => blend(list), profileIds: () => profileIds(data) };
+  deviation: (s, p) => deviationOf(s, p, readSurface(s)), readSurface,
+  segSeg, project: (pts, p) => { const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + dist(pts[k - 1], pts[k])); const h = project(pts, cum, p); return { d: h.d, s: h.s }; },
+  frame: (doc, opts) => frameModel(doc, opts).lines.map(L => ({ ids: [...L.ids].sort().join('+'), level: L.level, closed: L.closed, stretches: L.stretches.map(s => [s.kind, s.length, s.chord, s.rise_ratio, s.tributary]) })).sort((a, b) => (a.ids < b.ids ? -1 : 1)),
+  contacts: (doc, tol) => memberContacts(doc, tol).map(c => [c.a, c.b].sort().join('~')).sort(),
+  selfCrossing: s => { const r = selfCrossing(s); return { crosses: r.crossings > 0, net_back: r.net_back }; }, census, crownOpening, areaWithin, patternKey, samePattern,
+  crownCap: (doc, tol) => crownCap(doc, tol)?.id ?? null, crownOf: (doc, frame) => { const c = crownOf(doc, frame); return { ring: c.ring, cap: c.cap?.id ?? null, items: c.items.length }; },
+  roofLoad: doc => roofLoad(doc, ctxOf()), beams: doc => beams(doc, ctxOf()).map(b => [b.id, b.kind, b.length, b.width, b.w]).sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1)), arches: doc => arches(doc, ctxOf()).map(a => [a.id, a.kind, a.span, a.depth]),
+  section: sectionProps, median, round, blend: list => blend(list), profileIds: () => profileIds(data) };
 function measure(c, tol) {
   let out; try { out = MEASURES[c.fn](...c.args); } catch (error) { return c.expect?.throws !== undefined && new RegExp(c.expect.throws).test(error.message); }
   return c.expect?.throws === undefined && matches(out, c.expect, c.tol ?? tol);
@@ -145,6 +156,13 @@ export async function selftest({ fast = false } = {}) {
   }
   // 4. whole suite, per profile
   for (const c of readJson(join(JUDGE, 'fixtures', 'design', '_suite.cases.json'))) { const total = (await scoreDesign(docOf(c), ctxOf(c.profile))).total; rows.push({ check: 'suite:design', case: c.id, kind: c.kind, score: total, ok: judge(c, total, defaults) }); }
+  // 4b. absurd designs: whole documents nobody would build must not be accepted under any profile, each for the stated reason
+  const absurdDir = join(JUDGE, 'fixtures', 'design', 'absurd'), absurd = readJson(join(absurdDir, 'index.json')), absurdData = join(absurdDir, 'data'), rejected = { rejected: 0, of: 0 };
+  for (const a of absurd.absurd) { const doc = readJson(join(absurdDir, a.id + '.json')); let ok = true, worst = 0;
+    for (const profile of profileIds(absurdData).filter(id => !fast || id === absurd.fast_profile)) { const r = await scoreDesign(doc, loadContext({ data: absurdData, profile })); worst = Math.max(worst, r.total);
+      ok &&= !r.accepted && Object.entries(a.low).every(([id, max]) => (a.profiles?.[id] && !a.profiles[id].includes(profile)) || r.rows.find(x => x.id === id)?.score <= max); }
+    rows.push({ check: 'absurd:design', case: a.id, kind: 'bad', score: worst, ok }); rejected.of++; if (ok) rejected.rejected++; }
+  for (const s of absurd.sound) { const r = await scoreDesign(readJson(join(absurdDir, s.id + '.json')), loadContext({ data: absurdData, profile: s.profile })); rows.push({ check: 'absurd:sound', case: s.id, kind: 'good', score: r.total, ok: r.accepted && r.total >= s.min }); }
   // oracle-agreement belongs to stage tools but is cheap and exercises oracles.mjs, so it runs in fast mode too
   const stage = (check, name, kind, score, expect, extra = true) => rows.push({ check, case: name, kind, score: score === null ? null : +score.toFixed(4), ok: judge({ kind, ...expect }, score, defaults) && extra });
   stage('stage:oracle-agreement', 'good-stub', 'good', oracleAgreement((await import('./stub/probe.mjs')).probes).score, {});
@@ -182,6 +200,29 @@ export async function selftest({ fast = false } = {}) {
     stage('stage:deliverables', 'profile-names-nothing', 'bad', dv(undefined), { max: 0 });
     for (const [pkg, profile] of Object.entries(thresholds.packages)) { const named = profile.deliverables, t = packageTotal(pkg, { probes: goodProbes, contract: contractStub(), deliverables: dv(named, nothing) }, thresholds, seed);
       rows.push({ check: `product:${pkg}`, case: 'empty package is not accepted', kind: 'bad', score: t.total, ok: !t.accepted && t.limited_by === 'deliverables' && named?.paths?.length > 0 && named?.tests?.length > 0 && profile.checks.deliverables?.weight > 0 }); }
+    // the reference jobs to the end: a job that ends in an accepted document counts, by either route; a job whose frame the
+    // judge rejects, a refused step, a server that never answers a call and a server that is not there do not
+    const { jobsAccepted } = await import('./lib/jobs.mjs'), stubTable = join(JUDGE, 'stub', 'table.mjs'), stubServer = join(JUDGE, 'stub', 'server.mjs'), vaultJob = readJson(join(JUDGE, 'jobs.json')).jobs.find(j => j.id === 'vault');
+    const edit = (tool, more) => ({ ...vaultJob, id: 'edited', steps: vaultJob.steps.map(([t, a]) => [t, t === tool ? { ...a, ...more } : a]) }), longBay = edit('frame_set', { rib_spacing_m: 9, purlin_section: 'SHS25x25x2.0' });
+    const ja = async o => (await jobsAccepted({ table: stubTable, wait_ms: 8000, ...o })).score, viaServer = await jobsAccepted({ table: stubTable, server: stubServer, jobs: [vaultJob] });
+    stage('stage:jobs-accepted', 'job-ends-accepted-through-the-server', 'good', viaServer.score, { score: 1 }, viaServer.route === 'server' && viaServer.rows[0].total > 0.95);
+    stage('stage:jobs-accepted', 'job-ends-accepted-through-the-table', 'good', await ja({ jobs: [vaultJob] }), { score: 1 });
+    stage('stage:jobs-accepted', 'purlins-over-a-9m-bay-are-not-accepted', 'bad', await ja({ server: stubServer, jobs: [longBay] }), { max: 0 });
+    stage('stage:jobs-accepted', 'one-job-of-two-accepted', 'graded', await ja({ server: stubServer, jobs: [vaultJob, longBay] }), { score: 0.5 });
+    stage('stage:jobs-accepted', 'refused-step', 'bad', await ja({ server: stubServer, jobs: [edit('frame_set', { rib_section: 'SHS999x999x9.0' })] }), { max: 0 });
+    stage('stage:jobs-accepted', 'job-the-table-cannot-run', 'bad', await ja({ jobs: [{ ...vaultJob, requires: ['patch'] }] }), { max: 0 });
+    stage('stage:jobs-accepted', 'server-that-never-answers-the-export', 'bad', (await jobsAccepted({ table: stubTable, server: stubServer, jobs: [vaultJob], wait_ms: 400, serverArgs: ['--mute', 'design_export'] })).score, { max: 0 });
+    stage('stage:jobs-accepted', 'server-that-is-not-there', 'bad', await ja({ server: join(JUDGE, 'stub', 'absent.mjs'), jobs: [vaultJob] }), { max: 0 });
+    stage('stage:jobs-accepted', 'no-jobs', 'bad', await ja({ jobs: [] }), { max: 0 });
+    // the advice vocabulary: every name in the judge's own fix texts exists in the stub's tools; advice naming an argument the
+    // tools do not have, a value off a closed list, or a made-up tool is counted (seven names read: six words and one value
+    // on a closed list; roof_trim, align and kind:"plates" are unknown, so 4 / 7)
+    const { fixtureFixes, namedIn, vocabularyOf, vocabularyScore } = await import('./lib/vocabulary.mjs'), fixes = await fixtureFixes(), vocab = vocabularyOf((await import('./stub/table.mjs')).definitions, fixes.docs);
+    const ownFixes = vocabularyScore(fixes.texts, vocab), invented = vocabularyScore([{ check: 'x', fix: 'set align:"frame" in panels_set, call roof_trim, or list catalog_find kind:"plates"; keep rib_spacing_m' }], vocab);
+    stage('stage:fix-vocabulary', 'every-name-in-the-judge-advice-exists', 'good', ownFixes.score, { score: 1 }, ownFixes.named >= 40 && fixes.texts.length >= 60);
+    stage('stage:fix-vocabulary', 'advice-naming-what-the-tools-lack', 'graded', invented.score, { score: 0.5714 }, invented.unknown.map(u => u.name).join() === 'roof_trim,align,kind:plates');
+    sentinel('vocabulary-reader', namedIn('U1-1 is 15.00 m; stock is 12 m: add a rib (preliminary): use loads.preliminary:true and kind:"sheets" with max_width_m').words.join() === 'max_width_m,loads,preliminary,kind'
+      && namedIn('P1: developed size 1.2 x 3.0 m').words.length === 0 && vocabularyScore([{ check: 'x', fix: 'plain words only' }], vocab).score === 1);
     const { typeScore } = await import('./checks/stage/typecheck.mjs');
     stage('stage:typecheck', 'good-tree', 'good', typeScore(join(JUDGE, 'fixtures', 'types', 'good')).score, {});
     stage('stage:typecheck', 'bad-tree', 'bad', typeScore(join(JUDGE, 'fixtures', 'types', 'bad')).score, { max: 0 });
@@ -233,7 +274,7 @@ export async function selftest({ fast = false } = {}) {
   const quarantined = [...new Set(rows.filter(r => !r.ok && !r.check.includes(':')).map(r => r.check))];
   const intact = sentinels.every(s => s.ok) && oracles.every(o => o.ok);
   return { intact, kill_rate: bad.length ? bad.filter(r => r.ok).length / bad.length : 0, killed: bad.filter(r => r.ok).length, seeded: bad.length, good_ok: good.filter(r => r.ok).length, good: good.length,
-    graded_ok: graded.filter(r => r.ok).length, graded: graded.length, checks: checks.length, findings, quarantined, sentinels, oracles, rows, mutants,
+    graded_ok: graded.filter(r => r.ok).length, graded: graded.length, checks: checks.length, findings, quarantined, sentinels, oracles, rows, mutants, absurd: rejected,
     fingerprint: [...sentinels.map(s => +s.ok), ...oracles.map(o => +o.ok), ...rows.map(r => +r.ok)].join('') };
 }
 
@@ -247,7 +288,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     for (const f of out.findings) console.log(`finding ${f}`);
     const ways = n => out.oracles.filter(o => o.ok && o.ways === n).length;
     console.log(`selftest: instrument ${out.intact ? 'intact' : 'FAULT'}; sentinels ${out.sentinels.filter(s => s.ok).length}/${out.sentinels.length}; oracles ${out.oracles.filter(o => o.ok).length}/${out.oracles.length} agree (${ways(3)} three-way, ${ways(2)} two-way, ${ways(0)} refusal)`);
-    console.log(`selftest: kill rate ${out.killed}/${out.seeded} = ${out.kill_rate.toFixed(3)}; known-good ${out.good_ok}/${out.good}; graded ${out.graded_ok}/${out.graded}; ${out.checks} design checks; findings ${out.findings.length}; quarantined ${out.quarantined.join(', ') || 'none'}${out.mutants.of ? `; product mutants rejected ${out.mutants.rejected}/${out.mutants.of}` : ''}`);
+    console.log(`selftest: kill rate ${out.killed}/${out.seeded} = ${out.kill_rate.toFixed(3)}; known-good ${out.good_ok}/${out.good}; graded ${out.graded_ok}/${out.graded}; ${out.checks} design checks; findings ${out.findings.length}; quarantined ${out.quarantined.join(', ') || 'none'}${out.mutants.of ? `; product mutants rejected ${out.mutants.rejected}/${out.mutants.of}` : ''}; absurd designs rejected ${out.absurd.rejected}/${out.absurd.of}`);
   }
   process.exit(out.intact ? 0 : 3);
 }

@@ -99,5 +99,33 @@
   "base": "shell-good",
   "score": 1,
   "why": "The three-centred house shell built by construction in fixtures/builders.mjs (buildShell): ribs of three rolled arcs, a purlin line on every seam, cylinder pieces that break at the tangent joints."
+ },
+ {
+  "id": "bad-type-mixed-radius",
+  "kind": "bad",
+  "base": "shell-good",
+  "score": 0,
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].type",
+    "value": "T1"
+   }
+  ],
+  "evidence": {
+   "mixed_types": [
+    "T1"
+   ]
+  },
+  "fix": "type T1 covers",
+  "why": "Every panel of the three-centred shell labelled T1: the label then covers haunch pieces rolled to 1.5 m and crown pieces rolled to 4.333 m. A label that covers two patterns scores 0 for its panels."
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1,
+  "why": "the cap's flat size is the square around the disc less the joint (1.43 m) and its area is that of the disc, pi x 0.72^2"
  }
 ]

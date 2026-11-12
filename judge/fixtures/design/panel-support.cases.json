@@ -174,5 +174,93 @@
   },
   "fix": "purlin line at each joint",
   "why": "The same shell without the purlin lines on the two tangent joints. The haunch piece and the first crown piece on either side of each joint have one long edge on the joint, with nothing behind it between ribs, and one short edge at mid-bay: one carried edge beside a rib end, no opposite pair, half credit. That is 2 joints x 2 pieces x 8 pieces along the shell = 32 of 80 at 0.5. Mean (48 + 16) / 80 = 0.8, lowest 0.5, blend 0.4 x 0.8 + 0.6 x 0.5 = 0.62."
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1,
+  "evidence": {
+   "panels": 160
+  },
+  "why": "every cone piece has its four corners on rafters; the cap rests on the crown ring all round and is not read"
+ },
+ {
+  "id": "bad-cap-with-no-ring-under-it",
+  "kind": "bad",
+  "base": "dome-good",
+  "score": 0.397516,
+  "evidence": {
+   "panels": 161,
+   "unsupported": 1,
+   "first": "P161"
+  },
+  "why": "the crown ring deleted: the disc is an ordinary panel whose corners touch no member; the top band still has its corners on the rafter ends; 0.4 x 160 / 161",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[2]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[4]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[6]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[8]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[10]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[12]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[14]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[16]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[18]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[20]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[22]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[24]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[26]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[28]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[30]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[32]"
+   }
+  ]
  }
 ]

@@ -200,5 +200,170 @@
   "base": "shell-good",
   "score": 1,
   "why": "The three-centred house shell built by construction in fixtures/builders.mjs (buildShell): ribs of three rolled arcs, a purlin line on every seam, cylinder pieces that break at the tangent joints."
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1,
+  "evidence": {
+   "panels": 160
+  },
+  "why": "the cap is not held to the surface: it is the flat disc on the crown ring"
+ },
+ {
+  "id": "bad-cap-with-no-ring-under-it",
+  "kind": "bad",
+  "base": "dome-good",
+  "score": 0.397516,
+  "evidence": {
+   "panels": 161,
+   "over": 1,
+   "worst": "P161",
+   "deviation_mm": 134.1
+  },
+  "why": "the crown ring deleted: a disc with no ring to sit on is an ordinary flat panel, 2 - sqrt(4 - 0.5184) = 134.1 mm below the dome at its centre; 0.4 x 160 / 161 + 0.6 x 0",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[2]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[4]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[6]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[8]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[10]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[12]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[14]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[16]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[18]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[20]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[22]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[24]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[26]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[28]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[30]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[32]"
+   }
+  ]
+ },
+ {
+  "id": "bad-two-caps",
+  "kind": "bad",
+  "base": "dome-good",
+  "score": 0.395062,
+  "evidence": {
+   "panels": 162,
+   "over": 2
+  },
+  "why": "a second disc listed on the same ring: two discs are not a cap, and both are held to the surface; 0.4 x 160 / 162",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[161]",
+    "value": {
+     "id": "P162",
+     "type": "CAP",
+     "kind": "flat",
+     "disc": {
+      "radius_m": 0.72,
+      "centre": [
+       0,
+       0,
+       1.865904606350496
+      ]
+     },
+     "corners": [
+      [
+       -0.72,
+       -0.72,
+       1.865904606350496
+      ],
+      [
+       0.72,
+       -0.72,
+       1.865904606350496
+      ],
+      [
+       0.72,
+       0.72,
+       1.865904606350496
+      ],
+      [
+       -0.72,
+       0.72,
+       1.865904606350496
+      ]
+     ],
+     "developed": {
+      "width_m": 1.43,
+      "length_m": 1.43
+     },
+     "area_m2": 1.628602
+    }
+   }
+  ]
+ },
+ {
+  "id": "bad-cap-lifted-off-its-ring",
+  "kind": "bad",
+  "base": "dome-good",
+  "score": 0.397516,
+  "evidence": {
+   "panels": 161,
+   "over": 1,
+   "worst": "P161"
+  },
+  "why": "the disc declared 50 mm above the ring with its corners left on it: it does not sit on the ring, so it is no cap",
+  "ops": [
+   {
+    "op": "add",
+    "path": "panels.items[160].disc.centre[2]",
+    "by": 0.05
+   }
+  ]
  }
 ]

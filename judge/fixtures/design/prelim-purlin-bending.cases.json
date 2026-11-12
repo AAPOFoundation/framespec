@@ -18,7 +18,7 @@
   "base": "vault-mid-bend",
   "score": 0.5000250934044175,
   "evidence": {
-   "purlins": 8,
+   "beams": 8,
    "over": 8,
    "stress_mpa": 393.7,
    "allowed_mpa": 315,
@@ -33,7 +33,7 @@
   "base": "vault-good",
   "score": 1,
   "evidence": {
-   "purlins": 22,
+   "beams": 23,
    "over": 0
   },
   "ops": [
@@ -55,13 +55,9 @@
     "op": "set",
     "path": "frame.members[5].section",
     "value": "SHS999x999x9.0"
-   },
-   {
-    "op": "set",
-    "path": "frame.members[0].shape",
-    "value": "straight"
    }
-  ]
+  ],
+  "why": "A purlin drawn as a nearly straight arc is judged as a beam over its length; a member of unknown section is left to section-in-catalog (24 - 1 = 23)."
  },
  {
   "id": "good-purlins-over-ribs",
@@ -69,7 +65,7 @@
   "base": "free-purlins",
   "score": 1.0,
   "evidence": {
-   "purlins": 6,
+   "beams": 6,
    "over": 0,
    "worst": "V3",
    "kind": "span",
@@ -77,125 +73,118 @@
    "stress_mpa": 5.9,
    "allowed_mpa": 315
   },
-  "why": "free-purlins: the free-form shell with six purlins (V1..V6, CHS88.9x4.0) that each run over six ribs, connected at every crossing; purlin spacing 1.2 m, load 0.25 + 0.079461 kPa. Stretch lengths are the sums of the path chords between crossings (worked in Python from the document's points). The longest span, 1.459 m on V3, carries w L^2 / 8 against Z = I / 44.45: 5.9 MPa against 0.9 x 350."
+  "why": "free-purlins: the free-form shell with six purlins (V1..V6, CHS88.9x4.0) running over six ribs (U1..U6); only the ribs stand on supports, so the frame's levels make each purlin a run of five bays between ribs (V1 and V6 lie along the rib feet and are held at the supports there). Stretch lengths are the sums of the path chords between crossings. Load 0.25 + 0.079461 kPa on the tributary width measured at the middle of each stretch (1.214 m at V3's longest bay, more than the declared 1.2 m because the skin slopes). Worked independently in Python from the document's points (.scratch/py-ref.py in the judge's working folder). V3's longest bay, 1.459 m: w L^2 / 8 / Z = 5.9 MPa against 315 MPa."
  },
  {
   "id": "good-one-span-stiff",
   "kind": "good",
-  "base": "free-purlins",
+  "base": "vault-good",
   "score": 1.0,
   "evidence": {
-   "purlins": 6,
+   "beams": 8,
    "over": 0,
-   "worst": "V3",
    "kind": "span",
-   "span_m": 6.668
+   "span_m": 9,
+   "stress_mpa": 94.8,
+   "allowed_mpa": 315
   },
-  "why": "free-purlins: the free-form shell with six purlins (V1..V6, CHS88.9x4.0) that each run over six ribs, connected at every crossing; purlin spacing 1.2 m, load 0.25 + 0.079461 kPa. Stretch lengths are the sums of the path chords between crossings (worked in Python from the document's points). Carried at its end supports only, V3 is one span of 6.668 m: 122.5 MPa against 315 MPa, still inside the preliminary capacity (its deflection is not: see the deflection case). Hand-working corrected after the first run: the two edge purlins V1 and V6 lie on the ribs' foot supports, which carry them at every rib whatever the connections say, so they remain five short spans and score 1; the four interior purlins are single spans.",
+  "why": "vault-good with its two inner ribs (R2, R3) and their supports removed: the three bays of every purlin line, which meet end to end, are one line held only at the end ribs, a single span of 9 m. w = (0.25 + 0.079461) x 1.185616 + self weight. Every section SHS100x100x5.0: Z = (100^4 - 90^4) / 12 / 50; w L^2 / 8 / Z = 94.8 MPa against 0.9 x 350 = 315 MPa. (Re-seated in hardening 3.)",
   "ops": [
    {
     "op": "del",
-    "path": "connections"
+    "path": "frame.members[2]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[1]"
+   },
+   {
+    "op": "del",
+    "path": "frame.supports[2]"
+   },
+   {
+    "op": "del",
+    "path": "frame.supports[2]"
+   },
+   {
+    "op": "del",
+    "path": "frame.supports[2]"
+   },
+   {
+    "op": "del",
+    "path": "frame.supports[2]"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[*].section",
+    "value": "SHS100x100x5.0"
    }
   ]
  },
  {
   "id": "bad-one-span-weak",
   "kind": "bad",
-  "base": "free-purlins",
-  "score": 0.133333,
+  "base": "vault-good",
+  "score": 0,
   "evidence": {
-   "purlins": 6,
-   "over": 4,
-   "worst": "V3",
+   "beams": 8,
+   "over": 8,
    "kind": "span",
-   "span_m": 6.668,
-   "stress_mpa": 1740.6,
+   "span_m": 9,
+   "stress_mpa": 3134.3,
    "allowed_mpa": 315
   },
-  "why": "free-purlins: the free-form shell with six purlins (V1..V6, CHS88.9x4.0) that each run over six ribs, connected at every crossing; purlin spacing 1.2 m, load 0.25 + 0.079461 kPa. Stretch lengths are the sums of the path chords between crossings (worked in Python from the document's points). 25 mm SHS purlins as single spans of over 6 m: 1,741 MPa against 315 MPa. Hand-working corrected after the first run: the two edge purlins V1 and V6 lie on the ribs' foot supports, which carry them at every rib whatever the connections say, so they remain five short spans and score 1; the four interior purlins are single spans.",
+  "why": "vault-good with its two inner ribs (R2, R3) and their supports removed: the three bays of every purlin line, which meet end to end, are one line held only at the end ribs, a single span of 9 m. w = (0.25 + 0.079461) x 1.185616 + self weight. Every section SHS25x25x2.0: 3134 MPa against 315 MPa. (Re-seated in hardening 3.)",
   "ops": [
    {
     "op": "del",
-    "path": "connections"
+    "path": "frame.members[2]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[1]"
+   },
+   {
+    "op": "del",
+    "path": "frame.supports[2]"
+   },
+   {
+    "op": "del",
+    "path": "frame.supports[2]"
+   },
+   {
+    "op": "del",
+    "path": "frame.supports[2]"
+   },
+   {
+    "op": "del",
+    "path": "frame.supports[2]"
    },
    {
     "op": "set",
-    "path": "frame.members[1].section",
-    "value": "SHS25x25x2.0"
-   },
-   {
-    "op": "set",
-    "path": "frame.members[3].section",
-    "value": "SHS25x25x2.0"
-   },
-   {
-    "op": "set",
-    "path": "frame.members[5].section",
-    "value": "SHS25x25x2.0"
-   },
-   {
-    "op": "set",
-    "path": "frame.members[7].section",
-    "value": "SHS25x25x2.0"
-   },
-   {
-    "op": "set",
-    "path": "frame.members[9].section",
-    "value": "SHS25x25x2.0"
-   },
-   {
-    "op": "set",
-    "path": "frame.members[11].section",
+    "path": "frame.members[*].section",
     "value": "SHS25x25x2.0"
    }
   ],
-  "fix": "over a span of 6\\.67 m"
+  "fix": "over a span of 9\\.00 m",
+  "max": 0.05
  },
  {
   "id": "graded-overhang-weak",
   "kind": "graded",
   "base": "free-purlins",
-  "score": 0.914525,
+  "score": 0.890083,
   "evidence": {
-   "purlins": 6,
-   "over": 2,
+   "beams": 6,
+   "over": 4,
    "worst": "V3",
    "kind": "cantilever",
    "span_m": 1.459,
-   "stress_mpa": 333.4,
+   "stress_mpa": 337.1,
    "allowed_mpa": 315
   },
-  "why": "free-purlins: the free-form shell with six purlins (V1..V6, CHS88.9x4.0) that each run over six ribs, connected at every crossing; purlin spacing 1.2 m, load 0.25 + 0.079461 kPa. Stretch lengths are the sums of the path chords between crossings (worked in Python from the document's points). 25 mm SHS purlins overhanging the first carrying rib by one bay: the root moment of a cantilever is w a^2 / 2; V3, a = 1.459 m, 333 MPa against 315 MPa (ratio 1.058 on the 1 to 1.5 ramp); two purlins are over.",
+  "why": "free-purlins: the free-form shell with six purlins (V1..V6, CHS88.9x4.0) running over six ribs (U1..U6); only the ribs stand on supports, so the frame's levels make each purlin a run of five bays between ribs (V1 and V6 lie along the rib feet and are held at the supports there). Stretch lengths are the sums of the path chords between crossings. Load 0.25 + 0.079461 kPa on the tributary width measured at the middle of each stretch (1.214 m at V3's longest bay, more than the declared 1.2 m because the skin slopes). Worked independently in Python from the document's points (.scratch/py-ref.py in the judge's working folder). The first rib (U1) and its two supports removed: every purlin now overhangs its first carrying rib by one bay. 25 mm SHS purlins: the root moment of a cantilever is w a^2 / 2; V3, a = 1.459 m, 337.1 MPa against 315 MPa; ratios 0.832, 1.026, 1.070, 1.070, 1.026, 0.832 on the 1 to 1.5 ramp: 0.4 x mean + 0.6 x lowest = 0.890083. (0.914525 before hardening 3, on the declared width.)",
   "ops": [
-   {
-    "op": "del",
-    "path": "frame.supports"
-   },
-   {
-    "op": "del",
-    "path": "connections[0]"
-   },
-   {
-    "op": "del",
-    "path": "connections[0]"
-   },
-   {
-    "op": "del",
-    "path": "connections[0]"
-   },
-   {
-    "op": "del",
-    "path": "connections[0]"
-   },
-   {
-    "op": "del",
-    "path": "connections[0]"
-   },
-   {
-    "op": "del",
-    "path": "connections[0]"
-   },
    {
     "op": "set",
     "path": "frame.members[1].section",
@@ -225,6 +214,18 @@
     "op": "set",
     "path": "frame.members[11].section",
     "value": "SHS25x25x2.0"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[0]"
+   },
+   {
+    "op": "del",
+    "path": "frame.supports[0]"
+   },
+   {
+    "op": "del",
+    "path": "frame.supports[0]"
    }
   ],
   "fix": "over a cantilever of 1\\.46 m"
@@ -235,5 +236,78 @@
   "base": "shell-good",
   "score": 1,
   "why": "The three-centred house shell built by construction in fixtures/builders.mjs (buildShell): ribs of three rolled arcs, a purlin line on every seam, cylinder pieces that break at the tangent joints."
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1,
+  "evidence": {
+   "beams": 48,
+   "over": 0
+  },
+  "why": "The cone: sixteen straight rafters of 2.5 m between the base ring (on supports) and the crown ring, and thirty-two ring arcs between rafters. None is a purlin by name; each is a beam by geometry and is judged. All are far inside the limits."
+ },
+ {
+  "id": "bad-role-renamed",
+  "kind": "bad",
+  "base": "vault-long-bay",
+  "score": 0,
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[*].role",
+    "value": "rail"
+   }
+  ],
+  "evidence": {
+   "beams": 8,
+   "over": 8,
+   "kind": "span",
+   "span_m": 9
+  },
+  "why": "vault-long-bay (one 9 m bay on 25 mm SHS purlins) with every member's role changed to rail: the rows read geometry, so nothing changes."
+ },
+ {
+  "id": "bad-zero-declared-load",
+  "kind": "bad",
+  "base": "vault-long-bay",
+  "score": 0,
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "set",
+    "path": "loads.roof_live_kpa",
+    "value": 0
+   },
+   {
+    "op": "set",
+    "path": "loads.cladding_dead_kpa",
+    "value": 0
+   },
+   {
+    "op": "set",
+    "path": "frame.rules.purlin_spacing_m",
+    "value": 0.001
+   }
+  ],
+  "evidence": {
+   "beams": 8,
+   "over": 8,
+   "kind": "span",
+   "span_m": 9
+  },
+  "why": "vault-long-bay with the document declaring no live load, no cladding load and a purlin spacing of 1 mm: loads come from limits.json and the sheet, the width is measured between purlin lines, and a declaration can only add to them."
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1,
+  "evidence": {
+   "beams": 32
+  },
+  "why": "the 32 ring arcs are the beam stretches (0.785 m at the base ring), each held at both ends by rafters; the rafters are arches and are judged by prelim-span-depth"
  }
 ]

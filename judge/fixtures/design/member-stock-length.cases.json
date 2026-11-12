@@ -54,5 +54,31 @@
    }
   ],
   "why": "hand-worked: 15 / 12 = 1.25 scores 0.5 on the 1 to 1.5 ramp; blend = 0.4 x (27 + 0.5) / 28 + 0.6 x 0.5 = 0.692857"
+ },
+ {
+  "id": "good-shell",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1
+ },
+ {
+  "id": "bad-purlins-in-one-36m-piece",
+  "kind": "bad",
+  "base": "vault-unspliced",
+  "score": 0.247619,
+  "evidence": {
+   "members": 21,
+   "over": 8,
+   "length_m": 36,
+   "stock_length_m": 12
+  },
+  "fix": "36\\.00 m; stock is 12 m",
+  "why": "thirteen ribs of 8.30 m and eight purlins of 36 m, three stock lengths (ramp from 1.5 to 1 gives 0): 0.4 x 13 / 21 + 0.6 x 0"
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1
  }
 ]

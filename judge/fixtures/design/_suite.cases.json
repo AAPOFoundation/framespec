@@ -1,8 +1,65 @@
 [
-  { "id": "vault-conventional", "kind": "good", "base": "vault-good", "min": 0.95, "why": "a rolled barrel vault is what conventional-2026 builds" },
-  { "id": "cone-conventional", "kind": "good", "base": "cone-good", "min": 0.95 },
-  { "id": "free-robotic", "kind": "good", "base": "shell-free", "profile": "robotic-forming", "min": 0.8, "why": "a free form is accepted under the profile that can make it, with rationalisation credit lost" },
-  { "id": "free-conventional", "kind": "bad", "base": "shell-free", "max": 0.6, "why": "the same free form is far below the 0.80 bar under conventional-2026: its members and panels cannot be made" },
-  { "id": "tight-conventional", "kind": "bad", "base": "vault-tight", "max": 0.6, "why": "radii below both roll limits" },
-  { "id": "long-bay-conventional", "kind": "bad", "base": "vault-long-bay", "max": 0.6, "why": "preliminary purlin checks at zero are critical: the mean stays at 0.91 and the factor carries the total to 0.55" }
+ {
+  "id": "vault-conventional",
+  "kind": "good",
+  "base": "vault-good",
+  "min": 0.95,
+  "why": "a rolled barrel vault is what conventional-2026 builds"
+ },
+ {
+  "id": "cone-conventional",
+  "kind": "good",
+  "base": "cone-good",
+  "min": 0.95
+ },
+ {
+  "id": "free-robotic",
+  "kind": "good",
+  "base": "shell-free",
+  "profile": "robotic-forming",
+  "min": 0.8,
+  "why": "a free form is accepted under the profile that can make it, with rationalisation credit lost"
+ },
+ {
+  "id": "free-conventional",
+  "kind": "bad",
+  "base": "shell-free",
+  "max": 0.6,
+  "why": "the same free form is far below the 0.80 bar under conventional-2026: its members and panels cannot be made"
+ },
+ {
+  "id": "tight-conventional",
+  "kind": "bad",
+  "base": "vault-tight",
+  "max": 0.6,
+  "why": "radii below both roll limits"
+ },
+ {
+  "id": "long-bay-conventional",
+  "kind": "bad",
+  "base": "vault-long-bay",
+  "max": 0.6,
+  "why": "preliminary purlin checks at zero are critical: the mean stays at 0.91 and the factor carries the total to 0.55"
+ },
+ {
+  "id": "closed-dome-conventional",
+  "kind": "good",
+  "base": "dome-good",
+  "min": 0.95,
+  "why": "a dome closed at the crown has a route to acceptance: rafters and panels stop at a crown ring that both the sheet and the ring section can be bent to"
+ },
+ {
+  "id": "wide-crown-conventional",
+  "kind": "bad",
+  "base": "dome-wide-crown",
+  "max": 0.6,
+  "why": "a fifth of the skin left bare above a ring too wide to count as an opening: coverage and the census are critical"
+ },
+ {
+  "id": "unspliced-purlins-conventional",
+  "kind": "bad",
+  "base": "vault-unspliced",
+  "max": 0.75,
+  "why": "every other row is at or near 1 (the purlins are continuous over ribs at 3 m), and the eight purlin lines are single pieces of 36 m against a 12 m stock: member-stock-length is 0.4 x 13 / 21 = 0.2476 and critical, so the factor is 0.6 + 0.4 x 0.2476 = 0.699 and the total falls below the 0.80 bar"
+ }
 ]

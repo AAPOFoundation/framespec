@@ -1,0 +1,33 @@
+{
+  "note": "Designs a fabricator or an engineer would refuse on sight, written by the stage 2-3 validator (review/s23-validator.md) with the product's own tools or by editing its exports; the judge of that day accepted every one. Each is scored whole, under every fabrication profile, with the product data it was made with (data/, a copy of the product's data folder at 2fc31b1; its figures are the product's and carry verified:false there). A case holds when the design is not accepted and every row under `low` is at or below its figure, so a rejection for an unrelated reason does not count. The figures under `low` are ceilings argued in `why`, not scores copied from a run. The `sound` designs are the validator's controls and must stay accepted.",
+  "fast_profile": "robotic-forming",
+  "absurd": [
+    { "id": "span60", "low": { "prelim-span-depth": 0.2, "member-stock-length": 0.5 }, "why": "60 m arch of 3 m rise on SHS50x50x3.0 ribs: span over depth 1200 against a ramp that ends at 200; each rib is one piece of 60.40 m, five times the 12 m stock" },
+    { "id": "span40", "low": { "prelim-span-depth": 0.2, "member-stock-length": 0.5 }, "why": "40 m arch on the same 50 mm ribs: span over depth 800; one piece of 41.06 m" },
+    { "id": "bigcone", "low": { "prelim-purlin-deflection": 0.4, "prelim-purlin-bending": 0.4, "member-stock-length": 0.5 }, "why": "cone 56 m across: SHS50 rafters 26.17 m long between the base and the top ring, straight, so judged as beams; twice the stock length" },
+    { "id": "slab", "low": { "prelim-purlin-deflection": 0.4, "prelim-purlin-bending": 0.4 }, "why": "flat roof on 12 m SHS50 beams: a 50 mm tube spanning 12 m at span over depth 240" },
+    { "id": "trough", "low": { "supports-grounded": 0.2 }, "why": "the vault turned upside down: the frame hangs 2.4 m below its supports, the whole of its height" },
+    { "id": "eight", "low": { "surface-simple": 0.2 }, "why": "extrusion of a figure-of-eight profile: the profile crosses itself" },
+    { "id": "fold", "low": { "surface-simple": 0.2 }, "why": "control rows 0, 4, 1, 6 m: the net runs back on itself between the second and third rows (the surface itself does not cross: y'(u) is proportional to 15u^2 - 14u + 4, positive throughout; the check reads the net)" },
+    { "id": "tiny", "low": { "steel-excess": 0.2 }, "why": "0.5 m plate under CHS168.3 at 0.3 m centres: 307 kg/m2 against a ramp that ends at 120" },
+    { "id": "m1-duplicate-panel", "low": { "panel-overlap": 0.2 }, "why": "one panel deleted and its neighbour listed twice: the area sum is unchanged, one cell in 40 is bare and one doubled" },
+    { "id": "m1b-half-skin-doubled", "low": { "panel-overlap": 0.2 }, "why": "half the roof bare and the other half under two panels" },
+    { "id": "m2-no-ribs", "low": { "connections-listed": 0.2, "supports-grounded": 0.4 }, "why": "every rib deleted and each purlin end called a support: supports in mid-roof, away from the skin's edges, and purlins meeting with no connection" },
+    { "id": "m3-members-through-space", "low": { "member-on-skin": 0.5 }, "why": "two floor diagonals, a tie and an 11.9 m mast: four members that touch the skin at their ends at most" },
+    { "id": "m4-role-renamed", "low": { "prelim-purlin-deflection": 0.2, "prelim-purlin-bending": 0.2 }, "why": "12 m SHS50 purlins with the role renamed to rail: the rows read geometry, not labels" },
+    { "id": "m5-claimed-spacing-load", "low": { "prelim-purlin-deflection": 0.2, "prelim-purlin-bending": 0.2 }, "why": "the same purlins with declared loads of zero and a declared spacing of 1 mm: loads come from the limits data and the width is measured" },
+    { "id": "m6-purlin-as-arc", "low": { "prelim-purlin-deflection": 0.2, "prelim-purlin-bending": 0.2 }, "why": "the same purlins declared as arcs of 1e9 m radius: an arc with no rise is a beam over its chord" },
+    { "id": "m7-every-member-twice", "low": { "member-overlap": 0.2 }, "why": "every member listed twice in the same place" },
+    { "id": "m9-no-connections", "low": { "connections-listed": 0.2 }, "why": "the connections list emptied" },
+    { "id": "m9b-bogus-connections", "low": { "connections-listed": 0.2 }, "why": "connections naming members that do not exist, 99 m away" },
+    { "id": "m10-certified-notice", "low": { "honesty-notice": 0.4 }, "why": "the notice replaced by a claim of certification that still holds the old keywords; one third remains for loads marked preliminary" },
+    { "id": "m11-one-support", "low": { "prelim-purlin-deflection": 0.2 }, "why": "one support for the whole vault: every other rib hangs from the purlins, which become cantilevers many metres long" },
+    { "id": "m13-zigzag-spline", "low": { "member-roll-radius": 0.5, "member-on-skin": 0.5 }, "profiles": { "member-roll-radius": ["conventional-2026"] }, "why": "a rib turned into a 250 mm zig-zag: it leaves the skin, and it bends tighter than conventional rolling allows (robotic forming states no radius limit for free paths, so the roll row is held under conventional-2026 only)" },
+    { "id": "m14-patch-half-doubled", "low": { "panel-overlap": 0.2 }, "why": "half a free-form patch bare and half doubled" }
+  ],
+  "sound": [
+    { "id": "vault-base", "profile": "conventional-2026", "min": 0.95, "why": "the vault reference job as the product built it" },
+    { "id": "m12-light-purlins-ok", "profile": "conventional-2026", "min": 0.95, "why": "the validator's control: lighter purlins that still pass" },
+    { "id": "free-base", "profile": "robotic-forming", "min": 0.9, "why": "the free reference job under the profile that can make it" }
+  ]
+}

@@ -1,0 +1,75 @@
+[
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "kg_per_m2": 15.2
+  },
+  "why": "Ribs 4 x 8.2993 m x 14.915 kg/m and purlins 24 x 3 m x 8.9176 kg/m, 1137.20 kg, over 74.69 m2: 15.2 kg/m2."
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "good-free",
+  "kind": "good",
+  "base": "shell-free",
+  "score": 1
+ },
+ {
+  "id": "graded-vault-tight",
+  "kind": "graded",
+  "base": "vault-tight",
+  "score": 0.621603,
+  "evidence": {
+   "kg_per_m2": 82.7
+  },
+  "why": "vault-tight: three semicircular ribs of 0.25 m radius (0.7854 m x 14.915 kg/m) and four 1.2 m purlins (8.9176 kg/m) over 0.9425 m2: 77.95 kg, 82.70 kg/m2 on the ramp 60 (good) to 120 (bad): (120 - 82.70) / 60 = 0.621603."
+ },
+ {
+  "id": "graded-sixth-skin",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.477512,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.length_m",
+    "value": 1.5
+   }
+  ],
+  "evidence": {
+   "kg_per_m2": 91.3
+  },
+  "why": "The same frame (1137.20 kg) over a skin one sixth as long (12.4490 m2): 91.349 kg/m2: (120 - 91.349) / 60 = 0.477512."
+ },
+ {
+  "id": "bad-ninth-skin",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.length_m",
+    "value": 1
+   }
+  ],
+  "evidence": {
+   "kg_per_m2": 137.0
+  },
+  "why": "The same frame over a skin one ninth as long: 137 kg/m2, beyond the bad end."
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1
+ }
+]

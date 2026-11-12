@@ -1,0 +1,97 @@
+[
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "cells": 9409,
+   "bare_share": 0,
+   "doubled_share": 0
+  }
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "good-shell",
+  "kind": "good",
+  "base": "shell-good",
+  "score": 1
+ },
+ {
+  "id": "good-free",
+  "kind": "good",
+  "base": "shell-free",
+  "score": 1
+ },
+ {
+  "id": "bad-one-panel-missing",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0.049708,
+  "max": 0.06,
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[0]"
+   }
+  ],
+  "evidence": {
+   "cells": 9409,
+   "bare_share": 0.0476,
+   "doubled_share": 0
+  },
+  "why": "The first of 21 panels removed: it covers the first of seven strips across the arch and the first of three bays. Cell centres stand at (i + 0.381966) / 97: 14 lie in the first seventh and 32 in the first third, so 448 of 9409 cells are bare, 0.047614, on the ramp 0.002 (good) to 0.05 (bad): (0.05 - 0.047614) / 0.048 = 0.049708."
+ },
+ {
+  "id": "bad-panel-slid-onto-its-neighbour",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "add",
+    "path": "panels.items[0].corners[*][1]",
+    "by": 3
+   }
+  ],
+  "evidence": {
+   "bare_share": 0.0476,
+   "doubled_share": 0.0491
+  },
+  "why": "The first panel moved one bay along: its own bay is bare (448 cells) and the next is under two panels (cells j = 32 to 64 of that strip, 33 x 14 = 462): 910 of 9409, 0.0967. The areas still add up to the surface, which is why panel-coverage cannot see it."
+ },
+ {
+  "id": "bad-every-second-panel",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "thin",
+    "path": "panels.items",
+    "every": 2
+   }
+  ],
+  "why": "Every second panel removed: about half the skin is bare."
+ },
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1
+ },
+ {
+  "id": "bad-crown-ring-wider-than-an-opening",
+  "kind": "bad",
+  "base": "dome-wide-crown",
+  "max": 0,
+  "why": "the skin above the 1.2 m ring is bare: 36.87 of the 90 degrees of the profile, 41 % of the census cells"
+ }
+]
