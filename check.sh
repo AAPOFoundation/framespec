@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
-# The whole repository as one score. A package's own line: node judge/check-run.mjs --suite stage --package <id>
-set -uo pipefail
+# Run the instrument before trusting any product test or score.
+set -euo pipefail
 cd "$(dirname "$0")"
-exec node judge/check-run.mjs --suite stage "$@"
+node judge/selftest.mjs
+status=0
+node --test packages/core/test/*.test.ts packages/mcp/test/*.test.ts || status=$?
+node judge/lint.mjs || status=$?
+node judge/check-run.mjs --suite stage --package fs-mcp "$@" || status=$?
+exit "$status"

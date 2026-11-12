@@ -1,0 +1,33 @@
+export const object = (properties: Record<string, any>, required: string[] = []) =>
+  ({ type: 'object', properties, required, additionalProperties: false });
+export const number = (minimum: number, maximum: number) => ({ type: 'number', minimum, maximum });
+export const name = { type: 'string', pattern: '^[a-z][a-z0-9-]{0,39}$' };
+const text = { type: 'string' };
+const array = (items: object, minItems: number, maxItems?: number) =>
+  ({ type: 'array', items, minItems, ...(maxItems === undefined ? {} : { maxItems }) });
+const point = array(number(-1e6, 1e6), 2, 2);
+const profile = object({ start: point, segments: array(object({ to: point,
+  radius_m: { type: 'number', exclusiveMinimum: 0 }, bulge: { enum: ['left', 'right'] } }, ['to']), 1) }, ['start', 'segments']);
+export const frame = object({ rib_section: text, rib_spacing_m: number(0.3, 12),
+  purlin_section: text, purlin_spacing_m: number(0.3, 6) }, ['rib_section', 'rib_spacing_m', 'purlin_section', 'purlin_spacing_m']);
+export const panels = object({ sheet: text, max_width_m: number(0.2, 3), max_length_m: number(0.2, 12), joint_m: number(0, 0.05) }, ['sheet']);
+export const surface = { oneOf: [
+  { ...object({ kind: { const: 'extrude' }, length_m: number(0.5, 200), profile,
+    arch: object({ span_m: number(0.5, 60), rise_m: number(0.1, 30),
+      haunch_radius_m: { type: 'number', exclusiveMinimum: 0 } }, ['span_m', 'rise_m']) }, ['kind', 'length_m']),
+    oneOf: [{ required: ['arch'], not: { required: ['profile'] } }, { required: ['profile'], not: { required: ['arch'] } }] },
+  object({ kind: { const: 'revolve' }, profile,
+    sweep_deg: { type: 'number', exclusiveMinimum: 0, maximum: 360, default: 360 } }, ['kind', 'profile']),
+  { ...object({ kind: { const: 'patch' }, control: array(array(array(number(-1e6, 1e6), 3, 4), 4), 4),
+    size_m: array({ type: 'number', exclusiveMinimum: 0, maximum: 1e6 }, 2, 2),
+    heights_m: array(array(number(-1e6, 1e6), 4), 4) }, ['kind']),
+    oneOf: [{ required: ['control'], not: { anyOf: [{ required: ['size_m'] }, { required: ['heights_m'] }] } },
+      { required: ['size_m', 'heights_m'], not: { required: ['control'] } }] },
+] };
+export const designSchema = {
+  ...object({ name, replace: { type: 'boolean', default: false }, profile: { ...text, default: 'conventional-2026' },
+    surface: { $ref: '#/$defs/surface' }, spec: object({ id: name, profile: text,
+      surface: { $ref: '#/$defs/surface' }, frame: { $ref: '#/$defs/frame' }, panels: { $ref: '#/$defs/panels' } }, ['surface']) }),
+  oneOf: [{ required: ['surface'], not: { required: ['spec'] } }, { required: ['spec'], not: { required: ['surface'] } }],
+  $defs: { surface, frame, panels },
+};
