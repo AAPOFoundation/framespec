@@ -1,8 +1,99 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-cone", "kind": "good", "base": "cone-good" },
-  { "id": "bad-inflated", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "every claimed length is 20 % long",
-    "ops": [{ "op": "mul", "path": "frame.members[*].length_m", "by": 1.2 }] },
-  { "id": "bad-chord-for-arc", "kind": "bad", "base": "vault-good", "max": 0.45, "why": "one rib schedules its 6 m chord in place of its 8.30 m arc, the usual hand error",
-    "ops": [{ "op": "set", "path": "frame.members[0].length_m", "value": 6 }] }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "bad-inflated",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "why": "every claimed length is 20 % long",
+  "ops": [
+   {
+    "op": "mul",
+    "path": "frame.members[*].length_m",
+    "by": 1.2
+   }
+  ]
+ },
+ {
+  "id": "bad-chord-for-arc",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.45,
+  "why": "one rib schedules its 6 m chord in place of its 8.30 m arc, the usual hand error",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[0].length_m",
+    "value": 6
+   }
+  ]
+ },
+ {
+  "id": "graded-length-2.6pc",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.5,
+  "tol": 0.0001,
+  "evidence": {
+   "members": 28,
+   "wrong": 28
+  },
+  "ops": [
+   {
+    "op": "mul",
+    "path": "frame.members[*].length_m",
+    "by": 1.026
+   }
+  ],
+  "why": "hand-worked: error 0.026 on the 0.002 to 0.05 ramp = (0.05 - 0.026) / 0.048 = 0.5 for every member"
+ },
+ {
+  "id": "graded-mass-2.6pc",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.5,
+  "tol": 0.0001,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "frame.members[*].mass_kg",
+    "by": 1.026
+   }
+  ],
+  "why": "the same error on the mass claim alone"
+ },
+ {
+  "id": "bad-chord-evidence",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.45,
+  "score": 0.38571428571428573,
+  "evidence": {
+   "members": 28,
+   "wrong": 1,
+   "worst": "R1",
+   "claimed_m": 6,
+   "measured_m": 8.2993
+  },
+  "fix": "R1 claims 6 m but measures 8\\.299 m",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[0].length_m",
+    "value": 6
+   }
+  ],
+  "why": "hand-worked: one member at 0 of 28; blend = 0.4 x 27/28; the rib arc is 2 R asin(3/R) = 8.2993 m"
+ }
 ]

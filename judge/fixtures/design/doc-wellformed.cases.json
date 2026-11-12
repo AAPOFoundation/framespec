@@ -1,7 +1,213 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-cone", "kind": "good", "base": "cone-good" },
-  { "id": "bad-gutted", "kind": "bad", "base": "vault-good", "why": "wrong version, no units, members without start points, panels without corners, no supports",
-    "ops": [{ "op": "set", "path": "framespec", "value": 2 }, { "op": "del", "path": "units" }, { "op": "del", "path": "frame.members[*].start" },
-            { "op": "del", "path": "panels.items[*].corners" }, { "op": "del", "path": "frame.supports" }] }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "bad-gutted",
+  "kind": "bad",
+  "base": "vault-good",
+  "why": "wrong version, no units, members without start points, panels without corners, no supports",
+  "ops": [
+   {
+    "op": "set",
+    "path": "framespec",
+    "value": 2
+   },
+   {
+    "op": "del",
+    "path": "units"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[*].start"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[*].corners"
+   },
+   {
+    "op": "del",
+    "path": "frame.supports"
+   }
+  ]
+ },
+ {
+  "id": "good-evidence",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "members": 28,
+   "panels": 21,
+   "failed": []
+  }
+ },
+ {
+  "id": "graded-numeric-id",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.875,
+  "evidence": {
+   "failed": [
+    "member_ids"
+   ]
+  },
+  "fix": "complete these parts of the design document: member_ids",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[0].id",
+    "value": 7
+   }
+  ],
+  "why": "ids must be strings: 7 of 8 parts"
+ },
+ {
+  "id": "graded-units",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.875,
+  "evidence": {
+   "failed": [
+    "units"
+   ]
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "units.section",
+    "value": "in"
+   }
+  ]
+ },
+ {
+  "id": "graded-kind",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.875,
+  "evidence": {
+   "failed": [
+    "surface"
+   ]
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.kind",
+    "value": "blob"
+   }
+  ]
+ },
+ {
+  "id": "graded-section-type",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.875,
+  "evidence": {
+   "failed": [
+    "members"
+   ]
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[*].section",
+    "value": 5
+   }
+  ]
+ },
+ {
+  "id": "graded-no-members",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.75,
+  "evidence": {
+   "failed": [
+    "members",
+    "member_ids"
+   ]
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": []
+   }
+  ]
+ },
+ {
+  "id": "graded-no-panels",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.75,
+  "evidence": {
+   "failed": [
+    "panels",
+    "panel_ids"
+   ]
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items",
+    "value": []
+   }
+  ]
+ },
+ {
+  "id": "graded-support-short",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.875,
+  "evidence": {
+   "failed": [
+    "supports"
+   ]
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.supports",
+    "value": [
+     {
+      "at": [
+       1,
+       2
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "graded-support-text",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.875,
+  "evidence": {
+   "failed": [
+    "supports"
+   ]
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.supports",
+    "value": [
+     {
+      "at": "abc"
+     }
+    ]
+   }
+  ]
+ }
 ]

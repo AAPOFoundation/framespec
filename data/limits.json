@@ -36,5 +36,17 @@
       "source": "placeholder parameter, not a published limit; owner to verify",
       "verified": false
     }
+  },
+  "economy": {
+    "steel_good_kg_m2": {
+      "value": 20,
+      "source": "placeholder band for steel mass per skin area; to be set by a structural engineer",
+      "verified": false
+    },
+    "steel_bad_kg_m2": {
+      "value": 40,
+      "source": "placeholder band for steel mass per skin area; to be set by a structural engineer",
+      "verified": false
+    }
   }
 }

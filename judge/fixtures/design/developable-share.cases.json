@@ -1,5 +1,123 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-cone", "kind": "good", "base": "cone-good" },
-  { "id": "bad-free", "kind": "bad", "base": "shell-free", "profile": "robotic-forming", "max": 0.05, "why": "every panel double-curved: buildable under this profile, and still the costliest skin" }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "bad-free",
+  "kind": "bad",
+  "base": "shell-free",
+  "profile": "robotic-forming",
+  "max": 0.05,
+  "why": "every panel double-curved: buildable under this profile, and still the costliest skin"
+ },
+ {
+  "id": "graded-one-double",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.9831255639307741,
+  "evidence": {
+   "flat_m2": 0,
+   "single_m2": 71.14,
+   "double_m2": 1.22
+  },
+  "fix": "2 % of the skin needs double-curved forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0]",
+    "value": {
+     "id": "P1",
+     "type": "T9",
+     "kind": "double",
+     "grid": [
+      [
+       [
+        0,
+        0,
+        5
+       ],
+       [
+        0,
+        0.555,
+        5
+       ],
+       [
+        0,
+        1.11,
+        5
+       ]
+      ],
+      [
+       [
+        0.55,
+        0,
+        5
+       ],
+       [
+        0.55,
+        0.555,
+        5
+       ],
+       [
+        0.55,
+        1.11,
+        5
+       ]
+      ],
+      [
+       [
+        1.1,
+        0,
+        5
+       ],
+       [
+        1.1,
+        0.555,
+        5
+       ],
+       [
+        1.1,
+        1.11,
+        5
+       ]
+      ]
+     ],
+     "developed": {
+      "width_m": 1.09,
+      "length_m": 1.1
+     },
+     "area_m2": 1.221
+    }
+   }
+  ],
+  "why": "hand-worked: 20 cylinder panels of 3.556849 m2 and one planar-grid double panel of 1.1 x 1.11 = 1.221 m2"
+ },
+ {
+  "id": "good-one-flat",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "flat_m2": 3.53,
+   "single_m2": 71.14,
+   "double_m2": 0
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].kind",
+    "value": "flat"
+   }
+  ],
+  "why": "a flat facet counts as developable; its area is chord x length = 3.5349 m2"
+ }
 ]

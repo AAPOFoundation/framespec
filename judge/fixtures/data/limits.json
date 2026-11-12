@@ -35,5 +35,17 @@
       "source": "fixture value",
       "verified": false
     }
+  },
+  "economy": {
+    "steel_good_kg_m2": {
+      "value": 20,
+      "source": "fixture value; placeholder band, to be set by an engineer",
+      "verified": false
+    },
+    "steel_bad_kg_m2": {
+      "value": 40,
+      "source": "fixture value; placeholder band, to be set by an engineer",
+      "verified": false
+    }
   }
 }

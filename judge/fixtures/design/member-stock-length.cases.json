@@ -1,7 +1,58 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "bad-one-long", "kind": "bad", "base": "vault-good", "max": 0.45, "why": "one purlin stretched to 40 m against a 12 m stock length",
-    "ops": [{ "op": "set", "path": "frame.members[4].end[1]", "value": 40 }] },
-  { "id": "bad-all-long", "kind": "bad", "base": "vault-good", "max": 0.2, "why": "every purlin stretched tenfold",
-    "ops": [{ "op": "mul", "path": "frame.members[*].end[1]", "by": 10 }] }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "bad-one-long",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.45,
+  "why": "one purlin stretched to 40 m against a 12 m stock length",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[4].end[1]",
+    "value": 40
+   }
+  ]
+ },
+ {
+  "id": "bad-all-long",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.2,
+  "why": "every purlin stretched tenfold",
+  "ops": [
+   {
+    "op": "mul",
+    "path": "frame.members[*].end[1]",
+    "by": 10
+   }
+  ]
+ },
+ {
+  "id": "graded-one-15m",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.6928571428571428,
+  "evidence": {
+   "members": 28,
+   "over": 1,
+   "longest": "U1-1",
+   "length_m": 15,
+   "stock_length_m": 12
+  },
+  "fix": "U1-1 is 15\\.00 m; stock is 12 m",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[4].end[1]",
+    "value": 15
+   }
+  ],
+  "why": "hand-worked: 15 / 12 = 1.25 scores 0.5 on the 1 to 1.5 ramp; blend = 0.4 x (27 + 0.5) / 28 + 0.6 x 0.5 = 0.692857"
+ }
 ]

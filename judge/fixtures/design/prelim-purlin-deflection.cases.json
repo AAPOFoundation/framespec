@@ -1,4 +1,67 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "bad-long-bay", "kind": "bad", "base": "vault-long-bay", "max": 0.05, "why": "25 mm SHS purlins spanning 9 m" }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "bad-long-bay",
+  "kind": "bad",
+  "base": "vault-long-bay",
+  "max": 0.05,
+  "why": "25 mm SHS purlins spanning 9 m"
+ },
+ {
+  "id": "graded-mid-span",
+  "kind": "graded",
+  "base": "vault-mid-defl",
+  "score": 0.4996376546506942,
+  "evidence": {
+   "purlins": 8,
+   "over": 8,
+   "deflection_mm": 34.2,
+   "allowed_mm": 22.8,
+   "preliminary": true
+  },
+  "fix": "deflects 34 mm against 23 mm \\(preliminary\\)",
+  "why": "hand-worked: w = (0.25 + 0.079461) x 1.185616 + 8.9176 x 9.81 / 1000 = 0.478096 N/mm; I = (75^4 - 67^4) / 12; span 5.694 m: 5 w L^4 / (384 E I) = 34.172 mm against L / 250 = 22.776 mm; ratio 1.50036 on the 1 to 2 ramp"
+ },
+ {
+  "id": "good-skips",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "purlins": 22,
+   "over": 0
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[4].shape",
+    "value": "arc"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[4].mid",
+    "value": [
+     -3,
+     1.5,
+     0.05
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[5].section",
+    "value": "SHS999x999x9.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[0].shape",
+    "value": "straight"
+   }
+  ],
+  "why": "an arc purlin and a purlin of unknown section are left out (24 - 2 = 22); a straight rib is not a purlin"
+ }
 ]

@@ -1,6 +1,64 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-cone", "kind": "good", "base": "cone-good" },
-  { "id": "bad-all-unique", "kind": "bad", "base": "vault-good", "max": 0.15, "why": "every member 3 mm longer than the last, so none repeats",
-    "ops": [{ "op": "add", "path": "frame.members[*].end[1]", "by": 0, "step": 0.003 }] }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good"
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good"
+ },
+ {
+  "id": "bad-all-unique",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.15,
+  "why": "every member 3 mm longer than the last, so none repeats",
+  "ops": [
+   {
+    "op": "add",
+    "path": "frame.members[*].end[1]",
+    "by": 0,
+    "step": 0.003
+   }
+  ]
+ },
+ {
+  "id": "graded-vault-two-types",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.962962962962963,
+  "evidence": {
+   "members": 28,
+   "unique_types": 2
+  },
+  "fix": "2 distinct members among 28",
+  "why": "hand-worked: ribs and purlins; 1 - 1/27"
+ },
+ {
+  "id": "graded-cone-three-types",
+  "kind": "graded",
+  "base": "cone-good",
+  "score": 0.9574468085106383,
+  "evidence": {
+   "members": 48,
+   "unique_types": 3
+  }
+ },
+ {
+  "id": "good-single-member",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "filter",
+    "path": "frame.members",
+    "where": {
+     "id": "R1"
+    }
+   }
+  ]
+ }
 ]

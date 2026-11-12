@@ -1,6 +1,72 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-cone", "kind": "good", "base": "cone-good" },
-  { "id": "bad-all-unique", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "each panel 2 mm longer than the last, so no pattern repeats",
-    "ops": [{ "op": "add", "path": "panels.items[*].corners[2][1]", "by": 0, "step": 0.004 }] }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "bad-all-unique",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "why": "each panel 2 mm longer than the last, so no pattern repeats",
+  "ops": [
+   {
+    "op": "add",
+    "path": "panels.items[*].corners[2][1]",
+    "by": 0,
+    "step": 0.004
+   }
+  ]
+ },
+ {
+  "id": "graded-two-types",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.95,
+  "evidence": {
+   "panels": 21,
+   "unique_types": 2
+  },
+  "fix": "2 distinct patterns among 21 panels",
+  "ops": [
+   {
+    "op": "add",
+    "path": "panels.items[0].corners[2][1]",
+    "by": 0.004
+   },
+   {
+    "op": "add",
+    "path": "panels.items[0].corners[3][1]",
+    "by": 0.004
+   }
+  ],
+  "why": "hand-worked: 1 - (2 - 1) / (21 - 1)"
+ },
+ {
+  "id": "good-single-panel",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "panels": 1,
+   "unique_types": 1
+  },
+  "ops": [
+   {
+    "op": "filter",
+    "path": "panels.items",
+    "where": {
+     "id": "P1"
+    }
+   }
+  ]
+ }
 ]

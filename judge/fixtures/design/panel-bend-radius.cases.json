@@ -1,5 +1,35 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-cone", "kind": "good", "base": "cone-good" },
-  { "id": "bad-tight", "kind": "bad", "base": "vault-tight", "max": 0.05, "why": "3 mm sheet rolled to 0.25 m where the fixture limit is 0.6 m" }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "bad-tight",
+  "kind": "bad",
+  "base": "vault-tight",
+  "max": 0.05,
+  "why": "3 mm sheet rolled to 0.25 m where the fixture limit is 0.6 m"
+ },
+ {
+  "id": "graded-mid-form",
+  "kind": "graded",
+  "base": "vault-mid-form",
+  "score": 0.5,
+  "evidence": {
+   "curved": 6,
+   "below": 6,
+   "radius_m": 0.45,
+   "min_radius_m": 0.6
+  },
+  "fix": "curves to 0\\.45 m; this profile forms the sheet to 0\\.6 m",
+  "why": "hand-worked: 0.45 / 0.6 = 0.75, half way up the 0.5 to 1 ramp"
+ }
 ]

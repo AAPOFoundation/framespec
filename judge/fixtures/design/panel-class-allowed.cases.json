@@ -1,5 +1,103 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-free-robotic", "kind": "good", "base": "shell-free", "profile": "robotic-forming" },
-  { "id": "bad-free-conventional", "kind": "bad", "base": "shell-free", "max": 0.05, "why": "a wholly double-curved skin under a profile that forms flat and single-curved sheet only" }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-free-robotic",
+  "kind": "good",
+  "base": "shell-free",
+  "profile": "robotic-forming",
+  "score": 1
+ },
+ {
+  "id": "bad-free-conventional",
+  "kind": "bad",
+  "base": "shell-free",
+  "max": 0.05,
+  "why": "a wholly double-curved skin under a profile that forms flat and single-curved sheet only"
+ },
+ {
+  "id": "graded-one-double",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.9831255639307741,
+  "evidence": {
+   "panels_m2": 72.36,
+   "not_formable_m2": 1.22,
+   "first": "P1"
+  },
+  "fix": "2 % of the skin is double-curved, which conventional-2026 cannot form",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0]",
+    "value": {
+     "id": "P1",
+     "type": "T9",
+     "kind": "double",
+     "grid": [
+      [
+       [
+        0,
+        0,
+        5
+       ],
+       [
+        0,
+        0.555,
+        5
+       ],
+       [
+        0,
+        1.11,
+        5
+       ]
+      ],
+      [
+       [
+        0.55,
+        0,
+        5
+       ],
+       [
+        0.55,
+        0.555,
+        5
+       ],
+       [
+        0.55,
+        1.11,
+        5
+       ]
+      ],
+      [
+       [
+        1.1,
+        0,
+        5
+       ],
+       [
+        1.1,
+        0.555,
+        5
+       ],
+       [
+        1.1,
+        1.11,
+        5
+       ]
+      ]
+     ],
+     "developed": {
+      "width_m": 1.09,
+      "length_m": 1.1
+     },
+     "area_m2": 1.221
+    }
+   }
+  ]
+ }
 ]

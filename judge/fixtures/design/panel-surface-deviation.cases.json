@@ -1,10 +1,78 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-cone", "kind": "good", "base": "cone-good" },
-  { "id": "bad-flat-facets", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "1.19 m wide flat sheets on a 3.075 m radius stand 57 mm off the surface at mid-width",
-    "ops": [{ "op": "set", "path": "panels.items[*].kind", "value": "flat" }] },
-  { "id": "bad-lifted", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "every corner lifted 100 mm",
-    "ops": [{ "op": "add", "path": "panels.items[*].corners[*][2]", "by": 0.1 }] },
-  { "id": "bad-wrong-radius", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "panels claim a 6 m roll radius on a 3.075 m surface",
-    "ops": [{ "op": "set", "path": "panels.items[*].radius_m", "value": 6 }] }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "bad-flat-facets",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "why": "1.19 m wide flat sheets on a 3.075 m radius stand 57 mm off the surface at mid-width",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].kind",
+    "value": "flat"
+   }
+  ]
+ },
+ {
+  "id": "bad-lifted",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "why": "every corner lifted 100 mm",
+  "ops": [
+   {
+    "op": "add",
+    "path": "panels.items[*].corners[*][2]",
+    "by": 0.1
+   }
+  ]
+ },
+ {
+  "id": "bad-wrong-radius",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "why": "panels claim a 6 m roll radius on a 3.075 m surface",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].radius_m",
+    "value": 6
+   }
+  ]
+ },
+ {
+  "id": "graded-radius-12mm",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.5,
+  "tol": 0.0001,
+  "evidence": {
+   "panels": 21,
+   "over": 21,
+   "deviation_mm": 12.5,
+   "tolerance_mm": 5
+  },
+  "fix": "stands 1[23] mm off the surface; tolerance is 5 mm",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].radius_m",
+    "value": 3.9251879997457158
+   }
+  ],
+  "why": "hand-worked: the panel chord is 1.17829 m and its true sagitta 0.05696 m; a claimed radius of 3.92519 m has a sagitta 12.5 mm less; 12.5 / 5 = 2.5 on the 1 to 4 ramp = 0.5"
+ }
 ]

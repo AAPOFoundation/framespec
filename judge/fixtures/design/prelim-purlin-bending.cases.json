@@ -1,4 +1,66 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "bad-long-bay", "kind": "bad", "base": "vault-long-bay", "max": 0.05, "why": "25 mm SHS purlins spanning 9 m" }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "bad-long-bay",
+  "kind": "bad",
+  "base": "vault-long-bay",
+  "max": 0.05,
+  "why": "25 mm SHS purlins spanning 9 m"
+ },
+ {
+  "id": "graded-mid-span",
+  "kind": "graded",
+  "base": "vault-mid-bend",
+  "score": 0.5000250934044175,
+  "evidence": {
+   "purlins": 8,
+   "over": 8,
+   "stress_mpa": 393.7,
+   "allowed_mpa": 315,
+   "preliminary": true
+  },
+  "fix": "reaches 394 MPa against 315 MPa \\(preliminary\\)",
+  "why": "hand-worked: same w; Z = I / 37.5; span 12.970 m: (w L^2 / 8) / Z = 393.746 MPa against 0.9 x 350; ratio 1.24999 on the 1 to 1.5 ramp"
+ },
+ {
+  "id": "good-skips",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "purlins": 22,
+   "over": 0
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[4].shape",
+    "value": "arc"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[4].mid",
+    "value": [
+     -3,
+     1.5,
+     0.05
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[5].section",
+    "value": "SHS999x999x9.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[0].shape",
+    "value": "straight"
+   }
+  ]
+ }
 ]

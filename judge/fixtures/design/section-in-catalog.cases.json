@@ -1,8 +1,101 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-cone", "kind": "good", "base": "cone-good" },
-  { "id": "bad-all-unknown", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "every member names a section that is in no catalogue",
-    "ops": [{ "op": "set", "path": "frame.members[*].section", "value": "SHS999x999x9.0" }] },
-  { "id": "graded-one-unknown", "kind": "graded", "base": "vault-good", "min": 0.9, "max": 0.99, "why": "one member of 28 is unknown: the score is the share",
-    "ops": [{ "op": "set", "path": "frame.members[0].section", "value": "SHS999x999x9.0" }] }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "bad-all-unknown",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "why": "every member names a section that is in no catalogue",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[*].section",
+    "value": "SHS999x999x9.0"
+   }
+  ]
+ },
+ {
+  "id": "graded-one-unknown",
+  "kind": "graded",
+  "base": "vault-good",
+  "min": 0.9,
+  "max": 0.99,
+  "why": "one member of 28 is unknown: the score is the share",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[0].section",
+    "value": "SHS999x999x9.0"
+   }
+  ]
+ },
+ {
+  "id": "graded-custom-robotic",
+  "kind": "graded",
+  "base": "vault-good",
+  "profile": "robotic-forming",
+  "score": 0.9821428571428571,
+  "evidence": {
+   "members": 28,
+   "unknown": 1,
+   "custom": 1
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[0].section",
+    "value": "SHS110x110x7.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[0].custom",
+    "value": {
+     "family": "SHS",
+     "b_mm": 110,
+     "d_mm": 110,
+     "t_mm": 7
+    }
+   }
+  ],
+  "why": "hand-worked: one custom member at half credit under a profile without catalogue_only: 1 - (1 - 0.5) / 28"
+ },
+ {
+  "id": "graded-custom-conventional",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.9642857142857143,
+  "evidence": {
+   "unknown": 1,
+   "custom": 0
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[0].section",
+    "value": "SHS110x110x7.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[0].custom",
+    "value": {
+     "family": "SHS",
+     "b_mm": 110,
+     "d_mm": 110,
+     "t_mm": 7
+    }
+   }
+  ],
+  "why": "the same member earns nothing under catalogue_only"
+ }
 ]

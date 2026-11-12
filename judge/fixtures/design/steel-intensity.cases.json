@@ -1,0 +1,61 @@
+[
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "steel_kg": 1137.2,
+   "skin_m2": 74.69,
+   "kg_per_m2": 15.22
+  },
+  "why": "hand-worked: 4 ribs of 8.2993 m at 14.915 kg/m and 72 m of purlin at 8.9176 kg/m over 74.69 m2"
+ },
+ {
+  "id": "graded-heavy-purlins",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.9497009254984363,
+  "evidence": {
+   "kg_per_m2": 21.01
+  },
+  "fix": "21\\.0 kg of steel per m2 of skin; the band starts at 20",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[*].section",
+    "value": "SHS100x100x5.0"
+   }
+  ],
+  "why": "hand-worked: every member in 100 mm SHS: (33.197 + 72) x 14.915 / 74.694 = 21.006 kg/m2 on the 20 to 40 band"
+ },
+ {
+  "id": "graded-half-skin",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.47751231137965056,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.length_m",
+    "value": 4.5
+   }
+  ],
+  "why": "the same steel over half the skin: 30.45 kg/m2"
+ },
+ {
+  "id": "bad-ninth-skin",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.length_m",
+    "value": 1
+   }
+  ],
+  "why": "the same steel over a ninth of the skin: 137 kg/m2"
+ }
+]

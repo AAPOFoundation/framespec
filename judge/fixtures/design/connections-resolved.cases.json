@@ -1,4 +1,160 @@
 [
-  { "id": "good-typed", "kind": "good", "base": "vault-good", "ops": [{ "op": "set", "path": "connections[*].type", "value": "bolted-cleat" }] },
-  { "id": "bad-unresolved", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "the MVP's own state: every connection unresolved" }
+ {
+  "id": "good-typed",
+  "kind": "good",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections[*].type",
+    "value": "bolted-cleat"
+   }
+  ],
+  "score": 1
+ },
+ {
+  "id": "bad-unresolved",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "why": "the MVP's own state: every connection unresolved"
+ },
+ {
+  "id": "graded-half",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.5,
+  "evidence": {
+   "connections": 48,
+   "unresolved": 24
+  },
+  "fix": "24 connections have no type",
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections[*].type",
+    "value": "bolted-cleat"
+   },
+   {
+    "op": "set",
+    "path": "connections[0].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[2].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[4].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[6].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[8].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[10].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[12].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[14].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[16].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[18].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[20].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[22].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[24].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[26].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[28].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[30].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[32].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[34].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[36].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[38].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[40].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[42].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[44].type",
+    "value": "unresolved"
+   },
+   {
+    "op": "set",
+    "path": "connections[46].type",
+    "value": "unresolved"
+   }
+  ]
+ }
 ]

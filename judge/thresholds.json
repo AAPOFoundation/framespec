@@ -147,6 +147,9 @@
     "developable-share": {
       "weight": 1
     },
+    "steel-intensity": {
+      "weight": 1
+    },
     "load-path": {
       "weight": 3,
       "params": {

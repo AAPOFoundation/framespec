@@ -1,8 +1,83 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-cone", "kind": "good", "base": "cone-good" },
-  { "id": "bad-small-sheet", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "1.18 x 2.99 m patterns on a 0.6 x 1.2 m sheet",
-    "ops": [{ "op": "set", "path": "panels.sheet", "value": "AL5005-3.0-600x1200" }] },
-  { "id": "bad-unknown-sheet", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "the sheet is in no cladding data",
-    "ops": [{ "op": "set", "path": "panels.sheet", "value": "TITANIUM-9" }] }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "bad-small-sheet",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "why": "1.18 x 2.99 m patterns on a 0.6 x 1.2 m sheet",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.sheet",
+    "value": "AL5005-3.0-600x1200"
+   }
+  ]
+ },
+ {
+  "id": "bad-unknown-sheet",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "why": "the sheet is in no cladding data",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.sheet",
+    "value": "TITANIUM-9"
+   }
+  ]
+ },
+ {
+  "id": "graded-long-edge",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.503759398496241,
+  "evidence": {
+   "panels": 21,
+   "over": 21,
+   "pattern_m": [
+    1.176,
+    2.99
+   ],
+   "usable_m": [
+    1.06,
+    2.66
+   ]
+  },
+  "fix": "needs 1\\.18 x 2\\.99 m; the sheet gives 1\\.06 x 2\\.66 m",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.sheet",
+    "value": "AL5005-3.0-2700x1100"
+   }
+  ],
+  "why": "hand-worked: usable 1.06 x 2.66 (the data lists this sheet long side first); pattern 1.1756 x 2.99; ratios 1.109 and 1.124; score = (1.25 - 1.124) / 0.25"
+ },
+ {
+  "id": "graded-short-edge",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.10159905395851343,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.sheet",
+    "value": "AL5005-3.0-1000x3600"
+   }
+  ],
+  "why": "hand-worked: usable 0.96 x 3.56; the short edge governs at 1.1756 / 0.96 = 1.2246"
+ }
 ]

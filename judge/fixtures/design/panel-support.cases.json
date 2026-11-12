@@ -1,8 +1,154 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-cone", "kind": "good", "base": "cone-good" },
-  { "id": "bad-no-frame", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "panels with no frame under them",
-    "ops": [{ "op": "set", "path": "frame.members", "value": [] }] },
-  { "id": "bad-shifted", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "the whole panel grid slid 0.4 m along the vault, off every rib",
-    "ops": [{ "op": "filter", "path": "frame.members", "where": { "role": "rib" } }, { "op": "add", "path": "panels.items[*].corners[*][1]", "by": 0.4 }] }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "bad-no-frame",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "why": "panels with no frame under them",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": []
+   }
+  ]
+ },
+ {
+  "id": "bad-shifted",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "why": "the whole panel grid slid 0.4 m along the vault, off every rib",
+  "ops": [
+   {
+    "op": "filter",
+    "path": "frame.members",
+    "where": {
+     "role": "rib"
+    }
+   },
+   {
+    "op": "add",
+    "path": "panels.items[*].corners[*][1]",
+    "by": 0.4
+   }
+  ]
+ },
+ {
+  "id": "bad-one-corner-first",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "score": 0,
+  "ops": [
+   {
+    "op": "filter",
+    "path": "panels.items",
+    "where": {
+     "id": "P1"
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "X",
+      "role": "purlin",
+      "section": "SHS75x75x4.0",
+      "shape": "straight",
+      "start": [
+       -3,
+       0,
+       0
+      ],
+      "end": [
+       -3.5,
+       0,
+       0
+      ],
+      "length_m": 0.5,
+      "mass_kg": 4.46
+     }
+    ]
+   }
+  ],
+  "why": "one panel with only corner 0 on a member: no carried edge"
+ },
+ {
+  "id": "bad-one-corner-third",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "score": 0,
+  "ops": [
+   {
+    "op": "filter",
+    "path": "panels.items",
+    "where": {
+     "id": "P1"
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "X",
+      "role": "purlin",
+      "section": "SHS75x75x4.0",
+      "shape": "straight",
+      "start": [
+       -2.5259,
+       3,
+       1.078697
+      ],
+      "end": [
+       -3.0259,
+       3.5,
+       1.578697
+      ],
+      "length_m": 0.5,
+      "mass_kg": 4.46
+     }
+    ]
+   }
+  ],
+  "why": "one panel with only corner 2 on a member"
+ },
+ {
+  "id": "bad-first-rib-only",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.1,
+  "score": 0.06666666666666668,
+  "evidence": {
+   "panels": 21,
+   "unsupported": 21,
+   "first": "P1"
+  },
+  "fix": "P1 and 20 more lack two carried edges",
+  "ops": [
+   {
+    "op": "filter",
+    "path": "frame.members",
+    "where": {
+     "id": "R1"
+    }
+   }
+  ],
+  "why": "hand-worked: with the first rib alone, the 7 panels of the first bay have one carried edge (0.5 each) and 14 have none: 0.4 x 3.5 / 21"
+ }
 ]

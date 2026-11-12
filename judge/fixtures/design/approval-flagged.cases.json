@@ -1,7 +1,86 @@
 [
-  { "id": "good-free", "kind": "good", "base": "shell-free", "profile": "robotic-forming" },
-  { "id": "bad-unflagged", "kind": "bad", "base": "shell-free", "profile": "robotic-forming", "max": 0.05, "why": "free-path members with the approval flag removed",
-    "ops": [{ "op": "del", "path": "frame.members[*].approval" }] },
-  { "id": "bad-custom-unflagged", "kind": "bad", "base": "vault-good", "profile": "robotic-forming", "max": 0.05, "why": "ribs in a made-up section with custom dimensions and no flag",
-    "ops": [{ "op": "set", "path": "frame.members[0].section", "value": "SHS110x110x7.0" }, { "op": "set", "path": "frame.members[0].custom", "value": { "family": "SHS", "b_mm": 110, "d_mm": 110, "t_mm": 7 } }] }
+ {
+  "id": "good-free",
+  "kind": "good",
+  "base": "shell-free",
+  "profile": "robotic-forming",
+  "score": 1
+ },
+ {
+  "id": "bad-unflagged",
+  "kind": "bad",
+  "base": "shell-free",
+  "profile": "robotic-forming",
+  "max": 0.05,
+  "why": "free-path members with the approval flag removed",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[*].approval"
+   }
+  ]
+ },
+ {
+  "id": "bad-custom-unflagged",
+  "kind": "bad",
+  "base": "vault-good",
+  "profile": "robotic-forming",
+  "max": 0.05,
+  "why": "ribs in a made-up section with custom dimensions and no flag",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[0].section",
+    "value": "SHS110x110x7.0"
+   },
+   {
+    "op": "set",
+    "path": "frame.members[0].custom",
+    "value": {
+     "family": "SHS",
+     "b_mm": 110,
+     "d_mm": 110,
+     "t_mm": 7
+    }
+   }
+  ]
+ },
+ {
+  "id": "graded-half-flagged",
+  "kind": "graded",
+  "base": "shell-free",
+  "profile": "robotic-forming",
+  "score": 0.5,
+  "evidence": {
+   "non_standard": 12,
+   "unflagged": 6
+  },
+  "fix": "6 non-standard members lack approval",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[0].approval"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[2].approval"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[4].approval"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[6].approval"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[8].approval"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[10].approval"
+   }
+  ]
+ }
 ]

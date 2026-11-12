@@ -1,5 +1,35 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-cone", "kind": "good", "base": "cone-good" },
-  { "id": "bad-tight", "kind": "bad", "base": "vault-tight", "max": 0.1, "why": "100 mm SHS ribs rolled to 0.25 m where the fixture limit is 1.0 m" }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "bad-tight",
+  "kind": "bad",
+  "base": "vault-tight",
+  "max": 0.1,
+  "why": "100 mm SHS ribs rolled to 0.25 m where the fixture limit is 1.0 m"
+ },
+ {
+  "id": "graded-mid-roll",
+  "kind": "graded",
+  "base": "vault-mid-roll",
+  "score": 0.5,
+  "evidence": {
+   "arcs": 3,
+   "below": 3,
+   "radius_m": 0.75,
+   "min_radius_m": 1
+  },
+  "fix": "rolled to 0\\.75 m; its section needs at least 1\\.00 m",
+  "why": "hand-worked: 100 mm SHS needs 10 x 0.1 = 1.0 m; a 0.75 m rib is at ratio 0.75, half way up the 0.5 to 1 ramp"
+ }
 ]

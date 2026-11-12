@@ -1,0 +1,2160 @@
+{
+ "note": "Direct calls into the judge's own measuring functions with answers worked by hand or in Python outside this code. null stands for an infinite radius; {throws} is a refusal whose message must match. Hash-locked.",
+ "tolerance": 1e-09,
+ "cases": [
+  {
+   "id": "arc-270",
+   "fn": "arc3",
+   "args": [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     -1,
+     0,
+     0
+    ],
+    [
+     0,
+     -1,
+     0
+    ]
+   ],
+   "expect": {
+    "radius": 1,
+    "angle": 4.71238898038469,
+    "length": 4.71238898038469
+   },
+   "derivation": "unit circle from 0 through 180 to 270 degrees: three quarters of 2 pi"
+  },
+  {
+   "id": "arc-collinear",
+   "fn": "arc3",
+   "args": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     3,
+     0,
+     0
+    ]
+   ],
+   "expect": {
+    "radius": null,
+    "angle": 0,
+    "length": 3
+   },
+   "derivation": "three points on a line: straight, length 3 (null stands for infinite radius)"
+  },
+  {
+   "id": "member-bad-start",
+   "fn": "member",
+   "args": [
+    {
+     "id": "m",
+     "shape": "straight",
+     "start": [
+      0,
+      0
+     ],
+     "end": [
+      1,
+      0,
+      0
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "start and end"
+   }
+  },
+  {
+   "id": "member-text-start",
+   "fn": "member",
+   "args": [
+    {
+     "id": "m",
+     "shape": "straight",
+     "start": [
+      "a",
+      0,
+      0
+     ],
+     "end": [
+      1,
+      0,
+      0
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "start and end"
+   }
+  },
+  {
+   "id": "member-bad-end",
+   "fn": "member",
+   "args": [
+    {
+     "id": "m",
+     "shape": "straight",
+     "start": [
+      0,
+      0,
+      0
+     ],
+     "end": "x"
+    }
+   ],
+   "expect": {
+    "throws": "start and end"
+   }
+  },
+  {
+   "id": "spline-two-points",
+   "fn": "member",
+   "args": [
+    {
+     "id": "m",
+     "shape": "spline",
+     "start": [
+      0,
+      0,
+      0
+     ],
+     "end": [
+      1,
+      0,
+      0
+     ],
+     "path": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "three or more"
+   }
+  },
+  {
+   "id": "spline-three-points",
+   "fn": "member",
+   "args": [
+    {
+     "id": "m",
+     "shape": "spline",
+     "start": [
+      1,
+      0,
+      0
+     ],
+     "end": [
+      -1,
+      0,
+      0
+     ],
+     "path": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       -1,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "length": 2.8284271247461903,
+    "radius": 1
+   },
+   "derivation": "two chords of a unit semicircle; three points are enough"
+  },
+  {
+   "id": "spline-five-points",
+   "fn": "member",
+   "args": [
+    {
+     "id": "m",
+     "shape": "spline",
+     "start": [
+      1,
+      0,
+      0
+     ],
+     "end": [
+      -1,
+      -4,
+      0
+     ],
+     "path": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       -1,
+       0,
+       0
+      ],
+      [
+       -1,
+       -2,
+       0
+      ],
+      [
+       -1,
+       -4,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "length": 6.82842712474619,
+    "radius": 1
+   },
+   "derivation": "chords sqrt2 + sqrt2 + 2 + 2; triples have radii 1, sqrt5 (centre (1,-1)) and infinite; the tightest is 1"
+  },
+  {
+   "id": "spline-loose-first",
+   "fn": "member",
+   "args": [
+    {
+     "id": "m",
+     "shape": "spline",
+     "start": [
+      -1,
+      4,
+      0
+     ],
+     "end": [
+      1,
+      0,
+      0
+     ],
+     "path": [
+      [
+       -1,
+       4,
+       0
+      ],
+      [
+       -1,
+       2,
+       0
+      ],
+      [
+       -1,
+       0,
+       0
+      ],
+      [
+       0,
+       -1,
+       0
+      ],
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "radius": 1
+   },
+   "derivation": "the same curve reversed: the tightest triple is the last"
+  },
+  {
+   "id": "seg-beyond-b",
+   "fn": "pointSegDist",
+   "args": [
+    [
+     5,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0
+    ]
+   ],
+   "expect": 3,
+   "derivation": "nearest point is the end b"
+  },
+  {
+   "id": "seg-before-a",
+   "fn": "pointSegDist",
+   "args": [
+    [
+     -1,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0
+    ]
+   ],
+   "expect": 1.4142135623730951,
+   "derivation": "nearest point is the end a"
+  },
+  {
+   "id": "seg-foot",
+   "fn": "pointSegDist",
+   "args": [
+    [
+     1,
+     2,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0
+    ]
+   ],
+   "expect": 2
+  },
+  {
+   "id": "profile-no-start",
+   "fn": "profile",
+   "args": [
+    {
+     "profile": {
+      "segments": [
+       {
+        "to": [
+         1,
+         0
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "throws": "needs start and segments"
+   }
+  },
+  {
+   "id": "profile-no-segments",
+   "fn": "profile",
+   "args": [
+    {
+     "profile": {
+      "start": [
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "throws": "needs start and segments"
+   }
+  },
+  {
+   "id": "profile-empty",
+   "fn": "profile",
+   "args": [
+    {
+     "profile": {
+      "start": [
+       0,
+       0
+      ],
+      "segments": []
+     }
+    }
+   ],
+   "expect": {
+    "throws": "needs start and segments"
+   }
+  },
+  {
+   "id": "profile-line-345",
+   "fn": "profile",
+   "args": [
+    {
+     "profile": {
+      "start": [
+       1,
+       2
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         6
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "type": "line",
+     "length": 5
+    }
+   ],
+   "derivation": "3-4-5 with a start off the axes"
+  },
+  {
+   "id": "profile-arc-left",
+   "fn": "profile",
+   "args": [
+    {
+     "profile": {
+      "start": [
+       1,
+       3
+      ],
+      "segments": [
+       {
+        "to": [
+         3,
+         1
+        ],
+        "radius_m": 2,
+        "bulge": "left"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "type": "arc",
+     "length": 3.141592653589793,
+     "c": [
+      1,
+      1
+     ],
+     "t0": 1.5707963267948966,
+     "sweep": -1.5707963267948966
+    }
+   ],
+   "derivation": "chord 2 sqrt2 heading (1,-1), radius 2: the centre is sqrt2 from the chord midpoint (2,2), away from the left of travel (+1,+1): (1,1); start at 90 degrees, a quarter turn clockwise; length 2 x pi/2"
+  },
+  {
+   "id": "profile-arc-right",
+   "fn": "profile",
+   "args": [
+    {
+     "profile": {
+      "start": [
+       1,
+       1
+      ],
+      "segments": [
+       {
+        "to": [
+         3,
+         3
+        ],
+        "radius_m": 2,
+        "bulge": "right"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "c": [
+      1,
+      3
+     ],
+     "t0": -1.5707963267948966,
+     "sweep": 1.5707963267948966
+    }
+   ]
+  },
+  {
+   "id": "profile-semicircle-rounding",
+   "fn": "profile",
+   "args": [
+    {
+     "profile": {
+      "start": [
+       -1,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         1,
+         0
+        ],
+        "radius_m": 0.9999999995
+       }
+      ]
+     }
+    }
+   ],
+   "expect": [
+    {
+     "sweep": -3.141592653589793,
+     "length": 3.141592653589793
+    }
+   ],
+   "tol": 1e-06,
+   "derivation": "a radius a rounding error below half the chord is still a semicircle"
+  },
+  {
+   "id": "profile-radius-too-small",
+   "fn": "profile",
+   "args": [
+    {
+     "profile": {
+      "start": [
+       -1,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         1,
+         0
+        ],
+        "radius_m": 0.9
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "throws": "below half its chord"
+   }
+  },
+  {
+   "id": "dist-inside-sweep",
+   "fn": "surfaceDist",
+   "args": [
+    {
+     "kind": "extrude",
+     "length_m": 4,
+     "profile": {
+      "start": [
+       -2,
+       1
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         1
+        ],
+        "radius_m": 3.075,
+        "bulge": "left"
+       }
+      ]
+     }
+    },
+    [
+     1,
+     1,
+     4.4
+    ]
+   ],
+   "expect": 1,
+   "derivation": "centre (1, 0.325), radius 3.075; the point is 4.075 above the centre"
+  },
+  {
+   "id": "dist-near-a",
+   "fn": "surfaceDist",
+   "args": [
+    {
+     "kind": "extrude",
+     "length_m": 4,
+     "profile": {
+      "start": [
+       -2,
+       1
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         1
+        ],
+        "radius_m": 3.075,
+        "bulge": "left"
+       }
+      ]
+     }
+    },
+    [
+     -2.5,
+     1,
+     0.5
+    ]
+   ],
+   "expect": 0.7071067811865476,
+   "derivation": "below the springing: nearest is the end a (-2,1)"
+  },
+  {
+   "id": "dist-near-b",
+   "fn": "surfaceDist",
+   "args": [
+    {
+     "kind": "extrude",
+     "length_m": 4,
+     "profile": {
+      "start": [
+       -2,
+       1
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         1
+        ],
+        "radius_m": 3.075,
+        "bulge": "left"
+       }
+      ]
+     }
+    },
+    [
+     4.5,
+     1,
+     0.5
+    ]
+   ],
+   "expect": 0.7071067811865476
+  },
+  {
+   "id": "dist-just-past-a",
+   "fn": "surfaceDist",
+   "args": [
+    {
+     "kind": "extrude",
+     "length_m": 4,
+     "profile": {
+      "start": [
+       -2,
+       1
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         1
+        ],
+        "radius_m": 3.075,
+        "bulge": "left"
+       }
+      ]
+     }
+    },
+    [
+     -2.4866814433211095,
+     1,
+     0.6300450996168034
+    ]
+   ],
+   "expect": 0.6113308887915441,
+   "derivation": "at 175 degrees from the centre and 3.5 away: 7.7 degrees before the arc starts, so the end a is nearest, not the circle (0.425)"
+  },
+  {
+   "id": "dist-past-length",
+   "fn": "surfaceDist",
+   "args": [
+    {
+     "kind": "extrude",
+     "length_m": 4,
+     "profile": {
+      "start": [
+       -2,
+       1
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         1
+        ],
+        "radius_m": 3.075,
+        "bulge": "left"
+       }
+      ]
+     }
+    },
+    [
+     1,
+     5.5,
+     4.4
+    ]
+   ],
+   "expect": 1.8027756377319946,
+   "derivation": "1 off the profile and 1.5 past the end of a 4 m extrusion"
+  },
+  {
+   "id": "dist-before-start",
+   "fn": "surfaceDist",
+   "args": [
+    {
+     "kind": "extrude",
+     "length_m": 4,
+     "profile": {
+      "start": [
+       -2,
+       1
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         1
+        ],
+        "radius_m": 3.075,
+        "bulge": "left"
+       }
+      ]
+     }
+    },
+    [
+     1,
+     -2,
+     3.4
+    ]
+   ],
+   "expect": 2
+  },
+  {
+   "id": "area-default-sweep",
+   "fn": "surfaceArea",
+   "args": [
+    {
+     "kind": "revolve",
+     "profile": {
+      "start": [
+       4,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         2,
+         1.5
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": 47.12388980384689,
+   "derivation": "no sweep_deg means a full turn: pi (4 + 2) 2.5"
+  },
+  {
+   "id": "area-torus-quarter",
+   "fn": "surfaceArea",
+   "args": [
+    {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       5,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         1
+        ],
+        "radius_m": 1,
+        "bulge": "right"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": 45.76160291153702,
+   "derivation": "quarter circle of radius 1 centred (4,0): integral of x ds = 4 x pi/2 + 1; times 2 pi"
+  },
+  {
+   "id": "area-torus-quarter-90",
+   "fn": "surfaceArea",
+   "args": [
+    {
+     "kind": "revolve",
+     "sweep_deg": 90,
+     "profile": {
+      "start": [
+       5,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         1
+        ],
+        "radius_m": 1,
+        "bulge": "right"
+       }
+      ]
+     }
+    }
+   ],
+   "expect": 11.440400727884255
+  },
+  {
+   "id": "sagitta-345",
+   "fn": "sagitta",
+   "args": [
+    5,
+    6
+   ],
+   "expect": 1
+  },
+  {
+   "id": "sagitta-flat",
+   "fn": "sagitta",
+   "args": [
+    null,
+    6
+   ],
+   "expect": 0,
+   "derivation": "an infinite radius has no sagitta"
+  },
+  {
+   "id": "sagitta-chord-over-diameter",
+   "fn": "sagitta",
+   "args": [
+    2,
+    5
+   ],
+   "expect": 2,
+   "derivation": "a chord longer than the diameter is clamped: the sagitta is the radius"
+  },
+  {
+   "id": "flat-rectangle",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "flat",
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       0,
+       0
+      ],
+      [
+       2,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "area": 6,
+    "box": [
+     2,
+     3
+    ],
+    "minRadius": null
+   }
+  },
+  {
+   "id": "flat-trapezium",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "flat",
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       0,
+       0
+      ],
+      [
+       2.5,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "area": 6.75,
+    "width": 2.5,
+    "length": 3.0413812651491097
+   },
+   "derivation": "area (2 + 2.5) / 2 x 3; each dimension is the longer of its two edges"
+  },
+  {
+   "id": "flat-with-stray-grid",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "flat",
+     "grid": [],
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       0,
+       0
+      ],
+      [
+       2,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "area": 6
+   }
+  },
+  {
+   "id": "panel-three-corners",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "flat",
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       0,
+       0
+      ],
+      [
+       2,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "corners must be four"
+   }
+  },
+  {
+   "id": "panel-bad-corner",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "flat",
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       0,
+       0
+      ],
+      [
+       2,
+       3,
+       0
+      ],
+      [
+       0,
+       3
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "corners must be four"
+   }
+  },
+  {
+   "id": "panel-unknown-kind",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "blob",
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       0,
+       0
+      ],
+      [
+       2,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "kind must be"
+   }
+  },
+  {
+   "id": "panel-double-no-grid",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "double",
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       0,
+       0
+      ],
+      [
+       2,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "needs grid"
+   }
+  },
+  {
+   "id": "cylinder-half",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "cylinder",
+     "radius_m": 1,
+     "corners": [
+      [
+       -1,
+       0,
+       0
+      ],
+      [
+       1.0000000002,
+       0,
+       0
+      ],
+      [
+       1.0000000002,
+       2,
+       0
+      ],
+      [
+       -1,
+       2,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "width": 3.141592653589793,
+    "length": 2,
+    "area": 6.283185307179586,
+    "minRadius": 1
+   },
+   "tol": 1e-06,
+   "derivation": "a chord a rounding error over the diameter is a half cylinder: width pi R"
+  },
+  {
+   "id": "cylinder-no-radius",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "cylinder",
+     "corners": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       2,
+       0
+      ],
+      [
+       0,
+       2,
+       0
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "needs radius_m"
+   }
+  },
+  {
+   "id": "cone-piece",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "cone",
+     "corners": [
+      [
+       4.0,
+       0.0,
+       0
+      ],
+      [
+       3.695518130045147,
+       1.5307337294603591,
+       0
+      ],
+      [
+       1.8477590650225735,
+       0.7653668647301796,
+       1.5
+      ],
+      [
+       2.0,
+       0.0,
+       1.5
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "area": 2.945243112740431,
+    "width": 1.5643446504023086,
+    "length": 2.5307791485121554,
+    "minRadius": 3.3333333333333335,
+    "sector": {
+     "inner_radius_m": 2.5,
+     "outer_radius_m": 5,
+     "angle_deg": 18
+    }
+   },
+   "derivation": "oracle cone-pattern cut into 16: radii 4 and 2, slant 2.5, outer 5, inner 2.5; 22.5 deg of turn becomes 22.5 x 4/5 = 18 deg of sector; tightest radius = small x slant / rise"
+  },
+  {
+   "id": "cone-wall",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "cone",
+     "corners": [
+      [
+       3.0,
+       0.0,
+       0
+      ],
+      [
+       2.598076211353316,
+       1.4999999999999998,
+       0
+      ],
+      [
+       2.598076211353316,
+       1.4999999999999998,
+       2
+      ],
+      [
+       3.0,
+       0.0,
+       2
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "width": 1.5707963267948966,
+    "length": 2,
+    "area": 3.141592653589793,
+    "minRadius": 3,
+    "sector": null
+   },
+   "derivation": "equal ring radii: a cylinder about z, 30 deg of radius 3 by 2 high"
+  },
+  {
+   "id": "cone-annulus",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "cone",
+     "corners": [
+      [
+       4.0,
+       0.0,
+       1
+      ],
+      [
+       3.695518130045147,
+       1.5307337294603591,
+       1
+      ],
+      [
+       1.8477590650225735,
+       0.7653668647301796,
+       1
+      ],
+      [
+       2.0,
+       0.0,
+       1
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "minRadius": null,
+    "area": 2.356194490192345,
+    "sector": {
+     "inner_radius_m": 2,
+     "outer_radius_m": 4,
+     "angle_deg": 22.5
+    }
+   },
+   "derivation": "no rise: a flat ring piece, no forming radius"
+  },
+  {
+   "id": "cone-across-seam",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "cone",
+     "corners": [
+      [
+       -3.939231012048832,
+       0.6945927106677211,
+       0
+      ],
+      [
+       -3.939231012048832,
+       -0.6945927106677211,
+       0
+      ],
+      [
+       -1.969615506024416,
+       -0.34729635533386055,
+       1.5
+      ],
+      [
+       -1.969615506024416,
+       0.34729635533386055,
+       1.5
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "sector": {
+     "angle_deg": 16
+    }
+   },
+   "derivation": "20 deg of turn across the +/-180 seam, not 340"
+  },
+  {
+   "id": "double-grid",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "double",
+     "grid": [
+      [
+       [
+        -0.34729635533386066,
+        0,
+        1.969615506024416
+       ],
+       [
+        -0.34729635533386066,
+        0.5,
+        1.969615506024416
+       ],
+       [
+        -0.2604722665003955,
+        1.0,
+        1.477211629518312
+       ]
+      ],
+      [
+       [
+        0.0,
+        0,
+        2.0
+       ],
+       [
+        0.0,
+        0.5,
+        2.0
+       ],
+       [
+        0.0,
+        1.0,
+        1.5
+       ]
+      ],
+      [
+       [
+        0.34729635533386066,
+        0,
+        1.969615506024416
+       ],
+       [
+        0.34729635533386066,
+        0.5,
+        1.969615506024416
+       ],
+       [
+        0.2604722665003955,
+        1.2,
+        1.477211629518312
+       ]
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "area": 0.8069480816817381,
+    "width": 0.6972459419812653,
+    "length": 1.3602325267042628,
+    "box": [
+     0.6972459419812653,
+     1.3602325267042628
+    ],
+    "minRadius": 0.4478371991880141
+   },
+   "derivation": "3 x 3 grid: two columns on a radius-2 arc and the third on radius 1.5, last row longer; area from the four quads as two triangles each, edges as chord sums, radius from the tightest circumcircle (all worked in Python)"
+  },
+  {
+   "id": "double-2x3",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "double",
+     "grid": [
+      [
+       [
+        -0.34729635533386066,
+        0,
+        1.969615506024416
+       ],
+       [
+        -0.34729635533386066,
+        0.5,
+        1.969615506024416
+       ],
+       [
+        -0.2604722665003955,
+        1.0,
+        1.477211629518312
+       ]
+      ],
+      [
+       [
+        0.0,
+        0,
+        2.0
+       ],
+       [
+        0.0,
+        0.5,
+        2.0
+       ],
+       [
+        0.0,
+        1.0,
+        1.5
+       ]
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "grid must be"
+   }
+  },
+  {
+   "id": "double-3x2",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "double",
+     "grid": [
+      [
+       [
+        -0.34729635533386066,
+        0,
+        1.969615506024416
+       ],
+       [
+        -0.34729635533386066,
+        0.5,
+        1.969615506024416
+       ]
+      ],
+      [
+       [
+        0.0,
+        0,
+        2.0
+       ],
+       [
+        0.0,
+        0.5,
+        2.0
+       ]
+      ],
+      [
+       [
+        0.34729635533386066,
+        0,
+        1.969615506024416
+       ],
+       [
+        0.34729635533386066,
+        0.5,
+        1.969615506024416
+       ]
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "grid must be"
+   }
+  },
+  {
+   "id": "double-ragged",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "double",
+     "grid": [
+      [
+       [
+        -0.34729635533386066,
+        0,
+        1.969615506024416
+       ],
+       [
+        -0.34729635533386066,
+        0.5,
+        1.969615506024416
+       ],
+       [
+        -0.2604722665003955,
+        1.0,
+        1.477211629518312
+       ]
+      ],
+      [
+       [
+        0.0,
+        0,
+        2.0
+       ],
+       [
+        0.0,
+        0.5,
+        2.0
+       ]
+      ],
+      [
+       [
+        0.34729635533386066,
+        0,
+        1.969615506024416
+       ],
+       [
+        0.34729635533386066,
+        0.5,
+        1.969615506024416
+       ],
+       [
+        0.2604722665003955,
+        1.2,
+        1.477211629518312
+       ]
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "grid must be"
+   }
+  },
+  {
+   "id": "double-bad-point",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "double",
+     "grid": [
+      [
+       [
+        -0.34729635533386066,
+        0,
+        1.969615506024416
+       ],
+       [
+        -0.34729635533386066,
+        0.5,
+        1.969615506024416
+       ],
+       [
+        -0.2604722665003955,
+        1.0,
+        1.477211629518312
+       ]
+      ],
+      [
+       [
+        0.0,
+        0,
+        2.0
+       ],
+       [
+        0.0,
+        0.5,
+        2.0
+       ],
+       [
+        0.0,
+        1.0,
+        1.5
+       ]
+      ],
+      [
+       [
+        0.34729635533386066,
+        0,
+        1.969615506024416
+       ],
+       [
+        0.34729635533386066,
+        0.5,
+        1.969615506024416
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "grid must be"
+   }
+  },
+  {
+   "id": "corners-of-grid",
+   "fn": "panelCorners",
+   "args": [
+    {
+     "kind": "double",
+     "grid": [
+      [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        2,
+        0
+       ],
+       [
+        0,
+        3,
+        0
+       ]
+      ],
+      [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        1,
+        2,
+        0
+       ],
+       [
+        1,
+        3,
+        0
+       ]
+      ],
+      [
+       [
+        2,
+        0,
+        0
+       ],
+       [
+        2,
+        1,
+        0
+       ],
+       [
+        2,
+        2,
+        0
+       ],
+       [
+        2,
+        3,
+        0
+       ]
+      ],
+      [
+       [
+        3,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        0
+       ],
+       [
+        3,
+        2,
+        0
+       ],
+       [
+        3,
+        3,
+        0
+       ]
+      ]
+     ]
+    }
+   ],
+   "expect": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     3,
+     0,
+     0
+    ],
+    [
+     3,
+     3,
+     0
+    ],
+    [
+     0,
+     3,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "corners-of-flat",
+   "fn": "panelCorners",
+   "args": [
+    {
+     "kind": "flat",
+     "corners": [
+      [
+       9,
+       9,
+       9
+      ]
+     ]
+    }
+   ],
+   "expect": [
+    [
+     9,
+     9,
+     9
+    ]
+   ]
+  },
+  {
+   "id": "corners-double-without-grid",
+   "fn": "panelCorners",
+   "args": [
+    {
+     "kind": "double",
+     "corners": [
+      [
+       8,
+       8,
+       8
+      ]
+     ]
+    }
+   ],
+   "expect": [
+    [
+     8,
+     8,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "corners-flat-with-grid",
+   "fn": "panelCorners",
+   "args": [
+    {
+     "kind": "flat",
+     "grid": [
+      [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        2,
+        0
+       ],
+       [
+        0,
+        3,
+        0
+       ]
+      ],
+      [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        0
+       ],
+       [
+        1,
+        2,
+        0
+       ],
+       [
+        1,
+        3,
+        0
+       ]
+      ],
+      [
+       [
+        2,
+        0,
+        0
+       ],
+       [
+        2,
+        1,
+        0
+       ],
+       [
+        2,
+        2,
+        0
+       ],
+       [
+        2,
+        3,
+        0
+       ]
+      ],
+      [
+       [
+        3,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        0
+       ],
+       [
+        3,
+        2,
+        0
+       ],
+       [
+        3,
+        3,
+        0
+       ]
+      ]
+     ],
+     "corners": [
+      [
+       7,
+       7,
+       7
+      ]
+     ]
+    }
+   ],
+   "expect": [
+    [
+     7,
+     7,
+     7
+    ]
+   ]
+  },
+  {
+   "id": "deviation-flat-on-sphere",
+   "fn": "deviation",
+   "args": [
+    {
+     "kind": "revolve",
+     "sweep_deg": 360,
+     "profile": {
+      "start": [
+       5,
+       0
+      ],
+      "segments": [
+       {
+        "to": [
+         4,
+         3
+        ],
+        "radius_m": 5,
+        "bulge": "right"
+       }
+      ]
+     }
+    },
+    {
+     "id": "p",
+     "kind": "flat",
+     "corners": [
+      [
+       4.92403876506104,
+       -0.8682408883346516,
+       0
+      ],
+      [
+       4.92403876506104,
+       0.8682408883346516,
+       0
+      ],
+      [
+       4.627082891991617,
+       0.8158795558326741,
+       1.7101007166283435
+      ],
+      [
+       4.627082891991617,
+       -0.8158795558326741,
+       1.7101007166283435
+      ]
+     ]
+    }
+   ],
+   "expect": 0.14849586806233184,
+   "tol": 1e-06,
+   "derivation": "a flat facet spanning 20 deg of longitude and of latitude on a sphere of radius 5: its centroid is the point farthest inside, 5 - |centroid|"
+  },
+  {
+   "id": "section-rhs-both-axes",
+   "fn": "section",
+   "args": [
+    {
+     "family": "RHS",
+     "b_mm": 100,
+     "d_mm": 150,
+     "t_mm": 5,
+     "r_out_mm": 10
+    }
+   ],
+   "expect": {
+    "ix_mm4": 7192021.946554784,
+    "iy_mm4": 3840187.5595459584,
+    "zx_mm3": 95893.62595406378,
+    "depth_mm": 150
+   },
+   "derivation": "oracle rhs-rounded, and the same formula with b and d exchanged for the minor axis; Z = I / (d/2)"
+  },
+  {
+   "id": "section-i-both-axes",
+   "fn": "section",
+   "args": [
+    {
+     "family": "I",
+     "d_mm": 200,
+     "bf_mm": 100,
+     "tf_mm": 10,
+     "tw_mm": 6
+    }
+   ],
+   "expect": {
+    "iy_mm4": 1669906.6666666667,
+    "zx_mm3": 209826.6666666667,
+    "mass_kg_m": 24.178
+   },
+   "derivation": "minor axis: two flanges 10 x 100^3 / 12 and the web 180 x 6^3 / 12"
+  },
+  {
+   "id": "section-density",
+   "fn": "section",
+   "args": [
+    {
+     "family": "CHS",
+     "od_mm": 100,
+     "t_mm": 5
+    },
+    2700
+   ],
+   "expect": {
+    "mass_kg_m": 4.0290925782289095
+   }
+  },
+  {
+   "id": "section-unknown",
+   "fn": "section",
+   "args": [
+    {
+     "family": "TEE"
+    }
+   ],
+   "expect": {
+    "throws": "unknown section family"
+   }
+  },
+  {
+   "id": "median-odd",
+   "fn": "median",
+   "args": [
+    [
+     3,
+     1,
+     2
+    ]
+   ],
+   "expect": 2
+  },
+  {
+   "id": "median-even",
+   "fn": "median",
+   "args": [
+    [
+     4,
+     1,
+     3,
+     2
+    ]
+   ],
+   "expect": 2.5
+  },
+  {
+   "id": "median-empty",
+   "fn": "median",
+   "args": [
+    []
+   ],
+   "expect": null
+  },
+  {
+   "id": "median-one",
+   "fn": "median",
+   "args": [
+    [
+     7
+    ]
+   ],
+   "expect": 7
+  },
+  {
+   "id": "round-default",
+   "fn": "round",
+   "args": [
+    0.123456
+   ],
+   "expect": 0.1235
+  },
+  {
+   "id": "round-2",
+   "fn": "round",
+   "args": [
+    2.345678,
+    2
+   ],
+   "expect": 2.35
+  },
+  {
+   "id": "blend-default",
+   "fn": "blend",
+   "args": [
+    [
+     1,
+     0.5
+    ]
+   ],
+   "expect": 0.6,
+   "derivation": "0.4 x 0.75 + 0.6 x 0.5"
+  },
+  {
+   "id": "profile-ids",
+   "fn": "profileIds",
+   "args": [],
+   "expect": [
+    "conventional-2026",
+    "robotic-forming"
+   ]
+  }
+ ]
+}

@@ -1,8 +1,89 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-cone", "kind": "good", "base": "cone-good" },
-  { "id": "bad-stripped", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "no notice, loads not marked preliminary",
-    "ops": [{ "op": "del", "path": "notice" }, { "op": "set", "path": "loads.preliminary", "value": false }] },
-  { "id": "graded-no-loads-flag", "kind": "graded", "base": "vault-good", "min": 0.6, "max": 0.7, "why": "notice present, loads block missing: two of three parts",
-    "ops": [{ "op": "del", "path": "loads" }] }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "bad-stripped",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "why": "no notice, loads not marked preliminary",
+  "ops": [
+   {
+    "op": "del",
+    "path": "notice"
+   },
+   {
+    "op": "set",
+    "path": "loads.preliminary",
+    "value": false
+   }
+  ]
+ },
+ {
+  "id": "graded-no-loads-flag",
+  "kind": "graded",
+  "base": "vault-good",
+  "min": 0.6,
+  "max": 0.7,
+  "why": "notice present, loads block missing: two of three parts",
+  "ops": [
+   {
+    "op": "del",
+    "path": "loads"
+   }
+  ]
+ },
+ {
+  "id": "bad-evidence",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "score": 0,
+  "evidence": {
+   "missing": [
+    "not_certified",
+    "engineer",
+    "loads_preliminary"
+   ]
+  },
+  "ops": [
+   {
+    "op": "del",
+    "path": "notice"
+   },
+   {
+    "op": "set",
+    "path": "loads.preliminary",
+    "value": false
+   }
+  ]
+ },
+ {
+  "id": "graded-no-engineer",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.6666666666666666,
+  "evidence": {
+   "missing": [
+    "engineer"
+   ]
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "notice",
+    "value": "Preliminary. Not certified."
+   }
+  ]
+ }
 ]

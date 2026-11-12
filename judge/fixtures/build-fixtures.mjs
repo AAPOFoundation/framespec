@@ -14,6 +14,12 @@ const bases = {
   'shell-free': buildFree(ctx, FREE),
   // A semicircle of 0.25 m radius framed in 100 mm SHS: far below the fixture roll limits for section and sheet.
   'vault-tight': buildVault(ctx, { ...VAULT, id: 'vault-tight', span_m: 0.5, rise_m: 0.25, length_m: 1.2, rib_spacing_m: 0.6, purlin_spacing_m: 0.3 }),
+  // Mid-ramp cases with hand-worked scores (see the .cases.json files): radii at 0.75 of each roll limit, and single bays whose
+  // purlins sit at 1.5 x the preliminary deflection limit (5.694 m) and 1.25 x the preliminary stress limit (12.97 m).
+  'vault-mid-roll': buildVault(ctx, { ...VAULT, id: 'vault-mid-roll', span_m: 1.5, rise_m: 0.75, length_m: 2.4, rib_spacing_m: 1.2, purlin_spacing_m: 0.6 }),
+  'vault-mid-form': buildVault(ctx, { ...VAULT, id: 'vault-mid-form', span_m: 0.9, rise_m: 0.45, length_m: 2.4, rib_spacing_m: 1.2, purlin_spacing_m: 0.6 }),
+  'vault-mid-defl': buildVault(ctx, { ...VAULT, id: 'vault-mid-defl', length_m: 5.694, rib_spacing_m: 5.694 }),
+  'vault-mid-bend': buildVault(ctx, { ...VAULT, id: 'vault-mid-bend', length_m: 12.97, rib_spacing_m: 12.97 }),
   // One 9 m bay carried on 25 mm SHS purlins: far beyond the preliminary deflection and bending parameters.
   'vault-long-bay': buildVault(ctx, { ...VAULT, id: 'vault-long-bay', rib_spacing_m: 9, purlin_section: 'SHS25x25x2.0' }),
 };

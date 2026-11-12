@@ -1,8 +1,73 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-cone", "kind": "good", "base": "cone-good" },
-  { "id": "bad-no-supports", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "no supports at all",
-    "ops": [{ "op": "set", "path": "frame.supports", "value": [] }] },
-  { "id": "bad-floating", "kind": "bad", "base": "vault-good", "max": 0.45, "why": "one purlin lifted 5 m clear of the frame",
-    "ops": [{ "op": "add", "path": "frame.members[4].start[2]", "by": 5 }, { "op": "add", "path": "frame.members[4].end[2]", "by": 5 }] }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "bad-no-supports",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "why": "no supports at all",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.supports",
+    "value": []
+   }
+  ]
+ },
+ {
+  "id": "bad-floating",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.45,
+  "why": "one purlin lifted 5 m clear of the frame",
+  "ops": [
+   {
+    "op": "add",
+    "path": "frame.members[4].start[2]",
+    "by": 5
+   },
+   {
+    "op": "add",
+    "path": "frame.members[4].end[2]",
+    "by": 5
+   }
+  ]
+ },
+ {
+  "id": "bad-floating-evidence",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.45,
+  "score": 0.38571428571428573,
+  "evidence": {
+   "members": 28,
+   "supports": 8,
+   "unsupported": 1,
+   "first": "U1-1"
+  },
+  "fix": "U1-1 and 0 more reach no support",
+  "ops": [
+   {
+    "op": "add",
+    "path": "frame.members[4].start[2]",
+    "by": 5
+   },
+   {
+    "op": "add",
+    "path": "frame.members[4].end[2]",
+    "by": 5
+   }
+  ]
+ }
 ]

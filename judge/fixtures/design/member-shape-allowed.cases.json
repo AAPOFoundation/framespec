@@ -1,5 +1,51 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-free-robotic", "kind": "good", "base": "shell-free", "profile": "robotic-forming" },
-  { "id": "bad-free-conventional", "kind": "bad", "base": "shell-free", "max": 0.05, "why": "twelve free 3D paths under a profile that rolls straight members and arcs only" }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-free-robotic",
+  "kind": "good",
+  "base": "shell-free",
+  "profile": "robotic-forming",
+  "score": 1
+ },
+ {
+  "id": "bad-free-conventional",
+  "kind": "bad",
+  "base": "shell-free",
+  "max": 0.05,
+  "why": "twelve free 3D paths under a profile that rolls straight members and arcs only"
+ },
+ {
+  "id": "good-odd-label",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[4].shape",
+    "value": "bar"
+   }
+  ],
+  "why": "a shape label that is neither arc nor spline is measured as a straight member"
+ },
+ {
+  "id": "bad-free-evidence",
+  "kind": "bad",
+  "base": "shell-free",
+  "max": 0.05,
+  "score": 0,
+  "evidence": {
+   "members": 12,
+   "not_makeable": 12,
+   "first": "U1",
+   "shape": "spline",
+   "profile": "conventional-2026"
+  },
+  "fix": "12 members are spline paths, which conventional-2026 cannot bend"
+ }
 ]

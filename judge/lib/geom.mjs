@@ -128,7 +128,7 @@ export function panelGeom(panel) {
     else {
       const big = Math.max(rA, rB), small = Math.min(rA, rB), outer = big * slant / (big - small), inner = outer - slant, phi = turn * big / outer;
       area = phi * (outer * outer - inner * inner) / 2;
-      w = phi < Math.PI ? 2 * outer * Math.sin(phi / 2) : 2 * outer; l = outer - inner * Math.cos(Math.min(phi, 2 * Math.PI) / 2);
+      w = 2 * outer * Math.sin(phi / 2); l = outer - inner * Math.cos(phi / 2);   // phi <= turn <= pi, since big <= outer
       const rise = Math.abs(c[3][2] - c[0][2]);
       minRadius = rise > 1e-9 ? small * slant / rise : Infinity;
       sector = { inner_radius_m: inner, outer_radius_m: outer, angle_deg: phi * 180 / Math.PI };

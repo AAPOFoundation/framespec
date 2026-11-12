@@ -1,8 +1,73 @@
 [
-  { "id": "good-vault", "kind": "good", "base": "vault-good" },
-  { "id": "good-cone", "kind": "good", "base": "cone-good" },
-  { "id": "bad-half", "kind": "bad", "base": "vault-good", "max": 0.05, "why": "every second panel removed",
-    "ops": [{ "op": "thin", "path": "panels.items", "every": 2 }] },
-  { "id": "graded-one-missing", "kind": "graded", "base": "vault-good", "min": 0.6, "max": 0.85, "why": "one panel of 21 missing: 4.8 % gap on a 1 % to 15 % ramp",
-    "ops": [{ "op": "del", "path": "panels.items[0]" }] }
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "bad-half",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "why": "every second panel removed",
+  "ops": [
+   {
+    "op": "thin",
+    "path": "panels.items",
+    "every": 2
+   }
+  ]
+ },
+ {
+  "id": "graded-one-missing",
+  "kind": "graded",
+  "base": "vault-good",
+  "min": 0.6,
+  "max": 0.85,
+  "why": "one panel of 21 missing: 4.8 % gap on a 1 % to 15 % ramp",
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[0]"
+   }
+  ]
+ },
+ {
+  "id": "graded-one-missing-evidence",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.7312925170068026,
+  "tol": 0.0001,
+  "evidence": {
+   "surface_m2": 74.694,
+   "panels_m2": 71.137,
+   "ratio": 0.9524
+  },
+  "fix": "panels cover 95\\.2 % of the surface",
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[0]"
+   }
+  ],
+  "why": "hand-worked: 20 of 21 equal panels; gap 1/21 = 0.0476 on the 0.01 to 0.15 ramp"
+ },
+ {
+  "id": "good-evidence",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "surface_m2": 74.694,
+   "panels_m2": 74.694,
+   "ratio": 1
+  }
+ }
 ]
