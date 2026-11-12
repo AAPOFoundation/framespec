@@ -27,8 +27,8 @@ export const definitions: { name: string; description: string; inputSchema: obje
       'Returns units, source and verified flags; limits include profile overrides.',
     inputSchema: object({ kind: { enum: ['sections', 'sheets', 'limits', 'profiles'], default: 'sections' },
       family: { enum: ['SHS', 'RHS', 'CHS'] } }) },
-  { name: 'design_export', description: 'Write json, schedule, dxf or svg in the workspace. Defaults: only design, out latest. ' +
-      'Returns id, hashes, paths, bytes, total, accepted, limiting check and notice. Low scores still export.',
+  { name: 'design_export', description: 'Write json, schedule, dxf or svg plus preview.html in the workspace. Defaults: only design, out latest. ' +
+      'Returns id, hashes, paths, bytes, total, accepted, limiting check, notice. Low scores export.',
     inputSchema: object({ design: name, format: { enum: ['json', 'schedule', 'dxf', 'svg'] },
       out: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]{0,39}$', default: 'latest' } }, ['format']) },
 ];

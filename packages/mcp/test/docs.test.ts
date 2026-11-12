@@ -62,7 +62,7 @@ for (const [index, job] of jobs.jobs.entries()) test(`${job.id}: guide calls rep
     assert.ok(r.score.worst.length <= 3);
     assert.ok(r.score.worst.every((row: any) => row.fix && row.score < 1));
   }
-  assert.deepEqual(results[4].files.map((f: any) => f.path.split('/').at(-1)), ['members.csv', 'panels.csv', 'types.csv']);
+  assert.deepEqual(results[4].files.map((f: any) => f.path.split('/').at(-1)), ['members.csv', 'panels.csv', 'types.csv', 'preview.html']);
   for (const f of results[4].files) assert.ok(readFileSync(join(ws, f.path), 'utf8').includes(NOTICE));
 });
 

@@ -5,6 +5,7 @@ import { join, relative } from 'node:path';
 import { loadContext } from '../../../judge/lib/api.mjs';
 import { scoreDesign, scoreProfiles, scoreSummary } from '../../../judge/lib/score.mjs';
 import { registry } from '../../core/src/design.ts';
+import { problemPanels } from '../../core/src/modules/export/problems.ts';
 import { definitions, instructions, capabilities } from '../src/tools/index.ts';
 import { writeExports } from '../src/store.ts';
 import { call, document, jobRun, jobsFile, root, sha, tree, workspace } from './helpers.ts';
@@ -57,7 +58,8 @@ for (const job of jobsFile.jobs) test(`${job.id}: five calls, all edit scores ag
     ({ id: r.id, score: r.score, weight: r.weight, ...(r.preliminary === true ? { preliminary: true } : {}), ...(r.score < 1 ? { fix: r.fix } : {}) })));
   for (const format of ['json', 'schedule', 'dxf', 'svg']) {
     const output = await call(ws, 'design_export', { format, out: format });
-    const expected = reg.get('export').api!.formats[format](doc);
+    const expected = [...reg.get('export').api!.formats[format](doc),
+      reg.get('export').api!.preview(doc, { total: card.total, problems: await problemPanels(doc, ctx, card) })];
     assert.equal(output.files.length, expected.length);
     for (const [i, file] of output.files.entries()) {
       const bytes = readFileSync(join(ws, file.path));
