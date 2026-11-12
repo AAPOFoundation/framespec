@@ -1,0 +1,74 @@
+import type { Bays, Corners, Dependencies, Fit, Pattern, Piece, Segment, Surface } from './types.ts';
+import { checkCount, divisions, fitCell, intervals, mergeCuts } from './divide.ts';
+import { conePattern, distance, flatPattern, positive } from './geometry.ts';
+
+type Ruled = Exclude<Surface, { kind: 'patch' }>;
+export const developed = (p: Pattern, joint_m: number) => ({ width_m: p.width_m - joint_m, length_m: p.length_m - joint_m });
+
+function stripCount(seg: Segment, tolerance_m: number, deps: Dependencies): number {
+  if (seg.type === 'line') return 1;
+  const angle_deg = Math.abs(seg.sweep_rad) * 180 / Math.PI;
+  const sag = (strips: number) => deps.sag({ radius_m: seg.radius_m, angle_deg, strips });
+  // Stable inverse of R(1-cos(theta/2)); verify the integer boundary with the curve probe.
+  const maxAngle_rad = 4 * Math.asin(Math.sqrt(Math.min(1, tolerance_m / (2 * seg.radius_m))));
+  let strips = checkCount(Math.max(1, Math.ceil(Math.abs(seg.sweep_rad) / maxAngle_rad)));
+  while (sag(strips) > tolerance_m) strips = checkCount(strips + 1);
+  while (strips > 1 && sag(strips - 1) <= tolerance_m) strips--;
+  return strips;
+}
+function maxRadius(seg: Segment): number {
+  let radius_m = Math.max(seg.a[0], seg.b[0]);
+  if (seg.type === 'arc') {
+    const end_rad = seg.start_rad + seg.sweep_rad;
+    const lo_rad = Math.min(seg.start_rad, end_rad), hi_rad = Math.max(seg.start_rad, end_rad);
+    if (Math.ceil(lo_rad / (2 * Math.PI)) * 2 * Math.PI <= hi_rad) radius_m = Math.max(radius_m, seg.centre[0] + seg.radius_m);
+  }
+  return radius_m;
+}
+
+export function ruledPanels(s: Ruled, bays: Bays, fit: Fit, tolerance_m: number, deps: Dependencies): Piece[] {
+  const segments = deps.curve.segmentsOf(s.profile), total_m = deps.curve.lengthOf(s.profile);
+  const frameU = bays ? divisions(Math.ceil(total_m / bays.purlin_spacing_m)) : [0, 1];
+  const turn_rad = s.kind === 'revolve' ? s.sweep_deg * Math.PI / 180 : 0;
+  const circumference_m = turn_rad * Math.max(...segments.map(maxRadius));
+  const vCount = s.kind === 'extrude' ? (bays ? Math.ceil(s.length_m / bays.rib_spacing_m) : 1)
+    : Math.max(Math.ceil(turn_rad / Math.PI), bays ? Math.ceil(circumference_m / bays.rib_spacing_m) : 1);
+  const vCuts = divisions(vCount), pieces: Piece[] = [];
+  let offset_m = 0;
+  for (const [index, seg] of segments.entries()) {
+    const start = offset_m / total_m;
+    offset_m += seg.length_m;
+    const end = index === segments.length - 1 ? 1 : offset_m / total_m;
+    const strips = s.kind === 'revolve' ? stripCount(seg, tolerance_m, deps) : 1;
+    const uCuts = mergeCuts(divisions(strips).map(t => start + (end - start) * t), frameU.filter(t => t > start && t < end));
+    for (const [u0, u1] of intervals(uCuts)) for (const [v0, v1] of intervals(vCuts)) {
+      const cell = fitCell([u0, v0, u1, v1], fit, ([a, b, c, d]) => {
+        const at = (u: number, v: number) => deps.surface.point(s, u, v);
+        let corners: Corners;
+        let pattern: Pattern;
+        if (s.kind === 'extrude') {
+          corners = [at(a, b), at(c, b), at(c, d), at(a, d)];
+          if (seg.type === 'line') {
+            pattern = flatPattern(corners);
+            return { kind: 'flat', corners, developed: developed(pattern, fit.joint_m), area_m2: pattern.area_m2 };
+          }
+          const width_m = (c - a) * total_m, length_m = distance(corners[0], corners[3]);
+          pattern = { width_m, length_m, area_m2: width_m * length_m };
+          return { kind: 'cylinder', radius_m: seg.radius_m, corners,
+            developed: developed(pattern, fit.joint_m), area_m2: pattern.area_m2 };
+        }
+        corners = [at(a, b), at(a, d), at(c, d), at(c, b)];
+        const radius = (i: number) => Math.hypot(corners[i]![0], corners[i]![1]);
+        // Start on the larger ring: its azimuth remains defined even when the other edge is the apex.
+        if (radius(0) < radius(3)) corners = [corners[3], corners[2], corners[1], corners[0]];
+        pattern = conePattern(radius(0), radius(3), distance(corners[0], corners[3]), (d - b) * turn_rad);
+        return { kind: 'cone', corners, ...(pattern.sector ? { sector: pattern.sector } : {}),
+          developed: developed(pattern, fit.joint_m), area_m2: pattern.area_m2 };
+      }, s.kind === 'extrude');
+      checkCount(pieces.length + cell.length);
+      pieces.push(...cell);
+    }
+  }
+  positive(pieces.length, 'items');
+  return pieces;
+}

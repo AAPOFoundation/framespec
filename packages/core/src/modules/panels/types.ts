@@ -1,0 +1,37 @@
+import type { CurveProfile, Point2, Point3, Profile, Surface as ModelSurface } from '../../model.ts';
+
+export type { Point3, Profile };
+export type Surface = Exclude<ModelSurface, { kind: 'patch' }> | {
+  kind: 'patch'; control: (Point3 | [number, number, number, number])[][];
+};
+export type Rules = { sheet: string; max_width_m?: number; max_length_m?: number; joint_m?: number };
+export type Bays = { rib_spacing_m: number; purlin_spacing_m: number } | null;
+export type UV = [number, number, number, number];
+export type Corners = [Point3, Point3, Point3, Point3];
+export type Sector = { inner_radius_m: number; outer_radius_m: number; angle_deg: number };
+export type Pattern = { width_m: number; length_m: number; area_m2: number; sector?: Sector };
+export type Piece = { developed: { width_m: number; length_m: number }; area_m2: number } & (
+  | { kind: 'flat'; corners: Corners; uv?: UV }
+  | { kind: 'cylinder'; corners: Corners; radius_m: number }
+  | { kind: 'cone'; corners: Corners; sector?: Sector }
+  | { kind: 'double'; grid: Point3[][]; uv: UV }
+);
+export type Panel = Piece & { id: string; type: string };
+export type Schedule = { sheet: string; joint_m: number; items: Panel[] };
+type Ends = { a: Point2; b: Point2; length_m: number };
+export type Segment = Ends & ({ type: 'line' } | {
+  type: 'arc'; centre: Point2; radius_m: number; start_rad: number; sweep_rad: number;
+});
+// Structural contracts only; all implementations arrive through init(get).
+export type CurveApi = { segmentsOf(p: CurveProfile): Segment[]; lengthOf(p: CurveProfile): number };
+export type Sag = (args: { radius_m: number; angle_deg: number; strips: number }) => number;
+export type SurfaceApi = {
+  normalise(input: unknown): Surface;
+  point(s: Surface, u: number, v: number): Point3;
+  curvature(s: Surface, u: number, v: number): { class: 'flat' | 'single' | 'double' };
+  isoLine(s: Surface, dir: 'u' | 'v', t: number, samples: number): Point3[];
+};
+export type Sheet = { name: string; width_m: number; length_m: number };
+export type CatalogApi = { sheet(name: string): Sheet | undefined; sheets(): Sheet[]; limit(path: string, p: Profile): number };
+export type Dependencies = { catalog: CatalogApi; curve: CurveApi; surface: SurfaceApi; sag: Sag };
+export type Fit = { width_m: number; length_m: number; joint_m: number };
