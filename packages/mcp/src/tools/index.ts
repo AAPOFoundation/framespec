@@ -15,12 +15,13 @@ export const definitions: { name: string; description: string; inputSchema: obje
     inputSchema: object({ design: name }) },
   { name: 'design_describe', description: 'Describe the only design by default. Returns summary and score, or a list of members, panels or types. Pages default to offset 0 and limit 20 (maximum 40), with total and next_offset.',
     inputSchema: object({ design: name, list: { enum: ['members', 'panels', 'types'] },
-      offset: { ...number(0, Number.MAX_SAFE_INTEGER), type: 'integer', default: 0 },
+      offset: { ...number(0, Number.MAX_SAFE_INTEGER), type: 'integer', default: 0, description: 'Zero-based row count to skip (dimensionless).' },
       limit: { ...number(1, 40), type: 'integer', default: 20 } }) },
   { name: 'catalog_find', description: 'List catalogue rows with units, source and verified flags. Defaults to sections; family optionally filters SHS, RHS, CHS or I. Other kinds: sheets, limits (base and profile overrides), profiles.',
     inputSchema: object({ kind: { enum: ['sections', 'sheets', 'limits', 'profiles'], default: 'sections' },
       family: { enum: ['SHS', 'RHS', 'CHS', 'I'] } }) },
-  { name: 'design_export', description: 'Write design files; defaults to the only design and out latest. Returns paths, byte sizes, SHA-256 hashes, total and accepted. Formats: json, schedule, dxf, svg; only json is available before the export module arrives.',
+  { name: 'design_export', description: 'Write json, schedule, dxf or svg files; defaults to the only design and out latest. ' +
+      'Returns paths, byte sizes, SHA-256 hashes, total, accepted, limiting checks and the preliminary notice.',
     inputSchema: object({ design: name, format: { enum: ['json', 'schedule', 'dxf', 'svg'] },
       out: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]{0,39}$', default: 'latest' } }, ['format']) },
 ];

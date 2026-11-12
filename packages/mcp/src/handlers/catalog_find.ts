@@ -4,19 +4,22 @@ import { registry } from '../../../core/src/design.ts';
 import { handler, round } from '../common.ts';
 import { refuse } from '../validate.ts';
 
+const provenance = (row: any) => ({ source: row.source, verified: row.verified,
+  ...(row.checked_by ? { checked_by: row.checked_by } : {}), ...(row.checked_on ? { checked_on: row.checked_on } : {}) });
+
 export default handler('catalog_find', async (args, env) => {
   const reg = await registry(), catalog = reg.get('catalog').api!, profiles = reg.get('profiles').api!, kind = args.kind ?? 'sections';
   if (args.family && kind !== 'sections') refuse(env.tool, 'family', 'family applies to sections', 'use kind: sections with SHS, RHS, CHS or I');
   if (kind === 'sheets') return { kind, sheets: catalog.sheets() };
   if (kind === 'profiles') return { kind, profiles: profiles.list().map((id: string) => {
     const p = profiles.get(id);
-    return { id, title: p.title, rules: p.rules, source: p.source, verified: p.verified };
+    return { id, title: p.title, rules: p.rules, ...provenance(p) };
   }) };
   if (kind === 'limits') {
     const rows: object[] = [];
     function visit(tree: any, path: string, profile: string) {
       if (tree && typeof tree === 'object' && 'value' in tree) {
-        rows.push({ name: path, profile, [path.split('.').at(-1)!]: tree.value, source: tree.source, verified: tree.verified });
+        rows.push({ name: path, profile, [path.split('.').at(-1)!]: tree.value, ...provenance(tree) });
       } else for (const [key, child] of Object.entries(tree)) visit(child, path ? path + '.' + key : key, profile);
     }
     visit(JSON.parse(readFileSync(join(catalog.getDataDir(), 'limits.json'), 'utf8')), '', 'base');
@@ -25,5 +28,5 @@ export default handler('catalog_find', async (args, env) => {
   }
   return { kind, sections: catalog.sections({ family: args.family }).map((s: any) => ({ name: s.name, family: s.family,
     depth_mm: round(s.depth_mm), area_mm2: round(s.area_mm2), ix_mm4: round(s.ix_mm4), mass_kg_m: round(s.mass_kg_m),
-    source: s.source, verified: s.verified, preliminary: true })) };
+    ...provenance(s), preliminary: true })) };
 });

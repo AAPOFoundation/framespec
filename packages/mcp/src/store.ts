@@ -23,8 +23,8 @@ function inside(workspace: string, path: string, tool: string): string {
   for (const part of ['', ...rel.split(sep)]) {
     current = join(current, part);
     const info = stat(current);
-    if (info?.isSymbolicLink() || (info?.isFile() && info.nlink > 1)) {
-      refuse(tool, 'workspace', 'linked path refused', 'use ordinary directories and unlinked files inside designs');
+    if (info && ((!info.isDirectory() && !info.isFile()) || (info.isFile() && info.nlink > 1))) {
+      refuse(tool, 'workspace', 'linked or special path refused', 'use ordinary directories and unlinked files inside designs');
     }
   }
   return target;
