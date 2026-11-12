@@ -5,6 +5,9 @@
 //   2. oracles     every oracle agrees three ways: literal (worked outside this code), closed form, numeric method
 //   3. fixtures    every check scores its known-good cases high and its seeded faults low; the share of seeded faults
 //                  scored low is the KILL RATE. A check with no good case or no bad case is a finding and counts as a miss.
+//   3b. stressed   large many-fault variants of known designs (every part several times over under very long names, false claims,
+//                  a fiftieth and thirty times the size, straightened curves, unknown sections, missing members): a design check that
+//                  answers any of them with an `error` row is a finding and the case counts as a missed known-good
 //   4. whole suite known designs land on the expected side of the bar under each fabrication profile
 //   4b. absurd     the validator's absurd designs (fixtures/design/absurd/index.json) are not accepted under any profile, each with the
 //                  rows named for it low; the sound controls beside them stay accepted (--fast scores them under one profile)
@@ -22,7 +25,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { JUDGE, aggregate, blend, loadChecks, loadContext, median, profileIds, ramp, readJson, round, runCheck, textRow } from './lib/api.mjs';
+import { JUDGE, aggregate, blend, label, loadChecks, loadContext, median, profileIds, ramp, readJson, round, runCheck, textRow } from './lib/api.mjs';
 import { arc3, dist, memberGeom, panelCorners, panelGeom, pointSegDist, profileSegments, sagitta, surfaceArea, surfaceDist } from './lib/geom.mjs';
 import { sectionProps } from './lib/section.mjs';
 import { frameModel, memberContacts, project, segSeg } from './lib/frame.mjs';
@@ -40,6 +43,23 @@ import { mutantsOf } from './mutate.mjs';
 const near = (a, b) => Math.abs(a - b) < 1e-9, data = join(JUDGE, 'fixtures', 'data');
 const ctxOf = profile => loadContext({ data, profile: profile ?? 'conventional-2026' });
 const docOf = c => applyOps(readJson(join(JUDGE, 'fixtures', 'design', 'base', c.base + '.json')), c.ops);
+// Part 3b: a stressed variant of a known design. Every member, panel and connection stands `n` times over under a very long name,
+// and one family of faults is then applied to all of them, so that a report which grows with the count of parts or the length of
+// their names, or which has nothing to advise below a full score, shows as an `error` row.
+const STRESS = ['claims', 'tiny', 'huge', 'straight', 'strangers'], isPoint3 = a => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
+const mapPoints = (node, f) => (isPoint3(node) ? f(node) : Array.isArray(node) ? node.map(x => mapPoints(x, f)) : node && typeof node === 'object' ? Object.fromEntries(Object.entries(node).map(([k, v]) => [k, mapPoints(v, f)])) : node);
+function stressed(doc, kind, n = 5, tail = '-' + 'é'.repeat(350)) {
+  const d = structuredClone(doc), many = list => Array.from({ length: list.length * n }, (_, k) => ({ ...structuredClone(list[k % list.length]), id: `${list[k % list.length].id}${tail}-${k}` }));
+  const scale = s => { d.frame.members = mapPoints(d.frame.members, p => p.map(x => x * s)); d.panels.items = mapPoints(d.panels.items, p => p.map(x => x * s)); };
+  d.frame.members = many(d.frame.members); d.panels.items = many(d.panels.items); d.connections = many(d.connections ?? []);
+  if (kind === 'claims') { for (const m of d.frame.members) { m.length_m = 0.01; m.mass_kg = 1e9; } for (const p of d.panels.items) { p.area_m2 = 0.01; p.type = 'T' + tail; if (p.developed) p.developed.width_m = 99; } }
+  if (kind === 'tiny') scale(0.02);
+  if (kind === 'huge') scale(30);
+  if (kind === 'straight') d.frame.members.forEach((m, k) => { if (k % 2) return; if (m.mid) m.mid = m.start.map((x, i) => (x + m.end[i]) / 2); if (m.path) m.path = m.path.map((_, i, a) => m.start.map((x, j) => x + (m.end[j] - x) * i / (a.length - 1))); });
+  if (kind === 'strangers') { for (const m of d.frame.members) { m.section = 'NOPE' + tail; delete m.approval; delete m.custom; } for (const c of d.connections) c.members = (c.members ?? []).map(id => id + '-gone' + tail);
+    d.frame.supports = (d.frame.supports ?? []).flatMap(s => Array.from({ length: n }, () => ({ ...s, at: s.at.map((x, i) => (i < 2 ? x * 0.5 + 0.01 : x + 0.5)) }))); d.panels.sheet = 'NOPE' + tail; }
+  return d;
+}
 // One fixture expectation: good scores >= min, bad scores <= max, graded lands between min and max.
 function judge(c, score, defaults, row) {
   const min = c.min ?? (c.kind === 'good' ? defaults.good_min : null), max = c.max ?? (c.kind === 'bad' ? defaults.bad_max : null);
@@ -126,6 +146,7 @@ export async function selftest({ fast = false } = {}) {
   sentinel('text-row', textRow({ id: 'x', weight: 2, status: 'ok', score: 0.5, fix: 'do y' }) === '0.500 w2 x  fix: do y' && textRow({ id: 'x', weight: 2, status: 'ok', score: 1, fix: '', preliminary: true }) === '1.000 w2 x [preliminary]'
     && textRow({ id: 'x', weight: 2, status: 'error', score: 0, evidence: { error: 'boom' } }) === 'error w2 x  boom' && textRow({ id: 'x', weight: 2, status: 'n/a', score: null }) === 'n/a   w2 x');
   sentinel('ramp-edges', ramp(1, 2, 2) === 0 && ramp(-1, 0, 1) === 0 && ramp(0.25, 1, 0) === 0.75 && ramp(Infinity, 0, 1) === 0);
+  sentinel('label', label('rib-1') === 'rib-1' && label(null) === null && label(7) === 7 && label('x'.repeat(40)).length === 40 && label('x'.repeat(41)) === 'x'.repeat(37) + '...' && label('é'.repeat(40)) === 'é'.repeat(18) + '...' && label('x'.repeat(90), 80).length === 80);
   sentinel('load-checks', await throwsAsync(() => loadChecks(join(JUDGE, 'fixtures', 'checks-bad', 'wrong-id'))) && await throwsAsync(() => loadChecks(join(JUDGE, 'fixtures', 'checks-bad', 'no-run'))));
   const custom = ctx.section({ section: 'X', custom: { family: 'CHS', od_mm: 100, t_mm: 5, fy_mpa: 350 } });
   sentinel('context', ctx.lim('nope.nothing', 7) === 7 && await throwsAsync(() => ctx.lim('nope.nothing')) && ctx.section({ section: 'nope' }) === undefined && custom.custom === true && custom.fy_mpa === 350 && near(custom.props.mass_kg_m, 475 * Math.PI * 1e-6 * ctx.lim('steel.density_kg_m3')));
@@ -154,6 +175,12 @@ export async function selftest({ fast = false } = {}) {
     for (const c of cases) { let score = null, r; try { r = await runCheck(check, docOf(c), ctxOf(c.profile)); score = r.status === 'ok' ? r.score : null; } catch { /* a case that cannot be built counts as a miss */ }   // a check that errors on a seeded fault has not judged it: a miss
       rows.push({ check: check.id, case: c.id, kind: c.kind, score, ok: judge(c, score, defaults, r) }); }
   }
+  // 3b. stressed designs: no design check may answer with an `error` row, whatever the count of parts and the length of their names
+  const stressFaults = new Set(), stressProfiles = profileIds(data).filter((id, k) => !fast || k === 0);
+  for (const kind of STRESS) for (const base of fast ? ['shell-free'] : ['cone-good', 'dome-good', 'free-purlins', 'shell-free', 'vault-good']) { let errors = 0, count = 0;
+    for (const profile of stressProfiles) for (const r of (await scoreDesign(stressed(readJson(join(JUDGE, 'fixtures', 'design', 'base', base + '.json')), kind, fast ? 2 : 5), ctxOf(profile))).rows) { count++; if (r.status !== 'error') continue; errors++; stressFaults.add(`${r.id}: error row on a stressed design (${kind}): ${r.evidence.error}`); }
+    rows.push({ check: 'stress:design', case: `${kind}/${base}`, kind: 'good', score: +(1 - errors / count).toFixed(4), ok: errors === 0 }); }
+  findings.push(...stressFaults);
   // 4. whole suite, per profile
   for (const c of readJson(join(JUDGE, 'fixtures', 'design', '_suite.cases.json'))) { const total = (await scoreDesign(docOf(c), ctxOf(c.profile))).total; rows.push({ check: 'suite:design', case: c.id, kind: c.kind, score: total, ok: judge(c, total, defaults) }); }
   // 4b. absurd designs: whole documents nobody would build must not be accepted under any profile, each for the stated reason

@@ -1,6 +1,6 @@
 // Every member lies on the skin it carries: the largest distance from the member's curve to the surface, against the support
 // tolerance. A tie across the span, a column, a brace or a mast is a member the tool does not model and no row measures.
-import { blend, ramp } from '../../lib/api.mjs';
+import { blend, label, ramp } from '../../lib/api.mjs';
 import { add, memberGeom, mul, sub } from '../../lib/geom.mjs';
 import { readSurface } from '../../lib/surface.mjs';
 import { skinDist } from '../../lib/skin.mjs';
@@ -13,6 +13,6 @@ export default { id: 'member-on-skin', run(d, ctx) {
     rows.push({ id: m.id, off: Math.max(...pts.map(p => skinDist(d.surface, p, segments))) }); }
   if (!rows.length) return null;
   const worst = rows.reduce((a, b) => (b.off > a.off ? b : a)), away = rows.filter(r => r.off > tol);
-  return { score: blend(rows.map(r => ramp(r.off / tol, ctx.params.bad_ratio, 1)), ctx.thresholds.aggregation), evidence: { members: rows.length, off_skin: away.length, worst: worst.id, distance_m: +worst.off.toFixed(3), tolerance_m: tol },
-    fix: away.length ? `${worst.id} and ${away.length - 1} more stand up to ${worst.off.toFixed(2)} m off the skin; the tool models members on the surface only: remove them, or leave ties, columns and braces to the engineer` : '' };
+  return { score: blend(rows.map(r => ramp(r.off / tol, ctx.params.bad_ratio, 1)), ctx.thresholds.aggregation), evidence: { members: rows.length, off_skin: away.length, worst: label(worst.id, 80), distance_m: +worst.off.toFixed(3), tolerance_m: tol },
+    fix: away.length ? `${label(worst.id)} and ${away.length - 1} more stand up to ${worst.off.toFixed(2)} m off the skin; the tool models members on the surface only: remove them, or leave ties, columns and braces to the engineer` : '' };
 } };

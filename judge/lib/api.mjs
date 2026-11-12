@@ -30,6 +30,15 @@ export function blend(scores, mix = { mean: 0.4, min: 0.6 }) {
   return mix.mean * mean + mix.min * Math.min(...scores);
 }
 
+// A name the document supplies (a member, panel or type id, a section or sheet name) as a check may quote it in `fix` or `evidence`:
+// unchanged while it fits `max` bytes, else its head and three dots, so a report keeps to the size contract below whatever the parts are called.
+export function label(name, max = 40) {
+  if (name === null || name === undefined) return name;
+  const text = String(name); if (Buffer.byteLength(text) <= max) return typeof name === 'object' ? text : name;
+  let head = ''; for (const ch of text.slice(0, max)) { if (Buffer.byteLength(head + ch) > max - 3) break; head += ch; }
+  return head + '...';
+}
+
 export async function loadChecks(dir) {
   const checks = [];
   for (const name of readdirSync(dir).filter(n => n.endsWith('.mjs')).sort()) {
