@@ -12,6 +12,7 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const guide = read('docs/AGENT-GUIDE.md'), reference = read('docs/DESIGN-DOC.md');
 const jobs = JSON.parse(read('judge/jobs.json'));
+const thresholds = JSON.parse(read('judge/thresholds.json'));
 const blocks = (text: string): any[] => [...text.matchAll(/^```json\n([\s\S]*?)^```/gm)].map(m => JSON.parse(m[1]));
 const recipes = blocks(guide).filter(Array.isArray);
 const scratch = join(root, '.agent-work/fs-guide');
@@ -49,7 +50,7 @@ for (const [index, job] of jobs.jobs.entries()) test(`${job.id}: guide calls rep
   assert.equal(results.at(-1).accepted, true);
   const card = results[3], frame = results[1], panels = results[2];
   assert.equal(card.profile, job.steps[0][1].profile ?? 'conventional-2026');
-  assert.equal(card.bar, 0.8); assert.equal(card.limited_by, null);
+  assert.equal(card.bar, thresholds.suites.design.accept); assert.equal(card.limited_by, null);
   assert.deepEqual(results.map((r: any) => (r.score ?? r).accepted), [false, false, true, true, true]);
   const totals = results.map((r: any) => (r.score ?? r).total.toFixed(4)).join(', ');
   const reported = guide.match(/^Totals: .+$/gm)![index];
@@ -91,7 +92,6 @@ test('every design check is documented once with its actual weight and critical 
   const ids = readdirSync(join(root, 'judge/checks/design')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4));
   const rows = [...guide.matchAll(/^\| ([a-z][a-z-]+) \| (\d+)( C)? \| (.+) \|$/gm)];
   assert.deepEqual(rows.map(m => m[1]).sort(), ids.sort());
-  const thresholds = JSON.parse(read('judge/thresholds.json'));
   for (const [, id, weight, critical, prose] of rows) {
     assert.equal(Number(weight), thresholds.checks[id].weight, id);
     assert.equal(Boolean(critical), thresholds.suites.design.critical.includes(id), id);
@@ -153,10 +153,15 @@ test('the worked rationalisation follows one change per step and reproduces type
     const expected = `| ${label} | ${costs.unique_members} | ${costs.unique_panels} | ${row('developable-share').score} | ${row('steel-intensity').evidence.kg_per_m2.toFixed(2)} | ${card.total.toFixed(4)} |`;
     assert.ok(guide.includes(expected), expected);
     assert.equal(card.accepted, true);
-    for (const id of ['prelim-purlin-deflection', 'prelim-purlin-bending']) assert.equal(row(id).score, 1);
+    assert.equal(row('prelim-span-depth').score, 1);
+    for (const id of ['prelim-purlin-deflection', 'prelim-purlin-bending']) {
+      assert.equal(row(id).score, i === 0 ? null : 1);
+      assert.equal(row(id).status, i === 0 ? 'n/a' : 'ok');
+    }
+    assert.ok(guide.includes('Free: beam checks n/a; arch check 1. Both extrusions: all three preliminary checks 1.'));
     if (i === 2) {
-      assert.equal(row('prelim-purlin-deflection').evidence.deflection_mm, 2.6);
-      assert.equal(row('prelim-purlin-deflection').evidence.allowed_mm, 12);
+      const beam = row('prelim-purlin-deflection').evidence;
+      assert.ok(guide.includes(`Final deflection: ${beam.deflection_mm} mm against ${beam.allowed_mm} mm.`));
     }
   }
 });

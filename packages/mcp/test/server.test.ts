@@ -51,6 +51,41 @@ test('CLI defaults to cwd and refuses invalid options without creating a workspa
   assert.equal(options([], ws), ws); assert.equal(options(['--workspace', '.'], ws), ws);
 });
 
+test('real tools/list exposes seven plain object schemas within the client contract budget', () => {
+  const run = spawnSync(process.execPath, [join(root, 'packages/mcp/src/server.ts'), '--workspace', workspace()], {
+    input: [request(1, 'initialize'), request(2, 'tools/list')].map(m => JSON.stringify(m)).join('\n') + '\n',
+    encoding: 'utf8', timeout: 10000,
+  });
+  assert.equal(run.error, undefined); assert.equal(run.status, 0, run.stderr); assert.equal(run.stderr, '');
+  const [initialized, listed] = run.stdout.trim().split('\n').map(line => JSON.parse(line).result);
+  assert.equal(listed.tools.length, 7);
+  for (const { name, inputSchema } of listed.tools) {
+    assert.equal(inputSchema.type, 'object', name);
+    assert.ok(inputSchema.properties && !Array.isArray(inputSchema.properties), name);
+    assert.ok(Array.isArray(inputSchema.required), name);
+    assert.equal(inputSchema.additionalProperties, false, name);
+    for (const key of ['oneOf', 'allOf', 'anyOf', 'not', 'if', 'then', 'else', '$ref']) {
+      assert.equal(Object.hasOwn(inputSchema, key), false, `${name}: top-level ${key}`);
+    }
+  }
+  assert.ok(Buffer.byteLength(JSON.stringify(listed.tools) + initialized.instructions) <= 9000);
+});
+
+test('design_new refuses both or neither input alternatives without writes, then accepts either', async () => {
+  const ws = workspace(), receive = createSession(ws), surface = jobsFile.jobs[0].steps[0][1].surface;
+  for (const args of [{}, { surface, spec: { surface } }]) {
+    const before = tree(ws), response: any = await receive(request(1, 'tools/call', { name: 'design_new', arguments: args }));
+    assert.equal(response.result.isError, true);
+    assert.match(response.result.content[0].text, /design_new.surface: ambiguous or missing fields; use exactly one of surface or spec/);
+    assert.deepEqual(tree(ws), before);
+  }
+  for (const args of [{ surface }, { spec: { surface } }]) {
+    const response: any = await receive(request(2, 'tools/call', { name: 'design_new', arguments: args }));
+    assert.equal(response.result.isError, undefined);
+    assert.ok(JSON.parse(response.result.content[0].text).id);
+  }
+});
+
 test('stream framing handles fragmented UTF-8, CRLF, empty lines and a final unterminated request', async () => {
   const bytes = Buffer.from(JSON.stringify(request('café', 'ping'))), split = bytes.indexOf(Buffer.from('é')) + 1;
   const responses = await wire([bytes.subarray(0, split), bytes.subarray(split), '\r\n\n', JSON.stringify(request(null, 'ping'))]);

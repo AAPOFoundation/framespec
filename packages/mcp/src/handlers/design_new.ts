@@ -4,6 +4,9 @@ import { designs } from '../store.ts';
 import { refuse } from '../validate.ts';
 
 export default handler('design_new', async (args, env) => {
+  if ((args.surface !== undefined) === (args.spec !== undefined)) {
+    refuse(env.tool, 'surface', 'ambiguous or missing fields', 'use exactly one of surface or spec');
+  }
   const reg = await registry(), all = designs(env.workspace, env.tool);
   let index = 1;
   while (all.includes(`design-${index}`)) index++;

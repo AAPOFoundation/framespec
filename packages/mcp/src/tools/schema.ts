@@ -32,6 +32,5 @@ export const designSchema = {
   ...object({ name, replace: { type: 'boolean', default: false }, profile: { ...text, default: 'conventional-2026' },
     surface: { $ref: '#/$defs/surface' }, spec: object({ id: name, profile: text,
       surface: { $ref: '#/$defs/surface' }, frame: { $ref: '#/$defs/frame' }, panels: { $ref: '#/$defs/panels' } }, ['surface']) }),
-  oneOf: [{ required: ['surface'], not: { required: ['spec'] } }, { required: ['spec'], not: { required: ['surface'] } }],
   $defs: { surface, frame, panels },
 };

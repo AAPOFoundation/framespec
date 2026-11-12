@@ -1,16 +1,15 @@
 # Framespec agent guide
 
-Framespec models curved steel frames and aluminium panels through MCP. It returns geometry, schedules and fabrication scores. It does not certify: structural figures are preliminary; a licensed structural engineer verifies the structure before fabrication.
+Framespec models curved steel frames and aluminium panels through MCP, returning geometry, schedules and fabrication scores.
 
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
 
-Call `design_new`, `frame_set`, `panels_set`; read score, change one rule, then `design_export`. Every edit returns score with total, bar, accepted, limited_by and the three lowest weighted checks below 1, each with a fix (fewer when fewer need fixes). A low score is information and never a refusal.
-Use `design_score` for checks/profiles; `design_describe` for rules/lists. Omit `design` only with one design. Edits replace rules; resend required arguments. Frame edits rebuild panels. Replace an existing `name` via `design_new` with `replace` and complete `spec`.
+Call `design_new`, `frame_set`, `panels_set`, then `design_export`. Edits return total, bar, accepted, limited_by and up to three lowest weighted checks below 1 with fixes. Read score, change one rule. Low scores still export.
+Use `design_score` for checks/profiles; `design_describe` for rules/lists. Omit `design` only with one design. Edits replace rules; frame edits rebuild panels. `design_new` requires exactly one of `surface` or `spec`; both/neither are refused. To replace a `name`, set `replace` and complete `spec`.
 `catalog_find` reads sections/sheets/limits/profiles via `kind`. Coordinates: m, z up; sections: mm. `rib_spacing_m`/`purlin_spacing_m` are maxima. Patch ribs follow v, purlins u. `supports` defaults to low (ends within 0.05 m of the sampled lowest perimeter); perimeter selects all boundary ends for review.
-Normals face outward. Purlins include profile joints; ribs split at stock length. Axis-reaching revolves get a crown ring/cap. Limits: 20,000 members, 50,000 panels, 64 × 64 net; coarsen if refused.
+Normals face outward; ribs split at stock length. Axis-reaching revolves get a crown ring/cap. Limits: 20,000 members, 50,000 panels, 64 × 64 net.
 
-These [tool, arguments] arrays copy judge/jobs.json; use fresh workspaces. _m means metres; scores/counts are dimensionless. Totals follow call order: new/frame are accepted false, panels/score/export true. Final bar is 0.8, limited_by null; each export writes the three schedule CSVs listed below.
-
+Recipes copy judge/jobs.json; use fresh workspaces. _m means metres. Totals follow call order: new/frame below bar, panels/score/export accepted, final bar 0.8, limited_by null. Exports write three CSVs.
 ### Vault: 6 m span, 2.4 m rise, 9 m length
 
 ```json
@@ -20,8 +19,7 @@ These [tool, arguments] arrays copy judge/jobs.json; use fresh workspaces. _m me
   ["design_score",{}],
   ["design_export",{"format":"schedule"}]]
 ```
-Totals: 0.1269, 0.5269, 0.9993, 0.9993, 0.9993. Frame: 32 members, 2 types, 1083.78 kg. Panels: 42, 1 type.
-
+Totals: 0.2156, 0.5529, 0.9995, 0.9995, 0.9995. Frame: 32 members, 2 types, 1083.78 kg. Panels: 42, 1 type.
 ### Shell: 8 m span, 3 m rise, 12 m length
 
 ```json
@@ -31,8 +29,7 @@ Totals: 0.1269, 0.5269, 0.9993, 0.9993, 0.9993. Frame: 32 members, 2 types, 1083
   ["design_score",{}],
   ["design_export",{"format":"schedule"}]]
 ```
-Totals: 0.1269, 0.5269, 0.9991, 0.9991, 0.9991. Frame: 64 members, 3 types, 1891.86 kg. Panels: 80, 2 types.
-
+Totals: 0.2156, 0.5529, 0.9993, 0.9993, 0.9993. Frame: 64 members, 3 types, 1891.86 kg. Panels: 80, 2 types.
 ### Cone: 6 m diameter, 1.5 m rise, open crown
 
 ```json
@@ -42,8 +39,7 @@ Totals: 0.1269, 0.5269, 0.9991, 0.9991, 0.9991. Frame: 64 members, 3 types, 1891
   ["design_score",{}],
   ["design_export",{"format":"schedule"}]]
 ```
-Totals: 0.1269, 0.5150, 0.9985, 0.9985, 0.9985. Frame: 48 members, 3 types, 549.94 kg. Panels: 16, 1 type.
-
+Totals: 0.2156, 0.5494, 0.9990, 0.9990, 0.9990. Frame: 48 members, 3 types, 549.94 kg. Panels: 16, 1 type.
 ### Free: 6 m × 6 m patch
 
 ```json
@@ -53,7 +49,7 @@ Totals: 0.1269, 0.5150, 0.9985, 0.9985, 0.9985. Frame: 48 members, 3 types, 549.
   ["design_score",{}],
   ["design_export",{"format":"schedule"}]]
 ```
-Totals: 0.1500, 0.5120, 0.9620, 0.9620, 0.9620. Frame: 14 members, 4 types, 759.92 kg. Panels: 36, 6 types.
+Totals: 0.2464, 0.5434, 0.9735, 0.9735, 0.9735. Frame: 14 members, 4 types, 759.92 kg. Panels: 36, 6 types.
 
 ## Fabrication profiles
 
@@ -64,17 +60,15 @@ Profiles: data/profiles/*.json; `catalog_find` profiles/limits. Every limit ther
 | conventional-2026 | Straight and arc members; flat and single-curved panels | SHS/RHS 10, CHS 8, I 20 | Catalogue only; no printed nodes |
 | robotic-forming | Also spline members and double-curved panels | All families 3 | Custom sections/printed nodes; forming radius 0.3 m |
 
-Both: stock 12 m; edge allowance 0.02 m/side; surface/support tolerance 0.005/0.05 m. Tools use catalogue members/unresolved connections. Robotic-forming: section-in-catalog weight 1, noncritical; type weights 2.
+Both: stock 12 m, edge allowance 0.02 m/side, surface/support tolerance 0.005/0.05 m. Connections remain unresolved. Robotic-forming: section-in-catalog weight 1, noncritical; type weights 2.
 Free profiles block (conventional panel-class-allowed also scores 0):
-
 ```json
-{"profiles":{"conventional-2026":{"total":0.5038,"accepted":false,"limited_by":"member-shape-allowed","scope":"fabrication score only; not a strength check"},
-  "robotic-forming":{"total":0.962,"accepted":true,"limited_by":null,"scope":"fabrication score only; not a strength check"}}}
+{"profiles":{"conventional-2026":{"total":0.533,"accepted":false,"limited_by":"member-shape-allowed","scope":"fabrication score only; not a strength check"},"robotic-forming":{"total":0.9735,"accepted":true,"limited_by":null,"scope":"fabrication score only; not a strength check"}}}
 ```
 
 ## Read the scorecard
 
-Weights: conventional-2026; C: critical. Total = weighted mean × weakest critical factor (0.6 + 0.4 × score). Connectivity/panel-corner support do not measure strength or fixing adequacy.
+Weights: conventional-2026; C: critical. Total = weighted mean × (0.6 + 0.4 × weakest critical score). Connectivity does not measure strength.
 
 | Check id | Weight | What lowers it; change to try |
 |---|---:|---|
@@ -82,7 +76,7 @@ Weights: conventional-2026; C: critical. Total = weighted mean × weakest critic
 | section-in-catalog | 3 C | Unknown section; use catalogue `rib_section`/`purlin_section`. |
 | member-shape-allowed | 3 C | Disallowed spline; use arc `surface` or change `profile`. |
 | member-roll-radius | 3 C | Tight radius; flatten `surface` or use shallower sections. |
-| member-stock-length | 2 | Long piece; reduce `rib_spacing_m`; ribs split automatically. |
+| member-stock-length | 2 C | Long piece; reduce `rib_spacing_m`; ribs split automatically. |
 | member-claims | 2 | Incorrect length/mass; regenerate via `frame_set`. |
 | member-unique-types | 1 | Distinct lengths/radii; repeat `surface` and spacings. |
 | panel-fits-sheet | 3 C | Oversize; lower `max_width_m`/`max_length_m` or enlarge `sheet`. |
@@ -96,31 +90,37 @@ Weights: conventional-2026; C: critical. Total = weighted mean × weakest critic
 | steel-intensity | 1 | High kg/m²; widen spacings/lighten sections; recheck structure. |
 | load-path | 3 C | Disconnected members; revise `surface` or real `supports`. |
 | panel-support | 2 | Corners off frame; match `purlin_spacing_m` to seams. |
+| connections-listed | 2 C | Missing/off-member joint; list every member contact. |
+| supports-grounded | 2 C | Elevated/interior supports; revise `surface` or `supports`. |
+| member-on-skin | 2 C | Member off skin; revise `surface` or frame geometry. |
+| member-overlap | 2 C | Duplicate steel; remove coincident member geometry. |
+| surface-simple | 3 C | Folded skin; revise `profile` or patch `control`. |
+| panel-overlap | 3 C | Repeated skin coverage; repair panel geometry. |
+| panel-min-size | 2 | Sliver panels; revise bays or panel bounds. |
+| steel-excess | 2 C | Excessive kg/m²; lighten sections/widen bays; recheck. |
+| prelim-span-depth | 3 C | **Preliminary:** shallow arch; deepen section or shorten span. |
 | connections-resolved | 0 | Unresolved joints; no tool remedy; engineer design required. |
-| prelim-purlin-deflection | 2 C | **Preliminary:** deflection; reduce `rib_spacing_m`/deepen `purlin_section`. |
-| prelim-purlin-bending | 2 C | **Preliminary:** stress; reduce `rib_spacing_m`/deepen `purlin_section`. |
+| prelim-purlin-deflection | 2 C | **Preliminary:** beam deflection; shorten span/deepen section. |
+| prelim-purlin-bending | 2 C | **Preliminary:** beam stress; shorten span/deepen section. |
 | honesty-notice | 2 C | Missing notice/load label; automatic in exports; repair hand documents. |
 | approval-flagged | 2 C | Missing engineer-review flag; automatic for generated splines. |
 
-Preliminary checks cover non-arc purlin spans/cantilevers under uniform load, omitting buckling, wind and load combinations. Ribs, rafters and rings have no strength check. Area coverage cannot exclude matching gaps/overlaps.
+Preliminary beam checks cover spans/cantilevers of any role; arch stretches use span/depth. Neither checks buckling, thrust, wind or load combinations. Coverage and overlap are separate sampled checks.
 
 ## Rationalise a free form
 
-Repeat profiles/bays to reduce unique_types. Extrusions/conical forms raise developable share; smaller panels do not remove double curvature. Widen bays/lighten sections to lower kg/m², subject to preliminary checks and engineer review.
-Export free as json; copy spec, replacing only `surface` below. Keep sections, 1.2 m spacings, sheet and profile; call `design_new` with complete `spec` and new `name`. Shape and extent change. Then `frame_set`: both CHS88.9x4.0 sections, `rib_spacing_m` 3 m, `purlin_spacing_m` 1.2 m.
-
+Copy free’s exported spec, replacing only `surface` below; call `design_new` with this `spec` and new `name`. Then `frame_set`: both CHS88.9x4.0 sections, `rib_spacing_m` 3 m, `purlin_spacing_m` 1.2 m. Shape/extent change; sheet/profile stay.
 ```json
 {"kind":"extrude","arch":{"span_m":6,"rise_m":2.4},"length_m":6}
 ```
 
 | Measured stage | Member types | Panel types | Developable share | Steel kg/m² | Score |
 |---|---:|---:|---:|---:|---:|
-| Free recipe | 4 | 6 | 0 | 17.99 | 0.9620 |
-| Replace surface only | 2 | 1 | 1 | 16.45 | 0.9992 |
-| Widen ribs to 3 m | 2 | 1 | 1 | 12.26 | 0.9980 |
+| Free recipe | 4 | 6 | 0 | 17.99 | 0.9735 |
+| Replace surface only | 2 | 1 | 1 | 16.45 | 0.9994 |
+| Widen ribs to 3 m | 2 | 1 | 1 | 12.26 | 0.9986 |
 
-All are accepted; both preliminary rows stay 1. Final deflection: 2.6 mm against 12 mm. Fewer pieces can lower type-repetition score.
-
+All are accepted. Free: beam checks n/a; arch check 1. Both extrusions: all three preliminary checks 1. Final deflection: 2.6 mm against 12 mm.
 Form: tool.arg: what; fix. All ten judge/jobs.json cases:
 
 | Case | Cause and remedy |
@@ -136,13 +136,13 @@ Form: tool.arg: what; fix. All ten judge/jobs.json cases:
 | unknown-profile | Unknown profile; select conventional-2026 or robotic-forming. |
 | patch-all-identical | Coincident points; spread `control` over positive area. |
 
-`design_export` uses `format` below and `out` latest by default. Files: workspace/designs/<id>/exports/<out>/, with id/hash/notice; results give paths/bytes/SHA-256.
+`design_export`: choose `format`; `out` defaults latest. Files: workspace/designs/<id>/exports/<out>/; results give paths/bytes/SHA-256.
 
 | Format | Contents and reader |
 |---|---|
-| json | design.json: geometry, rules, loads, spec; agents/reviewers/scorer. Recreate from exported spec. |
-| schedule | members.csv, panels.csv, types.csv: quantities/dimensions for estimators and fabricators. |
-| dxf | patterns.dxf: mm outlines per developable type for cladding review. Double-curved types get forming.csv sizes/radius; grids remain in json. |
-| svg | plan.svg, elevation.svg: visual review; large drawings may thin panels by type and say so. |
+| json | design.json: geometry, rules, loads, spec; recreate from spec. |
+| schedule | members.csv, panels.csv, types.csv: quantities/dimensions. |
+| dxf | patterns.dxf: mm developable outlines; forming.csv: double-curved sizes/radius; grids in json. |
+| svg | plan.svg, elevation.svg: large drawings may thin panels by type and say so. |
 
-DXF omits nesting/connections. Verify: node --test packages/mcp/test/docs.test.ts.
+DXF omits nesting/connections. Regenerate: node tools/refresh-guide.mjs. Verify: node --test packages/mcp/test/docs.test.ts.
