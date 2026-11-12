@@ -116,3 +116,10 @@ ce24a0c6a3918fa1760e43e167768f8e26a633d1b90172e5091876fb7874d5b0  code  judge:st
 916e9e053aeb215c71d718bcd8db2bb8f3486ec968b6c05f21f5ab4303b98c85  code  judge:stub/table.mjs
 80ac6156d1d8b7bb6f22ae6123c8b675ca42331062f43b2e12b30dea7762a898  code  judge:taste-rubric.mjs
 556bafe0a7e4bd51e13a0f5770fe5768b6f7df134f6718213489d1d55d8c6a87  data  judge:thresholds.json
+ddf910075814e9ef10450c78faa1d688f9d3dd32a795b91eca051552f5f3f7b7  product-data  repo:data/catalog/au-chs.json
+7ba0d4ed5e47384111767164ceed9c5e69583808fbb144ce74c54b34f7ad5cd9  product-data  repo:data/catalog/au-rhs.json
+d68e4ee5ea368de6f3cd9e5adf9bdb418020127f58406ca2825d0fdc9e39ae05  product-data  repo:data/catalog/au-shs.json
+1fd757c9c47a9fd8e9c807dd15b9e832ef920b4aa19ea0307be438c41b1fa5f4  product-data  repo:data/cladding/au-aluminium.json
+cde2c2b984598a69ac1b375f27b14f9cbb7fb3034698b651cacf1d2736607154  product-data  repo:data/limits.json
+a5344f4f9513472d7a8a5c72348b88d0c2c4838decfa9edd568adba5d1995eac  product-data  repo:data/profiles/conventional-2026.json
+377f9fb07654cf5c3225049861a8db79130afda205662e92d44f18b019db3f17  product-data  repo:data/profiles/robotic-forming.json
