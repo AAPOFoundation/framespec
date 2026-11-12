@@ -21,6 +21,27 @@ const sphere = normalise({ kind: 'revolve', profile: { start: [5, 0], segments: 
 const plane = normalise({ kind: 'patch', size_m: [6, 4], heights_m: grid(4, 4, () => 2) });
 const hypar = normalise({ kind: 'patch', size_m: [6, 6], heights_m: grid(4, 4, (x, y) => 6 * (x - 0.5) * (y - 0.5)) });
 
+for (const method of ['point', 'normal'] as const) test(`surface.${method} probe agrees with the API at two inputs`, () => {
+  for (const [s, at] of [[cone, [0.27, 0.61]], [hypar, [0.73, 0.19]]] as const) {
+    assert.deepEqual(surface.probes[`surface.${method}`]({ surface: s, at: [...at] }), surface.api[method](s, ...at));
+  }
+});
+
+test('surface.summary probe returns the API area and curvature at two inputs', () => {
+  for (const s of [cone, hypar]) {
+    const { area_m2, curvature } = summary(s);
+    assert.deepEqual(surface.probes['surface.summary']({ surface: s }), { area_m2, curvature });
+  }
+});
+
+test('surface.normalise probe forwards two valid inputs and the zero-area refusal', () => {
+  const inputs = [{ kind: 'patch', size_m: [7, 5], heights_m: grid(4, 4, (x, y) => x + y) },
+    { kind: 'extrude', length_m: 13, arch: { span_m: 9, rise_m: 3.2 } }];
+  for (const input of inputs) assert.deepEqual(surface.probes['surface.normalise']({ input }), normalise(input));
+  const input = { kind: 'patch', control: grid(4, 4, () => 0).map(row => row.map(() => [2, 3, 5])) };
+  assert.throws(() => surface.probes['surface.normalise']({ input }), /surface.control: zero-area net/);
+});
+
 test('surface resolves its only dependency through init(get)', () => {
   assert.deepEqual(requested, ['curve']);
   assert.equal(surface.id, 'surface');

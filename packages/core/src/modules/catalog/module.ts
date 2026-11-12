@@ -113,8 +113,8 @@ export default {
   api: { setDataDir, getDataDir, properties, sections, section, sheets, sheet, limit },
   probes: {
     'section.properties': (dims: SectionDimensions) => {
-      const { area_mm2, ix_mm4, mass_kg_m } = properties(dims);
-      return { area_mm2, ix_mm4, mass_kg_m };
+      const { area_mm2, ix_mm4, iy_mm4, zx_mm3, mass_kg_m } = properties(dims);
+      return { area_mm2, ix_mm4, iy_mm4, zx_mm3, mass_kg_m };
     },
     'steel.mass': steelMass,
   },
