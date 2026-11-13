@@ -42,6 +42,13 @@ import { GENERATORS, questions, rngOf, seededAgreement } from './lib/seeded.mjs'
 import { scoreDesign } from './lib/score.mjs';
 import { mutantsOf } from './mutate.mjs';
 import { buildCone, buildDome, CONE, DOME } from './fixtures/builders.mjs';
+import { chainOracle, netOracle } from './fixtures/formfind-measures.mjs';
+import { previewFixture } from './fixtures/preview-fixtures.mjs';
+import { formFixtureErrors } from './fixtures/build-formfind.mjs';
+import { solveFdm, solveForceGraph } from './lib/fdm.mjs';
+import { pointPatchDistance, patchHeight } from './lib/formfind.mjs';
+import { previewSuite } from './lib/preview-suite.mjs';
+import { auditFixture } from './fixtures/preview-audit.mjs';
 
 const near = (a, b) => Math.abs(a - b) < 1e-9, data = join(JUDGE, 'fixtures', 'data');
 const ctxOf = (profile, fixtureData) => loadContext({ data: fixtureData ? join(JUDGE, 'fixtures', fixtureData) : data, profile: profile ?? 'conventional-2026' });
@@ -88,6 +95,8 @@ const MEASURES = { arc3, member: memberGeom, pointSegDist, profile: profileSegme
   selfCrossing: s => { const r = selfCrossing(s); return { crosses: r.crossings > 0, net_back: r.net_back }; }, census, crownOpening, areaWithin, patternKey, samePattern,
   crownCap: (doc, tol) => crownCap(doc, tol)?.id ?? null, crownOf: (doc, frame) => { const c = crownOf(doc, frame); return { ring: c.ring, cap: c.cap?.id ?? null, items: c.items.length }; },
   roofLoad: doc => roofLoad(doc, ctxOf()), beams: doc => beams(doc, ctxOf()).map(b => [b.id, b.kind, b.length, b.width, b.w]).sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1)), arches: doc => arches(doc, ctxOf()).map(a => [a.id, a.kind, a.span, a.depth]),
+  fdmChain: chainOracle, fdmNet: netOracle,
+  fdm: solveFdm, forceGraph: solveForceGraph, formFixtures: formFixtureErrors, pointPatchDistance, patchHeight,
   section: sectionProps, median, round, blend: list => blend(list), profileIds: () => profileIds(data) };
 function measure(c, tol) {
   let out; try { out = MEASURES[c.fn](...c.args); } catch (error) { return c.expect?.throws !== undefined && new RegExp(c.expect.throws).test(error.message); }
@@ -190,6 +199,27 @@ export async function selftest({ fast = false } = {}) {
     for (const c of cases) { let score = null, r; try { r = await runCheck(check, docOf(c), ctxOf(c.profile, c.data)); score = r.status === 'ok' ? r.score : null; } catch { /* a case that cannot be built counts as a miss */ }   // a check that errors on a seeded fault has not judged it: a miss
       rows.push({ check: check.id, case: c.id, kind: c.kind, score, ok: judge(c, score, defaults, r) }); }
   }
+  // Export checks use the same case expectations, independent synthetic HTML and explicit seeded edits.
+  const exports = await loadChecks(join(JUDGE, 'checks', 'export'));
+  for (const check of exports) {
+    const file = join(JUDGE, 'fixtures', 'export', check.id + '.cases.json'), cases = existsSync(file) ? readJson(file) : [];
+    for (const kind of ['good', 'bad']) if (!cases.some(c => c.kind === kind)) { findings.push(`${check.id}: no known-${kind} fixture`); rows.push({ check: check.id, case: `(no ${kind} fixture)`, kind, score: null, ok: false }); }
+    for (const c of cases) {
+      let score = null, r; try { const ctx = ctxOf(c.profile, c.data); r = await runCheck(check, await previewFixture(docOf(c), ctx, c), ctx); score = r.status === 'ok' ? r.score : null; } catch { /* failed fixture construction is a miss */ }
+      rows.push({ check: check.id, case: c.id, kind: c.kind, score, ok: judge(c, score, defaults, r) });
+    }
+  }
+  for (const check of checks.filter(c => c.id.startsWith('formfind-'))) sentinel(`${check.id}-not-applicable`, (await runCheck(check, docOf({ base: 'vault-good' }), ctxOf())).status === 'n/a');
+  const previewCtx = ctxOf(), previewGood = await previewFixture(docOf({ base: 'vault-good' }), previewCtx, {});
+  const previewBad = await previewSuite({ ...previewGood, again: previewGood.again + ' ' }, previewCtx);
+  sentinel('preview-critical', previewBad.factor === previewCtx.thresholds.suites.export.critical_floor && previewBad.limited_by === 'preview-determinism');
+  sentinel('preview-suite-good', (await previewSuite(previewGood, previewCtx)).total === 1);
+  for (const [mode, expected, deficit, note] of [['good', 1, 0, '2 preview pairs and guard size'], ['unequal', 0.25, 0.75, 'second/preview-determinism']]) {
+    const audited = await auditFixture(mode);
+    rows.push({ check: 'export:audit', case: mode, kind: mode === 'good' ? 'good' : 'bad', score: audited.score,
+      ok: audited.score === expected && audited.value === deficit && audited.note === note && audited.applicable && !audited.stub_applies });
+  }
+  sentinel('preview-guard-producer-failure', await throwsAsync(() => auditFixture('producer-fail')));
   // 3b. stressed designs: no design check may answer with an `error` row, whatever the count of parts and the length of their names
   const stressFaults = new Set(), stressProfiles = profileIds(data).filter((id, k) => !fast || k === 0);
   for (const kind of STRESS) for (const base of fast ? ['shell-free'] : ['cone-good', 'dome-good', 'free-purlins', 'shell-free', 'vault-good']) { let errors = 0, count = 0;
@@ -332,5 +362,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.log(`selftest: instrument ${out.intact ? 'intact' : 'FAULT'}; sentinels ${out.sentinels.filter(s => s.ok).length}/${out.sentinels.length}; oracles ${out.oracles.filter(o => o.ok).length}/${out.oracles.length} agree (${ways(3)} three-way, ${ways(2)} two-way, ${ways(0)} refusal)`);
     console.log(`selftest: kill rate ${out.killed}/${out.seeded} = ${out.kill_rate.toFixed(3)}; known-good ${out.good_ok}/${out.good}; graded ${out.graded_ok}/${out.graded}; ${out.checks} design checks; findings ${out.findings.length}; quarantined ${out.quarantined.join(', ') || 'none'}${out.mutants.of ? `; product mutants rejected ${out.mutants.rejected}/${out.mutants.of}` : ''}; absurd designs rejected ${out.absurd.rejected}/${out.absurd.of}`);
   }
-  process.exit(out.intact ? 0 : 3);
+  process.exitCode = out.intact ? 0 : 3;
 }

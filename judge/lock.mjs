@@ -40,6 +40,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   else if (cmd === 'list') for (const e of lockedFiles()) console.log(`${e.tier.padEnd(12)} ${e.key}`);
   else if (cmd === 'verify') { const out = verifyLock({ seal: i < 0 ? undefined : argv[i + 1] });
     for (const c of out.changes) console.log(`${c.change} ${c.tier} ${c.key}`);
-    console.log(out.intact ? `lock: intact, ${out.files} files; seal ${out.seal}` : `lock: ${out.changes.length} change(s) since the lock`); process.exit(out.intact ? 0 : 1); }
+    console.log(out.intact ? `lock: intact, ${out.files} files; seal ${out.seal}` : `lock: ${out.changes.length} change(s) since the lock`); process.exitCode = out.intact ? 0 : 1; }
   else { console.error('lock: use lock, verify [--seal hex] or list'); process.exit(2); }
 }

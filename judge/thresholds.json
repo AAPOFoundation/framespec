@@ -60,7 +60,9 @@
     "connections-listed",
     "steel-excess",
     "panel-min-size",
-    "panel-support"
+    "panel-support",
+    "formfind-net",
+    "formfind-honest"
    ],
    "panel_critical_note": "Final validation supersedes the historical uncritical list in note: panel-min-size and panel-support are critical. The 577-panel dome has 48 slivers (cut-size row 0.4846) and 384 unsupported pieces (row 0.5667); the existing factor 0.6 + 0.4 x 0.4846 = 0.79384 makes these faults limit the total. Weights, ramp ends, critical floor and acceptance bar are unchanged.",
    "ratchet": {
@@ -86,6 +88,15 @@
     "jobs-accepted"
    ],
    "note": "Package totals. Rows that do not read product behaviour carry little: lint 1 and the type or strip check 1, and selftest-kill 0 (it measures the judge; a judge fault is an absolute condition already). The rows the judge measures itself are critical: the public oracles, the seeded questions and the catalogue contract. total = mean x (0.3 + 0.7 x the lowest of them), so a product that is wrong where the judge looks cannot be carried over the bar by rows that would score the same for any product. The fourth critical row is `deliverables`: the paths and test files the package's brief names exist, and those test files ran with the named count of passing tests; a package with nothing built scores 0 there and its total is at most 0.3 of the mean, however well the packages merged before it score. The builder's own tests are not critical: making them so would reward writing fewer or weaker tests. The fifth is `jobs-accepted`: the share of the four reference jobs that end in an accepted design document when run through the product's own stdio server. The plan names the reference jobs ending accepted as an acceptance row, and until this row existed a package scored 0.979 while two of the four jobs were below the design bar. With two of four accepted the factor is 0.3 + 0.7 x 0.5 = 0.65 and no package clears 0.75; with three of four it is 0.825, so a package then needs a mean of 0.91."
+  },
+  "export": {
+   "accept": 1,
+   "critical_floor": 0.3,
+   "critical": [
+    "preview-offline",
+    "preview-problems",
+    "preview-determinism"
+   ]
   }
  },
  "checks": {
@@ -314,6 +325,59 @@
   "fix-vocabulary": {
    "weight": 1,
    "note": "Share of the tool names, arguments and document keys named in the design checks' fix texts that the product's tool table or a design document carries. Not critical: a miss can be the judge's wording."
+  },
+  "formfind-net": {
+   "weight": 3,
+   "params": {
+    "bad_ratio": 4
+   }
+  },
+  "formfind-honest": {
+   "weight": 3,
+   "params": {
+    "deviation_absolute_m": 0.0001,
+    "deviation_relative": 0.05,
+    "scale_relative": 1e-9,
+    "residual_kn": 0.000001
+   }
+  },
+  "formfind-rise": {
+   "weight": 2,
+   "params": {
+    "relative": 0.01
+   }
+  },
+  "formfind-inputs": {
+   "weight": 2
+  },
+  "preview-offline": {
+   "weight": 2
+  },
+  "preview-geometry": {
+   "weight": 3,
+   "params": {
+    "tolerance_m": 0.001
+   }
+  },
+  "preview-problems": {
+   "weight": 3
+  },
+  "preview-score": {
+   "weight": 2,
+   "params": {
+    "min_decimals": 4
+   }
+  },
+  "preview-determinism": {
+   "weight": 2
+  },
+  "preview-size": {
+   "weight": 1,
+   "params": {
+    "bytes": 8000000,
+    "members": 20000,
+    "panels": 50000
+   }
   }
  },
  "packages": {

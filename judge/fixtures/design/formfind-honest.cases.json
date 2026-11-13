@@ -1,0 +1,226 @@
+[
+ {
+  "id": "good-formfind-good",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1
+ },
+ {
+  "id": "good-formfind-edge",
+  "kind": "good",
+  "base": "formfind-edge",
+  "score": 1
+ },
+ {
+  "id": "good-formfind-approximate",
+  "kind": "good",
+  "base": "formfind-approximate",
+  "score": 1
+ },
+ {
+  "id": "deviation-understated-tenfold",
+  "kind": "bad",
+  "base": "formfind-approximate",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "surface.fit_deviation_m",
+    "by": 0.1
+   }
+  ]
+ },
+ {
+  "id": "density-scale-invented",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "surface.q_scale",
+    "by": 1.00001
+   }
+  ]
+ },
+ {
+  "id": "residual-invented",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.max_equilibrium_residual_kn",
+    "value": 0.002
+   }
+  ]
+ },
+ {
+  "id": "residual-missing",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "del",
+    "path": "surface.max_equilibrium_residual_kn"
+   }
+  ]
+ },
+ {
+  "id": "negative-residual",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.max_equilibrium_residual_kn",
+    "value": -1e-05
+   }
+  ]
+ },
+ {
+  "id": "negative-deviation",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.fit_deviation_m",
+    "value": -1e-05
+   }
+  ]
+ },
+ {
+  "id": "invalid-patch",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.control",
+    "value": []
+   }
+  ]
+ },
+ {
+  "id": "absolute-deviation-inside",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.fit_deviation_m",
+    "value": 9e-05
+   }
+  ]
+ },
+ {
+  "id": "absolute-deviation-outside",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.fit_deviation_m",
+    "value": 0.00011
+   }
+  ]
+ },
+ {
+  "id": "relative-deviation-inside",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "add",
+    "path": "surface.control[*][*][2]",
+    "by": 0.01
+   },
+   {
+    "op": "set",
+    "path": "surface.fit_deviation_m",
+    "value": 0.0104
+   }
+  ],
+  "why": "Translating the interpolating patch upward 10 mm gives maximum distance exactly 10 mm at its supported corners; a 4% report error is within the 5% allowance and a 6% error is outside."
+ },
+ {
+  "id": "relative-deviation-outside",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "add",
+    "path": "surface.control[*][*][2]",
+    "by": 0.01
+   },
+   {
+    "op": "set",
+    "path": "surface.fit_deviation_m",
+    "value": 0.0106
+   }
+  ],
+  "why": "Translating the interpolating patch upward 10 mm gives maximum distance exactly 10 mm at its supported corners; a 4% report error is within the 5% allowance and a 6% error is outside."
+ },
+ {
+  "id": "scale-inside-relative-tolerance",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "surface.q_scale",
+    "by": 1.0000000005
+   }
+  ]
+ },
+ {
+  "id": "scale-outside-relative-tolerance",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "surface.q_scale",
+    "by": 1.000000002
+   }
+  ]
+ },
+ {
+  "id": "residual-just-below-limit",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.max_equilibrium_residual_kn",
+    "value": 9.9e-07
+   }
+  ]
+ },
+ {
+  "id": "residual-at-limit",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.max_equilibrium_residual_kn",
+    "value": 1e-06
+   }
+  ]
+ }
+]

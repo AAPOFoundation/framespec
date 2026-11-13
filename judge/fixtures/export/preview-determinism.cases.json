@@ -1,0 +1,95 @@
+[
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "evidence": {
+   "identical": true,
+   "stable": true
+  }
+ },
+ {
+  "id": "good-compressed",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "encoding": "gzip",
+  "evidence": {
+   "identical": true,
+   "stable": true
+  }
+ },
+ {
+  "id": "embedded-timestamp",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "generated_at",
+    "value": "2026-01-01T00:00:00Z"
+   }
+  ],
+  "evidence": {
+   "identical": true,
+   "stable": false
+  }
+ },
+ {
+  "id": "compressed-timestamp",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "encoding": "gzip",
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "timestamp",
+    "value": 1234
+   }
+  ],
+  "evidence": {
+   "identical": true,
+   "stable": false
+  }
+ },
+ {
+  "id": "different-second-export",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "again_suffix": " ",
+  "evidence": {
+   "identical": false,
+   "stable": false
+  }
+ },
+ {
+  "id": "random-token",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>const id=Math.random()</script>",
+  "evidence": {
+   "identical": true,
+   "stable": false
+  }
+ },
+ {
+  "id": "date-call-without-new",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>const renderedAt = Date();</script>",
+  "why": "Date() reads the clock even without new; identical script bytes do not make its runtime output deterministic."
+ },
+ {
+  "id": "bare-iso-timestamp",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<p>2026-11-13T19:00:00Z</p>"
+ }
+]

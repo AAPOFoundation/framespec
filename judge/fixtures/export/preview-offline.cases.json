@@ -1,0 +1,118 @@
+[
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-compressed",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "encoding": "gzip"
+ },
+ {
+  "id": "remote-script",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script src=\"https://example.invalid/view.js\"></script>"
+ },
+ {
+  "id": "css-import",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<style>@import \"theme.css\";</style>"
+ },
+ {
+  "id": "fetch",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>fetch(\"data.json\")</script>"
+ },
+ {
+  "id": "relative-image",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<img src=\"texture.png\">"
+ },
+ {
+  "id": "remote-font",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<style>@font-face{src:url(https://example.invalid/font)}</style>"
+ },
+ {
+  "id": "dynamic-import",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>import(\"module.js\")</script>"
+ },
+ {
+  "id": "websocket",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>new WebSocket(\"wss://example.invalid\")</script>"
+ },
+ {
+  "id": "date-call-without-new",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>const renderedAt = Date();</script>",
+  "why": "Date() reads the clock even without new; identical script bytes do not make its runtime output deterministic."
+ },
+ {
+  "id": "double-quoted-inline-style-resource",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<div style=\"background:url(remote.png)\"></div>"
+ },
+ {
+  "id": "single-quoted-inline-style-resource",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<div style='background:url(remote.png)'></div>"
+ },
+ {
+  "id": "network-looking-text-is-inert-json",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "name",
+    "value": "fetch( is inert project text"
+   }
+  ],
+  "why": "JSON is data, not an executable script. The reader must remove the inert block before scanning JavaScript operations."
+ },
+ {
+  "id": "inert-json-attributes-in-other-order",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "name",
+    "value": "fetch( is inert project text"
+   }
+  ],
+  "replace": [
+   "id=\"preview-data\" type=\"application/json\"",
+   "type=\"application/json\" id=\"preview-data\""
+  ],
+  "why": "Inert JSON remains inert when a following attribute contains an equals sign."
+ }
+]

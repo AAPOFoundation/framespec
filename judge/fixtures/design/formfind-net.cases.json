@@ -1,0 +1,79 @@
+[
+ {
+  "id": "good-formfind-good",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1
+ },
+ {
+  "id": "good-formfind-edge",
+  "kind": "good",
+  "base": "formfind-edge",
+  "score": 1
+ },
+ {
+  "id": "good-formfind-approximate",
+  "kind": "good",
+  "base": "formfind-approximate",
+  "score": 1
+ },
+ {
+  "id": "scaled-two-percent",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "surface.control[*][*][2]",
+    "by": 1.02
+   }
+  ],
+  "why": "Crown moves 60 mm, twelve times the fixture tolerance."
+ },
+ {
+  "id": "wrong-edge-load",
+  "kind": "bad",
+  "base": "formfind-wrong-edge-load",
+  "score": 0
+ },
+ {
+  "id": "ignored-edge-q",
+  "kind": "bad",
+  "base": "formfind-ignored-edge-q",
+  "score": 0
+ },
+ {
+  "id": "wrong-support-edge",
+  "kind": "bad",
+  "base": "formfind-wrong-support-edge",
+  "score": 0
+ },
+ {
+  "id": "graded-12-5mm",
+  "kind": "graded",
+  "base": "formfind-good",
+  "score": 0.5,
+  "ops": [
+   {
+    "op": "add",
+    "path": "surface.control[*][*][2]",
+    "by": 0.0125
+   }
+  ],
+  "why": "The horizontal crown is 12.5 mm away: (4-2.5)/(4-1)=0.5."
+ },
+ {
+  "id": "invalid-net",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.supports.edges",
+    "value": []
+   }
+  ]
+ }
+]

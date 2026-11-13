@@ -1,0 +1,760 @@
+[
+ {
+  "id": "good-formfind-good",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1
+ },
+ {
+  "id": "good-formfind-edge",
+  "kind": "good",
+  "base": "formfind-edge",
+  "score": 1
+ },
+ {
+  "id": "good-formfind-approximate",
+  "kind": "good",
+  "base": "formfind-approximate",
+  "score": 1
+ },
+ {
+  "id": "rise-five-percent-low",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "surface.control[*][*][2]",
+    "by": 0.95
+   }
+  ]
+ },
+ {
+  "id": "rise-two-percent-high",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "surface.control[*][*][2]",
+    "by": 1.02
+   }
+  ]
+ },
+ {
+  "id": "within-one-percent",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "surface.control[*][*][2]",
+    "by": 1.009
+   }
+  ]
+ },
+ {
+  "id": "invalid-rise",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.rise_m",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "id": "invalid-control",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.control",
+    "value": []
+   }
+  ]
+ },
+ {
+  "id": "negative-rise-with-matching-negative-patch",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.rise_m",
+    "value": -3
+   },
+   {
+    "op": "set",
+    "path": "surface.control[*][*][2]",
+    "value": -3
+   }
+  ]
+ },
+ {
+  "id": "minimum-four-by-four-patch",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.control",
+    "value": [
+     [
+      [
+       0.0,
+       0.0,
+       3
+      ],
+      [
+       0.0,
+       0.3333333333333333,
+       3
+      ],
+      [
+       0.0,
+       0.6666666666666666,
+       3
+      ],
+      [
+       0.0,
+       1.0,
+       3
+      ]
+     ],
+     [
+      [
+       0.3333333333333333,
+       0.0,
+       3
+      ],
+      [
+       0.3333333333333333,
+       0.3333333333333333,
+       3
+      ],
+      [
+       0.3333333333333333,
+       0.6666666666666666,
+       3
+      ],
+      [
+       0.3333333333333333,
+       1.0,
+       3
+      ]
+     ],
+     [
+      [
+       0.6666666666666666,
+       0.0,
+       3
+      ],
+      [
+       0.6666666666666666,
+       0.3333333333333333,
+       3
+      ],
+      [
+       0.6666666666666666,
+       0.6666666666666666,
+       3
+      ],
+      [
+       0.6666666666666666,
+       1.0,
+       3
+      ]
+     ],
+     [
+      [
+       1.0,
+       0.0,
+       3
+      ],
+      [
+       1.0,
+       0.3333333333333333,
+       3
+      ],
+      [
+       1.0,
+       0.6666666666666666,
+       3
+      ],
+      [
+       1.0,
+       1.0,
+       3
+      ]
+     ]
+    ]
+   }
+  ],
+  "why": "A constant-height patch has maximum exactly 3 m for either polynomial or positive rational basis; malformed controls must be refused before evaluation."
+ },
+ {
+  "id": "rational-positive-weights",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.control",
+    "value": [
+     [
+      [
+       0.0,
+       0.0,
+       3,
+       2
+      ],
+      [
+       0.0,
+       0.3333333333333333,
+       3,
+       2
+      ],
+      [
+       0.0,
+       0.6666666666666666,
+       3,
+       2
+      ],
+      [
+       0.0,
+       1.0,
+       3,
+       2
+      ]
+     ],
+     [
+      [
+       0.3333333333333333,
+       0.0,
+       3,
+       2
+      ],
+      [
+       0.3333333333333333,
+       0.3333333333333333,
+       3,
+       2
+      ],
+      [
+       0.3333333333333333,
+       0.6666666666666666,
+       3,
+       2
+      ],
+      [
+       0.3333333333333333,
+       1.0,
+       3,
+       2
+      ]
+     ],
+     [
+      [
+       0.6666666666666666,
+       0.0,
+       3,
+       2
+      ],
+      [
+       0.6666666666666666,
+       0.3333333333333333,
+       3,
+       2
+      ],
+      [
+       0.6666666666666666,
+       0.6666666666666666,
+       3,
+       2
+      ],
+      [
+       0.6666666666666666,
+       1.0,
+       3,
+       2
+      ]
+     ],
+     [
+      [
+       1.0,
+       0.0,
+       3,
+       2
+      ],
+      [
+       1.0,
+       0.3333333333333333,
+       3,
+       2
+      ],
+      [
+       1.0,
+       0.6666666666666666,
+       3,
+       2
+      ],
+      [
+       1.0,
+       1.0,
+       3,
+       2
+      ]
+     ]
+    ]
+   }
+  ],
+  "why": "A constant-height patch has maximum exactly 3 m for either polynomial or positive rational basis; malformed controls must be refused before evaluation."
+ },
+ {
+  "id": "negative-rational-weight",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.control",
+    "value": [
+     [
+      [
+       0.0,
+       0.0,
+       3,
+       2
+      ],
+      [
+       0.0,
+       0.3333333333333333,
+       3,
+       2
+      ],
+      [
+       0.0,
+       0.6666666666666666,
+       3,
+       2
+      ],
+      [
+       0.0,
+       1.0,
+       3,
+       2
+      ]
+     ],
+     [
+      [
+       0.3333333333333333,
+       0.0,
+       3,
+       2
+      ],
+      [
+       0.3333333333333333,
+       0.3333333333333333,
+       3,
+       -1
+      ],
+      [
+       0.3333333333333333,
+       0.6666666666666666,
+       3,
+       2
+      ],
+      [
+       0.3333333333333333,
+       1.0,
+       3,
+       2
+      ]
+     ],
+     [
+      [
+       0.6666666666666666,
+       0.0,
+       3,
+       2
+      ],
+      [
+       0.6666666666666666,
+       0.3333333333333333,
+       3,
+       2
+      ],
+      [
+       0.6666666666666666,
+       0.6666666666666666,
+       3,
+       2
+      ],
+      [
+       0.6666666666666666,
+       1.0,
+       3,
+       2
+      ]
+     ],
+     [
+      [
+       1.0,
+       0.0,
+       3,
+       2
+      ],
+      [
+       1.0,
+       0.3333333333333333,
+       3,
+       2
+      ],
+      [
+       1.0,
+       0.6666666666666666,
+       3,
+       2
+      ],
+      [
+       1.0,
+       1.0,
+       3,
+       2
+      ]
+     ]
+    ]
+   }
+  ],
+  "why": "A constant-height patch has maximum exactly 3 m for either polynomial or positive rational basis; malformed controls must be refused before evaluation."
+ },
+ {
+  "id": "five-coordinate-control-point",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.control",
+    "value": [
+     [
+      [
+       0.0,
+       0.0,
+       3
+      ],
+      [
+       0.0,
+       0.3333333333333333,
+       3
+      ],
+      [
+       0.0,
+       0.6666666666666666,
+       3
+      ],
+      [
+       0.0,
+       1.0,
+       3
+      ]
+     ],
+     [
+      [
+       0.3333333333333333,
+       0.0,
+       3
+      ],
+      [
+       0.3333333333333333,
+       0.3333333333333333,
+       3,
+       1,
+       1
+      ],
+      [
+       0.3333333333333333,
+       0.6666666666666666,
+       3
+      ],
+      [
+       0.3333333333333333,
+       1.0,
+       3
+      ]
+     ],
+     [
+      [
+       0.6666666666666666,
+       0.0,
+       3
+      ],
+      [
+       0.6666666666666666,
+       0.3333333333333333,
+       3
+      ],
+      [
+       0.6666666666666666,
+       0.6666666666666666,
+       3
+      ],
+      [
+       0.6666666666666666,
+       1.0,
+       3
+      ]
+     ],
+     [
+      [
+       1.0,
+       0.0,
+       3
+      ],
+      [
+       1.0,
+       0.3333333333333333,
+       3
+      ],
+      [
+       1.0,
+       0.6666666666666666,
+       3
+      ],
+      [
+       1.0,
+       1.0,
+       3
+      ]
+     ]
+    ]
+   }
+  ],
+  "why": "A constant-height patch has maximum exactly 3 m for either polynomial or positive rational basis; malformed controls must be refused before evaluation."
+ },
+ {
+  "id": "ragged-control-row",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.control",
+    "value": [
+     [
+      [
+       0.0,
+       0.0,
+       3
+      ],
+      [
+       0.0,
+       0.3333333333333333,
+       3
+      ],
+      [
+       0.0,
+       0.6666666666666666,
+       3
+      ],
+      [
+       0.0,
+       1.0,
+       3
+      ]
+     ],
+     [
+      [
+       0.3333333333333333,
+       0.0,
+       3
+      ],
+      [
+       0.3333333333333333,
+       0.3333333333333333,
+       3
+      ],
+      [
+       0.3333333333333333,
+       0.6666666666666666,
+       3
+      ],
+      [
+       0.3333333333333333,
+       1.0,
+       3
+      ],
+      [
+       0.5,
+       0.5,
+       3
+      ]
+     ],
+     [
+      [
+       0.6666666666666666,
+       0.0,
+       3
+      ],
+      [
+       0.6666666666666666,
+       0.3333333333333333,
+       3
+      ],
+      [
+       0.6666666666666666,
+       0.6666666666666666,
+       3
+      ],
+      [
+       0.6666666666666666,
+       1.0,
+       3
+      ]
+     ],
+     [
+      [
+       1.0,
+       0.0,
+       3
+      ],
+      [
+       1.0,
+       0.3333333333333333,
+       3
+      ],
+      [
+       1.0,
+       0.6666666666666666,
+       3
+      ],
+      [
+       1.0,
+       1.0,
+       3
+      ]
+     ]
+    ]
+   }
+  ],
+  "why": "A constant-height patch has maximum exactly 3 m for either polynomial or positive rational basis; malformed controls must be refused before evaluation."
+ },
+ {
+  "id": "nonfinite-control-coordinate",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.control",
+    "value": [
+     [
+      [
+       0.0,
+       0.0,
+       3
+      ],
+      [
+       0.0,
+       0.3333333333333333,
+       3
+      ],
+      [
+       0.0,
+       0.6666666666666666,
+       3
+      ],
+      [
+       0.0,
+       1.0,
+       3
+      ]
+     ],
+     [
+      [
+       0.3333333333333333,
+       0.0,
+       3
+      ],
+      [
+       null,
+       0.3333333333333333,
+       3
+      ],
+      [
+       0.3333333333333333,
+       0.6666666666666666,
+       3
+      ],
+      [
+       0.3333333333333333,
+       1.0,
+       3
+      ]
+     ],
+     [
+      [
+       0.6666666666666666,
+       0.0,
+       3
+      ],
+      [
+       0.6666666666666666,
+       0.3333333333333333,
+       3
+      ],
+      [
+       0.6666666666666666,
+       0.6666666666666666,
+       3
+      ],
+      [
+       0.6666666666666666,
+       1.0,
+       3
+      ]
+     ],
+     [
+      [
+       1.0,
+       0.0,
+       3
+      ],
+      [
+       1.0,
+       0.3333333333333333,
+       3
+      ],
+      [
+       1.0,
+       0.6666666666666666,
+       3
+      ],
+      [
+       1.0,
+       1.0,
+       3
+      ]
+     ]
+    ]
+   }
+  ],
+  "why": "A constant-height patch has maximum exactly 3 m for either polynomial or positive rational basis; malformed controls must be refused before evaluation."
+ }
+]

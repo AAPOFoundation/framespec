@@ -1,0 +1,395 @@
+[
+ {
+  "id": "good-formfind-good",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1
+ },
+ {
+  "id": "good-formfind-edge",
+  "kind": "good",
+  "base": "formfind-edge",
+  "score": 1
+ },
+ {
+  "id": "good-formfind-approximate",
+  "kind": "good",
+  "base": "formfind-approximate",
+  "score": 1
+ },
+ {
+  "id": "maximum-grid",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.grid",
+    "value": [
+     61,
+     61
+    ]
+   }
+  ]
+ },
+ {
+  "id": "minimum-grid",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.grid",
+    "value": [
+     2,
+     2
+    ]
+   }
+  ]
+ },
+ {
+  "id": "two-corners",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.supports",
+    "value": {
+     "edges": [],
+     "corners": [
+      "u0v0",
+      "u1v1"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "default-edge-ratio",
+  "kind": "good",
+  "base": "formfind-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "del",
+    "path": "surface.edge_q_ratio"
+   }
+  ]
+ },
+ {
+  "id": "grid-below",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.grid",
+    "value": [
+     1,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "id": "grid-above",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.grid",
+    "value": [
+     4,
+     62
+    ]
+   }
+  ]
+ },
+ {
+  "id": "grid-fractional",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.grid",
+    "value": [
+     4.5,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "id": "grid-missing",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.grid",
+    "value": []
+   }
+  ]
+ },
+ {
+  "id": "no-support",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.supports",
+    "value": {
+     "edges": [],
+     "corners": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "one-node",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.supports",
+    "value": {
+     "edges": [],
+     "corners": [
+      "u0v0"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "duplicate-node",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.supports",
+    "value": {
+     "edges": [],
+     "corners": [
+      "u0v0",
+      "u0v0"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "wrong-edge",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.supports",
+    "value": {
+     "edges": [
+      "z0"
+     ],
+     "corners": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "duplicate-edge",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.supports",
+    "value": {
+     "edges": [
+      "u0",
+      "u0"
+     ],
+     "corners": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "invalid-corner",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.supports",
+    "value": {
+     "edges": [],
+     "corners": [
+      "u2v0"
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "negative-density",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.q_ratio",
+    "value": [
+     -1,
+     1
+    ]
+   }
+  ]
+ },
+ {
+  "id": "zero-density",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.q_ratio",
+    "value": [
+     0,
+     1
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wrong-density-arity",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.q_ratio",
+    "value": [
+     1
+    ]
+   }
+  ]
+ },
+ {
+  "id": "zero-edge-density",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.edge_q_ratio",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "id": "negative-load",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.load_kpa",
+    "value": -1
+   }
+  ]
+ },
+ {
+  "id": "zero-load",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.load_kpa",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "id": "zero-rise",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.rise_m",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "id": "zero-plan",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.plan.size_m",
+    "value": [
+     0,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "id": "plan-arity",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.plan.size_m",
+    "value": [
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nonfinite-json-load",
+  "kind": "bad",
+  "base": "formfind-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.load_kpa",
+    "value": null
+   }
+  ]
+ }
+]
