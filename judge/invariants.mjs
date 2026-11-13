@@ -12,6 +12,7 @@ import { JUDGE, loadContext, readJson } from './lib/api.mjs';
 import { applyOps } from './lib/cases.mjs';
 import { scoreDesign } from './lib/score.mjs';
 import { call, exportedDoc, freshWorkspace, jobsFile, loadTable, runJob, runnable, tree } from './lib/table.mjs';
+import { auditPreviews } from './lib/preview-suite.mjs';
 
 const base = name => readJson(join(JUDGE, 'fixtures', 'design', 'base', name + '.json'));
 const fixtureCtx = () => loadContext({ data: join(JUDGE, 'fixtures', 'data') });
@@ -21,6 +22,11 @@ async function built(env, id = env.jobs.jobs.find(j => runnable(env.table, j)).i
   return { ws, job, steps };
 }
 export const ROWS = [
+  { id: 'preview', kind: 'agreement', applies: env => env.table.source === 'product', async run(env) {
+    const r = await auditPreviews(env);
+    const failures = r.reports.flatMap(report => report.rows.filter(row => row.status !== 'n/a' && row.score < 1).map(row => report.job + '/' + row.id));
+    return { value: 1 - r.score, budget: 0, score: r.score, unit: 'preview deficit', note: failures.slice(0, 5).join(', ') || `${r.reports.length} preview pairs and guard size` };
+  } },
   { id: 'determinism', kind: 'determinism', absolute: true, async run(env) {
     let differences = 0, jobs = 0;
     for (const job of env.jobs.jobs.filter(j => runnable(env.table, j))) {
@@ -114,10 +120,11 @@ export async function runInvariants({ root = resolve(JUDGE, '..'), table, scratc
   const report = [];
   for (const row of ROWS) {
     if (only && !only.includes(row.id)) continue;
-    let value = NaN, budget = 0, unit = '', note = '', graded = false;
-    try { ({ value, budget, unit, note = '', graded = false } = await row.run(env)); } catch (error) { note = 'probe threw: ' + String(error.message).slice(0, 160); }
+    if (row.applies && !row.applies(env)) continue;
+    let value = NaN, budget = 0, unit = '', note = '', graded = false, score;
+    try { ({ value, budget, unit, note = '', graded = false, score } = await row.run(env)); } catch (error) { note = 'probe threw: ' + String(error.message).slice(0, 160); }
     const pass = Number.isFinite(value) && value <= budget;
-    report.push({ id: row.id, kind: row.kind, absolute: !!row.absolute, value, budget, unit, pass, score: pass ? 1 : graded && Number.isFinite(value) && value > 0 ? Math.min(1, budget / value) : 0, note });
+    report.push({ id: row.id, kind: row.kind, absolute: !!row.absolute, value, budget, unit, pass, score: pass ? 1 : Number.isFinite(score) ? score : graded && Number.isFinite(value) && value > 0 ? Math.min(1, budget / value) : 0, note });
   }
   return { table: env.table.source, rows: report, score: report.length ? report.reduce((n, r) => n + r.score, 0) / report.length : 0, absolute_failed: report.filter(r => r.absolute && !r.pass).map(r => r.id) };
 }

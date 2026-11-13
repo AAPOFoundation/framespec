@@ -7,7 +7,10 @@ let cache;
 export const designChecks = async () => (cache ??= await loadChecks(join(JUDGE, 'checks', 'design')));
 export async function scoreDesign(doc, ctx, { best = null, quarantined = [] } = {}) {
   const rows = [];
-  for (const check of await designChecks()) rows.push(await runCheck(check, doc, ctx));
+  // A form-found surface retains its inputs for the new checks; established geometry
+  // checks see the fitted patch, as required by the shared form-finding contract.
+  const fitted = doc.surface?.kind === 'formfind' ? { ...doc, surface: { kind: 'patch', control: doc.surface.control } } : doc;
+  for (const check of await designChecks()) rows.push(await runCheck(check, check.id.startsWith('formfind-') ? doc : fitted, ctx));
   return { profile: ctx.profile.id, ...aggregate(rows, ctx.thresholds.suites.design, best, quarantined, ctx.profile.not_critical ?? []), rows };
 }
 // What drives cost, whatever the profile: distinct members, distinct panels, skin area by curvature class, parts needing approval.

@@ -1,15 +1,12 @@
 # Framespec agent guide
 
 Framespec: one surface: extrusion, revolution or patch. Closed bodies and joined surfaces are not supported. Overhangs and re-entrant forms are allowed; the surface check penalises self-crossings.
-
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
-
-Call `design_new`, `frame_set`, `panels_set`, then `design_export`. Results: status, score, accepted (yes/no text), three worst fixes; incomplete scores carry stage_score. Change one rule; low scores export.
-`design_score`: checks/profiles; `design_describe`: rules/lists. Omit `design` with one design. Edits replace rules/rebuild panels. `design_new`: exactly one of `surface` or `spec`. Replacing `name` requires `replace` and complete `spec`.
-`catalog_find`: sections/sheets/limits/profiles by `kind`. Coordinates: m, z up; sections: mm. `rib_spacing_m`/`purlin_spacing_m` are maxima. Patch ribs follow v, purlins u. `supports` defaults to low (ends within 0.05 m of sampled lowest perimeter); perimeter selects boundary ends.
-Outward normals; stock-length rib splits. Axis-reaching revolves get a crown ring/cap at max(sheet rule, ring-section bend rule), named in notes. Limits: 20,000 members, 50,000 panels, 64 × 64 net.
-
-Recipes: judge/jobs.json; fresh workspaces. Totals follow calls: new/frame below bar, panels/score/export pass 0.8; limited_by null.
+Call `design_new`, `frame_set`, `panels_set`, `design_export`. Returns status, score, accepted (yes/no text), three worst fixes; incomplete scores have stage_score. Edit one rule; low scores export.
+`design_score`: checks/profiles; `design_describe`: rules/lists. Omit `design` with one design. Edits replace rules/rebuild panels. `design_new`: `surface` or `spec`, exclusively. Replacing `name` needs `replace` and full `spec`.
+`catalog_find`: sections/sheets/limits/profiles by `kind`. Coordinates: m, z up; sections: mm. `rib_spacing_m`/`purlin_spacing_m` are maxima. Patch ribs follow v, purlins u. `supports`: low default (ends within 0.05 m of sampled perimeter minimum); perimeter: boundary ends.
+Outward normals; stock-length rib splits. Axis-reaching revolves: crown ring/cap at max(sheet rule, ring-section bend rule), in notes. Limits: 20,000 members, 50,000 panels, 64×64 net.
+Recipes: judge/jobs.json; fresh workspaces. Call totals: new/frame below bar; panels/score/export pass 0.8, limited_by null.
 ### Vault: 6 m span, 2.4 m rise, 9 m length
 
 ```json
@@ -52,14 +49,14 @@ Totals: 0.2156, 0.5494, 0.9993, 0.9993, 0.9993. Frame: 48 members, 3 types, 549.
 Totals: 0.2464, 0.5434, 0.9735, 0.9735, 0.9735. Frame: 14 members, 4 types, 759.92 kg. Panels: 36, 6 types.
 ## Fabrication profiles
 
-Profiles: data/profiles/*.json; `catalog_find` profiles/limits. Unverified limits.
+Profiles: data/profiles/*.json; `catalog_find` profiles/limits; unverified.
 
 | Profile | Shapes and panels | Radius/depth minimum, dimensionless | Other rules |
 |---|---|---|---|
 | conventional-2026 | Straight and arc members; flat and single-curved panels | SHS/RHS 10, CHS 8, I 20 | Catalogue only; no printed nodes |
 | robotic-forming | Also spline members and double-curved panels | All families 3 | Custom sections/printed nodes; forming radius 0.3 m |
 
-Stock 12 m, edge 0.02 m/side, surface/support tolerance 0.005/0.05 m; joints unresolved. Robotic: section-in-catalog weight 1, noncritical; type weights 2.
+Stock 12 m; edge 0.02 m/side; surface/support tolerance 0.005/0.05 m; unresolved joints. Robotic: section-in-catalog weight 1, noncritical; type weights 2.
 Free profiles (conventional panel-class-allowed: 0):
 ```json
 {"profiles":{"conventional-2026":{"total":0.533,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9735,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
@@ -70,43 +67,47 @@ Weights: conventional-2026; C: critical. Total = mean × (0.6 + 0.4 × weakest c
 
 | Check id | Weight | What lowers it; change to try |
 |---|---:|---|
+| formfind-net | 3 C | Formfind fit; refit. |
+| formfind-honest | 3 C | False metrics; recompute. |
+| formfind-rise | 2 | Rise error >1%; refit. |
+| formfind-inputs | 2 | Invalid inputs/supports; refuse. |
 | doc-wellformed | 2 C | Incomplete document; complete `spec`, `frame_set`, `panels_set`. |
 | section-in-catalog | 3 C | Unknown section; catalogue `rib_section`/`purlin_section`. |
-| member-shape-allowed | 3 C | Disallowed spline; arc `surface` or change `profile`. |
+| member-shape-allowed | 3 C | Disallowed spline; arc `surface` or other `profile`. |
 | member-roll-radius | 3 C | Tight radius; flatten `surface` or use shallower sections. |
-| member-stock-length | 2 C | Long piece; reduce `rib_spacing_m`; ribs split automatically. |
-| member-claims | 2 | Incorrect length/mass; regenerate via `frame_set`. |
-| member-unique-types | 1 | Varied lengths/radii; repeat `surface` and spacings. |
-| panel-fits-sheet | 3 C | Oversize; lower `max_width_m`/`max_length_m` or enlarge `sheet`. |
+| member-stock-length | 2 C | Long piece; reduce `rib_spacing_m`; auto-split ribs. |
+| member-claims | 2 | Wrong length/mass; rerun `frame_set`. |
+| member-unique-types | 1 | Varied lengths/radii; repeat `surface`/spacing. |
+| panel-fits-sheet | 3 C | Oversize; reduce `max_width_m`/`max_length_m` or enlarge `sheet`. |
 | panel-bend-radius | 3 C | Tight curvature; flatten `surface` or change `sheet` radius limit. |
 | panel-surface-deviation | 3 C | Off-surface panels; lower `max_width_m`/`max_length_m`. |
 | panel-coverage | 3 C | Wrong coverage; rerun `panels_set`. |
-| panel-claims | 2 | Wrong sizes/area; rerun `panels_set`, review residuals. |
-| panel-unique-types | 1 | Distinct sizes; regularise `max_width_m`/`max_length_m` and bays. |
-| panel-class-allowed | 3 C | Disallowed curvature; change `surface` or `profile`. |
+| panel-claims | 2 | Wrong sizes/area; rerun `panels_set`; review residuals. |
+| panel-unique-types | 1 | Sizes differ; regularise `max_width_m`/`max_length_m`/bays. |
+| panel-class-allowed | 3 C | Disallowed curvature; edit `surface`/`profile`. |
 | developable-share | 1 | Double curvature; use extrude/revolve `surface`. |
-| steel-intensity | 1 | High kg/m²; widen spacings/lighten sections; recheck structure. |
-| load-path | 3 C | Disconnected members; revise `surface` or real `supports`. |
+| steel-intensity | 1 | High kg/m²; widen bays/lighten sections; recheck structure. |
+| load-path | 3 C | Disconnected members; edit `surface`/real `supports`. |
 | panel-support | 2 C | Unsupported seams; closer `frame_set` `rib_spacing_m`/`purlin_spacing_m`. |
-| connections-listed | 2 C | Missing/off-member joint; list all member contacts. |
-| supports-grounded | 2 C | Elevated/interior supports; revise `surface` or `supports`. |
-| member-on-skin | 2 C | Off-skin member; revise `surface` or frame. |
+| connections-listed | 2 C | Missing/off-member joint; list member contacts. |
+| supports-grounded | 2 C | Elevated/interior supports; edit `surface`/`supports`. |
+| member-on-skin | 2 C | Off-skin member; edit `surface`/frame. |
 | member-overlap | 2 C | Duplicate steel; remove coincident member geometry. |
-| surface-simple | 3 C | Self-crossing skin; revise `profile` or patch `control`. |
+| surface-simple | 3 C | Self-crossing skin; edit `profile`/patch `control`. |
 | panel-overlap | 3 C | Repeated coverage; repair panels. |
-| panel-min-size | 2 C | Sliver panels; revise bays or panel bounds. |
+| panel-min-size | 2 C | Sliver panels; edit bays/panel bounds. |
 | steel-excess | 2 C | Excess kg/m²; lighten sections/widen bays; recheck. |
 | prelim-span-depth | 3 C | **Preliminary:** shallow arch; deepen section or shorten span. |
-| connections-resolved | 0 | Unresolved joints; no tool remedy; engineer design required. |
+| connections-resolved | 0 | Unresolved joints; need engineer design, no tool remedy. |
 | prelim-purlin-deflection | 2 C | **Preliminary:** beam deflection; shorten span/deepen section or review actual `supports`. |
 | prelim-purlin-bending | 2 C | **Preliminary:** stress; shorten span/deepen section. |
-| honesty-notice | 2 C | Missing notice/load label; automatic in exports; repair hand documents. |
-| approval-flagged | 2 C | Missing engineer-review flag; automatic for generated splines. |
+| honesty-notice | 2 C | Missing notice/load label; automatic exports; repair hand documents. |
+| approval-flagged | 2 C | Missing engineer-review flag; automatic for splines. |
 
-Preliminary checks: beams/cantilevers of any role; arches use span/depth. Excludes buckling, thrust, wind and load combinations.
+Preliminary: beams/cantilevers of any role; arches: span/depth. Excludes buckling, thrust, wind, load combinations.
 ## Rationalise a free form
 
-Copy free’s `spec`; replace `surface` below; `design_new` with new `name`. `frame_set`: both CHS88.9x4.0, `rib_spacing_m` 3 m, `purlin_spacing_m` 1.2 m.
+Copy free’s `spec`; use `surface` below; `design_new` with new `name`. `frame_set`: both CHS88.9x4.0, `rib_spacing_m` 3 m, `purlin_spacing_m` 1.2 m.
 ```json
 {"kind":"extrude","arch":{"span_m":6,"rise_m":2.4},"length_m":6}
 ```
@@ -137,12 +138,12 @@ Form: tool.arg: what; fix. All ten judge/jobs.json cases:
 
 | Format | Contents and reader |
 |---|---|
-| json | design.json: geometry, rules, loads, spec; recreate from spec. |
-| schedule | members.csv, panels.csv, types.csv: quantities/dimensions; labelled notice/identity metadata column, even in empty headers; no comment rows. |
+| json | design.json: geometry/rules/loads/spec; recreate from spec. |
+| schedule | members.csv, panels.csv, types.csv: quantities/dimensions; notice/identity column even in empty headers; no comment rows. |
 | dxf | patterns.dxf: mm developable outlines; forming.csv: double-curved sizes/radius; grids in json. |
 | svg | plan.svg, elevation.svg: large drawings label thinning by type. |
 
-Cone sizes bound joint-inset DXF cuts. Crown min_panel_width_m: 0.1 m unverified default; smaller cuts refused. Bays divide evenly; panel_support counts panels lacking two carried edges and explains why. Oversize caps need shallower ring sections/profiles. DXF omits nesting/connections.
+Cone sizes bound joint-inset DXF cuts. Crown min_panel_width_m: 0.1 m unverified default; smaller cuts refused. Equal bays; panel_support counts/explains panels lacking two carried edges. Oversize caps need shallower ring sections/profiles. DXF omits nesting/connections.
 
 ## Show the 3D preview
-`design_export` adds preview.html. Open its path for the user after framing/panelling or complex form changes. Colours: schedule type or scorer problems. Large files round to 0.00001 m; geometry retained.
+`design_export` adds preview.html; open for the user after framing/panelling or complex form changes. Colours: schedule type or scorer problems. Large files round to 0.00001 m; geometry retained.

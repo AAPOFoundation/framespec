@@ -19,11 +19,13 @@ import { join, resolve } from 'node:path';
 import { JUDGE, aggregate, dataDirOf, loadChecks, loadContext, profileIds, readJson, round, runCheck, textRow } from './lib/api.mjs';
 import { drivers, scoreDesign } from './lib/score.mjs';
 import { selftest } from './selftest.mjs';
+import { readFileSync } from 'node:fs';
+import { previewSuite } from './lib/preview-suite.mjs';
 import { verifyLock } from './lock.mjs';
 
 const argv = process.argv.slice(2), flag = name => { const i = argv.indexOf(name); return i < 0 ? undefined : argv[i + 1]; }, has = name => argv.includes(name);
 const fail = text => { console.error(`check-run: ${text}`); process.exit(2); };
-const root = resolve(flag('--root') ?? join(JUDGE, '..')), suite = flag('--suite') ?? fail('--suite design or --suite stage is required');
+const root = resolve(flag('--root') ?? join(JUDGE, '..')), suite = flag('--suite') ?? fail('--suite design, export or stage is required');
 const thresholds = readJson(join(JUDGE, 'thresholds.json')), ratchet = readJson(join(JUDGE, 'ratchet.json')), reports = [], absolute = [];
 const self = await selftest({ fast: suite === 'design' });
 if (!self.intact) absolute.push('instrument: selftest sentinel or oracle fault');
@@ -40,6 +42,12 @@ if (suite === 'design') {
     const key = `design:${doc.id ?? 'unnamed'}:${id}`, r = await scoreDesign(doc, ctx, { best: ratchet.best[key] ?? null, quarantined: self.quarantined });
     reports.push({ subject: key, ...r, drivers: drivers(doc, ctx), notice: 'Preliminary. Not certified: a licensed structural engineer verifies the structure before fabrication.' });
   }
+} else if (suite === 'export') {
+  const file = flag('--input') ?? fail('--input <design.json> is required'), preview = flag('--preview') ?? fail('--preview <preview.html> is required');
+  const again = flag('--again') ?? fail('--again <second-preview.html> is required'), guard = flag('--guard') ?? fail('--guard <guard-preview.html> is required');
+  const doc = readJson(resolve(file)), ctx = loadContext({ root, profile: flag('--profile') ?? doc.profile });
+  const result = await previewSuite({ doc, html: readFileSync(resolve(preview), 'utf8'), again: readFileSync(resolve(again), 'utf8'), guard_html: readFileSync(resolve(guard), 'utf8') }, ctx);
+  reports.push({ subject: `export:${doc.id}`, ...result });
 } else if (suite === 'stage') {
   const seed = flag('--seed') ?? lock.seal ?? 'unlocked', checks = await loadChecks(join(JUDGE, 'checks', 'stage'));
   const ids = has('--all-packages') ? Object.keys(thresholds.packages).filter(id => ratchet.best[`stage:${id}`] != null) : [flag('--package')];
@@ -70,4 +78,4 @@ else {
   for (const r of reports) { if (!has('--line')) { for (const row of r.rows) console.log(textRow(row)); if (r.drivers) console.log(`drivers: ${JSON.stringify(r.drivers)}`); } console.log(line(r)); }
   for (const a of absolute) console.log(`ABSOLUTE ${a}`);
 }
-process.exit(absolute.length ? 3 : reports.every(r => r.accepted) ? 0 : 1);
+process.exitCode = absolute.length ? 3 : reports.every(r => r.accepted) ? 0 : 1;

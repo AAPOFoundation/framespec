@@ -1,0 +1,541 @@
+[
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-gzip",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "encoding": "gzip",
+  "evidence": {
+   "coordinate_encoding": "metres"
+  }
+ },
+ {
+  "id": "good-delta",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "encoding": "delta",
+  "evidence": {
+   "coordinate_encoding": "delta"
+  }
+ },
+ {
+  "id": "good-cone",
+  "kind": "good",
+  "base": "cone-good",
+  "score": 1
+ },
+ {
+  "id": "good-disc",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1
+ },
+ {
+  "id": "good-forming-grid",
+  "kind": "good",
+  "base": "shell-free",
+  "score": 1
+ },
+ {
+  "id": "dropped-panel",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.9999,
+  "preview_ops": [
+   {
+    "op": "del",
+    "path": "panels[0]"
+   }
+  ]
+ },
+ {
+  "id": "duplicated-panel",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.9999,
+  "duplicate_panel": true,
+  "score": 0.96,
+  "evidence": {
+   "matched": 48,
+   "elements": 50,
+   "mismatched": 2
+  }
+ },
+ {
+  "id": "corner-five-mm",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.9999,
+  "preview_ops": [
+   {
+    "op": "add",
+    "path": "panels[0].points[0][2]",
+    "by": 0.005
+   }
+  ],
+  "evidence": {
+   "worst_m": 0.005
+  }
+ },
+ {
+  "id": "members-from-another-design",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.9999,
+  "foreign_members": true
+ },
+ {
+  "id": "forming-node-five-mm",
+  "kind": "bad",
+  "base": "shell-free",
+  "max": 0.9999,
+  "preview_ops": [
+   {
+    "op": "add",
+    "path": "panels[0].points[4][2]",
+    "by": 0.005
+   }
+  ]
+ },
+ {
+  "id": "graded-half-elements",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.5,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items",
+    "value": []
+   }
+  ],
+  "half_members": true
+ },
+ {
+  "id": "malformed-payload",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "replace": [
+   "application/json",
+   "text/plain"
+  ]
+ },
+ {
+  "id": "within-one-mm",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "add",
+    "path": "panels[0].points[0][2]",
+    "by": 0.0009
+   }
+  ]
+ },
+ {
+  "id": "empty-geometry",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": []
+   },
+   {
+    "op": "set",
+    "path": "panels.items",
+    "value": []
+   }
+  ],
+  "evidence": {
+   "elements": 0,
+   "matched": 0,
+   "mismatched": 0
+  }
+ },
+ {
+  "id": "single-error-survives-rounding",
+  "kind": "bad",
+  "base": "vault-good",
+  "dense_geometry": true,
+  "score": 0.9999,
+  "max": 0.9999,
+  "preview_ops": [
+   {
+    "op": "add",
+    "path": "members[0].points[0][2]",
+    "by": 0.005
+   }
+  ],
+  "evidence": {
+   "elements": 20001,
+   "matched": 20000,
+   "mismatched": 1
+  },
+  "why": "20000/20001 rounds to 1; the explicit mismatch cap must keep a single fault visible."
+ },
+ {
+  "id": "three-sample-arc",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "members[0].points",
+    "value": [
+     [
+      -3,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      2.4
+     ],
+     [
+      3,
+      0,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "single-panel-two-column-mesh",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "panels[0].columns",
+    "value": 2
+   },
+   {
+    "op": "set",
+    "path": "panels[0].points",
+    "value": [
+     [
+      -3,
+      0,
+      0
+     ],
+     [
+      -3,
+      3,
+      0
+     ],
+     [
+      -2.5259,
+      0,
+      1.078697
+     ],
+     [
+      -2.5259,
+      3,
+      1.078697
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "disc-eight-samples",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "panels[160].points",
+    "value": [
+     [
+      0.72,
+      0,
+      1.865904606350496
+     ],
+     [
+      0.5091168824543142,
+      0.5091168824543142,
+      1.865904606350496
+     ],
+     [
+      4.4087284769304716e-17,
+      0.72,
+      1.865904606350496
+     ],
+     [
+      -0.5091168824543142,
+      0.5091168824543142,
+      1.865904606350496
+     ],
+     [
+      -0.72,
+      8.817456953860943e-17,
+      1.865904606350496
+     ],
+     [
+      -0.5091168824543143,
+      -0.5091168824543142,
+      1.865904606350496
+     ],
+     [
+      -1.3226185430791412e-16,
+      -0.72,
+      1.865904606350496
+     ],
+     [
+      0.5091168824543141,
+      -0.5091168824543143,
+      1.865904606350496
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "translated-disc-centre",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[160].disc.centre",
+    "value": [
+     1,
+     2,
+     3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "one-disc-point-five-mm",
+  "kind": "bad",
+  "base": "dome-good",
+  "max": 0.9999,
+  "preview_ops": [
+   {
+    "op": "add",
+    "path": "panels[160].points[0][0]",
+    "by": 0.005
+   }
+  ]
+ },
+ {
+  "id": "scheduled-corner-off-surface",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.9999,
+  "ops": [
+   {
+    "op": "add",
+    "path": "panels.items[0].corners[0][1]",
+    "by": -0.005
+   }
+  ],
+  "evidence": {
+   "worst_m": 0.005
+  },
+  "why": "The preview matches the schedule corner, but the independent extrusion evaluation places that corner 5 mm outside the surface domain."
+ },
+ {
+  "id": "single-panel-mesh-corner-five-mm",
+  "kind": "bad",
+  "base": "vault-good",
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "panels[0].columns",
+    "value": 2
+   },
+   {
+    "op": "set",
+    "path": "panels[0].points",
+    "value": [
+     [
+      -3,
+      0,
+      0
+     ],
+     [
+      -3,
+      3,
+      0
+     ],
+     [
+      -2.5259,
+      0,
+      1.078697
+     ],
+     [
+      -2.5259,
+      3,
+      1.078697
+     ]
+    ]
+   },
+   {
+    "op": "add",
+    "path": "panels[0].points[0][2]",
+    "by": 0.005
+   }
+  ],
+  "max": 0.9999
+ },
+ {
+  "id": "extra-polygon-corner",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.9999,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "panels[0].points",
+    "value": [
+     [
+      -3,
+      0,
+      0
+     ],
+     [
+      -2.5259,
+      0,
+      1.078697
+     ],
+     [
+      -2.5259,
+      3,
+      1.078697
+     ],
+     [
+      -3,
+      3,
+      0
+     ],
+     [
+      -3,
+      0,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "arc-cannot-be-only-two-endpoints",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.9999,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "members[0].points",
+    "value": [
+     [
+      -3,
+      0,
+      0
+     ],
+     [
+      3,
+      0,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "disc-cannot-declare-grid-columns",
+  "kind": "bad",
+  "base": "dome-good",
+  "max": 0.9999,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "panels[160].columns",
+    "value": 2
+   }
+  ]
+ },
+ {
+  "id": "patch-panel-uv-arity",
+  "kind": "bad",
+  "base": "shell-free",
+  "max": 0.9999,
+  "judged_ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].uv",
+    "value": [
+     0,
+     0,
+     0.2,
+     0.2,
+     0
+    ]
+   }
+  ]
+ },
+ {
+  "id": "incomplete-mesh-row",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.9999,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "panels[0].columns",
+    "value": 2
+   },
+   {
+    "op": "set",
+    "path": "panels[0].points",
+    "value": [
+     [
+      -3,
+      0,
+      0
+     ],
+     [
+      -3,
+      3,
+      0
+     ],
+     [
+      -3,
+      0,
+      0
+     ],
+     [
+      -2.5259,
+      0,
+      1.078697
+     ],
+     [
+      -2.5259,
+      3,
+      1.078697
+     ]
+    ]
+   }
+  ],
+  "why": "All sampled corners match, but five points cannot form complete rows of two columns."
+ }
+]

@@ -1,0 +1,357 @@
+[
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "independent-literal-clean-panel-bits",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "panels[*].problem",
+    "value": 0
+   }
+  ],
+  "evidence": {
+   "mismatched": 0
+  },
+  "why": "The supported, full-size cylindrical panels follow the vault surface. Author their zero problem bits explicitly so a helper that flags every successful check cannot make both the producer and checker agree on false problems."
+ },
+ {
+  "id": "good-disc-exception",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1
+ },
+ {
+  "id": "good-overlapping-problems",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].kind",
+    "value": "flat"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[0].corners",
+    "value": [
+     [
+      0,
+      0,
+      20
+     ],
+     [
+      0.02,
+      0,
+      20
+     ],
+     [
+      0.02,
+      1,
+      20
+     ],
+     [
+      0,
+      1,
+      20
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "one-flag-cleared",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].kind",
+    "value": "flat"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[0].corners",
+    "value": [
+     [
+      0,
+      0,
+      20
+     ],
+     [
+      0.02,
+      0,
+      20
+     ],
+     [
+      0.02,
+      1,
+      20
+     ],
+     [
+      0,
+      1,
+      20
+     ]
+    ]
+   }
+  ],
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "panels[0].problem",
+    "value": 6
+   }
+  ]
+ },
+ {
+  "id": "false-flag-added",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "panels[0].problem",
+    "value": 1
+   }
+  ]
+ },
+ {
+  "id": "all-flags-cleared",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].kind",
+    "value": "flat"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[0].corners",
+    "value": [
+     [
+      0,
+      0,
+      20
+     ],
+     [
+      0.02,
+      0,
+      20
+     ],
+     [
+      0.02,
+      1,
+      20
+     ],
+     [
+      0,
+      1,
+      20
+     ]
+    ]
+   }
+  ],
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "panels[*].problem",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "id": "problem-on-wrong-panel",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].kind",
+    "value": "flat"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[0].corners",
+    "value": [
+     [
+      0,
+      0,
+      20
+     ],
+     [
+      0.02,
+      0,
+      20
+     ],
+     [
+      0.02,
+      1,
+      20
+     ],
+     [
+      0,
+      1,
+      20
+     ]
+    ]
+   }
+  ],
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "panels[0].problem",
+    "value": 0
+   },
+   {
+    "op": "set",
+    "path": "panels[1].problem",
+    "value": 7
+   }
+  ]
+ },
+ {
+  "id": "duplicate-panel-problem",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "duplicate_panel": true,
+  "evidence": {
+   "mismatched": 1
+  }
+ },
+ {
+  "id": "independent-literal-problem-bits",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].kind",
+    "value": "flat"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[0].corners",
+    "value": [
+     [
+      0,
+      0,
+      20
+     ],
+     [
+      0.02,
+      0,
+      20
+     ],
+     [
+      0.02,
+      1,
+      20
+     ],
+     [
+      0,
+      1,
+      20
+     ]
+    ]
+   }
+  ],
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "panels[0].problem",
+    "value": 7
+   }
+  ],
+  "why": "The 20-mm-wide panel at z=20 has all three independently identifiable faults; bit 1 | 2 | 4 is authored explicitly instead of reused from the helper."
+ },
+ {
+  "id": "unreadable-surface-is-not-clean",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "judged_ops": [
+   {
+    "op": "set",
+    "path": "surface.kind",
+    "value": "unreadable"
+   }
+  ]
+ },
+ {
+  "id": "unreadable-panel-is-not-clean",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "judged_ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].corners",
+    "value": null
+   }
+  ]
+ },
+ {
+  "id": "formfind-problems-use-fitted-patch",
+  "kind": "good",
+  "base": "shell-free",
+  "score": 1,
+  "judged_ops": [
+   {
+    "op": "set",
+    "path": "surface.kind",
+    "value": "formfind"
+   }
+  ]
+ },
+ {
+  "id": "crown-cap-still-has-minimum-size-check",
+  "kind": "good",
+  "base": "dome-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.joint_m",
+    "value": 1.4
+   }
+  ],
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "panels[160].problem",
+    "value": 2
+   }
+  ],
+  "why": "The crown cap is exempt from support and surface-deviation checks, but its 1.44-m diameter minus a 1.4-m joint leaves a 40-mm cut and must carry the minimum-size bit."
+ },
+ {
+  "id": "missing-problem-count-is-not-clean",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "judged_ops": [
+   {
+    "op": "set",
+    "path": "surface.kind",
+    "value": "patch"
+   }
+  ],
+  "why": "An unreadable patch produces a scored refusal without an over-count; a missing count must not be interpreted as zero problems."
+ }
+]

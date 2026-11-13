@@ -1,0 +1,80 @@
+[
+ {
+  "id": "good-vault",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "good-robotic-profile",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "profile": "robotic-forming"
+ },
+ {
+  "id": "score-off-by-point-zero-one",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "add",
+    "path": "total",
+    "by": 0.01
+   }
+  ]
+ },
+ {
+  "id": "visible-score-only-wrong",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "display_score": "0.0000"
+ },
+ {
+  "id": "notice-removed",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "notice": ""
+ },
+ {
+  "id": "strength-wording-removed",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "notice": "Preliminary. Not certified."
+ },
+ {
+  "id": "wrong-profile",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "profile",
+    "value": "other-profile"
+   }
+  ]
+ },
+ {
+  "id": "visible-profile-only-wrong",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "replace": [
+   "Profile: conventional-2026",
+   "Profile: other-profile"
+  ]
+ },
+ {
+  "id": "literal-correct-display-score",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "display_score": "0.9995",
+  "why": "Pin a correct display override as well as the bad one, so removing its value is detectable."
+ }
+]

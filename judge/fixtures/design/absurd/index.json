@@ -23,7 +23,9 @@
     { "id": "m10-certified-notice", "low": { "honesty-notice": 0.4 }, "why": "the notice replaced by a claim of certification that still holds the old keywords; one third remains for loads marked preliminary" },
     { "id": "m11-one-support", "low": { "prelim-purlin-deflection": 0.2 }, "why": "one support for the whole vault: every other rib hangs from the purlins, which become cantilevers many metres long" },
     { "id": "m13-zigzag-spline", "low": { "member-roll-radius": 0.5, "member-on-skin": 0.5 }, "profiles": { "member-roll-radius": ["conventional-2026"] }, "why": "a rib turned into a 250 mm zig-zag: it leaves the skin, and it bends tighter than conventional rolling allows (robotic forming states no radius limit for free paths, so the roll row is held under conventional-2026 only)" },
-    { "id": "m14-patch-half-doubled", "low": { "panel-overlap": 0.2 }, "why": "half a free-form patch bare and half doubled" }
+    { "id": "m14-patch-half-doubled", "low": { "panel-overlap": 0.2 }, "why": "half a free-form patch bare and half doubled" },
+    {"id":"formfind-flat","low":{"formfind-net":0,"formfind-rise":0},"why":"A zero-height plane records a three-metre equilibrium shell; no fitted node can reach its crown."},
+    {"id":"formfind-no-support","low":{"formfind-inputs":0,"formfind-net":0,"formfind-honest":0},"why":"No node is supported, so the claimed equilibrium has no positive-definite supported system."}
   ],
   "sound": [
     { "id": "vault-base", "profile": "conventional-2026", "min": 0.95, "why": "the vault reference job as the product built it" },

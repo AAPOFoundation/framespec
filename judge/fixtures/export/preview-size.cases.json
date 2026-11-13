@@ -1,0 +1,50 @@
+[
+ {
+  "id": "good-guard",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "guard": true
+ },
+ {
+  "id": "oversized-guard",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "guard": true,
+  "pad_bytes": 8000000
+ },
+ {
+  "id": "too-small-to-prove-guard",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "size_case": true
+ },
+ {
+  "id": "guard-one-panel-short",
+  "kind": "bad",
+  "base": "vault-good",
+  "guard": true,
+  "guard_panels": 49999,
+  "score": 0,
+  "evidence": {
+   "guard": false,
+   "members": 20000,
+   "panels": 49999
+  }
+ },
+ {
+  "id": "guard-one-member-short",
+  "kind": "bad",
+  "base": "vault-good",
+  "guard": true,
+  "guard_members": 19999,
+  "score": 0,
+  "evidence": {
+   "guard": false,
+   "members": 19999,
+   "panels": 50000
+  }
+ }
+]

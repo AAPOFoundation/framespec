@@ -44,7 +44,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const argv = process.argv.slice(2), flag = name => { const i = argv.indexOf(name); return i < 0 ? undefined : argv[i + 1]; }, cfg = readJson(join(JUDGE, 'thresholds.json')).mutation;
   const files = (flag('--files')?.split(',') ?? cfg.targets).flatMap(t => (statSync(join(JUDGE, t)).isDirectory() ? readdirSync(join(JUDGE, t)).filter(n => n.endsWith('.mjs')).sort().map(n => `${t}/${n}`) : [t]));
   let all = files.flatMap(file => mutantsOf(readFileSync(join(JUDGE, file), 'utf8')).map(m => ({ file, ...m })));
-  if (argv.includes('--list')) { for (const m of all) console.log(`${m.file}:${m.line} ${m.kind} ${m.from} -> ${m.to}`); console.log(`mutate: ${all.length} mutants in ${files.length} files`); process.exit(0); }
+  if (argv.includes('--list')) { for (const m of all) console.log(`${m.file}:${m.line} ${m.kind} ${m.from} -> ${m.to}`); console.log(`mutate: ${all.length} mutants in ${files.length} files`); process.exitCode = 0; }
+  else {
   const max = Number(flag('--max') ?? 0); if (max && all.length > max) { const step = all.length / max; all = Array.from({ length: max }, (_, i) => all[Math.floor(i * step)]); }   // an even, repeatable sample
   const copy = join(JUDGE, '.scratch', `mutate-${process.pid}`); mkdirSync(copy, { recursive: true });
   for (const name of readdirSync(JUDGE)) if (!name.startsWith('.scratch')) cpSync(join(JUDGE, name), join(copy, name), { recursive: true });   // a folder cannot be copied into itself, so entry by entry
@@ -62,4 +63,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (argv.includes('--json')) console.log(JSON.stringify(out));
   else { for (const s of out.survivors) console.log(`survived ${s.file}:${s.line} ${s.kind} ${s.from} -> ${s.to}`);
     console.log(`mutate: score ${out.score.toFixed(3)}; ${out.killed} killed, ${out.survived} survived, ${out.equivalent} listed equivalent, ${out.invalid} did not parse; ${out.mutants} mutants in ${out.seconds} s`); }
+  }
 }
