@@ -587,5 +587,36 @@
    }
   ],
   "why": "All boundary grid points stay on the rational circular cylinder; only the interior forming grid is flattened. Its centre departs by 5-sqrt(24)=.1010205144 m."
+ },
+ {
+  "id": "review7-honest-free",
+  "kind": "good",
+  "base": "review7-free",
+  "score": 1
+ },
+ {
+  "id": "review7-stacked-free",
+  "kind": "bad",
+  "base": "review7-free-stack-by-type",
+  "max": 0.1
+ },
+ {
+  "id": "review7-cylinder",
+  "kind": "good",
+  "base": "review7-plain-net-vault",
+  "score": 1
+ },
+ {
+  "id": "review7-cylinder-radius",
+  "kind": "bad",
+  "base": "review7-plain-net-vault",
+  "max": 0.1,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "panels.items[*].radius_m",
+    "by": 1.1
+   }
+  ]
  }
 ]

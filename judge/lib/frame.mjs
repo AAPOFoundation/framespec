@@ -14,6 +14,7 @@
 // The tributary width of a stretch is measured at its middle: the mean of the distances to the nearest line running
 // alongside (within 45 degrees of parallel there) on either side, or half the distance when there is one on one side only.
 import { add, dist, dot, len, memberGeom, mul, sub } from './geom.mjs';
+import { boxIndex, segmentRecords } from './spatial.mjs';
 const clamp = x => Math.max(0, Math.min(1, x));
 // Closest approach of segments p1-q1 and p2-q2: distance, and the fraction along each at which it occurs.
 export function segSeg(p1, q1, p2, q2) {
@@ -112,9 +113,23 @@ export const stretches = (doc, opts) => frameModel(doc, opts).lines.flatMap(L =>
 // Contacts between members (not lines): pairs of pieces whose curves come within the tolerance, with the point. Used by the
 // connection row; end-to-end joints inside a line are included.
 export function memberContacts(doc, tol = 0.01) {
-  const model = frameModel(doc, { tol }), P = model.pieces.map(p => ({ id: p.m.id, line: p.line, box: boxOf(p.line, tol) })), out = [];
-  for (let a = 0; a < P.length; a++) for (let b = a + 1; b < P.length; b++) { if (apart(P[a].box, P[b].box)) continue; const A = P[a].line, B = P[b].line; let found = [];
-    for (let i = 1; i < A.length; i++) for (let j = 1; j < B.length; j++) { const r = segSeg(A[i - 1], A[i], B[j - 1], B[j]); if (r.d <= tol) { const at = add(A[i - 1], mul(sub(A[i], A[i - 1]), r.s)); if (!found.some(q => dist(q, at) <= 4 * tol)) found.push(at); } }
-    for (const at of found) out.push({ a: P[a].id, b: P[b].id, at }); }
+  // This row needs 24-chord member contacts only; constructing the full
+  // load-bearing line/tributary model did unrelated quadratic work.
+  const pieces=[];
+  for(const m of doc.frame?.members??[]) {try{const g=memberGeom(m,24);if(g.length>0&&g.line.length>=2)pieces.push({id:m.id,line:g.line});}catch{}}
+  const segments=segmentRecords(pieces.map(p=>p.line),tol),query=boxIndex(segments),pairs=new Map();
+  for(let x=0;x<segments.length;x++)for(const y of query(segments[x])) {
+    const A=segments[x],B=segments[y];if(A.member>=B.member)continue;
+    const key=A.member+':'+B.member,group=pairs.get(key)??{a:A.member,b:B.member,hits:[]};
+    const r=segSeg(A.a,A.b,B.a,B.b);
+    if(r.d<=tol)group.hits.push({i:A.k,j:B.k,at:add(A.a,mul(sub(A.b,A.a),r.s))});
+    pairs.set(key,group);
+  }
+  const out=[];
+  for(const g of [...pairs.values()].sort((a,b)=>a.a-b.a||a.b-b.b)) {
+    const found=[];
+    for(const h of g.hits.sort((a,b)=>a.i-b.i||a.j-b.j))if(!found.some(q=>dist(q,h.at)<=4*tol))found.push(h.at);
+    for(const at of found)out.push({a:pieces[g.a].id,b:pieces[g.b].id,at});
+  }
   return out;
 }

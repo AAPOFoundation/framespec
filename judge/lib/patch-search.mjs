@@ -33,18 +33,18 @@ function cellsOf(surface) {
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) cells.push({ net: net.slice(i * 3, i * 3 + 4).map(row => row.slice(j * 3, j * 3 + 4)), uv: [i / nu, j / nv, (i + 1) / nu, (j + 1) / nv] });
   if (cache.size >= 32) cache.clear(); cache.set(key, cells); return cells;
 }
-function splitLine(p) {
-  const a = mix(p[0], p[1], .5), b = mix(p[1], p[2], .5), c = mix(p[2], p[3], .5), d = mix(a, b, .5), e = mix(b, c, .5), f = mix(d, e, .5);
+function splitLine(p, t = .5) {
+  const a = mix(p[0], p[1], t), b = mix(p[1], p[2], t), c = mix(p[2], p[3], t), d = mix(a, b, t), e = mix(b, c, t), f = mix(d, e, t);
   return [[p[0], a, d, f], [f, e, c, p[3]]];
 }
-function split(cell, heightOnly = false) {
+function split(cell, heightOnly = false, requestedAxis, fraction = .5) {
   const { net, uv } = cell;
   const variation = axis => { let largest=0; for(let i=0;i<4;i++) for(let j=0;j<3;j++) { const a=xyz(axis===0?net[j][i]:net[i][j]),b=xyz(axis===0?net[j+1][i]:net[i][j+1]); largest=Math.max(largest,heightOnly?Math.abs(a[2]-b[2]):distance(a,b)); } return largest; };
-  const axis = variation(0) >= variation(1) ? 0 : 1;
+  const axis = requestedAxis ?? (variation(0) >= variation(1) ? 0 : 1);
   let halves;
-  if (axis === 0) { const cols = net[0].map((_, j) => splitLine(net.map(row => row[j]))); halves = [0, 1].map(k => [0, 1, 2, 3].map(i => cols.map(c => c[k][i]))); }
-  else { const rows = net.map(splitLine); halves = [0, 1].map(k => rows.map(r => r[k])); }
-  const mid = (uv[axis] + uv[axis + 2]) / 2, a = [...uv], b = [...uv]; a[axis + 2] = mid; b[axis] = mid;
+  if (axis === 0) { const cols = net[0].map((_, j) => splitLine(net.map(row => row[j]), fraction)); halves = [0, 1].map(k => [0, 1, 2, 3].map(i => cols.map(c => c[k][i]))); }
+  else { const rows = net.map(row => splitLine(row, fraction)); halves = [0, 1].map(k => rows.map(r => r[k])); }
+  const mid = uv[axis] + (uv[axis + 2] - uv[axis]) * fraction, a = [...uv], b = [...uv]; a[axis + 2] = mid; b[axis] = mid;
   return [{ net: halves[0], uv: a }, { net: halves[1], uv: b }];
 }
 const xyz = p => p.slice(0, 3).map(x => x / p[3]);
@@ -53,36 +53,54 @@ function bounds(cell) {
   const points = cell.points ??= cell.net.flat().map(xyz);
   return cell.bounds = { lo: [0, 1, 2].map(k => Math.min(...points.map(p => p[k]))), hi: [0, 1, 2].map(k => Math.max(...points.map(p => p[k]))) };
 }
-function newton(surface, point, start) {
-  let uv = start.map(clamp), d = distance(patchPoint(surface, ...uv), point);
+function newton(surface, point, start, domain) {
+  const clip = (x, k) => Math.max(domain[k], Math.min(domain[k + 2], x));
+  let uv = start.map(clip), d = distance(patchPoint(surface, ...uv), point);
   for (let it = 0; it < 40 && d > 1e-12; it++) {
     const p = patchPoint(surface, ...uv), r = p.map((x, k) => x - point[k]);
-    const derivatives = [0, 1].map(k => { const a = [...uv], b = [...uv]; a[k] = clamp(uv[k] - 1e-5); b[k] = clamp(uv[k] + 1e-5); const pa = patchPoint(surface, ...a), pb = patchPoint(surface, ...b); return pa.map((x, j) => (pb[j] - x) / (b[k] - a[k])); });
+    const derivatives = [0, 1].map(k => { const a = [...uv], b = [...uv]; a[k] = clip(uv[k] - 1e-5, k); b[k] = clip(uv[k] + 1e-5, k); const pa = patchPoint(surface, ...a), pb = patchPoint(surface, ...b); return pa.map((x, j) => (pb[j] - x) / (b[k] - a[k])); });
     const [u, v] = derivatives, dot = (a, b) => a.reduce((s, x, k) => s + x * b[k], 0), aa = dot(u, u), ab = dot(u, v), bb = dot(v, v), ru = dot(r, u), rv = dot(r, v), det = aa * bb - ab * ab;
     if (!(aa > 0 || bb > 0)) break;
-    const fixedU = (uv[0] <= 1e-12 && ru > 0) || (uv[0] >= 1-1e-12 && ru < 0);
-    const fixedV = (uv[1] <= 1e-12 && rv > 0) || (uv[1] >= 1-1e-12 && rv < 0);
+    const fixedU = (uv[0] <= domain[0]+1e-12 && ru > 0) || (uv[0] >= domain[2]-1e-12 && ru < 0);
+    const fixedV = (uv[1] <= domain[1]+1e-12 && rv > 0) || (uv[1] >= domain[3]-1e-12 && rv < 0);
     const delta = fixedU ? [0, bb ? rv / bb : 0] : fixedV ? [aa ? ru / aa : 0, 0]
       : det > 1e-24 ? [(bb * ru - ab * rv) / det, (aa * rv - ab * ru) / det] : aa >= bb ? [ru / aa, 0] : [0, rv / bb]; let improved = false;
-    for (let f = 1; f >= 1 / 1024; f /= 2) { const next = uv.map((x, k) => clamp(x - f * delta[k])), nd = distance(patchPoint(surface, ...next), point); if (nd < d) { uv = next; d = nd; improved = true; break; } }
+    for (let f = 1; f >= 1 / 1024; f /= 2) { const next = uv.map((x, k) => clip(x - f * delta[k], k)), nd = distance(patchPoint(surface, ...next), point); if (nd < d) { uv = next; d = nd; improved = true; break; } }
     if (!improved) break;
   }
   return { d, u: uv[0], v: uv[1] };
 }
-export function closestPatch(surface, point, hint = [.5, .5], epsilon = 1e-7) {
-  const cells = cellsOf(surface), key = JSON.stringify([point,epsilon]);
+// Restrict the homogeneous Bezier cells by de Casteljau before bounding them.
+// Clipping only Newton would leave the global search free to escape the panel.
+export function closestPatch(surface, point, hint = [.5, .5], epsilon = 1e-7, domain = [0,0,1,1]) {
+  if (domain.length !== 4 || !domain.every(Number.isFinite) || domain[0] < 0 || domain[1] < 0 || domain[2] > 1 || domain[3] > 1 || domain[0] >= domain[2] || domain[1] >= domain[3]) throw Error('invalid patch search rectangle');
+  const whole = cellsOf(surface), domainKey = JSON.stringify(domain);
+  whole.domains ??= new Map();
+  if (!whole.domains.has(domainKey)) {
+    const clipped = [];
+    for (let cell of whole) {
+      if ([0,1].some(k => cell.uv[k] >= domain[k+2] || cell.uv[k+2] <= domain[k])) continue;
+      for (const k of [0,1]) {
+        if (cell.uv[k] < domain[k]) cell = split(cell,false,k,(domain[k]-cell.uv[k])/(cell.uv[k+2]-cell.uv[k]))[1];
+        if (cell.uv[k+2] > domain[k+2]) cell = split(cell,false,k,(domain[k+2]-cell.uv[k])/(cell.uv[k+2]-cell.uv[k]))[0];
+      }
+      clipped.push(cell);
+    }
+    whole.domains.set(domainKey, clipped);
+  }
+  const cells = whole.domains.get(domainKey), key = JSON.stringify([point,epsilon]);
   cells.results ??= new Map(); if (cells.results.has(key)) return cells.results.get(key);
   const finish = result => { cells.results.set(key,result); return result; };
-  let best = newton(surface, point, hint);
+  let best = newton(surface, point, hint, domain);
   if (best.d <= epsilon) return finish(best);
   // Reuse the dense seed positions, not distances, across points on this surface.
   if (!cells.seeds) {
     const nu = Math.max(8, (surface.control.length - 3) * 4), nv = Math.max(8, (surface.control[0].length - 3) * 4);
     cells.seeds = [];
-    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const uv = [i / nu, j / nv]; cells.seeds.push({uv, p:patchPoint(surface,...uv)}); }
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const uv = [domain[0]+(domain[2]-domain[0])*i/nu, domain[1]+(domain[3]-domain[1])*j/nv]; cells.seeds.push({uv, p:patchPoint(surface,...uv)}); }
   }
   const starts = cells.seeds.map(s => ({uv:s.uv,d:distance(s.p,point)})).sort((a,b)=>a.d-b.d);
-  for (const s of starts.slice(0, 8)) { const r = newton(surface, point, s.uv); if (r.d < best.d) best = r; if (best.d <= epsilon) return finish(best); }
+  for (const s of starts.slice(0, 8)) { const r = newton(surface, point, s.uv, domain); if (r.d < best.d) best = r; if (best.d <= epsilon) return finish(best); }
   const pending = [...cells];
   let bestAt = patchPoint(surface,best.u,best.v);
   while (pending.length) {

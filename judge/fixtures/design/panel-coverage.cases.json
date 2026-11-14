@@ -207,5 +207,17 @@
    }
   ],
   "why": "The unbuilt crown is no longer exempt; crown-cap separately rejects the missing closure."
+ },
+ {
+  "id": "review7-honest-free",
+  "kind": "good",
+  "base": "review7-free",
+  "score": 1
+ },
+ {
+  "id": "review7-stacked-free",
+  "kind": "bad",
+  "base": "review7-free-stack-by-type",
+  "max": 0.1
  }
 ]

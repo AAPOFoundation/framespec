@@ -1,3 +1,4 @@
+import { patchCornerDeviation } from '../../lib/surface.mjs';
 // The panels together cover the surface: the sum of their nominal areas equals the surface area computed from the profile.
 // Equal area does not prove the absence of overlaps with matching gaps: panel-overlap counts those. On a roof of revolution closed
 // at the crown, the skin inside a closed frame ring about the axis is a crown opening, left out of the figure and reported (up
@@ -8,6 +9,7 @@ import { areaOf } from '../../lib/surface.mjs';
 import { areaWithin, crownOf } from '../../lib/skin.mjs';
 export default { id: 'panel-coverage', run(d, ctx) {
   const items = d.panels?.items ?? []; if (!items.length) return null;
+  if(d.surface?.kind==='patch'&&items.some(p=>patchCornerDeviation(d.surface,p)>ctx.lim('cladding.surface_tolerance_m')))return {score:0,evidence:{uv_geometry_mismatch:true},fix:'place panel corners on the surface at their own uv corners before claiming coverage'};
   let area; try { area = areaOf(d.surface); } catch { return { score: 0, evidence: { surface: 'missing or unreadable' }, fix: 'declare the surface (kind with profile or control)' }; }
   const crown = crownOf(d, ctx.thresholds.frame), ring = crown.ring, open = ring ? areaWithin(d.surface, ring) : 0;
   const covered = crown.items.reduce((n, p) => n + panelGeom(p).area, 0), ratio = covered / (area - open);

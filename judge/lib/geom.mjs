@@ -118,7 +118,9 @@ export function panelGeom(panel) {
   } else if (panel.kind === 'cylinder') {
     const R = panel.radius_m, chord = dist(c[0], c[1]);
     if (!(R > 0)) throw Error(`panel ${panel.id}: a cylinder panel needs radius_m`);
-    w = 2 * R * Math.asin(Math.min(1, chord / (2 * R))); l = (dist(c[1], c[2]) + dist(c[0], c[3])) / 2;
+    // arc_mid fixes major as well as minor arcs on patch cylinders.
+    const represented = panel.arc_mid ? arc3(c[0],panel.arc_mid,c[1]) : null;
+    w = represented?.centre ? represented.length : 2 * R * Math.asin(Math.min(1, chord / (2 * R))); l = (dist(c[1], c[2]) + dist(c[0], c[3])) / 2;
     area = w * l; minRadius = R; samples.push(...rulings);
   } else if (panel.kind === 'cone') {
     const rA = Math.hypot(c[0][0], c[0][1]), rB = Math.hypot(c[3][0], c[3][1]), slant = dist(c[0], c[3]);

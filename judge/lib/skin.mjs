@@ -93,7 +93,8 @@ export function census(surface, panels, n = 97, opening = 0) {
   return { cells, bare: cells ? bare / cells : 0, doubled: cells ? doubled / cells : 0 };
 }
 // Crown ring: on a full roof of revolution whose profile reaches the axis, the frame may end in a closed ring of arcs about
-// the axis. Returns the smallest such ring as { r, z }, or null.
+// the axis. Choose the ring nearest an axis endpoint along the meridian, not
+// the smallest radius anywhere (a vase can have a narrower base).
 export function crownRing(doc, tol = 0.01) {
   const surface = doc.surface; if (surface?.kind !== 'revolve' || (surface.sweep_deg ?? 360) < 360) return null;
   let segments; try { segments = profileSegments(surface); } catch { return null; }
@@ -102,7 +103,11 @@ export function crownRing(doc, tol = 0.01) {
   for (const m of doc.frame?.members ?? []) { if (m.shape !== 'arc') continue; let g; try { g = memberGeom(m, 8); } catch { continue; }
     const z = m.start[2], r = Math.hypot(m.start[0], m.start[1]); if (![m.mid, m.end].every(p => Math.abs(p[2] - z) <= tol && Math.abs(Math.hypot(p[0], p[1]) - r) <= tol) || Math.abs(g.radius - r) > tol) continue;
     const key = `${Math.round(r / tol)}:${Math.round(z / tol)}`, ring = rings.get(key) ?? { r, z, length: 0 }; ring.length += g.length; rings.set(key, ring); }
-  const closed = [...rings.values()].filter(g => Math.abs(g.length - TAU * g.r) <= 0.01 * TAU * g.r).sort((a, b) => a.r - b.r);
+  const total=segments.reduce((a,g)=>a+g.length,0), ends=[];
+  if(Math.abs(segments[0].a[0])<=tol)ends.push(0);
+  if(Math.abs(segments.at(-1).b[0])<=tol)ends.push(total);
+  const distance=g=>Math.min(...ends.map(s=>Math.abs(profileParam([g.r,g.z],segments).s-s)));
+  const closed = [...rings.values()].filter(g => Math.abs(g.length - TAU * g.r) <= 0.01 * TAU * g.r).sort((a,b)=>distance(a)-distance(b)||a.r-b.r);
   return closed.length ? { r: closed[0].r, z: closed[0].z } : null;
 }
 // Crown cap: the flat disc that closes the crown ring. It is the one panel that carries `disc`, is flat, is centred on the axis
@@ -120,7 +125,13 @@ export function crownCap(doc, tol = 0.01) {
 // radius the thresholds allow.
 export function crownOpening(doc, tol = 0.01) {
   const ring = crownRing(doc, tol); if (!ring) return 0;
-  const inside = (doc.panels?.items ?? []).some(p => (p.corners ?? []).some(c => Math.hypot(c[0], c[1]) < ring.r - tol));
+  const segments=profileSegments(doc.surface),total=segments.reduce((n,g)=>n+g.length,0),at=profileParam([ring.r,ring.z],segments).s;
+  const ends=[];if(Math.abs(segments[0].a[0])<=tol)ends.push(0);if(Math.abs(segments.at(-1).b[0])<=tol)ends.push(total);
+  const end=ends.sort((a,b)=>Math.abs(a-at)-Math.abs(b-at))[0];
+  const inside = (doc.panels?.items ?? []).some(p => (p.corners ?? []).some(c => {
+    const r=Math.hypot(c[0],c[1]),s=profileParam([r,c[2]],segments).s;
+    return r<ring.r-tol && (end<at?s<at-tol:s>at+tol);
+  }));
   return inside ? 0 : ring.r;
 }
 // The crown as the panel rows read it: `ring` is the radius of an allowed opening (0 when there is none or the ring is wider

@@ -1,15 +1,17 @@
 [
  {
-  "id": "good-formfind-good",
+  "id": "two-way-good-formfind-good",
   "kind": "good",
   "base": "formfind-good",
-  "score": 1
+  "score": 1,
+  "why": "The independent finest bicubic refit reproduces this honest coarse-net interpolation; flat-face sagitta is not fit error."
  },
  {
-  "id": "good-formfind-edge",
+  "id": "two-way-good-formfind-edge",
   "kind": "good",
   "base": "formfind-edge",
-  "score": 1
+  "score": 1,
+  "why": "The independent finest bicubic refit reproduces this honest coarse-net interpolation; flat-face sagitta is not fit error."
  },
  {
   "id": "good-formfind-approximate",
@@ -50,7 +52,7 @@
   "score": 0
  },
  {
-  "id": "graded-12-5mm",
+  "id": "two-way-graded-12-5mm",
   "kind": "graded",
   "base": "formfind-good",
   "score": 0.5,
@@ -61,7 +63,7 @@
     "by": 0.0125
    }
   ],
-  "why": "The horizontal crown is 12.5 mm away: (4-2.5)/(4-1)=0.5."
+  "why": "A 12.5 mm vertical lift has nearest distance at most 12.5 mm everywhere and exactly that at the crown: the unchanged 5 mm / ratio-4 ramp gives 0.5."
  },
  {
   "id": "invalid-net",
@@ -75,5 +77,40 @@
     "value": []
    }
   ]
+ },
+ {
+  "id": "review7-eggcrate",
+  "kind": "bad",
+  "base": "review7-eggcrate-0.15",
+  "score": 0
+ },
+ {
+  "id": "two-way-graded-lift",
+  "kind": "graded",
+  "base": "formfind-approximate",
+  "min": 0.378,
+  "max": 0.5,
+  "ops": [
+   {
+    "op": "add",
+    "path": "surface.control[*][*][2]",
+    "by": 0.0125
+   }
+  ],
+  "why": "The unshifted smooth-reference distance is below 1.824 mm. Boundary nodes give at least .0125 m; triangle inequality bounds the lifted distance by .014324 m. The unchanged ramp therefore lies in [.378,.5]."
+ },
+ {
+  "id": "good-guide-formfind-four-edges",
+  "kind": "good",
+  "base": "formfind-four-edges",
+  "score": 1,
+  "why": "Unrounded product guide recipe, independently refitted from judge-solved nodes."
+ },
+ {
+  "id": "good-guide-formfind-edge-cables",
+  "kind": "good",
+  "base": "formfind-edge-cables",
+  "score": 1,
+  "why": "Unrounded product guide recipe, independently refitted from judge-solved nodes."
  }
 ]

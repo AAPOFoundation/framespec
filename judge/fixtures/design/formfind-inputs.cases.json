@@ -51,9 +51,9 @@
  },
  {
   "id": "two-corners",
-  "kind": "good",
+  "kind": "bad",
   "base": "formfind-good",
-  "score": 1,
+  "score": 0,
   "ops": [
    {
     "op": "set",
@@ -66,7 +66,8 @@
      ]
     }
    }
-  ]
+  ],
+  "why": "Plan coordinates are harmonic averages of supported nodes; two supports collapse the plan to their line."
  },
  {
   "id": "default-edge-ratio",
@@ -391,5 +392,11 @@
     "value": null
    }
   ]
+ },
+ {
+  "id": "review7-diagonal",
+  "kind": "bad",
+  "base": "review7-formfind-diagonal",
+  "score": 0
  }
 ]

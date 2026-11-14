@@ -963,6 +963,8 @@
   "kink_deg": 30,
   "arch_min_rise_ratio": 0.05,
   "crown_opening_max_radius_m": 1.0,
-  "note": "How the judge reads a frame from member points (lib/frame.mjs). Members that meet end to end within kink_deg of straight are one line. A stretch that rises above its chord by arch_min_rise_ratio of the chord or more is an arch and is held to span over depth; every other stretch is a beam. On a roof of revolution closed at the crown, the skin inside a closed frame ring of at most crown_opening_max_radius_m is a crown opening, left out of the coverage rows and reported. All four figures are judge placeholders, not published values."
+  "note": "How the judge reads a frame from member points (lib/frame.mjs). Members that meet end to end within kink_deg of straight are one line. A stretch that rises above its chord by arch_min_rise_ratio of the chord or more is an arch and is held to span over depth; every other stretch is a beam. On a roof of revolution closed at the crown, the skin inside a closed frame ring of at most crown_opening_max_radius_m is a crown opening, left out of the coverage rows and reported. All four figures are judge placeholders, not published values.",
+  "crown_flat_slope_max_deg": 15,
+  "crown_flat_slope_note": "Placeholder, 15 degrees; the owner has not set this limit. The sagitta formula applies only to a smooth circular crown centred on the axis; other crowns get fabrication tolerance alone."
  }
 }

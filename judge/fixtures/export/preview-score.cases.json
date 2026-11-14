@@ -76,5 +76,43 @@
   "score": 1,
   "display_score": "0.9995",
   "why": "Pin a correct display override as well as the bad one, so removing its value is detectable."
+ },
+ {
+  "id": "hidden-score",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "replace": [
+   "<p>Profile:",
+   "<p hidden>Profile:"
+  ]
+ },
+ {
+  "id": "hidden-notice",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<style>p{display:none}</style>"
+ },
+ {
+  "id": "script-score",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>document.querySelector(\"p\").textContent=\"Total score: 1.0000\";</script>"
+ },
+ {
+  "id": "transparent-notice",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<style>p{opacity:0}</style>"
+ },
+ {
+  "id": "offscreen-score",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<style>p{position:absolute;left:-99999px}</style>"
  }
 ]
