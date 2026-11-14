@@ -116,7 +116,10 @@ test('the documented free profile block equals live results under both profiles'
   assert.deepEqual(blocks(guide).find(b => b.profiles), { profiles: results[3].profiles });
   const doc = await document(ws);
   const card = await scoreDesign(doc, loadContext({ root, profile: 'conventional-2026' }));
-  assert.equal(card.rows.find((r: any) => r.id === 'panel-class-allowed').score, 0);
+  // Built for robotic-forming, the free job records robotic panels, which conventional-2026 does not offer: only its cold-bent panels count as allowed.
+  const processes = doc.panels.items.map((p: any) => p.process);
+  assert.ok(processes.includes('robotic') && !processes.includes('moulded'));
+  assert.ok(card.rows.find((r: any) => r.id === 'panel-class-allowed').score < 0.2);
 });
 
 test('backticked tool and argument names in the guide exist in definitions, including nested schemas', () => {

@@ -9,6 +9,11 @@ export default handler('panels_set', async (args, env) => {
   const { doc, id, hash, score } = await commit({ ...spec, panels: { joint_m: 0.01, ...panels } }, env);
   const items = doc.panels.items, classes = { flat: 0, single: 0, double: 0 };
   for (const item of items) classes[item.kind === 'flat' ? 'flat' : item.kind === 'double' ? 'double' : 'single']++;
+  const rep = reg.get('rationalise').api!.report(doc.panels);
+  // Cladding rationalisation (docs/AGENT-GUIDE.md): double panels carry a process, and moulded ones a mould and pose.
+  const rationalised = rep && { panels: rep.double_panels, moulds: rep.moulds, processes: rep.processes, worst_fit_mm: rep.worst_fit_mm,
+    worst_kink_deg: rep.worst_kink_deg, worst_divergence_mm: rep.worst_divergence_mm, unformable: rep.unformable.length,
+    ...(rep.unformable.length ? { first_unformable: rep.unformable.slice(0, 3).map(({ remedy, ...u }) => u), remedy: rep.unformable[0]!.remedy } : {}) };
   return { ...state(doc), id, hash, panels: items.length, unique_types: new Set(items.map(p => p.type)).size,
     members: doc.frame.members.length, mass_kg: round(doc.frame.members.reduce((n, m) => n + m.mass_kg, 0)),
     frame_changed: JSON.stringify(previous.frame) !== JSON.stringify(doc.frame),
@@ -16,5 +21,5 @@ export default handler('panels_set', async (args, env) => {
       width_m: round(t.width_m), length_m: round(t.length_m) })),
     patterns_next: new Set(items.map(p => p.type)).size > 20 ? 'design_describe list types' : null,
     notes: doc.notes, structure_note: await structureNote(doc),
-    classes, score, next: spec.frame ? 'design_export' : 'frame_set' };
+    classes, ...(rationalised ? { rationalised } : {}), score, next: spec.frame ? 'design_export' : 'frame_set' };
 });

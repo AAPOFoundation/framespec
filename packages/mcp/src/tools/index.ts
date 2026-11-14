@@ -11,7 +11,7 @@ export const definitions: { name: string; description: string; inputSchema: obje
     inputSchema: designSchema },
   { name: 'frame_set', description: 'Set sections; spacings are upper limits (m). Defaults: only design. Returns spacings/counts/types/length/mass/engineer-review count/score.',
     inputSchema: object({ design: name, ...frame.properties }, frame.required) },
-  { name: 'panels_set', description: 'Replace sheet/rules. Defaults: only design, usable sheet sizes, joint 0.01 m. Returns count/types/per-type pattern_m (20; rest: design_describe list types)/curvature classes/score.',
+  { name: 'panels_set', description: 'Replace sheet/rules. Defaults: only design, usable sheet sizes, joint 0.01 m. Returns count/types/per-type pattern_m (20; rest: design_describe list types)/curvature classes/moulds/score.',
     inputSchema: object({ design: name, ...panels.properties }, panels.required) },
   { name: 'design_score', description: 'Score stored profile; default: only design. Returns total/bar/accepted (yes/no)/limited_by/checks (fixes below 1)/profile totals/cost drivers. Structure: preliminary.',
     inputSchema: object({ design: name }) },

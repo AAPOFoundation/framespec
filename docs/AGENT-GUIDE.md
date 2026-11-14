@@ -2,7 +2,7 @@
 Scope: one surface (extrude/revolve/patch/formfind). Closed bodies, joins and bottom-closing revolves are unsupported. Overhangs and re-entrant forms allowed except formfind; check penalises self-crossings.
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
 `design_new`→`frame_set`→`panels_set`→`design_export`: status/score/accepted yes/no/three worst fixes; incomplete: stage_score. Edit one rule; low scores export.
-`design_score`: checks/profiles; `design_describe`: rules/lists. Omit `design` if unique. Edits replace rules/rebuild. New: `surface` XOR `spec`; replace: `name`, `replace` true, `surface` or full `spec`; surface-only drops frame/panels.
+`design_score`: checks/profiles; `design_describe`: rules/lists. Omit `design` if unique. New: `surface` XOR `spec`; replace: `name`, `replace` true, `surface` or full `spec`; surface-only drops frame/panels.
 `catalog_find` by `kind`: sections/sheets/limits/profiles. m, z up; sections mm. Spacings: maxima. Patch/formfind ribs v, purlins u. `supports` (patch/formfind only): low default (ends ≤0.05 m above sampled perimeter min); perimeter: boundary ends.
 docs/DESIGN-DOC.md.
 First four: judge/jobs.json. New/frame below bar; panels/score/export ≥0.8, limited_by null.
@@ -25,31 +25,33 @@ Totals: 0.2156, 0.5528, 0.9994, 0.9994, 0.9994. Frame: 51 members, 3 types, 571.
 ```json
 [["design_new",{"name":"free","profile":"robotic-forming","surface":{"kind":"patch","size_m":[6,6],"heights_m":[[0,1,1,0],[1,3,3,1],[1,3,3,1],[0,1,1,0]]}}],["frame_set",{"rib_section":"CHS88.9x4.0","rib_spacing_m":1.2,"purlin_section":"CHS88.9x4.0","purlin_spacing_m":1.2}],["panels_set",{"sheet":"AL5005-3.0-1500x3000"}],["design_score",{}],["design_export",{"format":"schedule"}]]
 ```
-Totals: 0.2464, 0.5472, 0.9744, 0.9744, 0.9744. Frame: 14 members, 4 types, 759.02 kg. Panels: 40, 7 types.
+Totals: 0.2464, 0.5472, 0.9776, 0.9776, 0.9776. Frame: 14 members, 4 types, 759.02 kg. Panels: 40, 7 types.
 ### Formfind: four edges
 ```json
 [["design_new",{"name":"four-edges","profile":"robotic-forming","surface":{"kind":"formfind","plan":{"size_m":[6,6]},"grid":[8,8],"supports":{"edges":["u0","u1","v0","v1"],"corners":[]},"q_ratio":[1,1],"edge_q_ratio":4,"rise_m":1,"load_kpa":1}}],["frame_set",{"rib_section":"CHS88.9x4.0","rib_spacing_m":1.2,"purlin_section":"CHS88.9x4.0","purlin_spacing_m":1.2}],["panels_set",{"sheet":"AL5005-3.0-1500x3000"}],["design_score",{}],["design_export",{"format":"json"}]]
 ```
-Totals: 0.3938, 0.5597, 0.9760, 0.9760, 0.9760.
+Totals: 0.3938, 0.5597, 0.9785, 0.9785, 0.9785.
 ### Formfind: two edges, cables
 ```json
 [["design_new",{"name":"edge-cables","profile":"robotic-forming","surface":{"kind":"formfind","plan":{"size_m":[6,6]},"grid":[8,8],"supports":{"edges":["u0","u1"],"corners":[]},"q_ratio":[1,1],"edge_q_ratio":4,"rise_m":1,"load_kpa":1}}],["frame_set",{"rib_section":"CHS88.9x4.0","rib_spacing_m":1.2,"purlin_section":"CHS88.9x4.0","purlin_spacing_m":1.2}],["panels_set",{"sheet":"AL5005-3.0-1500x3000"}],["design_score",{}],["design_export",{"format":"json"}]]
 ```
-Totals: 0.3938, 0.5533, 0.9645, 0.9645, 0.9645.
-Both accepted; formfind checks 1. conventional-2026 rejects spline ribs/double panels. Form-found free edges cannot overhang; move in plan. Responses: plan size/rise/low/high points/radius/vertical edge sag/fit deviation; radius/sag sampled.
+Totals: 0.3938, 0.5533, 0.9683, 0.9683, 0.9683.
+Both accepted; formfind checks 1. conventional-2026 rejects spline ribs.
 ## Fabrication profiles
 Profiles/limits: `catalog_find`; unverified.
 |Profile|Shapes/panels|Radius/depth min (ratio)|Other|
 |---|---|---|---|
-|conventional-2026|Straight/arcs; flat/single panels|SHS/RHS 10, CHS 8, I 20|Catalogue only; no printed nodes|
-|robotic-forming|Also splines/double panels|All families 3|Custom sections/printed nodes; radius 0.3 m|
-Stock 12 m; edge 0.02 m/side; surface/support tolerance 0.005/0.05 m; joints unresolved. Robotic weights: catalogue 1 noncritical, types 2.
-Free profiles (conventional panel class 0):
+|conventional-2026|Straight/arcs; flat/single; double: cold-bent or moulded|SHS/RHS 10, CHS 8, I 20|Catalogue only; no printed nodes|
+|robotic-forming|Also splines; double: robotic|All families 3|Custom sections/printed nodes; radius 0.3 m|
+Stock 12 m; edge 0.02 m/side; surface/support tolerance 0.005/0.05 m. Robotic weights: catalogue 1 noncritical, types 2.
+Free profiles (robotic build):
 ```json
-{"profiles":{"conventional-2026":{"total":0.5358,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9744,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
+{"profiles":{"conventional-2026":{"total":0.5242,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9776,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
 ```
+## Cladding processes
+panels_set gives each double panel a process (flat, cold-bent, robotic or moulded); moulded panels share moulds by greedy set cover (3 mm; conventional-2026 needs 2 per mould). Its rationalised block reports counts, worst fit/kink/divergence, unformable panels with figure and remedy. Limits: docs/DESIGN-DOC.md.
 ## Read the scorecard
-Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest critical). Connectivity ≠ strength.
+Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest critical).
 | Check id | Weight | Lowered by; fix |
 |---|---:|---|
 | formfind-net | 3 C | Formfind fit; refit |
@@ -72,7 +74,7 @@ Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest cr
 | panel-class-allowed | 3 C | Curvature; edit surface/profile |
 | developable-share | 1 | Double curvature; extrude/revolve |
 | steel-intensity | 1 | Heavy; widen/lighten; recheck |
-| load-path | 3 C | Disconnected; edit form/actual supports |
+| load-path | 3 C | Disconnected; edit form/supports |
 | panel-support | 2 C | Unsupported seams; closer spacing |
 | connections-listed | 2 C | Bad joints; list contacts |
 | supports-grounded | 2 C | Bad supports; edit form/supports |
@@ -86,7 +88,7 @@ Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest cr
 | steel-excess | 2 C | Heavy; lighten/widen; recheck |
 | prelim-span-depth | 3 C | Preliminary: shallow; deepen/shorten |
 | connections-resolved | 0 | Unresolved; engineer designs |
-| prelim-purlin-deflection | 2 C | Preliminary: deflection; shorten/deepen/review supports |
+| prelim-purlin-deflection | 2 C | Preliminary: deflection; shorten/deepen/supports |
 | prelim-purlin-bending | 2 C | Preliminary: stress; shorten/deepen |
 | honesty-notice | 2 C | No notice/label; repair |
 | approval-flagged | 2 C | No flag; auto for splines |
@@ -104,7 +106,7 @@ Copy free's `spec`; replace `surface` below; `design_new` with new `name`; `fram
 ```
 | Stage | Member types | Panel types | Developable share | Steel kg/m² | Score |
 |---|---:|---:|---:|---:|---:|
-| Free recipe | 4 | 7 | 0 | 17.97 | 0.9744 |
+| Free recipe | 4 | 7 | 0 | 17.97 | 0.9776 |
 | Replace surface only | 2 | 1 | 1 | 16.45 | 0.9994 |
 | Widen ribs to 3 m | 2 | 1 | 1 | 12.26 | 0.9987 |
 All pass. Free: beam checks n/a; arch check 1. Both extrusions: all three preliminary checks 1. Final deflection: 2.6 mm against 12 mm.
@@ -125,9 +127,8 @@ Form: tool.arg: what; fix. judge/jobs.json cases:
 | Format | Contents |
 |---|---|
 | json | design.json: geometry/rules/loads/spec; regenerable |
-| schedule | members/panels/types.csv: quantities/dimensions, notice/identity columns; no comments |
+| schedule | members/panels/types/moulds.csv: quantities/dimensions, process/mould, notice/identity |
 | dxf | patterns.dxf: mm cuts; forming.csv: double sizes/radius; grids in json |
 | svg | plan/elevation.svg; large drawings thin type labels |
-Cone sizes: joint-inset cuts. Crown minimum 0.1 m (unverified). Equal bays; panel_support counts seams lacking two carried edges. Oversize caps: shallower ring/profile. No DXF nesting/connections
-## Show the 3D preview
-Exports add preview.html; open after frame/panel/form edits. Colours: type/problems; large files round 0.00001 m.
+| preview | preview.html: 3D; colours type/problems; open after edits |
+Crown minimum 0.1 m (unverified). Equal bays; panel_support counts seams lacking two carried edges. Oversize caps: shallower ring/profile. No DXF nesting/connections

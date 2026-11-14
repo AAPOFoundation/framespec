@@ -85,10 +85,16 @@ Member claims are remeasured by the judge; types use section, shape, measured le
 | panel.uv | Four dimensionless numbers [u0,v0,u1,v1], with 0 ≤ u0 < u1 ≤ 1 and 0 ≤ v0 < v1 ≤ 1; required on every patch panel, including flat ones. |
 | panel.developed | Object with width_m and length_m, positive m dimensions of the cut-pattern bounding box; rectangular patterns deduct joint_m once per dimension, cone sectors inset edges before measuring. Either dimension order is valid. For double, these bound forming dimensions, not a developable flat pattern. |
 | panel.area_m2 | Positive number in m², nominal area from joint centre to joint centre; no joint deduction. |
+| panel.process? | Double panels, when rationalised: flat, cold-bent, moulded or robotic, the process that forms the panel; judge/RATIONALISE-CONTRACT.md is the full contract. |
+| panel.mould? | Mould id, or null; panels formed on one mould share its id. |
+| panel.pose? | 3 × 4 rigid transform [R\|t] (rows [r11,r12,r13,tx] …; world = R x + t, R orthonormal, determinant +1) placing the mould's shape; present when mould is set. |
+| panels.moulds? | Array (empty when none) of {id, shape: {kind: patch, control} (bicubic, at least 4 × 4, in the mould's own frame), tolerance_m (m)}. |
 
 Corners 0→1 and 3→2 run across curvature (cylinder arcs or cone rings); 1→2 and 0→3 are the straight rulings. On patches, corners 0,1,2,3 normally correspond to (u0,v0), (u1,v0), (u1,v1), (u0,v1); for cylinders curved along v, they correspond to (u0,v0), (u0,v1), (u1,v1), (u1,v0), preserving the curved-edge convention. Grid[i][j] corresponds to (u0+i(u1−u0)/4, v0+j(v1−v0)/4). These orders are measurement conventions, not interchangeable winding choices.
 Cone sectors describe the untrimmed annular-sector pattern; vertical revolved segments produce cylinder panels with ring edges. The scorer also reads legacy cone pieces with equal ring radii as cylindrical strips. Flat crown caps carry disc: {radius_m, centre, sweep_deg}; centre is a Point3, radius is in m and sweep in degrees; corners are the joint-centre square round the disc and developed deducts joint_m once per dimension, as for any rectangular pattern. Repeated sizes alone do not establish identical curvature; inspect radius/sector/grid as well as type labels.
 Generated cone developed dimensions use the bounding box of an inset sector. Radial edges are offset in parallel by half the joint; circular edges are inset radially by half the joint.
+
+Rationalisation (generated documents; the scorer reads the fields above when present): every double panel is classified by the first offered process it suits: flat (within the surface tolerance of its best-fit plane), cold-bent (membrane strain |K| r² / 6 within the cold-bend limit), then robotic where the profile offers it, otherwise moulded. Moulded panels are put on moulds by greedy weighted set cover (every grid point within the mould fit of a rigid placement, ties by panel id), each mould the surface over its first panel's parameter rectangle, widened by a tenth, in that panel's tangent frame. conventional-2026 offers flat, cold-bent and moulded, and moulded panels need a family of two; robotic-forming adds robotic. Limits are unverified placeholders (modules/rationalise/limits.ts mirrors judge/thresholds.json); the surface tolerance stays 5 mm.
 
 ## Catalogue and provenance
 
