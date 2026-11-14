@@ -62,9 +62,11 @@
     "panel-min-size",
     "panel-support",
     "formfind-net",
-    "formfind-honest"
+    "formfind-honest",
+    "crown-cap",
+    "member-clearance"
    ],
-   "panel_critical_note": "Final validation supersedes the historical uncritical list in note: panel-min-size and panel-support are critical. The 577-panel dome has 48 slivers (cut-size row 0.4846) and 384 unsupported pieces (row 0.5667); the existing factor 0.6 + 0.4 x 0.4846 = 0.79384 makes these faults limit the total. Weights, ramp ends, critical floor and acceptance bar are unchanged.",
+   "panel_critical_note": "Panel support is the share lacking two carried edges: score=max(0,1-share/0.20). A share of 20% or more scores 0, so the critical factor is at most 0.6 and the design is rejected. Weight, critical status and bar are unchanged. Panel-min-size remains critical.",
    "ratchet": {
     "enabled": true,
     "slack": 0.03,
@@ -337,8 +339,8 @@
    "params": {
     "deviation_absolute_m": 0.0001,
     "deviation_relative": 0.05,
-    "scale_relative": 1e-9,
-    "residual_kn": 0.000001
+    "scale_relative": 1e-09,
+    "residual_kn": 1e-06
    }
   },
   "formfind-rise": {
@@ -378,6 +380,15 @@
     "members": 20000,
     "panels": 50000
    }
+  },
+  "crown-cap": {
+   "weight": 3,
+   "params": {
+    "bad_ratio": 4
+   }
+  },
+  "member-clearance": {
+   "weight": 3
   }
  },
  "packages": {

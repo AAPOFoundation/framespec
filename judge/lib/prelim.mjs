@@ -18,9 +18,17 @@ const weakest = (st, ctx) => { const s = st.members.map(m => ctx.section(m)); if
   return { ix: Math.min(...s.map(x => x.props.ix_mm4)), zx: Math.min(...s.map(x => x.props.zx_mm3)), depth: Math.min(...s.map(x => x.props.depth_mm)), fy: Math.min(...s.map(x => x.fy_mpa)), mass: Math.max(...s.map(x => x.props.mass_kg_m)) }; };
 export function beams(d, ctx) {
   const kpa = roofLoad(d, ctx), declared = Number(d.frame?.rules?.purlin_spacing_m) || 0, min = ctx.thresholds.frame.arch_min_rise_ratio, out = [];
+  out.not_assessed = [];
   for (const st of stretches(d, frameOpts(ctx))) { if (st.rise_ratio >= min) continue; const s = weakest(st, ctx); if (!s) continue;
     const width = Math.max(st.tributary, st.members.every(m => m.role === 'purlin') ? declared : 0);
-    out.push({ id: st.id, kind: st.kind, length: st.length, width, w: kpa * width + s.mass * 9.81 / 1000, ...s }); }
+    // Horizontal tributary area per member metre is width*cos(theta). Project its
+    // vertical load normal to the member once more: q*width*cos(theta)^2.
+    // Member self-weight is per actual metre, so it gets only one cosine.
+    // Within one degree of vertical, gravity bending is not assessed: axial/wind
+    // response dominates and these beam rows do not model either.
+    const cos = Math.hypot(st.dir[0], st.dir[1]);
+    if (cos < Math.sin(Math.PI / 180)) { out.not_assessed.push(st.id); continue; }
+    out.push({ id: st.id, kind: st.kind, length: st.length, width, w: kpa * width * cos * cos + s.mass * 9.81 / 1000 * cos, ...s }); }
   return out;
 }
 export function arches(d, ctx) {

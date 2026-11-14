@@ -51,12 +51,12 @@ export function edgeLines(surface) {
 }
 export const edgeDist = (surface, p, lines = edgeLines(surface)) => Math.min(...lines.map(l => pointLineDist(p, l)));
 // A profile is tested chord against chord (arcs in 24 chords); a revolve also against its axis. A patch is
-// tested as a 16 x 16 triangle mesh. Its control net is tested too: intersecting net faces are a reversal of
+// tested at eight subdivisions per cubic knot span, at least 16 in each axis. Its control net is tested too: intersecting net faces are a reversal of
 // orientation, even when B-spline averaging hides the fold (the validator's fold). Negative z normals and
 // backwards steps alone are not faults: a lip or curled edge rotates continuously without crossing itself.
 // net_back is retained as a descriptive measure for existing callers; it no longer controls the score.
 export function selfCrossing(surface) {
-  if (surface.kind === 'patch') { const n = 16, P = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => patchPoint(surface, i / n, j / n)));
+  if (surface.kind === 'patch') { const nu = Math.max(16, 8 * (surface.control.length - 3)), nv = Math.max(16, 8 * (surface.control[0].length - 3)), P = Array.from({ length: nu + 1 }, (_, i) => Array.from({ length: nv + 1 }, (_, j) => patchPoint(surface, i / nu, j / nv)));
     const { crossings, at } = netCrossings(P), net = netCrossings(surface.control);
     // the control net itself: a step along a row or column that runs against that row's or column's overall direction
     const c = surface.control, xyz = p => [p[0], p[1], p[2]]; let steps = 0, back = 0;
@@ -128,7 +128,7 @@ export function crownOpening(doc, tol = 0.01) {
 // design surface, which is every panel but the cap. The cap sits on the ring, below the surface by the sagitta of the opening.
 export function crownOf(doc, frame) {
   const r = crownOpening(doc, frame.node_tol_m), ring = r > 0 && r <= frame.crown_opening_max_radius_m ? r : 0, cap = ring ? crownCap(doc, frame.node_tol_m) : null;
-  return { ring, cap, items: (doc.panels?.items ?? []).filter(p => p !== cap) };
+  return { ring: cap ? ring : 0, candidate: ring, cap, items: (doc.panels?.items ?? []).filter(p => p !== cap) };
 }
 // Area of the part of a roof of revolution within `radius` of its axis (Pappus, by 2000 steps along the profile).
 export function areaWithin(surface, radius) {

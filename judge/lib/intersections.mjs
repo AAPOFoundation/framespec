@@ -20,6 +20,12 @@ function meets(A, B) {
   const common = A.ids.filter(id => B.ids.includes(id)).map(id => A.t[A.ids.indexOf(id)]);
   const shared = p => common.some(q => dist(p, q) <= EPS) || (common.length === 2 && pointSegDist(p, ...common) <= EPS);
   for (const [X, Y] of [[A, B], [B, A]]) for (const [i, j] of edges) {
+    // A segment with an endpoint in Y's plane has exactly that one plane intersection unless it is coplanar.
+    // If the endpoint is a shared vertex, its identity proves the contact is allowed: recomputing it by
+    // division by a nearly zero determinant can move it outside the metric shared() tolerance (the form-found
+    // height graphs). Coplanar segments already return null in segmentTriangle; the coplanar face tests below
+    // remain necessary. Opposite edges are still tested, so a pair sharing one vertex can still cross elsewhere.
+    if (Y.ids.includes(X.ids[i]) || Y.ids.includes(X.ids[j])) continue;
     const p = segmentTriangle(X.t[i], X.t[j], Y.t); if (p && !shared(p)) return true;
   }
   // Parallel/coplanar faces need a separate test: Moller-Trumbore's determinant is zero. Strict containment,

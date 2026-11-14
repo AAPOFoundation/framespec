@@ -89,15 +89,14 @@
   "why": "hemisphere of 2 m radius whose rafters and panels stop at a closed crown ring of 0.72 m radius: the skin inside the ring (2 pi R (R - sqrt(R^2 - rc^2)) = 1.685 m2) is a crown opening, left out of the surface the panels must cover, and the flat cap that closes it is left out of the panels"
  },
  {
-  "id": "good-crown-ring-left-open",
-  "kind": "good",
+  "id": "missing-cap-has-no-exemption",
+  "kind": "graded",
   "base": "dome-good",
-  "score": 1,
+  "score": 0.5805,
   "evidence": {
-   "crown_ring_radius_m": 0.72,
-   "crown_cap": null
+   "ratio": 0.9313
   },
-  "why": "the cap deleted: an opening inside an allowed ring may stay open (an oculus); the row reports that no cap closes it",
+  "why": "A cap is required for the crown exemption. Removing it leaves the full spherical surface as the coverage denominator; crown-cap rejects the missing closure.",
   "ops": [
    {
     "op": "del",
@@ -188,5 +187,25 @@
     "path": "panels.items[160]"
    }
   ]
+ },
+ {
+  "id": "review-smooth-dome",
+  "kind": "good",
+  "base": "review-dome-r14",
+  "score": 1
+ },
+ {
+  "id": "review-dome-no-cap-no-exemption",
+  "kind": "graded",
+  "base": "review-dome-r14",
+  "min": 0,
+  "max": 1,
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[414]"
+   }
+  ],
+  "why": "The unbuilt crown is no longer exempt; crown-cap separately rejects the missing closure."
  }
 ]

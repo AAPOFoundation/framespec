@@ -132,8 +132,7 @@
   "id": "bad-first-rib-only",
   "kind": "bad",
   "base": "vault-good",
-  "max": 0.1,
-  "score": 0.06666666666666668,
+  "score": 0,
   "evidence": {
    "panels": 21,
    "unsupported": 21,
@@ -149,7 +148,7 @@
     }
    }
   ],
-  "why": "hand-worked: with the first rib alone, the 7 panels of the first bay have one carried edge (0.5 each) and 14 have none: 0.4 x 3.5 / 21"
+  "why": "Unsupported share 21/21; score=max(0,1-share/0.2)=0."
  },
  {
   "id": "good-shell-purlin-on-each-joint",
@@ -164,16 +163,16 @@
  },
  {
   "id": "graded-shell-no-purlin-on-joints",
-  "kind": "graded",
+  "kind": "bad",
   "base": "shell-open-joints",
-  "score": 0.62,
+  "score": 0,
   "evidence": {
    "panels": 80,
    "unsupported": 32,
    "first": "P1"
   },
   "fix": "purlin line at each joint",
-  "why": "The same shell without the purlin lines on the two tangent joints. The haunch piece and the first crown piece on either side of each joint have one long edge on the joint, with nothing behind it between ribs, and one short edge at mid-bay: one carried edge beside a rib end, no opposite pair, half credit. That is 2 joints x 2 pieces x 8 pieces along the shell = 32 of 80 at 0.5. Mean (48 + 16) / 80 = 0.8, lowest 0.5, blend 0.4 x 0.8 + 0.6 x 0.5 = 0.62."
+  "why": "Unsupported share 32/80; score=max(0,1-share/0.2)=0."
  },
  {
   "id": "good-closed-dome",
@@ -187,15 +186,15 @@
  },
  {
   "id": "bad-cap-with-no-ring-under-it",
-  "kind": "bad",
+  "kind": "graded",
   "base": "dome-good",
-  "score": 0.397516,
+  "score": 0.968944099378882,
   "evidence": {
    "panels": 161,
    "unsupported": 1,
    "first": "P161"
   },
-  "why": "the crown ring deleted: the disc is an ordinary panel whose corners touch no member; the top band still has its corners on the rafter ends; 0.4 x 160 / 161",
+  "why": "Unsupported share 1/161; score=max(0,1-share/0.2)=0.968944099378882.",
   "ops": [
    {
     "op": "del",
@@ -285,5 +284,54 @@
    "unsupported": 0
   },
   "why": "Same 5 m hemisphere: 20 equal profile bands, 32 meridians aligned to every panel corner, .72 m crown ring. No leftover strips, minimum developed width above .1 m."
+ },
+ {
+  "id": "review-spacing-1.4",
+  "kind": "good",
+  "base": "review-dome-r14",
+  "score": 1,
+  "why": "Every panel has two carried edges."
+ },
+ {
+  "id": "review-spacing-1.5",
+  "kind": "bad",
+  "base": "review-dome-right",
+  "score": 0,
+  "why": "At least 20% lack two carried edges, so score=0 and total cannot exceed the critical floor .6."
+ },
+ {
+  "id": "review-spacing-1.6",
+  "kind": "bad",
+  "base": "review-dome-rib1p6",
+  "score": 0,
+  "why": "At least 20% lack two carried edges, so score=0 and total cannot exceed the critical floor .6."
+ },
+ {
+  "id": "review-spacing-1.8",
+  "kind": "bad",
+  "base": "review-dome-rib1p8",
+  "score": 0,
+  "why": "At least 20% lack two carried edges, so score=0 and total cannot exceed the critical floor .6."
+ },
+ {
+  "id": "review-spacing-2",
+  "kind": "bad",
+  "base": "review-dome-rib2",
+  "score": 0,
+  "why": "At least 20% lack two carried edges, so score=0 and total cannot exceed the critical floor .6."
+ },
+ {
+  "id": "review-spacing-2.4",
+  "kind": "bad",
+  "base": "review-dome-rib2p4",
+  "score": 0,
+  "why": "At least 20% lack two carried edges, so score=0 and total cannot exceed the critical floor .6."
+ },
+ {
+  "id": "review-spacing-3",
+  "kind": "bad",
+  "base": "review-dome-rib3",
+  "score": 0,
+  "why": "At least 20% lack two carried edges, so score=0 and total cannot exceed the critical floor .6."
  }
 ]
