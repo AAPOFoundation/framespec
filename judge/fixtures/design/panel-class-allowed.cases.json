@@ -99,5 +99,37 @@
     }
    }
   ]
+ },
+ {
+  "id": "rationalise-greedy-conventional",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "conventional-2026",
+  "score": 1,
+  "why": "every double panel moulded, a process conventional-2026 offers; whether it can be made is the rationalisation rows' to judge"
+ },
+ {
+  "id": "rationalise-robotic-under-conventional",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "conventional-2026",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[*].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[*].pose"
+   }
+  ],
+  "why": "robotic forming is not a process conventional-2026 offers, so the double panels stay outside its classes",
+  "score": 0
  }
 ]

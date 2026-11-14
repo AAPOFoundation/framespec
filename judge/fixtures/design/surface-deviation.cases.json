@@ -1,0 +1,647 @@
+[
+ {
+  "id": "good-greedy-conventional",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "conventional-2026",
+  "score": 1,
+  "why": "the judge's own greedy clustering: 9 moulds of 4 panels, every panel placed by its best rigid fit within 3 mm"
+ },
+ {
+  "id": "good-own-robotic",
+  "kind": "good",
+  "base": "rationalise-own",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "every double panel on its own mould, cut from the surface by Bezier subdivision: exact, 36 moulds, which robotic-forming does not limit"
+ },
+ {
+  "id": "good-own-conventional",
+  "kind": "good",
+  "base": "rationalise-own",
+  "profile": "conventional-2026",
+  "score": 1,
+  "why": "own moulds are the surface itself"
+ },
+ {
+  "id": "bad-8mm-off-its-mould",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[14].pose",
+    "value": [
+     [
+      0.989776926616,
+      -0.020137848279,
+      -0.141195264107,
+      -0.501129562113
+     ],
+     [
+      0,
+      0.989981766193,
+      -0.141195264107,
+      -0.501129562113
+     ],
+     [
+      0.142624105745,
+      0.139751814561,
+      0.979861109947,
+      1.997856249991
+     ]
+    ]
+   }
+  ],
+  "why": "the moulded P15 stands 8 mm off the surface: 8 / 5 = 1.6, past the 1.25 ramp end; 0.4 x 35/36 = 0.3889",
+  "score": 0.3889,
+  "evidence": {
+   "panels": 36,
+   "over": 1,
+   "worst": "P15",
+   "deviation_mm": 8,
+   "tolerance_mm": 5
+  },
+  "fix": "^P15: its mould, placed by its pose, stands 8\\.0 mm off the surface; tolerance is 5 mm"
+ },
+ {
+  "id": "bad-claims-other-mould",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[26].mould",
+    "value": "M7"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[26].pose",
+    "value": [
+     [
+      -0.049996927893,
+      0.917727517012,
+      0.394051407458,
+      1.499799487913
+     ],
+     [
+      -0.993175172663,
+      -0.004058334681,
+      -0.116561598852,
+      -0.507960034374
+     ],
+     [
+      -0.1053725942,
+      -0.397189796492,
+      0.911667089433,
+      1.700882493378
+     ]
+    ]
+   }
+  ],
+  "why": "P27 claims M7, another cluster's mould, at its best rigid fit: 41.55 mm of corresponding-point residual"
+ },
+ {
+  "id": "bad-pose-turned-2deg",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[14].pose",
+    "value": [
+     [
+      0.989776926616,
+      -0.0250532245,
+      -0.140406450997,
+      -0.5
+     ],
+     [
+      0,
+      0.984451052395,
+      -0.175659117152,
+      -0.5
+     ],
+     [
+      0.142624105745,
+      0.173863341107,
+      0.974386937042,
+      1.990017361111
+     ]
+    ]
+   }
+  ],
+  "why": "P15 pose turned 2 degrees about its own u axis through its middle grid point: its far borders move about 10 mm"
+ },
+ {
+  "id": "bad-kink-4deg",
+  "kind": "bad",
+  "base": "rationalise-own",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.moulds[14].shape.control",
+    "value": [
+     [
+      [
+       -0.525158944084,
+       -0.514582825849,
+       -0.066770049593
+      ],
+      [
+       -0.511953008367,
+       -0.171648920955,
+       -0.023107257078
+      ],
+      [
+       -0.505350040509,
+       0.164814992524,
+       -0.024808404838
+      ],
+      [
+       -0.505350040509,
+       0.494808914588,
+       -0.071873492874
+      ]
+     ],
+     [
+      [
+       -0.182027366162,
+       -0.508355459113,
+       -0.023107257078
+      ],
+      [
+       -0.168381232588,
+       -0.164990221458,
+       0.082046847246
+      ],
+      [
+       -0.161558165801,
+       0.171689358402,
+       0.023390781704
+      ],
+      [
+       -0.161558165801,
+       0.501683280466,
+       -0.023674306331
+      ]
+     ],
+     [
+      [
+       0.154501243902,
+       -0.508598083791,
+       -0.024808404838
+      ],
+      [
+       0.168367476405,
+       -0.165017179755,
+       0.023390781704
+      ],
+      [
+       0.175300592656,
+       0.171770233295,
+       0.023957830958
+      ],
+      [
+       0.175300592656,
+       0.501764155359,
+       -0.023107257078
+      ]
+     ],
+     [
+      [
+       0.484426886107,
+       -0.515310699884,
+       -0.071873492874
+      ],
+      [
+       0.49829311861,
+       -0.171729795848,
+       -0.023674306331
+      ],
+      [
+       0.505226234861,
+       0.165057617202,
+       -0.023107257078
+      ],
+      [
+       0.505226234861,
+       0.495051539266,
+       -0.070172345113
+      ]
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "panels.items[14].pose",
+    "value": [
+     [
+      0.989776926616,
+      -0.020137848279,
+      -0.141195264107,
+      -0.5
+     ],
+     [
+      0,
+      0.989981766193,
+      -0.141195264107,
+      -0.5
+     ],
+     [
+      0.142624105745,
+      0.139751814561,
+      0.979861109947,
+      1.990017361111
+     ]
+    ]
+   }
+  ],
+  "why": "the lifted control point raises the middle of P15 11.28 mm off the surface at the 9 x 9 samples",
+  "evidence": {
+   "over": 1,
+   "worst": "P15",
+   "deviation_mm": 11.28
+  }
+ },
+ {
+  "id": "bad-pose-not-rigid",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "mul",
+    "path": "panels.items[7].pose[*][0]",
+    "by": 1.01
+   }
+  ],
+  "why": "a pose whose first column is stretched 1 % is not a rigid placement, so P8 cannot be on its mould",
+  "max": 0.4,
+  "evidence": {
+   "worst": "P8",
+   "error": "pose is not a rigid 3 x 4 transform"
+  },
+  "fix": "^P8: pose is not a rigid 3 x 4 transform"
+ },
+ {
+  "id": "bad-mould-not-listed",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[7].mould",
+    "value": "M99"
+   }
+  ],
+  "why": "P8 claims a mould panels.moulds does not list",
+  "max": 0.4,
+  "evidence": {
+   "worst": "P8",
+   "error": "mould is not in panels.moulds"
+  },
+  "fix": "^P8: mould is not in panels.moulds"
+ },
+ {
+  "id": "bad-moulds-list-empty",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.moulds",
+    "value": []
+   }
+  ],
+  "why": "every panel claims a mould and the list is empty",
+  "score": 0
+ },
+ {
+  "id": "bad-every-mould-flat",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.moulds[*].shape.control",
+    "value": [
+     [
+      [
+       -1,
+       -1,
+       0
+      ],
+      [
+       -1,
+       -0.3333333333333333,
+       0
+      ],
+      [
+       -1,
+       0.3333333333333333,
+       0
+      ],
+      [
+       -1,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       -0.3333333333333333,
+       -1,
+       0
+      ],
+      [
+       -0.3333333333333333,
+       -0.3333333333333333,
+       0
+      ],
+      [
+       -0.3333333333333333,
+       0.3333333333333333,
+       0
+      ],
+      [
+       -0.3333333333333333,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       0.3333333333333333,
+       -1,
+       0
+      ],
+      [
+       0.3333333333333333,
+       -0.3333333333333333,
+       0
+      ],
+      [
+       0.3333333333333333,
+       0.3333333333333333,
+       0
+      ],
+      [
+       0.3333333333333333,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       1,
+       -1,
+       0
+      ],
+      [
+       1,
+       -0.3333333333333333,
+       0
+      ],
+      [
+       1,
+       0.3333333333333333,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "why": "every mould replaced by a flat 2 m square: each panel stands off it by its own depth and meets its neighbours at an angle"
+ },
+ {
+  "id": "good-corners-cold-bent",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "conventional-2026",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].process",
+    "value": "cold-bent"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[0].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[0].pose"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[5].process",
+    "value": "cold-bent"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[5].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[5].pose"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[30].process",
+    "value": "cold-bent"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[30].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[30].pose"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[35].process",
+    "value": "cold-bent"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[35].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[35].pose"
+   }
+  ],
+  "score": 1,
+  "why": "the four cold-bent corner panels are their own grids, which panel-surface-deviation measures; the 32 moulded panels lie on the surface",
+  "evidence": {
+   "panels": 32
+  }
+ },
+ {
+  "id": "good-2mm-off",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "P15 2 mm off: inside the 5 mm surface tolerance; the evidence names it as the farthest",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[14].pose",
+    "value": [
+     [
+      0.989776926616,
+      -0.020137848279,
+      -0.141195264107,
+      -0.500282390528
+     ],
+     [
+      0,
+      0.989981766193,
+      -0.141195264107,
+      -0.500282390528
+     ],
+     [
+      0.142624105745,
+      0.139751814561,
+      0.979861109947,
+      1.991977083331
+     ]
+    ]
+   }
+  ],
+  "evidence": {
+   "over": 0,
+   "worst": "P15",
+   "deviation_mm": 2
+  }
+ },
+ {
+  "id": "bad-moulded-panel-without-grid",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[7].grid"
+   }
+  ],
+  "why": "P8 is moulded but carries no grid, so its cut cannot be made or measured",
+  "score": 0.3889,
+  "evidence": {
+   "worst": "P8",
+   "error": "panel has no square grid"
+  }
+ },
+ {
+  "id": "bad-two-panels-off",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[26].mould",
+    "value": "M7"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[26].pose",
+    "value": [
+     [
+      -0.049996927893,
+      0.917727517012,
+      0.394051407458,
+      1.499799487913
+     ],
+     [
+      -0.993175172663,
+      -0.004058334681,
+      -0.116561598852,
+      -0.507960034374
+     ],
+     [
+      -0.1053725942,
+      -0.397189796492,
+      0.911667089433,
+      1.700882493378
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "panels.items[14].pose",
+    "value": [
+     [
+      0.989776926616,
+      -0.020137848279,
+      -0.141195264107,
+      -0.501129562113
+     ],
+     [
+      0,
+      0.989981766193,
+      -0.141195264107,
+      -0.501129562113
+     ],
+     [
+      0.142624105745,
+      0.139751814561,
+      0.979861109947,
+      1.997856249991
+     ]
+    ]
+   }
+  ],
+  "why": "P27 16.6 mm and P15 8 mm off the surface: both 0; the evidence names the farther",
+  "score": 0.3778,
+  "evidence": {
+   "over": 2,
+   "worst": "P27"
+  }
+ },
+ {
+  "id": "good-plain-panel-among-moulded",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[14].process"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[14].mould"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[14].pose"
+   }
+  ],
+  "score": 1,
+  "why": "P15 is a plain panel: its own grid is panel-surface-deviation's to measure",
+  "evidence": {
+   "panels": 35
+  }
+ }
+]
