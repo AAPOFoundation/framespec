@@ -25,17 +25,17 @@ Totals: 0.2156, 0.5528, 0.9994, 0.9994, 0.9994. Frame: 51 members, 3 types, 571.
 ```json
 [["design_new",{"name":"free","profile":"robotic-forming","surface":{"kind":"patch","size_m":[6,6],"heights_m":[[0,1,1,0],[1,3,3,1],[1,3,3,1],[0,1,1,0]]}}],["frame_set",{"rib_section":"CHS88.9x4.0","rib_spacing_m":1.2,"purlin_section":"CHS88.9x4.0","purlin_spacing_m":1.2}],["panels_set",{"sheet":"AL5005-3.0-1500x3000"}],["design_score",{}],["design_export",{"format":"schedule"}]]
 ```
-Totals: 0.2464, 0.5472, 0.9614, 0.9614, 0.9614. Frame: 14 members, 4 types, 759.02 kg. Panels: 40, 7 types.
+Totals: 0.2464, 0.5472, 0.9776, 0.9776, 0.9776. Frame: 14 members, 4 types, 759.02 kg. Panels: 40, 7 types.
 ### Formfind: four edges
 ```json
 [["design_new",{"name":"four-edges","profile":"robotic-forming","surface":{"kind":"formfind","plan":{"size_m":[6,6]},"grid":[8,8],"supports":{"edges":["u0","u1","v0","v1"],"corners":[]},"q_ratio":[1,1],"edge_q_ratio":4,"rise_m":1,"load_kpa":1}}],["frame_set",{"rib_section":"CHS88.9x4.0","rib_spacing_m":1.2,"purlin_section":"CHS88.9x4.0","purlin_spacing_m":1.2}],["panels_set",{"sheet":"AL5005-3.0-1500x3000"}],["design_score",{}],["design_export",{"format":"json"}]]
 ```
-Totals: 0.3938, 0.5597, 0.9640, 0.9640, 0.9640.
+Totals: 0.3938, 0.5597, 0.9785, 0.9785, 0.9785.
 ### Formfind: two edges, cables
 ```json
 [["design_new",{"name":"edge-cables","profile":"robotic-forming","surface":{"kind":"formfind","plan":{"size_m":[6,6]},"grid":[8,8],"supports":{"edges":["u0","u1"],"corners":[]},"q_ratio":[1,1],"edge_q_ratio":4,"rise_m":1,"load_kpa":1}}],["frame_set",{"rib_section":"CHS88.9x4.0","rib_spacing_m":1.2,"purlin_section":"CHS88.9x4.0","purlin_spacing_m":1.2}],["panels_set",{"sheet":"AL5005-3.0-1500x3000"}],["design_score",{}],["design_export",{"format":"json"}]]
 ```
-Totals: 0.3938, 0.5533, 0.9523, 0.9523, 0.9523.
+Totals: 0.3938, 0.5533, 0.9683, 0.9683, 0.9683.
 Both accepted; formfind checks 1; conventional-2026 rejects spline ribs.
 ## Fabrication profiles
 Profiles/limits: `catalog_find`; unverified.
@@ -46,7 +46,7 @@ Profiles/limits: `catalog_find`; unverified.
 Stock 12 m; edge 0.02 m/side; surface/support tolerance 0.005/0.05 m. Robotic weights: catalogue 1 noncritical, types 2.
 Free profiles (robotic build):
 ```json
-{"profiles":{"conventional-2026":{"total":0.5145,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9614,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
+{"profiles":{"conventional-2026":{"total":0.5242,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9776,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
 ```
 ## Cladding processes
 panels_set records a process on every panel: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent, robotic or moulded (shared moulds by greedy cover; conventional-2026 needs 2). Bays split independently; T-junctions are measured piecewise. Block rationalised: counts, worst fit/kink/divergence, unformable.
@@ -106,7 +106,7 @@ Copy free's `spec`; replace `surface` below; `design_new` with new `name`; `fram
 ```
 | Stage | Member types | Panel types | Developable share | Steel kg/m² | Score |
 |---|---:|---:|---:|---:|---:|
-| Free recipe | 4 | 7 | 0 | 17.97 | 0.9614 |
+| Free recipe | 4 | 7 | 0 | 17.97 | 0.9776 |
 | Replace surface only | 2 | 1 | 1 | 16.45 | 0.9995 |
 | Widen ribs to 3 m | 2 | 1 | 1 | 12.26 | 0.9988 |
 All pass. Free: beam checks n/a; arch check 1. Both extrusions: all three preliminary checks 1. Final deflection: 2.6 mm against 12 mm.
