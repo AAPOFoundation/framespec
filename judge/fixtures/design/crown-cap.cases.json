@@ -123,7 +123,7 @@
   "why": "The narrow-neck hourglass has a true spherical crown (R 5, centre on the axis); its neck is outside the omitted interval."
  },
  {
-  "id": "judge8-centre-4.9mm-towards-the-ring",
+  "id": "judge10-centre-12.4mm-towards-the-ring",
   "kind": "good",
   "base": "review-dome-r14",
   "score": 1,
@@ -143,7 +143,7 @@
      {
       "to": [
        0,
-       4.99929593889185
+       4.998218579074901
       ],
       "radius_m": 5,
       "bulge": "right"
@@ -151,10 +151,14 @@
     ]
    }
   ],
-  "why": "The hemisphere's crown arc from the ring to the axis redrawn with its centre 4.9 mm off the axis towards the ring (e = +0.0049): within the 1 x 5 mm centre tolerance. Departure R - sqrt(R^2 - (r - e)^2) = 50.14 mm, 0.70 mm below the axis-centred 50.84 mm."
+  "evidence": {
+   "flat_crown": true,
+   "centre_offset_m": 0.0124
+  },
+  "why": "fs-judge10 moved the line from 1 t to k t = 2.5 t = 12.5 mm (the product's CROWN_AXIS_CENTRE_TOLERANCE_FACTOR since fs-fix9). The hemisphere's crown arc from the ring to the axis redrawn with its centre 12.4 mm off the axis towards the ring: granted the sagitta allowance. Was the 4.9 mm case at k = 1."
  },
  {
-  "id": "judge8-centre-4.9mm-across-the-axis",
+  "id": "judge10-centre-12.4mm-across-the-axis",
   "kind": "good",
   "base": "review-dome-r14",
   "score": 1,
@@ -174,7 +178,7 @@
      {
       "to": [
        0,
-       5.00070421061564
+       5.001782378377239
       ],
       "radius_m": 5,
       "bulge": "right"
@@ -182,10 +186,14 @@
     ]
    }
   ],
-  "why": "As above with the centre 4.9 mm across the axis (e = -0.0049, a faint point at the top): departure sqrt(R^2 - e^2) - sqrt(R^2 - (r + |e|)^2) = 51.54 mm, 0.70 mm above the axis-centred sagitta, inside the 5 mm the derivation allows."
+  "evidence": {
+   "flat_crown": true,
+   "centre_offset_m": 0.0124
+  },
+  "why": "As above with the centre 12.4 mm across the axis (e = -0.0124, a faint point at the top); granted."
  },
  {
-  "id": "judge8-centre-5.1mm-towards-the-ring",
+  "id": "judge10-centre-12.6mm-towards-the-ring",
   "kind": "graded",
   "base": "review-dome-r14",
   "score": 0,
@@ -205,7 +213,7 @@
      {
       "to": [
        0,
-       4.999267204848944
+       4.998189854136769
       ],
       "radius_m": 5,
       "bulge": "right"
@@ -217,10 +225,10 @@
    "flat_crown": false,
    "allowance_m": 0.005
   },
-  "why": "The product-parity line, not a geometric necessity: 5.1 mm is beyond k = 1 x the 5 mm tolerance (crown-report.ts CROWN_AXIS_CENTRE_TOLERANCE_FACTOR), so the sagitta is withheld and 50.11 mm departs ten times the 5 mm allowance. The derivation would allow k up to 2.5; both sides would have to move together."
+  "why": "The product-parity line at k = 2.5: 12.6 mm off the axis is outside k t = 12.5 mm, so the omitted arc is not a crown centred on the axis and gets the tolerance t alone; frame_set refuses the same profile. Was the 5.1 mm case at k = 1."
  },
  {
-  "id": "judge8-centre-5.1mm-across-the-axis",
+  "id": "judge10-centre-12.6mm-across-the-axis",
   "kind": "graded",
   "base": "review-dome-r14",
   "score": 0,
@@ -240,7 +248,7 @@
      {
       "to": [
        0,
-       5.000732957112332
+       5.001811134450256
       ],
       "radius_m": 5,
       "bulge": "right"
@@ -251,7 +259,7 @@
   "evidence": {
    "flat_crown": false
   },
-  "why": "As above across the axis: 5.1 mm is outside the product's and this row's centre tolerance, so the crown gets the 5 mm tolerance alone."
+  "why": "As above across the axis: 12.6 mm is outside the 12.5 mm line."
  },
  {
   "id": "judge8-review-vase-centre-158mm",
@@ -263,5 +271,77 @@
    "centre_offset_m": 0.15811070371336333
   },
   "why": "Review s7's vase: the crown arc's centre lies 0.158 m off the axis, 32 times the tolerance; it is a pointed crown, not a spherical cap, and stays rejected."
+ },
+ {
+  "id": "judge10-review-dome-r73-centre-10mm",
+  "kind": "good",
+  "base": "judge10-dome-4-12-r73",
+  "score": 1,
+  "evidence": {
+   "flat_crown": true
+  },
+  "why": "Review s8 finding 2: a 4 m base and 1.2 m rise drawn with R 7.3 (exact R 7.2667), so the arc's centre is 10.0 mm off the axis. Departure 35.7 mm against the sagitta 34.7 mm plus 5 mm. Refused at k = 1; the product (fs-fix9) builds it, and this is its export."
+ },
+ {
+  "id": "judge10-review-hemisphere-joint-typed-4.95",
+  "kind": "good",
+  "base": "judge10-hemi-split-495",
+  "score": 1,
+  "evidence": {
+   "flat_crown": true
+  },
+  "why": "Review s8 finding 2: the 5 m hemisphere split at the ring joint typed [0.7112, 4.95] (exact 4.9492), so the omitted arc's centre is 5.84 mm off the axis. Departure 50.0 mm against 50.8 mm plus 5 mm. Refused at k = 1; the product's export."
+ },
+ {
+  "id": "judge10-centre-13mm-seeded",
+  "kind": "bad",
+  "base": "review-dome-r14",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.profile.segments",
+    "value": [
+     {
+      "to": [
+       0.7112,
+       4.949160995562783
+      ],
+      "radius_m": 5,
+      "bulge": "right"
+     },
+     {
+      "to": [
+       0,
+       4.998132404980462
+      ],
+      "radius_m": 5,
+      "bulge": "right"
+     }
+    ]
+   }
+  ],
+  "evidence": {
+   "flat_crown": false,
+   "centre_offset_m": 0.013
+  },
+  "why": "Seeded fault: the hemisphere's crown redrawn with its centre 13 mm off the axis, beyond k t = 12.5 mm. No sagitta allowance; the 50 mm departure against t = 5 mm scores 0."
+ },
+ {
+  "id": "judge10-cap-10mm-low",
+  "kind": "graded",
+  "base": "review-dome-r14",
+  "score": 0.9702,
+  "ops": [
+   {
+    "op": "add",
+    "path": "panels.items[414].disc.centre[2]",
+    "by": -0.01
+   }
+  ],
+  "evidence": {
+   "flat_crown": true
+  },
+  "why": "The hemisphere's cap lowered 10 mm below the ring: departure 60.8 mm against the allowance 55.8 mm (sagitta 50.8 + 5), a ratio of 1.090 on the ramp from 1 to the bad ratio. Pins the good end of the ramp, which the 5.1 mm parity cases pinned at k = 1."
  }
 ]

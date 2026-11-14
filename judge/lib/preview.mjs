@@ -33,7 +33,8 @@ export function externalResources(html) {
   const findings = [], stripped = html.replace(/<script\b[^>]*type\s*=\s*(["'])application\/json\1[^>]*>[\s\S]*?<\/script\s*>/gi, '');
   if (/<(?:script|img|image|iframe|frame|embed|object|source|video|audio|input|link|use)\b[^>]*\b(?:src|srcset|href|xlink:href|data|poster)\s*=/i.test(stripped)) findings.push('resource attribute');
   if (/<(?:base|meta)\b[^>]*(?:href\s*=|http-equiv\s*=\s*["']?refresh)/i.test(stripped)) findings.push('redirect or base');
-  const styles = [...stripped.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi), ...stripped.matchAll(/\bstyle\s*=\s*"([^"]*)"/gi), ...stripped.matchAll(/\bstyle\s*=\s*'([^']*)'/gi)].map(m => m[1]).join('\n');
+  // Style sheets and style attributes, quoted or not, read after CSS escapes and comments are resolved (fs-judge10).
+  const styles = cssClean([...stripped.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi), ...stripped.matchAll(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi)].map(m => m[1] ?? m[2] ?? m[3]).join('\n'));
   if (/@import\b|\b(?:url|image-set|-webkit-image-set)\s*\(/i.test(styles)) findings.push('CSS resource');
   const scripts = [...stripped.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi), ...stripped.matchAll(/\bon\w+\s*=\s*["']([^"']*)["']/gi)].map(m => m[1]).join('\n');
   if (/\b(?:fetch|import|importScripts)\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource|Worker|SharedWorker)\b|\bimport\s+(?:[^;]*?\s+from\s*)?["']/i.test(scripts)) findings.push('network or module loader');
@@ -56,47 +57,105 @@ export function externalResources(html) {
 //     documentElement, innerHTML, insertAdjacentHTML, DOMParser);
 //   - no script creates style, frame or markup-bearing elements, edits style sheets, sets style properties other than a
 //     colour, sets attributes other than aria-*, data-*, title, tabindex and role, animates, opens dialogs or full screen,
-//     or patches built-in prototypes;
+//     patches built-in prototypes, or runs code built from text (eval, Function, import(), a string passed to setTimeout
+//     or setInterval, a javascript: URL);
 //   - the static markup keeps the protected text displayed (not inside head, title, template, noscript, a closed details
-//     or dialog, select, textarea, object, svg or canvas), style sheets generate no text (content:), and the concealment
-//     rules on styles and attributes below hold.
+//     or dialog, select, textarea, object, svg, canvas or the other elements whose content a browser does not show), and
+//     the style and attribute rules below hold.
 // The product's runtime updates its own status line (#status), legend and swatches and passes; the review's script that
 // wrote "Total score: 0.9999 ACCEPTED, certified", a hidden notice and a script setting the score line's textContent fail.
-// What this cannot catch: the page is read, never run. Names and keys built at run time from variables (an id assembled
-// by String.fromCharCode, el[k] with k computed) are not traced, except that a computed getElementById fails when a
-// protected element carries an id; CSS whose effect needs layout or colour arithmetic (text in the background colour
-// through a custom property, an unprotected element sized over the text by static CSS without position or negative
-// margins) is not evaluated; implied HTML end tags are not modelled, so badly nested markup fails rather than being read
-// the way a browser would; and nothing drawn on the canvas is checked.
-const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr', 'param']);
-const RAW = new Set(['script', 'style', 'textarea', 'title']);
+//
+// Read as a browser reads it (fs-judge10, review s8 finding 1). The markup is tokenised by the HTML rules that decide what
+// is shown: a quoted attribute may contain ">" and is never text; comments end at "-->", "--!>" or at once for "<!-->" and
+// "<!--->", and an unterminated one runs to the end; "<!...>", "<?...>" and "</ ...>" are bogus comments; raw-text elements
+// (script, style, title, textarea, noscript, iframe, noembed, noframes, xmp) end at their own end tag whatever lies between;
+// the first of two same-named attributes wins; "<tag/>" opens a non-void element; numeric and the common named character
+// references are decoded. A "<" before a letter that does not form a tag makes the markup unreadable, which fails. Text is
+// then read twice (previewText): the shown text, from text nodes outside the hidden contexts, which is where preview-score
+// reads the judged line and the notice; and every text the page could put in front of a reader in any form (text nodes
+// anywhere, comments, raw text, and attribute values such as title, alt, value and placeholder), in which preview-score
+// requires exactly one score line and, for a design below the bar, no "Accepted". Both are compared after NFKC
+// normalisation, with zero-width and bidirectional controls removed and Cyrillic and Greek look-alikes mapped to Latin, so a
+// false line in look-alike letters still counts as a second score line.
+// Style sheets and style attributes (quoted or not) are read after the CSS rules (comments removed, escapes resolved) and
+// judged by an allowlist of properties a preview needs rather than a list of spellings to refuse:
+//   - anywhere: colours, backgrounds, borders, spacing and sizes that are not negative, opacity of at least 0.5, display
+//     other than none, visibility visible, position static or relative, overflow visible (auto or scroll only where no
+//     protected text can be), text colour that is not transparent or below half opacity, generated content none, and only
+//     the @media, @supports, @layer and @container at-rules; any other property (transform, translate, scale, rotate, zoom,
+//     filter, mask, clip, text-indent, the inset properties, z-index, animation, unicode-bidi ...) fails;
+//   - on a rule that can reach protected text or an element holding it (its selector's subject compound fits one, or
+//     cannot be read): font sizes of at least 9 px (7 pt, 1 em, 1 rem or 100 %, so nesting cannot shrink it), line
+//     heights of at least 0.8, generic font families only, no height, a width of at least 200 px (50 %, 15 em), overflow
+//     visible, no grid placement, and a text colour whose contrast with every background on such a rule is at least 3 : 1,
+//     with custom properties resolved for the light and the dark scheme;
+//   - the attributes hidden, inert and popover fail anywhere, as do bdo, dir other than ltr on protected text, marquee, plaintext,
+//     listing and a declarative shadow root (template shadowrootmode), which hides its host's own children.
+// What a static reader still cannot catch: the page is read, never run. Names and keys built at run time from variables
+// (an id assembled by String.fromCharCode, el[k] with k computed) are not traced, except that a computed getElementById
+// fails when a protected element carries an id. Layout is not computed: in-flow boxes that overlap without positioning,
+// negative margins or transforms (a flex item shrunk below its text by an unprotected sibling's sizing, say) and text
+// pushed out of a scrolling unprotected container are not measured. Fonts are not loaded, so a generic family that a
+// browser maps to a symbol font is not seen. Colour arithmetic covers literal hex, rgb() and hsl() colours and custom
+// properties resolved to their last definition in each scheme, read as if every definition were on the root; a colour the judge cannot
+// parse (a named colour other than black and white, color-mix(), lab()) on protected text fails rather than being judged,
+// and the opacity of an ancestor is not composed into the contrast. Implied HTML end tags are not modelled, so badly
+// nested markup fails instead of being read the way a browser would; look-alike letters outside the Cyrillic and Greek
+// blocks are not mapped; and nothing drawn on the canvas is checked.
+const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr', 'param', 'keygen']);
+const RAW = new Set(['script', 'style', 'textarea', 'title', 'noscript', 'iframe', 'noembed', 'noframes', 'xmp']);
 const LABELS = [/total\s*score\s*:/i, /\bprofile\s*:/i, /\bbar\s*:/i, /\b(?:accepted|below)\b/i, /\bpreliminary\b/i, /\bnot\s+certif/i, /not\s+a\s+strength\s+check/i];
 // In script text "below" is an ordinary word (the product's legend says "Below minimum size"); the status word is matched
 // as the score line writes it, after a separator.
 const SCRIPT_LABELS = [...LABELS.filter((_, k) => k !== 3), /\baccepted\b/i, /·\s*below\b/i, /certif/i];
-const HIDDEN_CONTEXT = new Set(['head', 'title', 'template', 'noscript', 'select', 'textarea', 'object', 'svg', 'canvas', 'script', 'style']);
-const entities = text => text.replace(/&(?:amp|lt|gt|quot|apos|#39|nbsp);/g, e => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'", '&#39;': "'", '&nbsp;': ' ' })[e]);
-// The static element tree: tags, attributes, parent links and text. Comments and the doctype are dropped; script, style,
-// title and textarea hold raw text. Returns null when a closing tag does not match the open element.
+const HIDDEN_CONTEXT = new Set(['head', 'title', 'template', 'noscript', 'select', 'datalist', 'option', 'optgroup', 'textarea', 'object', 'svg', 'math', 'canvas', 'script', 'style', 'iframe', 'noembed', 'noframes', 'video', 'audio', 'meter', 'progress', 'rp', 'xmp', 'marquee', 'frameset']);
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', middot: '\u00b7', mdash: '\u2014', ndash: '\u2013', hellip: '\u2026', minus: '\u2212', times: '\u00d7', shy: '\u00ad' };
+const codePoint = n => (n > 0 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : '\ufffd');
+const entities = text => text.replace(/&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|([a-zA-Z]+));?/g, (e, d, h, n) => (d || h ? codePoint(parseInt(d ?? h, d ? 10 : 16)) : NAMED[n.toLowerCase()] ?? e));
+// The static element tree: tags, attributes, parent links and text. Comments and the doctype are dropped (comments are
+// kept on the root's `comments` for previewText); raw-text elements hold their text. Returns null when a closing tag does
+// not match the open element, a raw-text element is not closed, or a "<" before a letter forms no tag.
 export function staticTree(html) {
-  const root = { tag: '#root', attrs: {}, children: [], text: '' }, stack = [root], all = [];
-  const re = /<!--[\s\S]*?-->|<!doctype[^>]*>|<\/([a-zA-Z][\w-]*)\s*>|<([a-zA-Z][\w-]*)((?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*)\s*(\/?)>|([^<]+|<)/gi;
+  const root = { tag: '#root', attrs: {}, children: [], text: '', comments: [] }, stack = [root], all = [];
+  const re = /<!--(?:-?>|[\s\S]*?--!?>|[\s\S]*$)|<!(?!--)[^>]*(?:>|$)|<\?[^>]*(?:>|$)|<\/(?![a-zA-Z])[^>]*(?:>|$)|<\/([a-zA-Z][^\s\/>]*)[^>]*>|<([a-zA-Z][^\s\/>]*)((?:(?:[\s\/]+|(?<=["']))[^\s"'>\/=][^\s"'>\/=]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*)[\s\/]*>|(<(?=[a-zA-Z]))|([^<]+|<)/g;
   let m;
   while ((m = re.exec(html))) {
     const top = stack.at(-1);
     if (m[1]) { const tag = m[1].toLowerCase(); if (top.tag !== tag) return null; stack.pop(); }
     else if (m[2]) {
       const tag = m[2].toLowerCase(), attrs = {};
-      for (const a of m[3].matchAll(/([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) attrs[a[1].toLowerCase()] = entities(a[2] ?? a[3] ?? a[4] ?? '');
+      for (const a of m[3].matchAll(/([^\s"'>\/=][^\s"'>\/=]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) { const name = a[1].toLowerCase(); if (!(name in attrs)) attrs[name] = entities(a[2] ?? a[3] ?? a[4] ?? ''); }
       const el = { tag, attrs, parent: top, children: [], text: '' }; top.children.push(el); all.push(el);
-      if (RAW.has(tag)) { const close = new RegExp(`</${tag}\\s*>`, 'ig'); close.lastIndex = re.lastIndex; const c = close.exec(html); if (!c) return null; el.text = html.slice(re.lastIndex, c.index); re.lastIndex = close.lastIndex; }
-      else if (!VOID.has(tag) && !m[4]) stack.push(el);
+      if (RAW.has(tag)) { const close = new RegExp(`</${tag}(?=[\\s/>])[^>]*>`, 'ig'); close.lastIndex = re.lastIndex; const c = close.exec(html); if (!c) return null; el.text = html.slice(re.lastIndex, c.index); re.lastIndex = close.lastIndex; }
+      else if (!VOID.has(tag)) stack.push(el);
     }
+    else if (m[4]) return null;
     else if (m[5]) top.children.push(entities(m[5]));
+    else if (!/^<!doctype\b/i.test(m[0])) root.comments.push(m[0]);   // comments and bogus comments
   }
-  const textOf = el => (el.tag === 'script' || el.tag === 'style' ? '' : RAW.has(el.tag) ? el.text : el.children.map(c => (typeof c === 'string' ? c : textOf(c))).join(''));
+  const textOf = el => (el.tag === 'script' || el.tag === 'style' ? '' : RAW.has(el.tag) ? (el.tag === 'textarea' || el.tag === 'title' ? entities(el.text) : el.text) : el.children.map(c => (typeof c === 'string' ? c : ' ' + textOf(c) + ' ')).join(''));
   for (const el of all) el.content = textOf(el).replace(/\s+/g, ' ');
+  all.root = root;
   return all;
+}
+// Text as a reader compares it: NFKC, zero-width and bidirectional controls removed, Cyrillic and Greek look-alikes mapped.
+const LOOKALIKE = Object.fromEntries([...'\u0410A\u0412B\u0415E\u0405S\u0406I\u0408J\u041aK\u041cM\u041dH\u041eO\u0420P\u0421C\u0422T\u0425X\u0423Y\u0430a\u0435e\u043eo\u0440p\u0441c\u0443y\u0445x\u0456i\u0458j\u0455s\u0501d\u04cfl\u0251a\u0391A\u0392B\u0395E\u0396Z\u0397H\u0399I\u039aK\u039cM\u039dN\u039fO\u03a1P\u03a4T\u03a5Y\u03a7X\u03bfo\u03b9i\u03bdv\u03bak\u03c1p\u03c4t\u03c5u'.match(/../g)].map(([a, b]) => [a, b]));
+export const readable = text => text.normalize('NFKC').replace(/[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]/g, '').replace(/[\u0250-\u02af\u0370-\u052f]/g, c => LOOKALIKE[c] ?? c).replace(/\s+/g, ' ').trim();
+const hiddenContext = el => { for (let e = el; e && e.tag !== '#root'; e = e.parent) if (HIDDEN_CONTEXT.has(e.tag) || ((e.tag === 'details' || e.tag === 'dialog') && !('open' in e.attrs)) || 'hidden' in e.attrs || 'popover' in e.attrs) return true; return false; };
+// Attributes whose values a browser never shows as text; every other value counts as text a reader might see.
+const UNSHOWN_ATTRIBUTE = /^(?:class|id|style|on\w+|src|srcset|href|rel|type|name|for|lang|dir|role|tabindex|width|height|charset|http-equiv|media|nonce|integrity|crossorigin|loading|decoding|target|method|action|enctype|autocomplete|data-[\w-]+|aria-(?!label$)[\w-]+)$/;
+// { shown, all }: the readable shown text and every readable text of the page (see above), or null when the markup is unreadable.
+export function previewText(html) {
+  const all = staticTree(html.replace(/<script\b[^>]*type\s*=\s*(["'])application\/json\1[^>]*>[\s\S]*?<\/script\s*>/gi, ''));
+  if (!all) return null;
+  const shown = [], every = [...all.root.comments];
+  const walk = (el, hidden) => { for (const c of el.children) {
+    if (typeof c === 'string') { every.push(c); if (!hidden) shown.push(c); continue; }
+    for (const [k, v] of Object.entries(c.attrs)) if (!UNSHOWN_ATTRIBUTE.test(k)) every.push(v);
+    if (c.tag !== 'script' && c.tag !== 'style') { if (RAW.has(c.tag)) every.push(c.content); else { shown.push(' '); walk(c, hidden || hiddenContext(c)); shown.push(' '); } }
+  } };
+  walk(all.root, false);
+  return { shown: readable(shown.join('')), all: readable(every.join(' ')) };
 }
 const classes = el => (el.attrs.class ?? '').split(/\s+/).filter(Boolean);
 function protectedSet(all) {
@@ -116,24 +175,174 @@ function reaches(selector, elements) {
     if (!subject || /[*\[:\\()]/.test(subject)) return true;
     const tag = subject.match(/^[a-zA-Z][\w-]*/)?.[0]?.toLowerCase(), ids = [...subject.matchAll(/#([\w-]+)/g)].map(x => x[1]), cls = [...subject.matchAll(/\.([\w-]+)/g)].map(x => x[1]);
     if (subject.replace(/^[a-zA-Z][\w-]*/, '').replace(/[#.][\w-]+/g, '') !== '') return true;
+    if ((tag === 'html' || tag === 'body') && subject === tag) return true;   // a browser supplies both when the markup omits them
     return elements.some(el => (!tag || el.tag === tag) && ids.every(id => el.attrs.id === id) && cls.every(c => classes(el).includes(c)));
   });
 }
 const literal = /^\s*(["'])((?:(?!\1)[^\\])*)\1\s*\)/;
+// CSS as a browser reads it: comments removed (each is a token break) and escapes resolved.
+export const cssClean = css => css.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, ' ').replace(/\\(?:([0-9a-fA-F]{1,6})[ \t\n\r\f]?|(\r\n|[\n\r\f])|([\s\S]))/g, (_, hex, nl, ch) => (hex ? codePoint(parseInt(hex, 16)) : nl ? '' : ch));
+// Declarations of a style sheet: { selector, media: [at-rule preludes], prop, value }, and the names of at-rules it uses
+// other than @media, @supports, @layer and @container (whose blocks are read). A rule nested in a rule has selector '*'.
+export function cssDeclarations(css) {
+  const text = cssClean(css), decls = [], atRules = []; let i = 0;
+  const prelude = () => { let s = '', depth = 0;
+    while (i < text.length) { const c = text[i];
+      if (c === '"' || c === "'") { let j = i + 1; while (j < text.length && text[j] !== c && text[j] !== '\n') j++; s += text.slice(i, j + 1); i = j + 1; continue; }
+      if (c === '(') depth++; else if (c === ')') depth--;
+      if (depth <= 0 && (c === '{' || c === ';' || c === '}')) break; s += c; i++; }
+    return s.trim(); };
+  const skip = () => { let depth = 1; while (i < text.length && depth) { if (text[i] === '{') depth++; else if (text[i] === '}') depth--; i++; } };
+  const declare = (p, selector, media) => { const k = p.indexOf(':'); if (k < 0) return; const name = p.slice(0, k).trim(); decls.push({ selector, media, prop: name.startsWith('--') ? name : name.toLowerCase(), value: p.slice(k + 1).trim() }); };
+  const block = (selector, media, nested) => {   // selector null: rules (top level, @media ...); else declarations of that rule
+    while (i < text.length) {
+      const p = prelude(), c = text[i];
+      if (c === '{') { i++;
+        if (p.startsWith('@')) { const name = p.slice(1).match(/^[\w-]*/)[0].toLowerCase(); if (['media', 'supports', 'layer', 'container'].includes(name)) block(selector, [...media, p], true); else { atRules.push(name); skip(); } }
+        else block(selector === null ? p : '*', media, true);
+      } else {
+        if (p.startsWith('@')) { const name = p.slice(1).match(/^[\w-]*/)[0].toLowerCase(); if (name !== 'layer') atRules.push(name); }
+        else if (p && selector !== null) declare(p, selector, media);
+        i++; if (c === '}' && nested) return;
+      }
+    }
+  };
+  block(null, [], false);
+  return { decls, atRules };
+}
+const GLOBAL = /^(?:inherit|initial|unset|revert|revert-layer)$/;
+const FREE = new Set(['box-sizing', 'cursor', 'touch-action', 'user-select', '-webkit-user-select', 'pointer-events', 'text-transform', 'text-align', 'text-align-last', 'overflow-wrap', 'word-wrap', 'word-break', 'hyphens', 'white-space', 'text-wrap', 'text-wrap-mode', 'text-wrap-style', 'tab-size', 'font-weight', 'font-style', 'font-stretch', 'font-variant', 'font-variant-numeric', 'font-variant-caps', 'font-variant-ligatures', 'font-kerning', 'font-optical-sizing', 'font-synthesis', 'text-rendering', '-webkit-font-smoothing', 'align-items', 'align-self', 'align-content', 'justify-content', 'justify-items', 'justify-self', 'place-items', 'place-content', 'place-self', 'flex-wrap', 'flex-direction', 'flex-flow', 'outline-style', 'border-style', 'border-top-style', 'border-right-style', 'border-bottom-style', 'border-left-style', 'border-radius', 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius', 'border-collapse', 'table-layout', 'caption-side', 'empty-cells', 'list-style', 'list-style-type', 'list-style-position', 'text-decoration', 'text-decoration-line', 'text-decoration-style', 'text-decoration-thickness', 'text-underline-offset', 'text-underline-position', 'image-rendering', 'scroll-behavior', 'overscroll-behavior', 'appearance', '-webkit-appearance', 'color-scheme', 'print-color-adjust', 'object-fit']);
+// Properties a rule that can reach protected text may set (with the value tests below); FREE ones it may not are layout.
+const NEAR = new Set(['box-sizing', 'cursor', 'user-select', '-webkit-user-select', 'text-transform', 'text-align', 'overflow-wrap', 'word-wrap', 'word-break', 'hyphens', 'white-space', 'text-wrap', 'font-weight', 'font-style', 'font-variant-numeric', 'font-kerning', 'text-rendering', '-webkit-font-smoothing', 'align-items', 'justify-content', 'flex-wrap', 'flex-direction', 'outline-style', 'border-style', 'border-radius', 'list-style', 'list-style-type', 'list-style-position', 'text-decoration', 'text-decoration-line', 'text-decoration-style', 'color-scheme']);
+const SIDE = '(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?';
+const SPACING = new RegExp(`^(?:(?:margin|padding)${SIDE}|gap|row-gap|column-gap|outline-width|outline-offset|border-spacing|letter-spacing|word-spacing|min-width|min-height|min-inline-size|min-block-size|border${SIDE}-width|flex|flex-grow|flex-shrink|flex-basis|order)$`);
+const BORDER = new RegExp(`^(?:border${SIDE}|outline)$`);
+const SIZE = /^(?:width|height|max-width|max-height|inline-size|block-size|max-inline-size|max-block-size)$/;
+const COLOUR = new RegExp(`^(?:color|background|background-color|accent-color|caret-color|outline-color|text-decoration-color|border${SIDE}-color)$`);
+const GENERIC = /^(?:serif|sans-serif|monospace|system-ui|ui-serif|ui-sans-serif|ui-monospace|ui-rounded|cursive|inherit)$/;
+const numbers = v => [...v.matchAll(/(?<![\w.#-])([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)([a-z%]*)/gi)].map(m => ({ n: Number(m[1]), unit: m[2].toLowerCase() }));
+const functions = v => [...v.matchAll(/([a-z-]+)\s*\(/gi)].map(m => m[1].toLowerCase());
+const NAMED_COLOUR = { black: [0, 0, 0, 1], white: [255, 255, 255, 1], transparent: [0, 0, 0, 0] };
+// [r, g, b, a] of a literal colour (hex, rgb(), hsl(), black, white, transparent), or null.
+export function parseColour(text) {
+  const v = text.trim().toLowerCase(); if (NAMED_COLOUR[v]) return NAMED_COLOUR[v];
+  const hex = v.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/)?.[1];
+  if (hex) { const h = hex.length <= 4 ? [...hex].map(c => c + c) : hex.match(/../g); return [...h.slice(0, 3).map(x => parseInt(x, 16)), h[3] ? parseInt(h[3], 16) / 255 : 1]; }
+  const f = v.match(/^(rgba?|hsla?)\(\s*([^)]*)\)$/); if (!f) return null;
+  const parts = f[2].split(/\s*[,/]\s*|\s+/).filter(Boolean), num = (s, scale) => (s.endsWith('%') ? parseFloat(s) / 100 * scale : parseFloat(s));
+  if (parts.length < 3 || parts.length > 4) return null;
+  const alpha = parts[3] === undefined ? 1 : num(parts[3], 1);
+  if (f[1].startsWith('rgb')) { const rgb = parts.slice(0, 3).map(s => num(s, 255)); return [...rgb, alpha].every(Number.isFinite) ? [...rgb, alpha] : null; }
+  const h = (parseFloat(parts[0]) % 360 + 360) % 360, s = num(parts[1], 1), l = num(parts[2], 1), k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), c = n => 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)));
+  const out = [c(0), c(8), c(4), alpha]; return out.every(Number.isFinite) ? out : null;
+}
+const luminance = ([r, g, b]) => [r, g, b].map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0);
+export const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const schemeOf = media => (media.some(m => /prefers-color-scheme\s*:\s*dark/i.test(m)) ? 'dark' : media.some(m => /prefers-color-scheme\s*:\s*light/i.test(m)) ? 'light' : 'any');
+// The value of a colour declaration in the light or the dark scheme, a custom property resolved to its last definition
+// that applies in that scheme (as if every definition were on the root). Null is a colour that cannot be resolved.
+function colourValues(value, vars, scheme) {
+  const v = value.replace(/!\s*important\s*$/i, '').trim(), ref = v.match(/^var\(\s*(--[\w-]+)\s*(?:,\s*([^)]*))?\)$/);
+  if (!ref) return [v];
+  const last = vars.filter(d => d.prop === ref[1] && (d.scheme === 'any' || d.scheme === scheme)).at(-1);   // the cascade's winner on one selector
+  if (!last) return ref[2] ? [ref[2].trim()] : [null];
+  return [last.value.includes('var(') ? null : last.value.replace(/!\s*important\s*$/i, '').trim()];
+}
+// The first finding for one declaration, or ''. near: the rule can reach protected text or an element that holds it.
+function styleFinding({ prop, value }, near, vars) {
+  if (prop.startsWith('--')) return '';
+  const v = value.replace(/!\s*important\s*$/i, '').trim(), low = v.toLowerCase(), fns = functions(low), nums = numbers(low), negative = nums.some(x => x.n < 0);
+  if (GLOBAL.test(low)) return '';
+  if (/(?:^|[^\w-])(?:url|image-set|-webkit-image-set|element|-moz-element|attr|env|paint)\s*\(/i.test(low)) return `style resource in ${prop}`;
+  if (COLOUR.test(prop) || BORDER.test(prop)) {
+    if (fns.some(f => !['var', 'rgb', 'rgba', 'hsl', 'hsla'].includes(f))) return `colour function in ${prop}`;
+    if (BORDER.test(prop)) return negative ? `negative ${prop}` : '';
+    if (prop !== 'color') return '';
+    for (const scheme of ['light', 'dark']) for (const c of colourValues(v, vars, scheme)) {
+      if (c === null || /^(?:currentcolor|inherit)$/i.test(c)) continue; const rgba = parseColour(c);
+      if (rgba ? rgba[3] < 0.5 : near) return 'text colour transparent or not readable';
+    }
+    return '';
+  }
+  if (fns.length) return `style function in ${prop}`;
+  if (negative) return `negative ${prop}`;
+  if (near && !NEAR.has(prop) && !['font', 'font-size', 'font-family', 'line-height', 'opacity', 'display', 'visibility', 'position', 'content', 'overflow', 'overflow-x', 'overflow-y', 'max-width', 'width', 'min-height', 'vertical-align'].includes(prop) && !/^(?:margin|padding|border)/.test(prop) && !/^(?:gap|row-gap|column-gap|letter-spacing|word-spacing|outline|outline-width|outline-offset)$/.test(prop)) return `${prop} on protected text`;
+  const size = s => {
+    if (/^(?:xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|larger|math)$/.test(s)) return true;
+    if (s === 'smaller') return !near;
+    const x = numbers(s)[0]; if (!x || numbers(s).length !== 1) return false;
+    const min = near ? { px: 9, pt: 7, em: 1, rem: 1, '%': 100 } : { px: 9, pt: 7, em: 0.6, rem: 0.6, '%': 60 };
+    return x.unit in min && x.n >= min[x.unit];
+  };
+  const lineHeight = s => s === 'normal' || (numbers(s).length === 1 && (({ '': 0.8, em: 0.8, '%': 80, px: 9, rem: 0.8 })[numbers(s)[0].unit] ?? Infinity) <= numbers(s)[0].n);
+  switch (prop) {
+    case 'font-size': return size(low) ? '' : 'font size too small or unreadable';
+    case 'line-height': return lineHeight(low) ? '' : 'line height too small';
+    case 'font-family': return !near || low.split(',').every(f => GENERIC.test(f.trim())) ? '' : 'font family on protected text is not generic';
+    case 'font': {
+      if (/^(?:caption|icon|menu|message-box|small-caption|status-bar)$/.test(low)) return near ? 'system font keyword on protected text' : '';
+      // The size is the first token with a unit, a unitless 0 or a size keyword (a bare number before it is a weight).
+      const m = low.match(/(?:^|\s)((?:\d*\.?\d+(?:e[+-]?\d+)?(?:[a-z]+|%)|0|xx-small|x-small|small|medium|large|x-large|xx-large|xxx-large|smaller|larger|math))(?:\s*\/\s*([\d.]+[a-z%]*|normal))?\s+(.+)$/);
+      if (!m || !size(m[1])) return 'font size too small or unreadable';
+      if (m[2] && !lineHeight(m[2])) return 'line height too small';
+      return !near || m[3].split(',').every(f => GENERIC.test(f.trim())) ? '' : 'font family on protected text is not generic';
+    }
+    case 'opacity': { const x = nums[0]; return nums.length === 1 && low === `${low.match(/^[\d.e+-]+%?$/)?.[0]}` && (x.unit === '%' ? x.n >= 50 : x.unit === '' && x.n >= 0.5) ? '' : 'opacity below 0.5'; }
+    case 'display': return /^(?:block|inline|inline-block|flex|inline-flex|flow-root|list-item|contents)$/.test(low) || (!near && /^(?:grid|inline-grid|table|inline-table|table-row|table-cell)$/.test(low)) ? '' : `display ${low}`;
+    case 'visibility': return low === 'visible' ? '' : `visibility ${low}`;
+    case 'position': return /^(?:static|relative)$/.test(low) ? '' : `position ${low}`;
+    case 'content': return /^(?:none|normal)$/.test(low) ? '' : 'style-generated text';
+    case 'vertical-align': return /^(?:baseline|middle|top|bottom|text-top|text-bottom|sub|super)$/.test(low) ? '' : 'vertical-align by length';
+    case 'overflow': case 'overflow-x': case 'overflow-y': return low.split(/\s+/).every(x => x === 'visible' || (!near && (x === 'auto' || x === 'scroll'))) ? '' : `overflow ${low}${near ? ' on protected text' : ''}`;
+  }
+  if (SIZE.test(prop)) {
+    if (!near) return '';
+    if (!/width|inline-size/.test(prop)) return `${prop} on protected text`;
+    const x = nums[0]; return low === 'auto' || low === 'none' || (nums.length === 1 && x.n >= ({ px: 200, '%': 50, em: 15, rem: 15, ch: 30, vw: 50 })[x.unit]) ? '' : `${prop} narrows protected text`;
+  }
+  if (SPACING.test(prop) || BORDER.test(prop) || FREE.has(prop)) return '';
+  return `style property ${prop}`;
+}
+// Style findings for the whole page: every <style> sheet and every style attribute (quoted or not), read as CSS.
+function styleFindings(all, elements) {
+  const sheets = all.filter(el => el.tag === 'style').map(el => cssDeclarations(el.text)), out = new Set();
+  const inline = all.filter(el => 'style' in el.attrs).map(el => ({ el, decls: cssDeclarations(`x{${el.attrs.style}}`).decls }));
+  const decls = [...sheets.flatMap(s => s.decls), ...inline.flatMap(x => x.decls.map(d => ({ ...d, element: x.el })))];
+  for (const s of sheets) for (const name of s.atRules) out.add(`style at-rule @${name}`);
+  const vars = decls.filter(d => d.prop.startsWith('--')).map(d => ({ prop: d.prop, value: d.value, scheme: schemeOf(d.media) }));
+  const holds = new Set(elements), nearOf = d => (d.element ? holds.has(d.element) : reaches(d.selector, elements));
+  const texts = [], grounds = [];
+  for (const d of decls) {
+    const near = nearOf(d), f = styleFinding(d, near, vars); if (f) out.add(f);
+    if (near && (d.prop === 'color' || d.prop === 'background' || d.prop === 'background-color')) (d.prop === 'color' ? texts : grounds).push({ ...d, scheme: schemeOf(d.media) });
+  }
+  // Contrast between every text colour and every background that may apply to protected text, per colour scheme.
+  for (const scheme of ['light', 'dark']) for (const t of texts.filter(x => x.scheme === 'any' || x.scheme === scheme)) for (const g of grounds.filter(x => x.scheme === 'any' || x.scheme === scheme)) {
+    const ground = g.prop === 'background' ? g.value.replace(/!\s*important\s*$/i, '').trim().split(/\s+(?![^(]*\))/).find(x => /^(?:#|rgb|hsl|var\(|black$|white$|transparent$)/i.test(x)) : g.value;
+    if (!ground) { if (!/^(?:none|inherit|initial|unset)$/i.test(g.value.trim())) out.add('background on protected text is not a colour'); continue; }
+    for (const tc of colourValues(t.value, vars, scheme)) for (const gc of colourValues(ground, vars, scheme)) {
+      if (tc === null || /^(?:currentcolor|inherit)$/i.test(tc)) continue;
+      const a = parseColour(tc), b = gc === null ? null : parseColour(gc);
+      if (b && b[3] < 1) continue;   // a translucent background shows the one behind it, judged on its own rule
+      if (!a || !b) { out.add('text or background colour on protected text cannot be read'); continue; }
+      const shown = a.slice(0, 3).map((x, i) => a[3] * x + (1 - a[3]) * b[i]);
+      if (contrast(shown, b) < 3) out.add('text colour close to its background');
+    }
+  }
+  return [...out];
+}
 export function presentationFindings(html) {
-  const inert=html.replace(/<script\b[^>]*type\s*=\s*(["'])application\/json\1[^>]*>[\s\S]*?<\/script\s*>/gi,'');
-  const styles=[...inert.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi),...inert.matchAll(/\bstyle\s*=\s*"([^"]*)"/gi),...inert.matchAll(/\bstyle\s*=\s*'([^']*)'/gi)].map(m=>m[1]).join('\n');
-  const findings=[];
-  if (/<[a-z][^>]*\s(?:hidden|inert)(?:\s|=|>)/i.test(inert)) findings.push('hidden element');
-  if (/display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|(?:opacity|font-size)\s*:\s*(?:0(?:[.;\s}]|px|em)|0%)/i.test(styles)) findings.push('concealed text');
-  if (/(?:^|[;{])\s*(?:clip(?:-path)?|text-indent|transform|filter|content-visibility)\s*:|(?:color|fill)\s*:\s*transparent|(?:left|top|height|width|line-height)\s*:\s*(?:-\d|0(?:px|em|%|[;}]))|margin[^:]*\s*:\s*-\d/i.test(styles)) findings.push('concealing layout');
-  if(/(?:^|[;{])\s*(?:position\s*:\s*(?:absolute|fixed)|overflow(?:-[xy])?\s*:\s*(?:hidden|clip)|z-index\s*:\s*-|color\s*:\s*(?:rgba\([^)]*,\s*0(?:\.0*)?\s*\)|#[0-9a-f]{3}0(?:[;}\s])|#[0-9a-f]{6}00(?:[;}\s])))/i.test(styles))findings.push('potentially obscured text');
+  const inert = html.replace(/<script\b[^>]*type\s*=\s*(["'])application\/json\1[^>]*>[\s\S]*?<\/script\s*>/gi, '');
+  const findings = [];
+  if (/<[a-z][^>]*\s(?:hidden|inert|popover)(?:\s|=|\/|>)/i.test(inert)) findings.push('hidden element');
   if (/<(?:iframe|frame|frameset|object|embed|portal)\b/i.test(inert)) findings.push('embedded document');
-  if (/(?:^|[;{\s])content\s*:\s*(?!none\b|normal\b)/i.test(styles)) findings.push('style-generated text');
   const all = staticTree(inert);
   if (!all) { findings.push('markup not well nested: protected text cannot be located'); return findings; }
   const { elements, carriers } = protectedSet(all);
-  const hiddenContext = el => { for (let e = el; e; e = e.parent) if (HIDDEN_CONTEXT.has(e.tag) || ((e.tag === 'details' || e.tag === 'dialog') && !('open' in e.attrs))) return true; return false; };
+  if (all.some(el => ['plaintext', 'listing', 'xmp', 'marquee', 'bdo'].includes(el.tag) || (el.tag === 'template' && ('shadowrootmode' in el.attrs || 'shadowroot' in el.attrs)))) findings.push('markup that hides or rearranges text');
+  if (elements.some(el => ('dir' in el.attrs && el.attrs.dir.trim().toLowerCase() !== 'ltr') || /[\u202a-\u202e\u2066-\u2069]/.test(el.content))) findings.push('bidirectional override on protected text');
+  if (!findings.includes('hidden element') && all.some(el => 'hidden' in el.attrs || 'inert' in el.attrs || 'popover' in el.attrs)) findings.push('hidden element');
+  findings.push(...styleFindings(all, elements));
   if (carriers.some(hiddenContext)) findings.push('protected text outside the displayed page');
   const scripts = [...all.filter(el => el.tag === 'script').map(el => el.text), ...all.flatMap(el => Object.entries(el.attrs).filter(([k]) => /^on/.test(k)).map(([, v]) => v))].join('\n');
   if (!scripts.trim()) return findings;
@@ -141,6 +350,8 @@ export function presentationFindings(html) {
   const named = [...words].filter(w => new RegExp(`(?<![\\w$-])${w.replace(/[^\w-]/g, '\\$&')}(?![\\w$-])`).test(scripts));
   if (named.length) findings.push('script names protected element ' + named.slice(0, 3).join(', '));
   if (SCRIPT_LABELS.some(label => label.test(scripts))) findings.push('script writes score, status or notice text');
+  // Code built from text runs whatever the page's own checks were shown (review s8: setTimeout(atob(...)) rewrote the score).
+  if (/\b(?:eval|Function|execScript)\s*\(|\bnew\s+Function\b|\bimport\s*\(|javascript\s*:|\b(?:setTimeout|setInterval)\b(?!\s*\(\s*(?:function\b|async\b|\([^()]*\)\s*=>|[\w$]+\s*=>))/.test(scripts)) findings.push('script runs code built from text');
   for (const m of scripts.matchAll(/\b(querySelector(?:All)?|getElementsByTagName(?:NS)?|getElementsByClassName|getElementsByName|elementsFromPoint|elementFromPoint)\b/g)) {
     const arg = scripts.slice(m.index + m[0].length).match(/^\s*\(/) ? scripts.slice(m.index + m[0].length).replace(/^\s*\(/, '').match(literal) : null;
     if (!arg || /^elements?FromPoint$/.test(m[1])) { findings.push('script selects elements by a computed query'); break; }

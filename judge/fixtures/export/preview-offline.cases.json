@@ -191,5 +191,21 @@
   "base": "vault-good",
   "score": 0,
   "append": "<style>body{background-image:image-set(\"https://example.invalid/a.png\" 1x)}</style>"
+ },
+ {
+  "id": "judge10-unquoted-inline-style-resource",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<div style=background:url(remote.png)></div>",
+  "why": "fs-judge10: style attributes are read quoted or not."
+ },
+ {
+  "id": "judge10-escaped-css-resource",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<style>body{background:u\\72l(remote.png)}</style>",
+  "why": "fs-judge10: CSS escapes are resolved before resources are looked for."
  }
 ]

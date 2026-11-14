@@ -152,5 +152,238 @@
   "kind": "good",
   "base": "dome-good",
   "score": 1
+ },
+ {
+  "id": "judge10-bowl-from-axis-names-the-tip",
+  "kind": "bad",
+  "base": "judge10-bowl-from-axis",
+  "score": 0,
+  "evidence": {
+   "supports": 27,
+   "off_edge": 27,
+   "hang_ratio": 0
+  },
+  "fix": "^27 supports lie inside the skin, away from its edges \\(first at \\[0\\.711, 0, 0\\.035\\]\\): the profile meets the axis at its lower end, a bowl or funnel tip",
+  "why": "Review s8 finding 4 (bowl-from-axis, product export at 89baec9): every support stands on the ring beside the axis at the bottom, where the skin closes and has no edge. The fix used to read 'the frame hangs 0.00 m below its lowest support', a roundoff of about 1e-17 m; it now names the supports off the edges and the bowl tip."
+ },
+ {
+  "id": "judge10-closed-sphere-names-the-closed-body",
+  "kind": "bad",
+  "base": "review-dome-r14",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.profile",
+    "value": {
+     "start": [
+      0,
+      0
+     ],
+     "segments": [
+      {
+       "to": [
+        0,
+        10
+       ],
+       "radius_m": 5,
+       "bulge": "right"
+      }
+     ]
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.supports",
+    "value": [
+     {
+      "at": [
+       0.7112,
+       0,
+       0.05083900443721671
+      ]
+     },
+     {
+      "at": [
+       -0.7112,
+       0,
+       0.05083900443721671
+      ]
+     }
+    ]
+   }
+  ],
+  "fix": "^2 supports lie inside the skin.*meets the axis at both ends, a closed body",
+  "why": "Review s8 finding 4 (sphere-closed): a profile from the axis at z 0 round to the axis at z 10. Supports on the small ring beside the bottom pole lie on no edge; the fix names the closed body instead of 'hangs 0.00 m'.",
+  "evidence": {
+   "supports": 2,
+   "off_edge": 2,
+   "lowest_support_m": 0.051
+  }
+ },
+ {
+  "id": "judge10-small-hang-in-mm",
+  "kind": "graded",
+  "base": "vault-good",
+  "min": 0.99,
+  "max": 0.9999,
+  "ops": [
+   {
+    "op": "add",
+    "path": "frame.members[4].start[2]",
+    "by": -0.00236
+   },
+   {
+    "op": "add",
+    "path": "frame.members[4].end[2]",
+    "by": -0.00236
+   }
+  ],
+  "fix": "^the frame hangs 2\\.4 mm below its lowest support, at \\[[^\\]]*\\]: supports belong at the lowest points of the frame$",
+  "why": "One eaves purlin lowered 2.36 mm: a real, small hang is reported in millimetres with the lowest frame point, rather than rounded to 0.00 m.",
+  "evidence": {
+   "lowest_frame_m": -0.002
+  }
+ },
+ {
+  "id": "judge10-bowl-drawn-from-the-rim",
+  "kind": "bad",
+  "base": "judge10-bowl-from-axis",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.profile",
+    "value": {
+     "start": [
+      5,
+      2
+     ],
+     "segments": [
+      {
+       "to": [
+        0,
+        0
+       ],
+       "radius_m": 7.25,
+       "bulge": "left"
+      }
+     ]
+    }
+   }
+  ],
+  "fix": "a bowl or funnel tip with no edge",
+  "why": "The same bowl with its profile drawn from the rim down to the axis: the lower end is the profile's last point, and the fix still names the bowl tip."
+ },
+ {
+  "id": "judge10-dome-support-inside-is-no-tip",
+  "kind": "bad",
+  "base": "review-dome-r14",
+  "max": 0.99,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.supports[0].at",
+    "value": [
+     0.7112,
+     0,
+     4.949160995562783
+    ]
+   }
+  ],
+  "fix": "^1 supports lie inside the skin, away from its edges \\(first at \\[0\\.711, 0, 4\\.949\\]\\); a support stands for a footing or wall under an edge, and the model has no columns$",
+  "why": "A dome meets the axis at its top, which may close there: a support moved up to the crown ring is off the edges, and the fix does not speak of a bowl tip."
+ },
+ {
+  "id": "judge10-sub-millimetre-drop-beside-an-inside-support",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.99,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.supports[0].at",
+    "value": [
+     0,
+     4.5,
+     2.4
+    ]
+   },
+   {
+    "op": "add",
+    "path": "frame.members[4].start[2]",
+    "by": -0.0002
+   },
+   {
+    "op": "add",
+    "path": "frame.members[4].end[2]",
+    "by": -0.0002
+   }
+  ],
+  "fix": "^1 supports lie inside the skin, away from its edges \\(first at \\[0, 4\\.5, 2\\.4\\]\\); a support stands for a footing or wall under an edge, and the model has no columns$",
+  "why": "A 0.2 mm drop beside a support off the edges is roundoff in the frame's sampled points: the fix names the support, not a hang."
+ },
+ {
+  "id": "judge10-edge-limits-beside-a-hang",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.36,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.supports[0].at",
+    "value": [
+     0,
+     4.5,
+     2.4
+    ]
+   },
+   {
+    "op": "add",
+    "path": "frame.members[4].start[2]",
+    "by": -0.3
+   },
+   {
+    "op": "add",
+    "path": "frame.members[4].end[2]",
+    "by": -0.3
+   }
+  ],
+  "fix": "^1 supports lie inside the skin, away from its edges \\(first at \\[0, 4\\.5, 2\\.4\\]\\); a support stands for a footing or wall under an edge, and the model has no columns$",
+  "why": "Both terms below 1: the edge term (0.35) limits the row, below the hang term (0.556), so the fix is the edge text alone (both together exceed the 240-byte fix)."
+ },
+ {
+  "id": "judge10-hang-limits-beside-an-inside-support",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "frame.members[*].start[2]",
+    "by": -1
+   },
+   {
+    "op": "mul",
+    "path": "frame.members[*].end[2]",
+    "by": -1
+   },
+   {
+    "op": "mul",
+    "path": "frame.members[*].mid[2]",
+    "by": -1
+   },
+   {
+    "op": "set",
+    "path": "frame.supports[0].at",
+    "value": [
+     0,
+     4.5,
+     2.4
+    ]
+   }
+  ],
+  "fix": "^the frame hangs 2\\.40 m below its lowest support, at \\[[^\\]]*\\]: supports belong at the lowest points of the frame$",
+  "why": "The inverted vault with one support also moved inside: the hang term (0) limits the row, below the edge term (0.35), so the fix is the hang text."
  }
 ]

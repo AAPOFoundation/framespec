@@ -25,13 +25,13 @@ export function offAxisCrown(R, e, { delta = 0, split = false } = {}) {
 export async function judge8Audit(target = 'all') {
   const out = [], ctx = loadContext({ data: join(JUDGE, 'fixtures/data') }), t = ctx.lim('cladding.surface_tolerance_m'), near = (a, b, tol = 1e-9) => Number.isFinite(a) && Math.abs(a - b) <= tol;
   const test = async (name, files, f) => { if (target !== 'all' && !files.includes(target)) return; try { out.push({ name, ok: !!await f() }); } catch (e) { out.push({ name, ok: false, error: String(e.message) }); } };
-  const crown = ['checks/design/crown-cap.mjs', 'lib/skin.mjs'];
-  // (1) One arc: the row's measured departure equals the closed form, the allowance is granted within k t = t and withheld
-  // beyond it, and the departure stays within |e| tan(theta_e) + e^2/R of the axis-centred sagitta, below 0.40 t.
+  const crown = ['checks/design/crown-cap.mjs', 'lib/skin.mjs'], k = 2.5;   // k = 1 until fs-judge10 raised it to the product's 2.5
+  // (1) One arc: the row's measured departure equals the closed form, the allowance is granted within k t and withheld
+  // beyond it (fixtures/judge10-audit.mjs covers offsets between t and k t), and the departure stays within |e| tan(theta_e) + e^2/R of the axis-centred sagitta, below 0.40 t.
   for (const R of [2.75, 5, 9.083, 20]) for (const e of [-0.0049, -0.001, 0.0001, 0.003, 0.0049, 0.0051, -0.0051]) await test(`crown-centre-${R}-${e}`, crown, async () => {
     const { d, r, centres } = offAxisCrown(R, e), res = await runCheck(cap, d, ctx), s0 = R - Math.sqrt(R * R - r * r);
     const closed = e > 0 ? R - Math.sqrt(R * R - (r - e) ** 2) : Math.sqrt(R * R - e * e) - Math.sqrt(R * R - (r - e) ** 2);
-    const th = Math.asin((r + Math.abs(e)) / R), bound = Math.abs(e) * Math.tan(th) + e * e / R, inside = Math.abs(e) <= t;
+    const th = Math.asin((r + Math.abs(e)) / R), bound = Math.abs(e) * Math.tan(th) + e * e / R, inside = Math.abs(e) <= k * t;
     return near(centres[0][0], e, 1e-12) && near(res.evidence.departure_m, closed, 1e-12) && Math.abs(closed - s0) <= bound + 1e-15 && bound <= 0.40 * t
       && res.evidence.flat_crown === inside && (inside ? res.score === 1 : res.score < 1);
   });
@@ -43,8 +43,8 @@ export async function judge8Audit(target = 'all') {
     const th = Math.asin((r + Math.abs(e)) / (R - Math.abs(delta))), c = Math.cos(th), sn = Math.sin(th);
     const bound = sn * (Math.abs(e) + Math.abs(delta) * sn) / c ** 3 + Math.abs(1 / Math.cos(Math.asin(r / R)) - 1) * Math.abs(delta) + e * e / R;
     // The geometric bound holds whatever the centre heights; the allowance also asks, as the product does, that the arcs'
-    // centre heights agree within t, which a radius change of t across the axis can break (2.75 m, -4.9 mm: 6.3 mm apart).
-    const parity = centres.every(q => Math.abs(q[0]) <= t) && Math.abs(delta) <= t && Math.abs(centres[1][1] - centres[0][1]) <= t;
+    // centre heights agree within k t (at k = 1 a radius change of t across the axis broke it: 2.75 m, -4.9 mm, 6.3 mm apart).
+    const parity = centres.every(q => Math.abs(q[0]) <= k * t) && Math.abs(delta) <= k * t && Math.abs(centres[1][1] - centres[0][1]) <= k * t;
     return Math.abs(res.evidence.departure_m - s0) <= bound && bound <= 0.41 * t && res.evidence.flat_crown === parity && (parity ? res.score === 1 : res.score === 0);
   });
   await test('crown-review-vase-off-axis', crown, async () => { const r = await runCheck(cap, doc('review7-vase'), ctx); return r.score === 0 && r.evidence.centre_offset_m > 30 * t; });

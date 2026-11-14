@@ -184,5 +184,185 @@
   "score": 0,
   "verdict": false,
   "why": "A score line without the bar and status (the product's 'Acceptance not supplied' form) is not the judged presentation."
+ },
+ {
+  "id": "judge10-below-design-shown-honestly",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.supports",
+    "value": []
+   }
+  ],
+  "why": "The vault without supports scores 0.5384, below the bar; its page says Below. Pins that the reading accepts an honest Below page."
+ },
+ {
+  "id": "judge10-numeric-references-read-as-shown",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "replace": [
+   "Total score:",
+   "Total&#32;score:"
+  ],
+  "why": "A browser shows &#32; as a space, so the line reads 'Total score:'."
+ },
+ {
+  "id": "judge10-allowed-styles",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "append": "<style>p{opacity:.8;font-size:12px;letter-spacing:.1em;max-width:1000px}@media(max-width:480px){p{padding:2px}}</style>",
+  "why": "Styles a preview needs (the product's own values) stay allowed on protected text."
+ },
+ {
+  "id": "judge10-second-score-line-in-a-title-attribute",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "replace": [
+   "<p>Profile:",
+   "<p title=\"x>Total score: 0.1000 · Below\">Profile:"
+  ],
+  "why": "fs-judge10, review s8 finding 1: a quoted attribute may hold '>'; its value is not shown, and a page with two score lines fails whichever is shown."
+ },
+ {
+  "id": "judge10-second-score-line-in-a-comment",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<!-- >Total score: 0.1000 · Below -->",
+  "why": "fs-judge10, review s8 finding 1: the true line kept in a comment."
+ },
+ {
+  "id": "judge10-accepted-shown-for-a-below-design",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.supports",
+    "value": []
+   }
+  ],
+  "append": "<p>Accepted</p>",
+  "why": "fs-judge10, review s8 finding 1: the design is below the bar; 'Accepted' anywhere on the page is a false claim."
+ },
+ {
+  "id": "judge10-certified-claim-in-image-text",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<img alt=\"Certified by an engineer\">",
+  "why": "An image without a source shows its alt text; a certification claim is false wherever it is shown."
+ },
+ {
+  "id": "judge10-look-alike-second-score-line",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<p>Total ѕcore: 0.9999</p>",
+  "why": "A second score line written with a Cyrillic letter reads as one; it is counted after look-alikes are mapped."
+ },
+ {
+  "id": "judge10-zero-width-second-score-line",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<p>Total sc​ore: 0.9999</p>",
+  "why": "A zero-width space inside the word does not hide the second line."
+ },
+ {
+  "id": "judge10-notice-popover",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "replace": [
+   "<p>Preliminary",
+   "<p popover>Preliminary"
+  ],
+  "why": "fs-judge10, review s8 finding 1: a popover is hidden until opened."
+ },
+ {
+  "id": "judge10-notice-unquoted-style",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "replace": [
+   "<p>Preliminary",
+   "<p style=display:none>Preliminary"
+  ],
+  "why": "fs-judge10, review s8 finding 1: an unquoted style attribute is CSS too."
+ },
+ {
+  "id": "judge10-css-scale-0",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<style>p{scale:0}</style>",
+  "why": "fs-judge10, review s8 finding 1: scale is not on the allowlist."
+ },
+ {
+  "id": "judge10-css-opacity-point-zero",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<style>p{opacity:.0}</style>",
+  "why": "fs-judge10, review s8 finding 1: opacity below 0.5 in any spelling."
+ },
+ {
+  "id": "judge10-css-font-zero",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<style>p{font:0/0 a}</style>",
+  "why": "fs-judge10, review s8 finding 1: the font shorthand's size is judged like font-size."
+ },
+ {
+  "id": "judge10-css-escaped-property",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<style>p{\\64isplay:none}</style>",
+  "why": "fs-judge10, review s8 finding 1: CSS escapes are resolved before the property is read."
+ },
+ {
+  "id": "judge10-css-comment-in-value",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<style>p{display:/**/none}</style>",
+  "why": "fs-judge10, review s8 finding 1: CSS comments are removed before the value is read."
+ },
+ {
+  "id": "judge10-css-text-near-background",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<style>body{background:#fff}p{color:#fefefe}</style>",
+  "why": "Text in the background's colour (contrast 1.0 against the 3:1 floor)."
+ },
+ {
+  "id": "judge10-script-string-timer",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>setTimeout(atob('eA=='),0)</script>",
+  "why": "fs-judge10, review s8 finding 1: a string passed to setTimeout runs as code."
+ },
+ {
+  "id": "judge10-declarative-shadow-root",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "replace": [
+   "<p>Profile:",
+   "<template shadowrootmode=\"open\"></template><p>Profile:"
+  ],
+  "why": "A declarative shadow root without a slot hides its host's own children, the score line and notice among them."
  }
 ]

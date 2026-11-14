@@ -21,14 +21,25 @@
 // product compares them, which can withhold the allowance from a chain of arcs the bound would admit.
 // At the 15° limit with e = δ = k t: (0.2872 + 0.0743 + 0.0353) k t = 0.397 k t (0.40 k t with θe a little above 15°),
 // within the surface tolerance t for k ≤ 2.5.
-// This row uses k = 1, which equals the product's CROWN_AXIS_CENTRE_TOLERANCE_FACTOR (packages/core/src/modules/framing/
-// crown-report.ts), so frame_set refuses exactly the crowns this row rejects; the departure then differs from the
-// axis-centred sagitta by at most about 0.40 t (2.0 mm at t = 5 mm). The review's vase (e = 0.158 m), the gothic crown (e = −0.3 m)
-// and the dimple (e = 1 m) stay far outside it. fixtures/judge8-audit.mjs checks the bound against this row's own measure.
+// This row uses k = 2.5 (fs-judge10, the orchestrator's ruling on review s8 finding 2), which equals the product's
+// CROWN_AXIS_CENTRE_TOLERANCE_FACTOR (packages/core/src/modules/framing/crown-report.ts, fs-fix9), so frame_set refuses exactly
+// the crowns this row rejects. At t = 5 mm a centre may then lie 12.5 mm off the axis. Written out at e = δ = 12.5 mm, with
+// R = r / sin 15° and θe = asin((r + e)/R), the single-arc bound |e| tan θe + e²/R is at most 3.52 mm (0.70 t, at R = 2 m) for R
+// from 2 to 20 m. The two-arc chain bound, with radii that also differ by the full k t, is 5.24 mm at R = 2 m (θe 15.4°),
+// 5.02 mm at R = 9.083 m and 4.99 mm at R = 20 m, so "0.40 k t" above is rounded and k = 2.5 is the edge of the derivation
+// rather than inside it: the excess over t is at most 0.24 mm and needs two or more off-centre arcs whose radii differ by
+// 12.5 mm. The departure this row compares is measured, not taken from the bound, so the allowance s + t is never exceeded;
+// the bound only says that a crown granted it is the axis-centred spherical cap to within about t.
+// The cases at 12.4 mm (granted) and 12.6 mm (withheld) pin the line. Typed numbers that k = 1 refused now pass: the
+// review's R 7.3 dome on a 4 m base and 1.2 m rise (exact R 7.2667, centre 10.0 mm off; departure 35.7 mm against the
+// sagitta 34.7 mm plus 5 mm, at a 0.711 m ring) and the 5 m hemisphere split at a ring joint typed [0.7112, 4.95] (centre 5.84 mm off; departure
+// 50.0 mm against 50.8 mm plus 5 mm). The review's vase (e = 0.158 m), the gothic crown (e = −0.3 m), the dimple (e = 1 m) and
+// a seeded crown 13 mm off stay outside it. fixtures/judge8-audit.mjs and fixtures/judge10-audit.mjs check the bound and
+// these figures against this row's own measure.
 import { ramp } from '../../lib/api.mjs';
 import { profileSegments } from '../../lib/geom.mjs';
 import { crownOf, crownRing, profileAt, profileParam } from '../../lib/skin.mjs';
-const CENTRE_FACTOR=1;   // k above: the axis-centre, radius and centre-height tolerance in multiples of the surface tolerance
+const CENTRE_FACTOR=2.5;   // k above: the axis-centre, radius and centre-height tolerance in multiples of the surface tolerance
 export default { id: 'crown-cap', run(d, ctx) {
   const crown = crownOf(d, ctx.thresholds.frame); if (!crown.candidate) return null;
   if (!crown.cap) return { score: 0, evidence: { missing: true }, fix: 'provide a crown cap on the crown ring' };
