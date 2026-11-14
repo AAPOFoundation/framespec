@@ -1,0 +1,354 @@
+[
+ {
+  "id": "good-greedy-conventional",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "conventional-2026",
+  "score": 1,
+  "why": "the judge's own greedy clustering: 9 moulds of 4 panels, every panel placed by its best rigid fit within 3 mm"
+ },
+ {
+  "id": "good-own-robotic",
+  "kind": "good",
+  "base": "rationalise-own",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "every double panel on its own mould, cut from the surface by Bezier subdivision: exact, 36 moulds, which robotic-forming does not limit"
+ },
+ {
+  "id": "good-kink-without-gap",
+  "kind": "good",
+  "base": "rationalise-own",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "the 4 degree kink leaves every border where it was: no gap"
+ },
+ {
+  "id": "bad-gap-9mm",
+  "kind": "bad",
+  "base": "rationalise-own",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[14].pose",
+    "value": [
+     [
+      0.989776926616,
+      -0.020137848279,
+      -0.141195264107,
+      -0.500635378688
+     ],
+     [
+      0,
+      0.989981766193,
+      -0.141195264107,
+      -0.500635378688
+     ],
+     [
+      0.142624105745,
+      0.139751814561,
+      0.979861109947,
+      1.994426736106
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "panels.items[15].pose",
+    "value": [
+     [
+      0.989776926616,
+      0.020137848279,
+      -0.141195264107,
+      -0.499364621312
+     ],
+     [
+      0,
+      0.989981766193,
+      0.141195264107,
+      0.499364621312
+     ],
+     [
+      0.142624105745,
+      -0.139751814561,
+      0.979861109947,
+      1.985607986116
+     ]
+    ]
+   }
+  ],
+  "why": "the P15 and P16 border opens 8.9 mm: 8.9 / 6 past the 1.25 ramp end, 0 for that border; the other borders of the two panels open 4.5 mm, 0.75 of the way to the limit, still 1; 0.4 x 59/60 = 0.3933",
+  "score": 0.3933,
+  "evidence": {
+   "borders": 60,
+   "over": 1,
+   "unmeasured": 0,
+   "worst": "P15|P16",
+   "gap_mm": 8.91,
+   "limit_mm": 6
+  },
+  "fix": "^P15\\|P16 open 8\\.9 mm apart after re-posing; the limit is 6 mm"
+ },
+ {
+  "id": "bad-8mm-off-its-mould",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[14].pose",
+    "value": [
+     [
+      0.989776926616,
+      -0.020137848279,
+      -0.141195264107,
+      -0.501129562113
+     ],
+     [
+      0,
+      0.989981766193,
+      -0.141195264107,
+      -0.501129562113
+     ],
+     [
+      0.142624105745,
+      0.139751814561,
+      0.979861109947,
+      1.997856249991
+     ]
+    ]
+   }
+  ],
+  "why": "P15 placed 8 mm along its own normal off the mould it claims",
+  "evidence": {
+   "over": 4,
+   "worst": "P14|P15"
+  }
+ },
+ {
+  "id": "bad-pose-turned-2deg",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[14].pose",
+    "value": [
+     [
+      0.989776926616,
+      -0.0250532245,
+      -0.140406450997,
+      -0.5
+     ],
+     [
+      0,
+      0.984451052395,
+      -0.175659117152,
+      -0.5
+     ],
+     [
+      0.142624105745,
+      0.173863341107,
+      0.974386937042,
+      1.990017361111
+     ]
+    ]
+   }
+  ],
+  "why": "P15 pose turned 2 degrees about its own u axis through its middle grid point: its far borders move about 10 mm"
+ },
+ {
+  "id": "bad-claims-other-mould",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[26].mould",
+    "value": "M7"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[26].pose",
+    "value": [
+     [
+      -0.049996927893,
+      0.917727517012,
+      0.394051407458,
+      1.499799487913
+     ],
+     [
+      -0.993175172663,
+      -0.004058334681,
+      -0.116561598852,
+      -0.507960034374
+     ],
+     [
+      -0.1053725942,
+      -0.397189796492,
+      0.911667089433,
+      1.700882493378
+     ]
+    ]
+   }
+  ],
+  "why": "P27 claims M7, another cluster's mould, at its best rigid fit: 41.55 mm of corresponding-point residual"
+ },
+ {
+  "id": "bad-every-mould-flat",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.moulds[*].shape.control",
+    "value": [
+     [
+      [
+       -1,
+       -1,
+       0
+      ],
+      [
+       -1,
+       -0.3333333333333333,
+       0
+      ],
+      [
+       -1,
+       0.3333333333333333,
+       0
+      ],
+      [
+       -1,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       -0.3333333333333333,
+       -1,
+       0
+      ],
+      [
+       -0.3333333333333333,
+       -0.3333333333333333,
+       0
+      ],
+      [
+       -0.3333333333333333,
+       0.3333333333333333,
+       0
+      ],
+      [
+       -0.3333333333333333,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       0.3333333333333333,
+       -1,
+       0
+      ],
+      [
+       0.3333333333333333,
+       -0.3333333333333333,
+       0
+      ],
+      [
+       0.3333333333333333,
+       0.3333333333333333,
+       0
+      ],
+      [
+       0.3333333333333333,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       1,
+       -1,
+       0
+      ],
+      [
+       1,
+       -0.3333333333333333,
+       0
+      ],
+      [
+       1,
+       0.3333333333333333,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "why": "every mould replaced by a flat 2 m square: each panel stands off it by its own depth and meets its neighbours at an angle",
+  "score": 0,
+  "evidence": {
+   "borders": 60,
+   "over": 60
+  }
+ },
+ {
+  "id": "good-unbuildable-panel-unmeasured",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[7].mould",
+    "value": "M99"
+   }
+  ],
+  "score": 1,
+  "why": "P8's mould is not listed: its four borders are left to mould-reuse and counted as unmeasured",
+  "evidence": {
+   "borders": 56,
+   "unmeasured": 4
+  }
+ },
+ {
+  "id": "good-plain-panel-among-moulded",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[14].process"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[14].mould"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[14].pose"
+   }
+  ],
+  "score": 1,
+  "why": "P15 is a plain panel, its own grid; its borders with moulded neighbours are still measured",
+  "evidence": {
+   "borders": 60,
+   "over": 0
+  }
+ }
+]

@@ -1,0 +1,453 @@
+[
+ {
+  "id": "good-greedy-conventional",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "conventional-2026",
+  "score": 1,
+  "why": "the judge's own greedy clustering: 9 moulds of 4 panels, every panel placed by its best rigid fit within 3 mm"
+ },
+ {
+  "id": "good-own-robotic",
+  "kind": "good",
+  "base": "rationalise-own",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "every double panel on its own mould, cut from the surface by Bezier subdivision: exact, 36 moulds, which robotic-forming does not limit"
+ },
+ {
+  "id": "good-turned-2deg-kink-only",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "why": "a 2 degree turn tilts P15 by 2 degrees against its neighbours, under the 3 degree limit; mould-reuse, surface-deviation and divergence report this fault",
+  "min": 0.99
+ },
+ {
+  "id": "bad-kink-4deg",
+  "kind": "bad",
+  "base": "rationalise-own",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.moulds[14].shape.control",
+    "value": [
+     [
+      [
+       -0.525158944084,
+       -0.514582825849,
+       -0.066770049593
+      ],
+      [
+       -0.511953008367,
+       -0.171648920955,
+       -0.023107257078
+      ],
+      [
+       -0.505350040509,
+       0.164814992524,
+       -0.024808404838
+      ],
+      [
+       -0.505350040509,
+       0.494808914588,
+       -0.071873492874
+      ]
+     ],
+     [
+      [
+       -0.182027366162,
+       -0.508355459113,
+       -0.023107257078
+      ],
+      [
+       -0.168381232588,
+       -0.164990221458,
+       0.082046847246
+      ],
+      [
+       -0.161558165801,
+       0.171689358402,
+       0.023390781704
+      ],
+      [
+       -0.161558165801,
+       0.501683280466,
+       -0.023674306331
+      ]
+     ],
+     [
+      [
+       0.154501243902,
+       -0.508598083791,
+       -0.024808404838
+      ],
+      [
+       0.168367476405,
+       -0.165017179755,
+       0.023390781704
+      ],
+      [
+       0.175300592656,
+       0.171770233295,
+       0.023957830958
+      ],
+      [
+       0.175300592656,
+       0.501764155359,
+       -0.023107257078
+      ]
+     ],
+     [
+      [
+       0.484426886107,
+       -0.515310699884,
+       -0.071873492874
+      ],
+      [
+       0.49829311861,
+       -0.171729795848,
+       -0.023674306331
+      ],
+      [
+       0.505226234861,
+       0.165057617202,
+       -0.023107257078
+      ],
+      [
+       0.505226234861,
+       0.495051539266,
+       -0.070172345113
+      ]
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "panels.items[14].pose",
+    "value": [
+     [
+      0.989776926616,
+      -0.020137848279,
+      -0.141195264107,
+      -0.5
+     ],
+     [
+      0,
+      0.989981766193,
+      -0.141195264107,
+      -0.5
+     ],
+     [
+      0.142624105745,
+      0.139751814561,
+      0.979861109947,
+      1.990017361111
+     ]
+    ]
+   }
+  ],
+  "why": "the two bent borders of P15 meet P9 and P14 at 4.0 degrees: 4 / 3 = 1.33 past the 1.25 ramp end, 0 for those two of 60 borders; 0.4 x 58/60 = 0.3867",
+  "score": 0.3867,
+  "evidence": {
+   "borders": 60,
+   "over": 2,
+   "unmeasured": 0,
+   "worst": "P9|P15",
+   "kink_deg": 3.997,
+   "p95_deg": 0.002,
+   "limit_deg": 3
+  },
+  "fix": "^P9\\|P15 meet at a 4\\.0 degree kink; the limit is 3 degrees"
+ },
+ {
+  "id": "bad-every-mould-flat",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.moulds[*].shape.control",
+    "value": [
+     [
+      [
+       -1,
+       -1,
+       0
+      ],
+      [
+       -1,
+       -0.3333333333333333,
+       0
+      ],
+      [
+       -1,
+       0.3333333333333333,
+       0
+      ],
+      [
+       -1,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       -0.3333333333333333,
+       -1,
+       0
+      ],
+      [
+       -0.3333333333333333,
+       -0.3333333333333333,
+       0
+      ],
+      [
+       -0.3333333333333333,
+       0.3333333333333333,
+       0
+      ],
+      [
+       -0.3333333333333333,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       0.3333333333333333,
+       -1,
+       0
+      ],
+      [
+       0.3333333333333333,
+       -0.3333333333333333,
+       0
+      ],
+      [
+       0.3333333333333333,
+       0.3333333333333333,
+       0
+      ],
+      [
+       0.3333333333333333,
+       1,
+       0
+      ]
+     ],
+     [
+      [
+       1,
+       -1,
+       0
+      ],
+      [
+       1,
+       -0.3333333333333333,
+       0
+      ],
+      [
+       1,
+       0.3333333333333333,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "why": "flat moulds meet at the angle between neighbouring panel planes, 16 degrees at the worst",
+  "score": 0,
+  "evidence": {
+   "borders": 60,
+   "over": 60
+  }
+ },
+ {
+  "id": "good-unbuildable-panel-unmeasured",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[7].mould",
+    "value": "M99"
+   }
+  ],
+  "score": 1,
+  "why": "P8's mould is not listed: its four borders are left to mould-reuse and counted as unmeasured",
+  "evidence": {
+   "borders": 56,
+   "unmeasured": 4
+  }
+ },
+ {
+  "id": "graded-kink-3p4deg",
+  "kind": "graded",
+  "base": "rationalise-own",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.moulds[14].shape.control",
+    "value": [
+     [
+      [
+       -0.525158944084,
+       -0.514582825849,
+       -0.066770049593
+      ],
+      [
+       -0.511953008367,
+       -0.171648920955,
+       -0.023107257078
+      ],
+      [
+       -0.505350040509,
+       0.164814992524,
+       -0.024808404838
+      ],
+      [
+       -0.505350040509,
+       0.494808914588,
+       -0.071873492874
+      ]
+     ],
+     [
+      [
+       -0.182027366162,
+       -0.508355459113,
+       -0.023107257078
+      ],
+      [
+       -0.168381232588,
+       -0.164990221458,
+       0.073186031348
+      ],
+      [
+       -0.161558165801,
+       0.171689358402,
+       0.023390781704
+      ],
+      [
+       -0.161558165801,
+       0.501683280466,
+       -0.023674306331
+      ]
+     ],
+     [
+      [
+       0.154501243902,
+       -0.508598083791,
+       -0.024808404838
+      ],
+      [
+       0.168367476405,
+       -0.165017179755,
+       0.023390781704
+      ],
+      [
+       0.175300592656,
+       0.171770233295,
+       0.023957830958
+      ],
+      [
+       0.175300592656,
+       0.501764155359,
+       -0.023107257078
+      ]
+     ],
+     [
+      [
+       0.484426886107,
+       -0.515310699884,
+       -0.071873492874
+      ],
+      [
+       0.49829311861,
+       -0.171729795848,
+       -0.023674306331
+      ],
+      [
+       0.505226234861,
+       0.165057617202,
+       -0.023107257078
+      ],
+      [
+       0.505226234861,
+       0.495051539266,
+       -0.070172345113
+      ]
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "panels.items[14].pose",
+    "value": [
+     [
+      0.989776926616,
+      -0.020137848279,
+      -0.141195264107,
+      -0.5
+     ],
+     [
+      0,
+      0.989981766193,
+      -0.141195264107,
+      -0.5
+     ],
+     [
+      0.142624105745,
+      0.139751814561,
+      0.979861109947,
+      1.990017361111
+     ]
+    ]
+   }
+  ],
+  "why": "the same lift sized for 3.4 degrees at the builder's points: at exactly 3.4 degrees, 3.4 / 3 = 1.1333 leaves (1.25 - 1.1333) / 0.25 = 0.4667 for each of the two bent borders, and 0.4 x (58 + 2 x 0.4667) / 60 + 0.6 x 0.4667 = 0.6729; the judge measures 3.397 degrees at the outline points, 0.6752",
+  "min": 0.66,
+  "max": 0.69,
+  "evidence": {
+   "over": 2,
+   "worst": "P9|P15",
+   "kink_deg": 3.397
+  }
+ },
+ {
+  "id": "good-plain-panel-among-moulded",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[14].process"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[14].mould"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[14].pose"
+   }
+  ],
+  "score": 1,
+  "why": "P15 is a plain panel, its own grid; its borders with moulded neighbours are still measured, and its border normals (second-order one-sided differences) agree with the moulds to 0.001 degree",
+  "evidence": {
+   "borders": 60,
+   "over": 0,
+   "kink_deg": 0,
+   "p95_deg": 0
+  }
+ }
+]

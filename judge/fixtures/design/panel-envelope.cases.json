@@ -1,0 +1,181 @@
+[
+ {
+  "id": "good-greedy-conventional",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "conventional-2026",
+  "score": 1,
+  "why": "the judge's own greedy clustering: 9 moulds of 4 panels, every panel placed by its best rigid fit within 3 mm",
+  "evidence": {
+   "panels": 36,
+   "over": 0,
+   "process": "moulded",
+   "box_m": [
+    1.63,
+    1.432,
+    0.076
+   ],
+   "envelope_m": [
+    4,
+    2,
+    0.6
+   ],
+   "ratio": 0.7161
+  }
+ },
+ {
+  "id": "good-own-robotic",
+  "kind": "good",
+  "base": "rationalise-own",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "every double panel on its own mould, cut from the surface by Bezier subdivision: exact, 36 moulds, which robotic-forming does not limit"
+ },
+ {
+  "id": "good-plain-panel-among-moulded",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[14].process"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[14].mould"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[14].pose"
+   }
+  ],
+  "score": 1,
+  "why": "P15 is a plain panel with no process",
+  "evidence": {
+   "panels": 35
+  }
+ },
+ {
+  "id": "good-all-robotic",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[*].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[*].pose"
+   }
+  ],
+  "score": 1,
+  "why": "robotic panels of about 1.2 m with 0.05 m clamped each side, inside 3.7 x 1.8 x 0.6 m",
+  "evidence": {
+   "panels": 36,
+   "over": 0,
+   "process": "robotic",
+   "envelope_m": [
+    3.7,
+    1.8,
+    0.6
+   ]
+  }
+ },
+ {
+  "id": "bad-moulded-3x-scale",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "conventional-2026",
+  "ops": [
+   {
+    "op": "mul",
+    "path": "surface.control[*][*][*]",
+    "by": 3
+   },
+   {
+    "op": "mul",
+    "path": "panels.items[*].grid[*][*][*]",
+    "by": 3
+   },
+   {
+    "op": "mul",
+    "path": "panels.moulds[*].shape.control[*][*][*]",
+    "by": 3
+   },
+   {
+    "op": "mul",
+    "path": "panels.items[*].pose[*][3]",
+    "by": 3
+   }
+  ],
+  "why": "the whole design three times the size: each moulded panel about 3.5 m square plus 0.15 m gripped each side, against a 4.0 x 2.0 m press",
+  "score": 0,
+  "evidence": {
+   "over": 36,
+   "process": "moulded",
+   "box_m": [
+    4.29,
+    3.697,
+    0.229
+   ],
+   "ratio": 1.8484
+  },
+  "fix": "^P31 needs 4\\.29 x 3\\.697 x 0\\.229 m with allowance; the moulded envelope is 4 x 2 x 0\\.6 m"
+ },
+ {
+  "id": "bad-robotic-2x-scale",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "mul",
+    "path": "surface.control[*][*][*]",
+    "by": 2
+   },
+   {
+    "op": "mul",
+    "path": "panels.items[*].grid[*][*][*]",
+    "by": 2
+   },
+   {
+    "op": "mul",
+    "path": "panels.moulds[*].shape.control[*][*][*]",
+    "by": 2
+   },
+   {
+    "op": "mul",
+    "path": "panels.items[*].pose[*][3]",
+    "by": 2
+   },
+   {
+    "op": "set",
+    "path": "panels.items[*].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[*].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[*].pose"
+   }
+  ],
+  "why": "twice the size, formed robotically: about 2.3 m square plus 0.05 m each side against the 1.8 m width; the best box of every panel is past the envelope",
+  "max": 0.1,
+  "evidence": {
+   "over": 36
+  }
+ }
+]

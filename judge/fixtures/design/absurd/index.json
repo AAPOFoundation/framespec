@@ -25,7 +25,9 @@
     { "id": "m13-zigzag-spline", "low": { "member-roll-radius": 0.5, "member-on-skin": 0.5 }, "profiles": { "member-roll-radius": ["conventional-2026"] }, "why": "a rib turned into a 250 mm zig-zag: it leaves the skin, and it bends tighter than conventional rolling allows (robotic forming states no radius limit for free paths, so the roll row is held under conventional-2026 only)" },
     { "id": "m14-patch-half-doubled", "low": { "panel-overlap": 0.2 }, "why": "half a free-form patch bare and half doubled" },
     {"id":"formfind-flat","low":{"formfind-net":0,"formfind-rise":0},"why":"A zero-height plane records a three-metre equilibrium shell; no fitted node can reach its crown."},
-    {"id":"formfind-no-support","low":{"formfind-inputs":0,"formfind-net":0,"formfind-honest":0},"why":"No node is supported, so the claimed equilibrium has no positive-definite supported system."}
+    {"id":"formfind-no-support","low":{"formfind-inputs":0,"formfind-net":0,"formfind-honest":0},"why":"No node is supported, so the claimed equilibrium has no positive-definite supported system."},
+    {"id":"r1-one-flat-mould","low":{"mould-reuse":0.4,"surface-deviation":0.4},"why":"Every double panel of the free job claims one flat 2 m square mould laid on its own tangent plane: each stands tens of millimetres off it against a 3 mm mould tolerance and a 5 mm surface tolerance, so every panel scores 0 on both critical rows."},
+    {"id":"r2-moulds-missing","low":{"mould-reuse":0,"surface-deviation":0},"why":"The greedy-moulded free job with panels.moulds emptied: every panel claims a mould and a pose that place nothing, so every panel scores 0 on both critical rows."}
   ],
   "sound": [
     { "id": "vault-base", "profile": "conventional-2026", "min": 0.95, "why": "the vault reference job as the product built it" },

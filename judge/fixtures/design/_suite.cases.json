@@ -120,5 +120,56 @@
   "kind": "bad",
   "base": "review-dome-rib3",
   "max": 0.6
+ },
+ {
+  "id": "rationalise-own-robotic",
+  "kind": "good",
+  "base": "rationalise-own",
+  "profile": "robotic-forming",
+  "min": 0.95,
+  "why": "the free job with every double panel on its own exact mould: robotic-forming sets no mould count, so it stays accepted"
+ },
+ {
+  "id": "rationalise-greedy-robotic",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "min": 0.95,
+  "why": "the free job on the judge's nine greedy moulds"
+ },
+ {
+  "id": "rationalise-pose-turned-robotic",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[14].pose",
+    "value": [
+     [
+      0.989776926616,
+      -0.0250532245,
+      -0.140406450997,
+      -0.5
+     ],
+     [
+      0,
+      0.984451052395,
+      -0.175659117152,
+      -0.5
+     ],
+     [
+      0.142624105745,
+      0.173863341107,
+      0.974386937042,
+      1.990017361111
+     ]
+    ]
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "mould-reuse",
+  "why": "one pose turned 2 degrees: the panel stands 18 mm off its mould; the critical mould-reuse row at 0.39 scales the mean by 0.6 + 0.4 x 0.39 = 0.76, below the 0.8 bar"
  }
 ]

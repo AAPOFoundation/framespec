@@ -1,0 +1,323 @@
+[
+ {
+  "id": "good-greedy-conventional",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "conventional-2026",
+  "score": 1,
+  "why": "the judge's own greedy clustering: 9 moulds of 4 panels, every panel placed by its best rigid fit within 3 mm"
+ },
+ {
+  "id": "good-greedy-robotic",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "the same clustering under robotic-forming"
+ },
+ {
+  "id": "good-own-robotic",
+  "kind": "good",
+  "base": "rationalise-own",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "every double panel on its own mould, cut from the surface by Bezier subdivision: exact, 36 moulds, which robotic-forming does not limit"
+ },
+ {
+  "id": "good-corners-cold-bent",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "conventional-2026",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].process",
+    "value": "cold-bent"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[0].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[0].pose"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[5].process",
+    "value": "cold-bent"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[5].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[5].pose"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[30].process",
+    "value": "cold-bent"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[30].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[30].pose"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[35].process",
+    "value": "cold-bent"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[35].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[35].pose"
+   }
+  ],
+  "score": 1,
+  "why": "the four corner panels cold-bent: strain 0.00164 under the 0.002 cold-bend placeholder (ratio 0.819)",
+  "evidence": {
+   "panels": 36,
+   "not_formable": 0,
+   "process": "cold-bent",
+   "ratio": 0.819
+  }
+ },
+ {
+  "id": "good-all-robotic",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[*].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[*].pose"
+   }
+  ],
+  "score": 1,
+  "why": "every panel formed robotically: strain at most 0.0072 of 0.1 (ratio 0.072); the wall angle decides, 12.07 degrees at a corner panel of 60 (ratio 0.2011)",
+  "evidence": {
+   "panels": 36,
+   "not_formable": 0,
+   "process": "robotic",
+   "ratio": 0.2011
+  }
+ },
+ {
+  "id": "bad-own-moulds-conventional",
+  "kind": "bad",
+  "base": "rationalise-own",
+  "profile": "conventional-2026",
+  "ops": [],
+  "why": "conventional-2026 makes double panels only in a reused-mould family; every mould here forms one panel",
+  "score": 0,
+  "evidence": {
+   "not_formable": 36,
+   "worst": "P1",
+   "process": "moulded"
+  },
+  "fix": "its mould forms 1 panel; conventional-2026 needs a family of 2"
+ },
+ {
+  "id": "bad-cold-bent-beyond-strain",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "conventional-2026",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[20].process",
+    "value": "cold-bent"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[20].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[20].pose"
+   }
+  ],
+  "why": "P21, the most strained panel, declared cold-bent: strain 0.00716 against 0.002, past the 1.25 ramp end; 0.4 x 35/36 = 0.3889",
+  "score": 0.3889,
+  "evidence": {
+   "panels": 36,
+   "not_formable": 1,
+   "worst": "P21",
+   "process": "cold-bent",
+   "ratio": 3.5817
+  },
+  "fix": "^P21 \\(cold-bent\\): strain 0\\.0072 against 0\\.002"
+ },
+ {
+  "id": "bad-robotic-under-conventional",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "conventional-2026",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[*].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[*].pose"
+   }
+  ],
+  "why": "conventional-2026 offers no robotic forming",
+  "score": 0,
+  "evidence": {
+   "not_formable": 36,
+   "process": "robotic"
+  },
+  "fix": "robotic is not a process conventional-2026 offers"
+ },
+ {
+  "id": "bad-mould-not-listed",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[7].mould",
+    "value": "M99"
+   }
+  ],
+  "why": "P8 claims a mould panels.moulds does not list",
+  "max": 0.4,
+  "evidence": {
+   "not_formable": 1,
+   "worst": "P8"
+  },
+  "fix": "^P8 \\(moulded\\): mould is not in panels.moulds",
+  "score": 0.3889
+ },
+ {
+  "id": "good-moulded-panel-without-grid",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[7].grid"
+   }
+  ],
+  "score": 1,
+  "why": "P8 has no grid: there is nothing to form-check, and mould-reuse scores it 0",
+  "evidence": {
+   "panels": 35
+  }
+ },
+ {
+  "id": "good-plain-panel-among-moulded",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[14].process"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[14].mould"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[14].pose"
+   }
+  ],
+  "score": 1,
+  "why": "P15 is a plain panel with no recorded process",
+  "evidence": {
+   "panels": 35
+  }
+ },
+ {
+  "id": "good-robotic-without-moulds-list",
+  "kind": "good",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[*].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[*].pose"
+   },
+   {
+    "op": "del",
+    "path": "panels.moulds"
+   }
+  ],
+  "score": 1,
+  "why": "every panel robotic and no moulds list: a recorded process alone makes the design rationalised",
+  "evidence": {
+   "panels": 36,
+   "process": "robotic"
+  }
+ },
+ {
+  "id": "bad-flat-on-double",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[14].process",
+    "value": "flat"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[14].mould",
+    "value": null
+   },
+   {
+    "op": "del",
+    "path": "panels.items[14].pose"
+   }
+  ],
+  "why": "P15 is double-curved and declared flat: tens of millimetres off its best-fit plane against the 5 mm tolerance",
+  "score": 0.3889
+ }
+]
