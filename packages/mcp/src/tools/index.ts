@@ -9,7 +9,7 @@ export const definitions: { name: string; description: string; inputSchema: obje
   { name: 'design_new', description: 'Create one surface: surface XOR spec. No closed bodies/joins. Overhangs/re-entrant forms allowed; self-crossings penalised. ' +
       'Defaults: design-N, conventional-2026, replace false, sweep 360 deg. Returns status/id/hash/summary/units/catalogue/stage score/fixes.',
     inputSchema: designSchema },
-  { name: 'frame_set', description: 'Set sections; spacings are upper limits (m). Defaults: only design, supports low. Returns spacings/counts/types/length/mass/engineer-review count/score.',
+  { name: 'frame_set', description: 'Set sections; spacings are upper limits (m). Defaults: only design. Returns spacings/counts/types/length/mass/engineer-review count/score.',
     inputSchema: object({ design: name, ...frame.properties }, frame.required) },
   { name: 'panels_set', description: 'Replace sheet/rules. Defaults: only design, usable sheet sizes, joint 0.01 m. Returns count/types/per-type pattern_m (20; rest: design_describe list types)/curvature classes/score.',
     inputSchema: object({ design: name, ...panels.properties }, panels.required) },
@@ -17,7 +17,7 @@ export const definitions: { name: string; description: string; inputSchema: obje
     inputSchema: object({ design: name }) },
   { name: 'design_describe', description: 'Read design. Defaults: only design, summary/score; list selects members/panels/types. Pages: offset 0, limit 20 (max 40). Returns rows/total/next_offset.',
     inputSchema: object({ design: name, list: { enum: ['members', 'panels', 'types'] },
-      offset: { ...number(0, Number.MAX_SAFE_INTEGER), type: 'integer', default: 0, description: 'Rows to skip (count).' },
+      offset: { ...number(0, Number.MAX_SAFE_INTEGER), type: 'integer', default: 0 },
       limit: { ...number(1, 40), type: 'integer', default: 20 } }) },
   { name: 'catalog_find', description: 'Read sections/sheets/limits/profiles. Defaults: sections, all families; filter SHS/RHS/CHS. Returns units/source/verified; limits include profile overrides.',
     inputSchema: object({ kind: { enum: ['sections', 'sheets', 'limits', 'profiles'], default: 'sections' },

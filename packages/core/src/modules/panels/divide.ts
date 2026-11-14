@@ -1,11 +1,28 @@
 import type { Fit, Piece, UV } from './types.ts';
+import { panelCap, panelCountMessage } from '../../budget.ts';
 
 // A resource guard, not a fabrication limit. Reject impractically dense requests before allocating a grid.
+// The cap on panels is the call budget (src/budget.ts): the panels a call may return and still be scored in time.
 const maxPieces = 50_000;
+let guard: { cls: 'patch' | 'ruled'; cap: number } | undefined;
+/**
+ * Run `body` with the panel cap of one surface class in force; panelling is synchronous, so the cap cannot leak.
+ * A count over the cap lets panelling finish, up to twice the cap, so the refusal states the real panel count and the
+ * time it implies; beyond twice the cap it stops at once and says "at least".
+ */
+export function withPanelCap(cls: 'patch' | 'ruled', body: () => Piece[]): Piece[] {
+  guard = { cls, cap: panelCap(cls) };
+  try {
+    const pieces = body();
+    if (pieces.length > guard.cap) throw new Error(panelCountMessage(cls, pieces.length));
+    return pieces;
+  } finally { guard = undefined; }
+}
 export function checkCount(count: number): number {
   if (!Number.isSafeInteger(count) || count < 1 || count > maxPieces) {
     throw new Error(`panels.max_width_m: panel count ${count} exceeds limit ${maxPieces}; increase max_width_m or max_length_m, or reduce the surface`);
   }
+  if (guard && count > 2 * guard.cap) throw new Error(panelCountMessage(guard.cls, count, true));
   return count;
 }
 export function divisions(count: number): number[] {

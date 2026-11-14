@@ -76,7 +76,9 @@ test('design_new refuses both or neither input alternatives without writes, then
   for (const args of [{}, { surface, spec: { surface } }]) {
     const before = tree(ws), response: any = await receive(request(1, 'tools/call', { name: 'design_new', arguments: args }));
     assert.equal(response.result.isError, true);
-    assert.match(response.result.content[0].text, /design_new.surface: ambiguous or missing fields; use exactly one of surface or spec/);
+    assert.match(response.result.content[0].text, args.spec ?
+      /design_new\.surface: surface and spec both given; pass either surface alone, or spec with its surface inside, not both/ :
+      /design_new\.surface: neither surface nor spec given; pass either surface alone, or spec with its surface inside, not both/);
     assert.deepEqual(tree(ws), before);
   }
   for (const args of [{ surface }, { spec: { surface } }]) {

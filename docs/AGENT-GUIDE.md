@@ -1,9 +1,9 @@
 # Framespec agent guide
-Scope: one surface (extrude/revolve/patch/formfind). Closed bodies and joined surfaces are not supported. Overhangs and re-entrant forms are allowed except formfind; the check penalises self-crossings.
+Scope: one surface (extrude/revolve/patch/formfind). Closed bodies, joins and bottom-closing revolves are unsupported. Overhangs and re-entrant forms allowed except formfind; check penalises self-crossings.
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
 `design_new`→`frame_set`→`panels_set`→`design_export`: status/score/accepted yes/no/three worst fixes; incomplete: stage_score. Edit one rule; low scores export.
 `design_score`: checks/profiles; `design_describe`: rules/lists. Omit `design` if unique. Edits replace rules/rebuild. New: `surface` XOR `spec`; replace: `name`, `replace` true, `surface` or full `spec`; surface-only drops frame/panels.
-`catalog_find` by `kind`: sections/sheets/limits/profiles. m, z up; sections mm. Spacings: maxima. Patch/formfind ribs v, purlins u. Their `supports`: low default (ends ≤0.05 m above sampled perimeter minimum); perimeter: boundary ends.
+`catalog_find` by `kind`: sections/sheets/limits/profiles. m, z up; sections mm. Spacings: maxima. Patch/formfind ribs v, purlins u. `supports` (patch/formfind only): low default (ends ≤0.05 m above sampled perimeter min); perimeter: boundary ends.
 docs/DESIGN-DOC.md.
 First four: judge/jobs.json. New/frame below bar; panels/score/export ≥0.8, limited_by null.
 ### Vault: 6 m span, 2.4 m rise, 9 m length
@@ -58,9 +58,9 @@ Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest cr
 | formfind-inputs | 2 | Invalid inputs/supports; refuse |
 | doc-wellformed | 2 C | Incomplete; finish frame/panels |
 | section-in-catalog | 3 C | Unknown steel; use catalogue |
-| member-shape-allowed | 3 C | Spline; arcs or other `profile` |
+| member-shape-allowed | 3 C | Spline; arcs/other `profile` |
 | member-roll-radius | 3 C | Tight bend; flatten/shallow section |
-| member-stock-length | 2 C | Long; cut spacing; ribs auto-split |
+| member-stock-length | 2 C | Long; cut spacing; ribs autosplit |
 | member-claims | 2 | Bad claims; rerun frame |
 | member-unique-types | 1 | Varied; repeat form/spacing |
 | panel-fits-sheet | 3 C | Oversize; cut smaller/larger sheet |
@@ -94,7 +94,7 @@ Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest cr
 | surface-deviation | 3 C | Off-surface; closer mould |
 | kink-angle | 2 | Kinked; re-pose/closer moulds |
 | divergence | 2 | Seam gap; re-pose/closer |
-| panel-formable | 3 C | Unformable panel; change process |
+| panel-formable | 3 C | Unformable; change process |
 | panel-envelope | 3 C | Exceeds machine; split panel |
 Preliminary: beams/cantilevers; arches span/depth. No buckling/thrust/wind/combinations.
 ## Rationalise a free form
@@ -120,7 +120,7 @@ Form: tool.arg: what; fix. judge/jobs.json cases:
 | unknown-argument | Extra colour; remove key |
 | patch-too-small | 2x2 net; provide >=4x4 heights |
 | unknown-profile | Use conventional-2026/robotic-forming |
-| patch-all-identical | Coincident points; spread out |
+| patch-all-identical | Coincident; spread out |
 `design_export`: `format`, `out` (latest); workspace/designs/<id>/exports/<out>/; bytes/SHA-256.
 | Format | Contents |
 |---|---|
