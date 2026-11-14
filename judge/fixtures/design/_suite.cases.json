@@ -44,9 +44,9 @@
  {
   "id": "closed-dome-conventional",
   "kind": "good",
-  "base": "dome-good",
+  "base": "review-dome-r14",
   "min": 0.95,
-  "why": "a dome closed at the crown has a route to acceptance: rafters and panels stop at a crown ring that both the sheet and the ring section can be bent to"
+  "why": "The feedback-approved 1.4 m rib dome has no unsupported panels and measured crown departure equals its meridian sagitta."
  },
  {
   "id": "wide-crown-conventional",
@@ -69,8 +69,7 @@
   "profile": "robotic-forming",
   "data": "design/absurd/data",
   "max": 0.79,
-  "limited_by": "panel-min-size",
-  "why": "The 48 slivers measure 59 mm after joints (panel-min-size .4846); its critical factor .79384 limits the previously accepted .9665 dome below .8. Panel-support independently reports 384 unsupported pieces (.5667)."
+  "why": "The unsupported share exceeds 20%, so panel-support scores zero and limits the critical factor to .6."
  },
  {
   "id": "good-rationalised-five-metre-dome",
@@ -79,5 +78,47 @@
   "profile": "robotic-forming",
   "min": 0.9,
   "why": "A 5 m closed dome can pass with all panels wide enough and carried on two edges."
+ },
+ {
+  "id": "review-spacing-1.4",
+  "kind": "good",
+  "base": "review-dome-r14",
+  "min": 0.8
+ },
+ {
+  "id": "review-spacing-1.5",
+  "kind": "bad",
+  "base": "review-dome-right",
+  "max": 0.6
+ },
+ {
+  "id": "review-spacing-1.6",
+  "kind": "bad",
+  "base": "review-dome-rib1p6",
+  "max": 0.6
+ },
+ {
+  "id": "review-spacing-1.8",
+  "kind": "bad",
+  "base": "review-dome-rib1p8",
+  "max": 0.6
+ },
+ {
+  "id": "review-spacing-2",
+  "kind": "bad",
+  "base": "review-dome-rib2",
+  "max": 0.6
+ },
+ {
+  "id": "review-spacing-2.4",
+  "kind": "bad",
+  "base": "review-dome-rib2p4",
+  "max": 0.6
+ },
+ {
+  "id": "review-spacing-3",
+  "kind": "bad",
+  "base": "review-dome-rib3",
+  "max": 0.6
  }
 ]

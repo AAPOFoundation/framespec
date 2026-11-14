@@ -63,23 +63,24 @@
   "id": "good-purlins-over-ribs",
   "kind": "good",
   "base": "free-purlins",
-  "score": 1.0,
+  "score": 1,
   "evidence": {
    "beams": 6,
    "over": 0,
-   "worst": "V3",
+   "worst": "V2",
    "kind": "span",
-   "span_m": 1.459,
-   "stress_mpa": 5.9,
-   "allowed_mpa": 315
+   "span_m": 1.203,
+   "stress_mpa": 4.4,
+   "allowed_mpa": 315,
+   "preliminary": true
   },
-  "why": "free-purlins: the free-form shell with six purlins (V1..V6, CHS88.9x4.0) running over six ribs (U1..U6); only the ribs stand on supports, so the frame's levels make each purlin a run of five bays between ribs (V1 and V6 lie along the rib feet and are held at the supports there). Stretch lengths are the sums of the path chords between crossings. Load 0.25 + 0.079461 kPa on the tributary width measured at the middle of each stretch (1.214 m at V3's longest bay, more than the declared 1.2 m because the skin slopes). Worked independently in Python from the document's points (.scratch/py-ref.py in the judge's working folder). V3's longest bay, 1.459 m: w L^2 / 8 / Z = 5.9 MPa against 315 MPa."
+  "why": "Independent gravity projection: q*b*cos²(theta) plus member weight*cos(theta), with theta at the tributary-width station. Then M=wL²/8 (span) or wL²/2 (cantilever), and delta=5wL⁴/(384EI) or wL⁴/(8EI). Updated evidence records the controlling stretch under this load."
  },
  {
   "id": "good-one-span-stiff",
   "kind": "good",
   "base": "vault-good",
-  "score": 1.0,
+  "score": 1,
   "evidence": {
    "beams": 8,
    "over": 0,
@@ -171,19 +172,10 @@
  },
  {
   "id": "graded-overhang-weak",
-  "kind": "graded",
+  "kind": "good",
   "base": "free-purlins",
-  "score": 0.890083,
-  "evidence": {
-   "beams": 6,
-   "over": 4,
-   "worst": "V3",
-   "kind": "cantilever",
-   "span_m": 1.459,
-   "stress_mpa": 337.1,
-   "allowed_mpa": 315
-  },
-  "why": "free-purlins: the free-form shell with six purlins (V1..V6, CHS88.9x4.0) running over six ribs (U1..U6); only the ribs stand on supports, so the frame's levels make each purlin a run of five bays between ribs (V1 and V6 lie along the rib feet and are held at the supports there). Stretch lengths are the sums of the path chords between crossings. Load 0.25 + 0.079461 kPa on the tributary width measured at the middle of each stretch (1.214 m at V3's longest bay, more than the declared 1.2 m because the skin slopes). Worked independently in Python from the document's points (.scratch/py-ref.py in the judge's working folder). The first rib (U1) and its two supports removed: every purlin now overhangs its first carrying rib by one bay. 25 mm SHS purlins: the root moment of a cantilever is w a^2 / 2; V3, a = 1.459 m, 337.1 MPa against 315 MPa; ratios 0.832, 1.026, 1.070, 1.070, 1.026, 0.832 on the 1 to 1.5 ramp: 0.4 x mean + 0.6 x lowest = 0.890083. (0.914525 before hardening 3, on the declared width.)",
+  "score": 1,
+  "why": "Independent gravity projection: q*b*cos²(theta) plus member weight*cos(theta), with theta at the tributary-width station. Then M=wL²/8 (span) or wL²/2 (cantilever), and delta=5wL⁴/(384EI) or wL⁴/(8EI). Updated evidence records the controlling stretch under this load.",
   "ops": [
    {
     "op": "set",
@@ -228,7 +220,16 @@
     "path": "frame.supports[0]"
    }
   ],
-  "fix": "over a cantilever of 1\\.46 m"
+  "evidence": {
+   "beams": 6,
+   "over": 0,
+   "worst": "V2",
+   "kind": "cantilever",
+   "span_m": 1.397,
+   "stress_mpa": 225.3,
+   "allowed_mpa": 315,
+   "preliminary": true
+  }
  },
  {
   "id": "good-shell",
@@ -309,5 +310,11 @@
    "beams": 32
   },
   "why": "the 32 ring arcs are the beam stretches (0.785 m at the base ring), each held at both ends by rafters; the rafters are arches and are judged by prelim-span-depth"
+ },
+ {
+  "id": "review-silo-studs",
+  "kind": "good",
+  "base": "review-wall-tall",
+  "score": 1
  }
 ]

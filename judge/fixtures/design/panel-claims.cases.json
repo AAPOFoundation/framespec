@@ -136,7 +136,7 @@
   "evidence": {
    "wrong": 0
   },
-  "why": "P13 has nominal a=1.25,b=3.75,phi=18 degrees,j=.01: box of the inset annular sector is 1.1568962383 x 2.5050609614 m. Area remains nominal coverage."
+  "why": "The nominal a=1.25,b=3.75,phi=18 degrees,j=.01 panel is computed from exact parallel radial offsets; area remains nominal coverage."
  },
  {
   "id": "bad-cone-understated-cut",
@@ -175,8 +175,8 @@
    "wrong": 1,
    "worst": "P13",
    "measured_m": [
-    1.1569,
-    2.5051
+    1.1618,
+    2.5047
    ]
   },
   "fix": "P13: developed size",
@@ -188,5 +188,35 @@
    }
   ],
   "why": "One of 16 cut widths is 10% short: item score 0; blend .4*15/16+.6*0=.375. The worst panel must be P13, with the independently derived inset box."
+ },
+ {
+  "id": "review-exact-cone",
+  "kind": "good",
+  "base": "review-cone-exact",
+  "score": 1,
+  "why": "Radial edges offset parallel by 5 mm; P25 exact width 0.713356920046 m."
+ },
+ {
+  "id": "review-P25-mean-radius-inset",
+  "kind": "graded",
+  "base": "review-cone-exact",
+  "max": 0.999,
+  "min": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[24].developed.width_m",
+    "value": 0.7089990875690537
+   }
+  ],
+  "evidence": {
+   "wrong": 1,
+   "worst": "P25",
+   "measured_m": [
+    0.7134,
+    1.2809
+   ]
+  },
+  "why": "The review width 0.708999087569 is 0.61% short of the exact parallel inset, beyond the unchanged .5% full-credit tolerance."
  }
 ]

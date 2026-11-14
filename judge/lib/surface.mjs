@@ -1,7 +1,8 @@
 // surface.mjs: one entry for the three surface kinds. extrude and revolve are measured exactly from their profile (geom.mjs);
 // patch is the free-form kind, measured through the judge's B-spline evaluator (patch.mjs).
 import { add, dist, mul, panelGeom, profileSegments, sagitta, surfaceArea, surfaceDist } from './geom.mjs';
-import { patchArea, patchPoint } from './patch.mjs';
+import { patchArea } from './patch.mjs';
+import { closestPatch } from './patch-search.mjs';
 export const areaOf = surface => (surface?.kind === 'patch' ? patchArea(surface) : surfaceArea(surface));
 export function readSurface(surface) {   // throws when the surface cannot be read; returns what deviationOf needs
   if (surface?.kind === 'patch') { if (!(surface.control?.length >= 4 && surface.control.every(r => r.length >= 4 && r.length === surface.control[0].length))) throw Error('a patch needs control: 4 x 4 or more points'); return null; }
@@ -18,13 +19,18 @@ export function segmentOf(surface, corners, segments) {
 }
 // Largest distance between a panel and the surface it stands for.
 export function deviationOf(surface, panel, segments) {
-  if (surface.kind === 'patch') {   // compared at matching parameters across the panel's uv rectangle
+  if (surface.kind === 'patch') {
     const uv = panel.uv; if (!Array.isArray(uv) || uv.length !== 4) throw Error(`panel ${panel.id}: on a patch surface a panel needs uv [u0, v0, u1, v1]`);
-    const at = (s, t) => patchPoint(surface, uv[0] + (uv[2] - uv[0]) * s, uv[1] + (uv[3] - uv[1]) * t); let worst = 0;
-    if (panel.kind === 'double') { const g = panel.grid, n = g.length - 1, m = g[0].length - 1; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) worst = Math.max(worst, dist(g[i][j], at(i / n, j / m))); }
-    else { const c = panel.corners; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) { const s = i / 4, t = j / 4;
-      const flat = add(add(mul(c[0], (1 - s) * (1 - t)), mul(c[1], s * (1 - t))), add(mul(c[2], s * t), mul(c[3], (1 - s) * t))); worst = Math.max(worst, dist(flat, at(s, t))); } }
-    return worst;
+    // A flat piece is bilinear in its corners; a forming grid is piecewise bilinear.
+    // Include each grid cell centre and edge midpoint, not only recorded grid nodes.
+    const c = panel.corners, grid = panel.kind === 'double' ? panel.grid : [[c[0], c[3]], [c[1], c[2]]];
+    const n = grid.length - 1, m = grid[0].length - 1, divisions = panel.kind === 'double' ? 2 : 4; let worst = 0;
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) for (let a = 0; a <= divisions; a++) for (let b = 0; b <= divisions; b++) {
+      const s = a / divisions, t = b / divisions, p = add(add(mul(grid[i][j], (1-s)*(1-t)), mul(grid[i+1][j], s*(1-t))), add(mul(grid[i+1][j+1], s*t), mul(grid[i][j+1], (1-s)*t)));
+      const hint = [uv[0] + (uv[2]-uv[0])*(i+s)/n, uv[1] + (uv[3]-uv[1])*(j+t)/m];
+      worst = Math.max(worst, closestPatch(surface, p, hint).d);
+    }
+    return worst < 1e-10 ? 0 : worst;
   }
   const points = panel.kind === 'double' ? panel.grid.flat() : panelGeom(panel).samples; let worst = 0;
   for (const p of points) worst = Math.max(worst, surfaceDist(surface, p, segments).dist);

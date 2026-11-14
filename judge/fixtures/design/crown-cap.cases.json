@@ -1,0 +1,50 @@
+[
+ {
+  "id": "good-closed-dome",
+  "kind": "good",
+  "base": "review-dome-r14",
+  "score": 1
+ },
+ {
+  "id": "deleted-cap",
+  "kind": "bad",
+  "base": "review-dome-r14",
+  "score": 0,
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[414]"
+   }
+  ]
+ },
+ {
+  "id": "review-cone-steep",
+  "kind": "bad",
+  "base": "review-cone-steep",
+  "score": 0
+ },
+ {
+  "id": "review-chimney",
+  "kind": "bad",
+  "base": "review-chimney",
+  "score": 0
+ },
+ {
+  "id": "review-spike",
+  "kind": "bad",
+  "base": "review-spike",
+  "score": 0
+ },
+ {
+  "id": "review-pit",
+  "kind": "bad",
+  "base": "review-pit",
+  "score": 0
+ },
+ {
+  "id": "review-dome-axis",
+  "kind": "bad",
+  "base": "review-dome-axis",
+  "score": 0
+ }
+]

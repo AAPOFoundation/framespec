@@ -1,0 +1,38 @@
+[
+ {
+  "id": "separated-members",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1
+ },
+ {
+  "id": "review-near-touch",
+  "kind": "bad",
+  "base": "review-near-touch",
+  "score": 0
+ },
+ {
+  "id": "reference-vault",
+  "kind": "good",
+  "base": "reference-vault",
+  "score": 1
+ },
+ {
+  "id": "reference-shell",
+  "kind": "good",
+  "base": "reference-shell",
+  "score": 1
+ },
+ {
+  "id": "reference-cone",
+  "kind": "good",
+  "base": "reference-cone",
+  "score": 1
+ },
+ {
+  "id": "reference-free",
+  "kind": "good",
+  "base": "reference-free",
+  "score": 1
+ }
+]

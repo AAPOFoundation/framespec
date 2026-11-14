@@ -901,5 +901,156 @@
   ],
   "fix": "control net folds",
   "why": "Coplanar faces overlap with opposite orientation. A ray/triangle determinant alone misses this reversal."
+ },
+ {
+  "id": "review-hidden-loop",
+  "kind": "bad",
+  "base": "review-hidden-loop",
+  "score": 0
+ },
+ {
+  "id": "good-formfind-four-edges",
+  "kind": "good",
+  "base": "formfind-four-edges",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.kind",
+    "value": "patch"
+   }
+  ],
+  "evidence": {
+   "crossings": 0,
+   "net_crossings": 0
+  },
+  "why": "Unrounded fs-formfind builder evidence. The plan coefficients are the Greville coefficients of x=6u, y=6v to 1.25e-14 m, so this is an injective height graph. Shared topological vertices must not become crossings through an ill-conditioned intersection calculation."
+ },
+ {
+  "id": "good-formfind-edge-cables",
+  "kind": "good",
+  "base": "formfind-edge-cables",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.kind",
+    "value": "patch"
+   }
+  ],
+  "evidence": {
+   "crossings": 0,
+   "net_crossings": 0
+  },
+  "why": "Unrounded fs-formfind builder evidence. x=6u and each control row increases strictly in y; nonnegative B-spline derivative coefficients give y_v>0, so the plan is injective. Shared topological vertices must not become crossings through an ill-conditioned intersection calculation."
+ },
+ {
+  "id": "bad-formfind-four-edges-crossed",
+  "kind": "bad",
+  "base": "formfind-four-edges",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.kind",
+    "value": "patch"
+   },
+   {
+    "op": "set",
+    "path": "surface.control",
+    "value": [
+     [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       2,
+       0
+      ],
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       6,
+       0
+      ]
+     ],
+     [
+      [
+       8.5,
+       0,
+       3
+      ],
+      [
+       8.5,
+       2,
+       3
+      ],
+      [
+       8.5,
+       4,
+       3
+      ],
+      [
+       8.5,
+       6,
+       3
+      ]
+     ],
+     [
+      [
+       -2.5,
+       0,
+       3
+      ],
+      [
+       -2.5,
+       2,
+       3
+      ],
+      [
+       -2.5,
+       4,
+       3
+      ],
+      [
+       -2.5,
+       6,
+       3
+      ]
+     ],
+     [
+      [
+       6,
+       0,
+       0
+      ],
+      [
+       6,
+       2,
+       0
+      ],
+      [
+       6,
+       4,
+       0
+      ],
+      [
+       6,
+       6,
+       0
+      ]
+     ]
+    ]
+   }
+  ],
+  "fix": "passes through itself",
+  "why": "Replace the height graph with a cubic extruded loop. About u=1/2, x(u)-3 has odd symmetry and z(u) even symmetry. x(0)<3, x(1/4)=3.328125>3: an off-centre root x=3 and its mirror have identical z, producing a real crossing for every v."
  }
 ]
