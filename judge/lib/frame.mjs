@@ -17,14 +17,16 @@ import { add, dist, dot, len, memberGeom, mul, sub } from './geom.mjs';
 import { boxIndex, segmentRecords } from './spatial.mjs';
 const clamp = x => Math.max(0, Math.min(1, x));
 // Closest approach of segments p1-q1 and p2-q2: distance, and the fraction along each at which it occurs.
-export function segSeg(p1, q1, p2, q2) {
-  const d1 = sub(q1, p1), d2 = sub(q2, p2), r = sub(p1, p2), a = dot(d1, d1), e = dot(d2, d2), f = dot(d2, r); let s = 0, t = 0;
-  if (a > 1e-18 && e > 1e-18) { const b = dot(d1, d2), c = dot(d1, r), den = a * e - b * b;
+export function segSeg(p1, q1, p2, q2) {   // the sub/dot/mul/add/dist arithmetic of geom.mjs, written out on scalars in the same order
+  const d10 = q1[0] - p1[0], d11 = q1[1] - p1[1], d12 = q1[2] - p1[2], d20 = q2[0] - p2[0], d21 = q2[1] - p2[1], d22 = q2[2] - p2[2];
+  const r0 = p1[0] - p2[0], r1 = p1[1] - p2[1], r2 = p1[2] - p2[2];
+  const a = d10 * d10 + d11 * d11 + d12 * d12, e = d20 * d20 + d21 * d21 + d22 * d22, f = d20 * r0 + d21 * r1 + d22 * r2; let s = 0, t = 0;
+  if (a > 1e-18 && e > 1e-18) { const b = d10 * d20 + d11 * d21 + d12 * d22, c = d10 * r0 + d11 * r1 + d12 * r2, den = a * e - b * b;
     s = den > 1e-18 * a * e ? clamp((b * f - c * e) / den) : 0; t = (b * s + f) / e;
     if (t < 0) { t = 0; s = clamp(-c / a); } else if (t > 1) { t = 1; s = clamp((b - c) / a); } }
-  else if (a > 1e-18) s = clamp(-dot(d1, r) / a);
+  else if (a > 1e-18) s = clamp(-(d10 * r0 + d11 * r1 + d12 * r2) / a);
   else if (e > 1e-18) t = clamp(f / e);
-  return { d: dist(add(p1, mul(d1, s)), add(p2, mul(d2, t))), s, t };
+  return { d: Math.hypot((p1[0] + d10 * s) - (p2[0] + d20 * t), (p1[1] + d11 * s) - (p2[1] + d21 * t), (p1[2] + d12 * s) - (p2[2] + d22 * t)), s, t };
 }
 const unit = v => { const n = len(v); return n ? mul(v, 1 / n) : [0, 0, 0]; };
 const boxOf = (pts, pad) => { const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (const p of pts) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k] - pad); hi[k] = Math.max(hi[k], p[k] + pad); } return { lo, hi }; };
