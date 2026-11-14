@@ -80,11 +80,15 @@ type PanelBase = {
   area_m2: number;
 };
 export type Panel = PanelBase & (
-  | { kind: 'flat'; corners: Point3[] }
-  | { kind: 'cylinder'; radius_m: number; corners: Point3[]; arc_mid?: Point3 }
-  | { kind: 'cone'; corners: Point3[]; sector: { inner_radius_m: number; outer_radius_m: number; angle_deg: number } }
-  | { kind: 'double'; uv: [number, number, number, number]; grid: Point3[][] }
+  | ({ kind: 'flat'; corners: Point3[] } & Pick<Forming, 'process'>)
+  | ({ kind: 'cylinder'; radius_m: number; corners: Point3[]; arc_mid?: Point3 } & Pick<Forming, 'process'>)
+  | ({ kind: 'cone'; corners: Point3[]; sector: { inner_radius_m: number; outer_radius_m: number; angle_deg: number } } & Pick<Forming, 'process'>)
+  | ({ kind: 'double'; uv: [number, number, number, number]; grid: Point3[][] } & Forming)
 );
+/** Cladding rationalisation (judge/RATIONALISE-CONTRACT.md): a panel's process; a double panel's mould id and the pose placing the mould's shape. */
+export type Forming = { process?: 'flat' | 'cold-bent' | 'moulded' | 'robotic'; mould?: string | null;
+  pose?: [[number, number, number, number], [number, number, number, number], [number, number, number, number]] };
+export type Mould = { id: string; shape: { kind: 'patch'; control: Point3[][] }; tolerance_m: number };
 export type Connection = { id: string; members: string[]; at: Point3; type: string; approval?: 'engineer' };
 export type CrownSummary = { asked_height_m: number; built_height_m: number | null;
   highest_after_cut_m: number | null; highest_after_cut_point_m: Point2 | null; omitted_area_m2: number | null;
@@ -100,7 +104,7 @@ export type DesignDoc = {
   measurements?: FormfindMeasurements;
   crown_summary?: CrownSummary;
   frame: { rules: FrameRules; members: Member[]; supports: { at: Point3 }[] };
-  panels: PanelRules & { items: Panel[]; minimum_size?: LimitDatum & { unit: 'm' } };
+  panels: PanelRules & { items: Panel[]; moulds?: Mould[]; minimum_size?: LimitDatum & { unit: 'm' } };
   connections: Connection[];
   loads: { preliminary: true; roof_live_kpa: number; cladding_dead_kpa: number };
   notice: string;

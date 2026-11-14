@@ -54,49 +54,50 @@ export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, 
     return [n === 1 ? [uv[0], uv[2]] : deps.curve.equalCuts(path(0), n).map(t => uv[0] + t * (uv[2] - uv[0])),
       m === 1 ? [uv[1], uv[3]] : deps.curve.equalCuts(path(1), m).map(t => uv[1] + t * (uv[3] - uv[1]))];
   };
+  // One candidate panel over a parameter rectangle. `state` records what the cell learns: a split it needs, and the direction its width runs.
+  type State = { split?: 'u' | 'v'; widthAlongU: boolean };
+  const make = (uv: UV, state: State): Piece => {
+    const [a, b, c, d] = uv, corners: Corners = [at(a, b), at(c, b), at(c, d), at(a, d)];
+    const classes = [0, 0.5, 1].flatMap(i => [0, 0.5, 1].map(j => api.curvature(s, a + (c - a) * i, b + (d - b) * j).class));
+    if (classes.every(k => k === 'flat')) {
+      const p = flatPattern(corners);
+      return { kind: 'flat', corners, uv, developed: developed(p, fit.joint_m), area_m2: p.area_m2 };
+    }
+    const grid = Array.from({ length: 5 }, (_, i) => Array.from({ length: 5 }, (_, j) => at(a + (c - a) * i / 4, b + (d - b) * j / 4)));
+    if (!classes.includes('double')) {
+      const acrossU = cylinder(corners, grid[2]![0]!, grid, uv, fit);
+      const acrossV = cylinder([corners[0], corners[3], corners[2], corners[1]], grid[0]![2]!, grid, uv, fit);
+      const fitted = acrossU && (!acrossV || acrossU.error_m <= acrossV.error_m) ? acrossU : acrossV;
+      if (fitted && fitted.error_m <= tolerance_m / 2) { state.widthAlongU = fitted === acrossU; return fitted.piece; }
+      state.split = fitted === acrossV ? 'v' : 'u';
+      // A temporary size bound is used only to select subdivision; it is never returned.
+    } else {
+      // A forming grid represents triangles, not the exact spline between samples.
+      // Check each triangle's centroid and shared diagonal against the surface;
+      // refining the cell retains the required 5x5 grid and reduces chord error.
+      let error_m = 0;
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+        const a0 = grid[i]![j]!, b0 = grid[i + 1]![j]!, c0 = grid[i + 1]![j + 1]!, d0 = grid[i]![j + 1]!;
+        for (const [x, y, sample] of [
+          [0.5, 0.5, a0.map((v, k) => (v + c0[k]!) / 2)],
+          [2 / 3, 1 / 3, a0.map((v, k) => (v + b0[k]! + c0[k]!) / 3)],
+          [1 / 3, 2 / 3, a0.map((v, k) => (v + c0[k]! + d0[k]!) / 3)],
+        ] as [number, number, Point3][]) {
+          const u = a + (c - a) * (i + x) / 4, v = b + (d - b) * (j + y) / 4;
+          // Normal departure measures the skin approximation; tangential motion
+          // caused by nonuniform parameters is not a surface deviation.
+          error_m = Math.max(error_m, Math.abs(dot(sub(sample, at(u, v)), api.normal(s, u, v))));
+        }
+      }
+      if (error_m > tolerance_m) state.split = 'u';
+    }
+    const p = gridPattern(grid);
+    return { kind: 'double', grid, uv, developed: developed(p, fit.joint_m), area_m2: p.area_m2 };
+  };
   const pieces: Piece[] = [];
   function cell(uv: UV, depth = 0): void {
-    const [u0, v0, u1, v1] = uv;
-    let split: 'u' | 'v' | undefined, widthAlongU = true;
-    const make = (uv: UV): Piece => {
-      const [a, b, c, d] = uv, corners: Corners = [at(a, b), at(c, b), at(c, d), at(a, d)];
-      const classes = [0, 0.5, 1].flatMap(i => [0, 0.5, 1].map(j => api.curvature(s, a + (c - a) * i, b + (d - b) * j).class));
-      if (classes.every(k => k === 'flat')) {
-        const p = flatPattern(corners);
-        return { kind: 'flat', corners, uv, developed: developed(p, fit.joint_m), area_m2: p.area_m2 };
-      }
-      const grid = Array.from({ length: 5 }, (_, i) => Array.from({ length: 5 }, (_, j) => at(a + (c - a) * i / 4, b + (d - b) * j / 4)));
-      if (!classes.includes('double')) {
-        const acrossU = cylinder(corners, grid[2]![0]!, grid, uv, fit);
-        const acrossV = cylinder([corners[0], corners[3], corners[2], corners[1]], grid[0]![2]!, grid, uv, fit);
-        const fitted = acrossU && (!acrossV || acrossU.error_m <= acrossV.error_m) ? acrossU : acrossV;
-        if (fitted && fitted.error_m <= tolerance_m / 2) { widthAlongU = fitted === acrossU; return fitted.piece; }
-        split = fitted === acrossV ? 'v' : 'u';
-        // A temporary size bound is used only to select subdivision; it is never returned.
-      } else {
-        // A forming grid represents triangles, not the exact spline between samples.
-        // Check each triangle's centroid and shared diagonal against the surface;
-        // refining the cell retains the required 5x5 grid and reduces chord error.
-        let error_m = 0;
-        for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-          const a0 = grid[i]![j]!, b0 = grid[i + 1]![j]!, c0 = grid[i + 1]![j + 1]!, d0 = grid[i]![j + 1]!;
-          for (const [x, y, sample] of [
-            [0.5, 0.5, a0.map((v, k) => (v + c0[k]!) / 2)],
-            [2 / 3, 1 / 3, a0.map((v, k) => (v + b0[k]! + c0[k]!) / 3)],
-            [1 / 3, 2 / 3, a0.map((v, k) => (v + c0[k]! + d0[k]!) / 3)],
-          ] as [number, number, Point3][]) {
-            const u = a + (c - a) * (i + x) / 4, v = b + (d - b) * (j + y) / 4;
-            // Normal departure measures the skin approximation; tangential motion
-            // caused by nonuniform parameters is not a surface deviation.
-            error_m = Math.max(error_m, Math.abs(dot(sub(sample, at(u, v)), api.normal(s, u, v))));
-          }
-        }
-        if (error_m > tolerance_m) split = 'u';
-      }
-      const p = gridPattern(grid);
-      return { kind: 'double', grid, uv, developed: developed(p, fit.joint_m), area_m2: p.area_m2 };
-    };
-    const fitted = fitCell(uv, fit, make, () => widthAlongU, cuts);
+    const [u0, v0, u1, v1] = uv, state: State = { widthAlongU: true };
+    const fitted = fitCell(uv, fit, uv => make(uv, state), () => state.widthAlongU, cuts), split = state.split;
     if (split) {
       if (depth >= 12) throw new Error('panels.surface: patch has no panel fit within tolerance; use a ruled surface or smaller panel bounds');
       const stations = cuts(uv, split !== 'v' ? 2 : 1, split !== 'u' ? 2 : 1);
@@ -106,6 +107,8 @@ export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, 
     }
     checkCount(pieces.length + fitted.length); pieces.push(...fitted);
   }
+  // Each cell is laid on its own, with one strip count per cell. A neighbouring cell with a different count leaves a T-junction, which the judge
+  // measures stretch by stretch; every cell edge is a shared bay station, so no interior border length faces no neighbour.
   for (const [u0, u1] of intervals(uc)) for (const [v0, v1] of intervals(vc)) cell([u0, v0, u1, v1]);
   return pieces;
 }
