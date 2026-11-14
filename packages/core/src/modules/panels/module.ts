@@ -1,6 +1,7 @@
 import type { Bays, CatalogApi, CurveApi, Dependencies, Profile, Rules, Sag, Schedule, Piece, Surface, SurfaceApi } from './types.ts';
 import { coneDevelopment, cylinderGrid, nonnegative, positive } from './geometry.ts';
-import { checkCount } from './divide.ts';
+import { checkCount, withPanelCap } from './divide.ts';
+import { SAMPLE_LIMIT, sampleMessage } from '../../budget.ts';
 import { developed, ruledPanels } from './ruled.ts';
 import { patchPanels } from './patch.ts';
 export type { Bays, Panel, Profile, Rules, Schedule, Surface } from './types.ts';
@@ -28,15 +29,16 @@ function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile):
   const cost = s.kind === 'patch' ? Math.max(1, s.control.length * s.control[0]!.length / 16) : 1;
   const spend = (n: number) => {
     samples += n * cost;
-    if (samples > 250_000) throw new Error('panels.max_width_m: surface work budget 250000 weighted samples exceeded; raise max_width_m or max_length_m, or shrink the surface (form-found: smaller plan, lower rise_m or coarser grid)');
+    if (samples > SAMPLE_LIMIT) throw new Error(sampleMessage('panels.max_width_m',
+      'raise max_width_m or max_length_m, or shrink the surface (form-found: smaller plan, lower rise_m or coarser grid)'));
   };
   deps.surface.point = (s, u, v) => { spend(1); return base.surface.point(s, u, v); };
   deps.surface.normal = (s, u, v) => { spend(1); return base.surface.normal(s, u, v); };
   deps.surface.curvature = (s, u, v) => { spend(1); return base.surface.curvature(s, u, v); };
   deps.surface.isoLine = (s, dir, t, n) => { spend(n); return base.surface.isoLine(s, dir, t, n); };
-  const pieces = s.kind === 'patch' ? patchPanels(s, bays, fit, deps,
-    positive(deps.catalog.limit('cladding.surface_tolerance_m', profile), 'surface_tolerance_m'))
-    : ruledPanels(s, bays, fit, positive(deps.catalog.limit('cladding.surface_tolerance_m', profile), 'surface_tolerance_m'), deps);
+  const tolerance_m = positive(deps.catalog.limit('cladding.surface_tolerance_m', profile), 'surface_tolerance_m');
+  const pieces = withPanelCap(s.kind === 'patch' ? 'patch' : 'ruled', () => s.kind === 'patch' ? patchPanels(s, bays, fit, deps, tolerance_m)
+    : ruledPanels(s, bays, fit, tolerance_m, deps));
   for (const crown of bays?.crowns ?? []) {
     const r = crown.radius_m, z = crown.z_m;
     if (2 * r > fit.width_m + 1e-9 || 2 * r > fit.length_m + 1e-9) {

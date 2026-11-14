@@ -37,7 +37,29 @@ export async function structureNote(doc: DesignDoc): Promise<string> {
   return (checks.length ? `Preliminary checks run: ${checks.join(', ')}.` : 'No preliminary structural checks apply to this stage.') +
     ' A licensed structural engineer must verify the design.';
 }
+/** Angle in degrees between two members where they leave a shared joint, from their sampled paths; null when it cannot be read. */
+function jointAngle_deg(doc: DesignDoc, ids: string[]): number | null {
+  const [a, b] = ids.map(id => doc.frame.members.find(m => m.id === id) as any);
+  const joint = doc.connections.find(c => ids.every(id => c.members.includes(id)));
+  if (!a?.path || !b?.path || !joint) return null;
+  const leaving = (m: any) => {
+    const near = (p: number[]) => Math.hypot(p[0]! - joint.at[0], p[1]! - joint.at[1], p[2]! - joint.at[2]);
+    const first = near(m.path[0]) <= near(m.path.at(-1)), points: number[][] = first ? m.path : [...m.path].reverse();
+    return points[1]!.map((x, i) => x - points[0]![i]!);
+  };
+  const [u, v] = [leaving(a), leaving(b)], cos = u.reduce((n, x, i) => n + x * v[i]!, 0) / (Math.hypot(...u) * Math.hypot(...v));
+  return Number.isFinite(cos) ? Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI : null;
+}
 export function teachingFix(doc: DesignDoc, row: any): string {
+  // Two tubes that leave a joint at an angle below about 60 degrees stay closer than their widths beyond the joint
+  // neighbourhood whatever their sizes, so the remedy is the form, not the sections. Measured on the 6 m corner-supported pilot:
+  // 4 degrees at each supported corner, 8 clashing pairs, clear with two supported edges.
+  const pair = row.id === 'member-clearance' && ['patch', 'formfind'].includes(doc.surface.kind) ? row.evidence?.first : null;
+  const angle = Array.isArray(pair) ? jointAngle_deg(doc, pair) : null;
+  if (angle !== null && angle < 50) {
+    return `${pair.join(' and ')} leave their joint ${Math.round(angle)} degrees apart, so the tubes overlap beyond it for any section sizes; ` +
+      'edit the form so members meet at 60 degrees or more (corner-only supports pinch the free edges into a cusp: support edges instead)';
+  }
   if (row.id === 'panel-support' && row.score < 1 && doc.surface.kind === 'revolve') {
     return `${row.fix}; seams along rafters need closer rib_spacing_m`;
   }
@@ -59,7 +81,7 @@ export const score = async (doc: DesignDoc) => {
   const card = await scored(doc), summary = scoreSummary(card);
   return { ...summary, accepted: verdict(card.accepted), scope,
     ...(!doc.frame.members.length || !doc.panels.items.length ? { stage_score: state(doc).status } : {}),
-    worst: summary.worst.map((r: any) => ({ ...r, fix: teachingFix(doc, r) })), ...supportReport(doc, card) };
+    worst: summary.worst.map((r: any) => ({ ...r, fix: teachingFix(doc, { ...r, evidence: card.rows.find((x: any) => x.id === r.id)?.evidence }) })), ...supportReport(doc, card) };
 };
 export async function profiles(doc: DesignDoc) {
   const reg = await registry(), result: Record<string, object> = {};

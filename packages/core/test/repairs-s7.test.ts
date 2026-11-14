@@ -118,6 +118,6 @@ test('the largest form-found grid builds in core within the 10 s call budget, an
     panels: sheet } as Spec & { surface: { plan: { size_m: number[] }; rise_m: number } };
   big.surface.plan.size_m = [60, 60]; big.surface.rise_m = 10;
   const begun = performance.now(), message = refusal(big)!;
-  assert.match(message, /surface work budget 250000 weighted samples exceeded; raise max_width_m or max_length_m, or shrink the surface \(form-found: smaller plan, lower rise_m or coarser grid\)/);
+  assert.match(message, /^panels\.max_width_m: estimated call time (?:at least )?\d+ s exceeds the 20 s budget \((?:at least )?\d+ panels at about 0\.04 s each when scored\); raise max_width_m or max_length_m for at most 437 panels \((?:about|over) [\d.]+x the panel area\), or shrink the surface/);
   assert.ok(performance.now() - begun < 10_000);
 });

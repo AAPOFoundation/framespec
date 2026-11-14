@@ -1,6 +1,7 @@
 import { drivers } from '../../../../judge/lib/score.mjs';
 import { buildDoc } from '../../../core/src/design.ts';
 import { structureNote, state, commit, context, handler, opened, round } from '../common.ts';
+import { CALL_LIMIT_S, CORE_LIMIT_S } from '../../../core/src/budget.ts';
 import { refuse } from '../validate.ts';
 
 export default handler('frame_set', async (args, env) => {
@@ -15,8 +16,8 @@ export default handler('frame_set', async (args, env) => {
   if (!spec.panels && ['patch', 'formfind'].includes(spec.surface.kind)) {
     const sheets = catalog.sheets(), largest = sheets.reduce((a: any, b: any) => b.width_m * b.length_m > a.width_m * a.length_m ? b : a);
     try { buildDoc({ ...spec, frame, panels: { joint_m: 0.01, sheet: largest.name } }, reg); } catch (error) {
-      if (/^panels\.max_width_m: (surface work budget|work budget|panel count)/.test((error as Error).message)) {
-        refuse(env.tool, 'design', 'panelling this surface exceeds the work budget on every sheet (250000 weighted samples, 50000 panels)',
+      if (/^panels\.max_width_m: (needs more than|estimated call time|work budget|panel count)/.test((error as Error).message)) {
+        refuse(env.tool, 'design', `panelling this surface exceeds the call budget on every sheet (${CORE_LIMIT_S} s of core time, ${CALL_LIMIT_S} s estimated call)`,
           'shrink the surface before framing (form-found: smaller plan, lower rise_m or coarser grid), or use a patch with fewer control rows');
       }
     }

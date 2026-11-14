@@ -4,6 +4,7 @@ import { finish } from './stock.ts';
 import { swept } from './swept.ts';
 import { patch } from './patch.ts';
 import { reportCrown } from './crown-report.ts';
+import { SAMPLE_LIMIT, sampleMessage } from '../../budget.ts';
 export type { Frame, Rules, Surface } from './types.ts';
 
 let dependency: Dependencies | undefined;
@@ -46,8 +47,8 @@ function frame(input: Surface, rules: Rules, options: Options = {}): Frame {
   const cost = surface.kind === 'patch' ? Math.max(1, surface.control.length * surface.control[0]!.length / 16) : 1;
   const spend = (n: number) => {
     samples += n * cost;
-    if (samples > 200_000) throw new Error('framing.rib_spacing_m: surface work budget 200000 weighted samples exceeded; ' +
-      'increase rib_spacing_m or purlin_spacing_m, or shrink the surface (form-found: smaller plan, lower rise_m or coarser grid)');
+    if (samples > SAMPLE_LIMIT) throw new Error(sampleMessage('framing.rib_spacing_m',
+      'increase rib_spacing_m or purlin_spacing_m, or shrink the surface (form-found: smaller plan, lower rise_m or coarser grid)'));
   };
   deps.surface.point = (s, u, v) => { spend(1); return base.surface.point(s, u, v); };
   deps.surface.isoLine = (s, dir, t, n) => { spend(n); return base.surface.isoLine(s, dir, t, n); };
