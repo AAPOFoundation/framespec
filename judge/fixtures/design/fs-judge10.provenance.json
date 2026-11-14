@@ -1,0 +1,30 @@
+{
+ "note": "fs-judge10 repair evidence. Exact copies of product exports, saved as static fixtures with no runtime product import. The two crown designs were built by .agent-work/export-docs.mjs in the fs-judge10 worktree, through the product's tool table at main 68289d9 (fs-fix9, CROWN_AXIS_CENTRE_TOLERANCE_FACTOR 2.5), with conventional-2026, SHS75x75x4.0 ribs at 1.2 m, CHS88.9x4.0 purlins at 1.2 m and AL5005-3.0-1500x3000; the bowl is review s8's export at 89baec9 (the product has refused bowls at design_new since fs-fix9).",
+ "fixtures": [
+  {
+   "file": "base/judge10-dome-4-12-r73.json",
+   "sha256": "f657f98d5bd15f28c849ebc82f381bd69a86f0cdc902e631669aecfb40895c32",
+   "source": "Review s8 finding 2, dome-4-12-r73: revolve from [4, 0] to [0, 1.2] with radius_m 7.3 (exact 7.2667); arc centre 10.0 mm off the axis."
+  },
+  {
+   "file": "base/judge10-hemi-split-495.json",
+   "sha256": "3c0e7f16fe177186d8e4e797bde24ce94e992513c76baf6136361d8d63196861",
+   "source": "Review s8 finding 2, hemi-split-495: the 5 m hemisphere split at the ring joint typed [0.7112, 4.95] (exact 4.9492); omitted arc centre 5.84 mm off the axis."
+  },
+  {
+   "file": "base/judge10-bowl-from-axis.json",
+   "sha256": "9a4f2d327f3d5f38da59ea10342503158f645277b0614fbabe0a0ba947a49b37",
+   "source": "Review s8 finding 4, bowl-from-axis: revolve from the axis at [0, 0] to [5, 2] with radius_m 7.25; review-s8 .agent-work/review-s8/ws/bowl-from-axis/designs/bowl-from-axis/exports/latest/design.json."
+  },
+  {
+   "file": "base/judge10-ff-corners-k1.json",
+   "sha256": "1cfe1e70b5246bb1f018950af36256fdfb6423e886fab78bc9e7acb419215450",
+   "source": "Review s8 finding 1, ff-corners-k1 (form-found, four corner supports, robotic-forming, 0.5291, below the bar, limited by member-clearance): review-s8 .agent-work/review-s8/ws/ff-corners-k1/designs/ff-corners-k1/exports/latest/design.json, product at 89baec9. Scored with fixtures/design/absurd/data, the copy of the product data."
+  },
+  {
+   "file": "../export/product/ff-corners-k1-preview.html",
+   "sha256": "4c755b12b8526fce86691f42e135065b354d466343b990134e1906f6fe204c7b",
+   "source": "The same export's preview.html, into which review s8 seeded its presentation faults; fixtures/judge10-audit.mjs regenerates every seeded page from it with the reviewer's own edits."
+  }
+ ]
+}
