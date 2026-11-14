@@ -17,16 +17,18 @@ function pattern(panel: Exclude<Panel, { kind: 'double' }>, joint_m: number): Po
     const width_mm = panel.developed.width_m * 1000, length_mm = panel.developed.length_m * 1000;
     return [[0, 0], [width_mm, 0], [width_mm, length_mm], [0, length_mm]];
   }
-  const inner_radius_m = panel.sector.inner_radius_m + joint_m / 2;
+  const half = panel.sector.angle_deg * Math.PI / 360, inset = joint_m / 2;
+  const inner_radius_m = Math.max(panel.sector.inner_radius_m + inset, inset / Math.sin(half));
   const outer_radius_m = panel.sector.outer_radius_m - joint_m / 2;
-  const mean_m = (panel.sector.inner_radius_m + panel.sector.outer_radius_m) / 2;
-  const angle_rad = panel.sector.angle_deg * Math.PI / 180 - joint_m / mean_m;
-  if (inner_radius_m >= outer_radius_m || angle_rad <= 0) throw new Error('export.format: joint consumes the cone pattern; reduce joint_m with panels_set');
+  // Offset radial line: r*sin(theta-half)=-joint/2, so each ring has its own endpoint angle.
+  const angle = (radius_m: number) => inset === 0 ? half : half - Math.asin(Math.min(1, inset / radius_m));
+  if (inner_radius_m >= outer_radius_m || !(angle(outer_radius_m) > 0)) throw new Error('export.format: joint consumes the cone pattern; reduce joint_m with panels_set');
   const arc = (radius_m: number, reverse: boolean): Point2[] => Array.from({ length: 17 }, (_, i) => {
-    const theta_rad = angle_rad * ((reverse ? 16 - i : i) / 16 - 0.5);
+    const theta_rad = 2 * angle(radius_m) * ((reverse ? 16 - i : i) / 16 - 0.5);
     return [radius_m * 1000 * Math.sin(theta_rad), radius_m * 1000 * Math.cos(theta_rad)];
   });
-  return [...arc(outer_radius_m, false), ...(inner_radius_m === 0 ? [[0, 0] as Point2] : arc(inner_radius_m, true))];
+  return [...arc(outer_radius_m, false), ...(inner_radius_m === 0 || Math.abs(angle(inner_radius_m)) < 1e-12 ?
+    [[0, inner_radius_m * 1000] as Point2] : arc(inner_radius_m, true))];
 }
 
 export function dxf(doc: DesignDoc): File[] {

@@ -1,8 +1,9 @@
-import type { CatalogApi, CurveApi, Dependencies, Frame, Options, Rules, Surface, SurfaceApi } from './types.ts';
+import type { CatalogApi, CurveApi, Dependencies, Frame, Options, ProfilesApi, Rules, Surface, SurfaceApi } from './types.ts';
 import { crown } from './crown.ts';
 import { finish } from './stock.ts';
 import { swept } from './swept.ts';
 import { patch } from './patch.ts';
+import { reportCrown } from './crown-report.ts';
 export type { Frame, Rules, Surface } from './types.ts';
 
 let dependency: Dependencies | undefined;
@@ -16,7 +17,7 @@ function spacing(value_m: number, name: string, maximum_m: number): void {
   }
 }
 function frame(input: Surface, rules: Rules, options: Options = {}): Frame {
-  const deps = dependencies();
+  const base = dependencies(), deps = { ...base, surface: { ...base.surface } };
   spacing(rules?.rib_spacing_m, 'rib_spacing_m', 12);
   spacing(rules?.purlin_spacing_m, 'purlin_spacing_m', 6);
   const sections = deps.catalog.sections();
@@ -36,16 +37,34 @@ function frame(input: Surface, rules: Rules, options: Options = {}): Frame {
   const stock_m = options.stock_length_m ?? 12;
   if (!(stock_m > 0) || !Number.isFinite(stock_m)) throw new Error('framing.stock_length_m: invalid stock limit; use a positive finite length');
   const surface = deps.surface.normalise(input);
+  if (rules.supports !== undefined && surface.kind !== 'patch') {
+    throw new Error('framing.supports: applies only to patch or formfind surfaces; omit supports for extrude or revolve');
+  }
+  let samples = 0;
+  const cost = surface.kind === 'patch' ? Math.max(1, surface.control.length * surface.control[0]!.length / 16) : 1;
+  const spend = (n: number) => {
+    samples += n * cost;
+    if (samples > 200_000) throw new Error('framing.rib_spacing_m: surface work budget 200000 weighted samples exceeded; increase spacings, reduce control rows, or reduce the surface');
+  };
+  deps.surface.point = (s, u, v) => { spend(1); return base.surface.point(s, u, v); };
+  deps.surface.isoLine = (s, dir, t, n) => { spend(n); return base.surface.isoLine(s, dir, t, n); };
   const result: Frame = { rules: { rib_spacing_m: 0, purlin_spacing_m: 0 }, members: [], supports: [], connections: [],
     counts: { ribs: 0, rafters: 0, purlin_lines: 0 }, notes: [], layout: crown(surface, options.crown_radius_m ?? 0.3, deps) };
-  if (surface.kind === 'patch') patch(surface, rules, deps, mass, result);
-  else swept(surface, rules, deps, mass, result);
+  const profile = options.profile ?? deps.profiles.get('conventional-2026');
+  reportCrown(surface, result, deps, options.surface_tolerance_m ?? deps.catalog.limit('cladding.surface_tolerance_m', profile));
+  if (surface.kind === 'patch') patch(surface, rules, deps, mass, result, stock_m);
+  else {
+    const width_m = options.usable_sheet_width_m ?? Math.min(...deps.catalog.sheets().map(s => s.width_m)) -
+      2 * deps.catalog.limit('cladding.edge_allowance_m', profile);
+    swept(surface, rules, deps, mass, result, stock_m, width_m);
+  }
   finish(result, stock_m);
   if (result.layout.crowns.length) result.notes.push(`Crown ring radius ${options.crown_radius_m ?? 0.3} m; ` +
     (options.crown_radius_m === undefined ? 'no sheet limit supplied; fallback 0.3 m.' : 'from sheet and ring-section rules.'));
   return result;
 }
-export const api = { frame, crown: (surface: Surface, radius_m = 0.3) => crown(surface, radius_m, dependencies()) };
+export const api = { frame, crown: (surface: Surface, radius_m = 0.3) => crown(surface, radius_m, dependencies()),
+  crownSummary: (surface: Surface, frame: Frame, tolerance_m?: number) => reportCrown(surface, { ...frame, notes: [] }, dependencies(), tolerance_m) };
 export const probes = {
   'frame.vault_counts': (input: { span_m: number; rise_m: number; length_m: number; rib_spacing_m: number; purlin_spacing_m: number }) => {
     const deps = dependencies(), section = deps.catalog.sections()[0];
@@ -57,7 +76,8 @@ export const probes = {
     return { ribs: result.counts.ribs, purlin_lines: result.counts.purlin_lines, rib_length_m };
   },
 };
-export default { id: 'framing', kind: 'framing', version: 1, requires: ['catalog', 'curve', 'surface'],
+export default { id: 'framing', kind: 'framing', version: 1, requires: ['catalog', 'curve', 'surface', 'profiles'],
   init(get: (id: string) => { api?: unknown }) {
-    dependency = { catalog: get('catalog').api as CatalogApi, curve: get('curve').api as CurveApi, surface: get('surface').api as SurfaceApi };
+    dependency = { catalog: get('catalog').api as CatalogApi, curve: get('curve').api as CurveApi, surface: get('surface').api as SurfaceApi,
+      profiles: get('profiles').api as ProfilesApi };
   }, api, probes };

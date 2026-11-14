@@ -1,4 +1,4 @@
-import type { Connection, CurveProfile, Member, Point2, Point3 } from '../../model.ts';
+import type { Connection, CurveProfile, Member, Point2, Point3, Profile } from '../../model.ts';
 
 export type Surface =
   | { kind: 'extrude'; profile: CurveProfile; length_m: number }
@@ -7,9 +7,9 @@ export type Surface =
 export type Rules = { rib_section: string; rib_spacing_m: number; purlin_section: string; purlin_spacing_m: number;
   supports?: 'perimeter' | 'low' };
 export type Crown = { u: number; radius_m: number; z_m: number; sweep_deg: number };
-export type Layout = { u_start: number; u_end: number; crowns: Crown[]; u_stations?: number[]; v_bays?: number;
+export type Layout = { u_start: number; u_end: number; crowns: Crown[]; u_stations?: number[]; v_stations?: number[]; v_bays?: number;
   u_bays?: number; segment_bays?: number[] };
-export type Options = { stock_length_m?: number; crown_radius_m?: number };
+export type Options = { stock_length_m?: number; crown_radius_m?: number; surface_tolerance_m?: number; usable_sheet_width_m?: number; profile?: Profile };
 export type Frame = {
   rules: { rib_spacing_m: number; purlin_spacing_m: number };
   members: Member[];
@@ -24,12 +24,15 @@ export type Segment = (Ends & { type: 'line' }) | (Ends & {
   type: 'arc'; centre: Point2; radius_m: number; start_rad: number; sweep_rad: number;
 });
 // Dependency contracts are structural; no imports from another module or the registry.
-export type CatalogApi = { sections(): { name: string; mass_kg_m: number }[] };
-export type CurveApi = { segmentsOf(profile: CurveProfile): Segment[]; lengthOf(profile: CurveProfile): number };
+export type CatalogApi = { sections(): { name: string; mass_kg_m: number }[];
+  sheets(): { width_m: number }[]; limit(path: string, profile?: Profile): number };
+export type ProfilesApi = { get(id: string): Profile };
+export type CurveApi = { segmentsOf(profile: CurveProfile): Segment[]; lengthOf(profile: CurveProfile): number;
+  equalCuts(points: number[][], count: number): number[] };
 export type SurfaceApi = {
   normalise(input: unknown): Surface;
   point(surface: Surface, u: number, v: number): Point3;
   isoLine(surface: Surface, dir: 'u' | 'v', t: number, samples: number): Point3[];
 };
-export type Dependencies = { catalog: CatalogApi; curve: CurveApi; surface: SurfaceApi };
+export type Dependencies = { catalog: CatalogApi; curve: CurveApi; surface: SurfaceApi; profiles: ProfilesApi };
 export type Piece = { lo: number; hi: number; shape: 'straight' | 'arc' };

@@ -78,6 +78,7 @@ Member claims are remeasured by the judge; types use section, shape, measured le
 | panel.id, type | Strings; unique panel mark and repeated-pattern group label (generated labels T1, T2, … in first-appearance order). |
 | panel.kind | flat, cylinder, cone or double. Cylinder/cone are the single curvature class. |
 | panel.corners | Four Point3 values, required for flat/cylinder/cone, in the order described below. |
+| panel.arc_mid | Point3 in m, required for every cylinder panel on a patch (including formfind): midpoint at half arc length of the curved edge from corner 0 to corner 1. The circle through corner 0, arc_mid and corner 1 has radius radius_m; the opposite edge is the same arc translated along the rulings. |
 | panel.radius_m | Positive number in m, required for cylinder. |
 | panel.sector | Cone pattern object: inner_radius_m, outer_radius_m (m), angle_deg (degrees). The outer radius exceeds the inner radius. |
 | panel.grid | For double: 5 × 5 Point3 samples of the surface patch, rows advancing u, columns v. |
@@ -85,9 +86,9 @@ Member claims are remeasured by the judge; types use section, shape, measured le
 | panel.developed | Object with width_m and length_m, positive m dimensions of the cut-pattern bounding box; rectangular patterns deduct joint_m once per dimension, cone sectors inset edges before measuring. Either dimension order is valid. For double, these bound forming dimensions, not a developable flat pattern. |
 | panel.area_m2 | Positive number in m², nominal area from joint centre to joint centre; no joint deduction. |
 
-Corners 0→1 and 3→2 run across curvature (cylinder arcs or cone rings); 1→2 and 0→3 are the straight rulings. On patches, corners 0,1,2,3 correspond to (u0,v0), (u1,v0), (u1,v1), (u0,v1). Grid[i][j] corresponds to (u0+i(u1−u0)/4, v0+j(v1−v0)/4). These orders are measurement conventions, not interchangeable winding choices.
+Corners 0→1 and 3→2 run across curvature (cylinder arcs or cone rings); 1→2 and 0→3 are the straight rulings. On patches, corners 0,1,2,3 normally correspond to (u0,v0), (u1,v0), (u1,v1), (u0,v1); for cylinders curved along v, they correspond to (u0,v0), (u0,v1), (u1,v1), (u1,v0), preserving the curved-edge convention. Grid[i][j] corresponds to (u0+i(u1−u0)/4, v0+j(v1−v0)/4). These orders are measurement conventions, not interchangeable winding choices.
 Cone sectors describe the untrimmed annular-sector pattern; vertical revolved segments produce cylinder panels with ring edges. The scorer also reads legacy cone pieces with equal ring radii as cylindrical strips. Flat crown caps carry disc: {radius_m, centre, sweep_deg}; centre is a Point3, radius is in m and sweep in degrees. Repeated sizes alone do not establish identical curvature; inspect radius/sector/grid as well as type labels.
-Generated cone developed dimensions use the bounding box of an inset sector. The scorer subtracts joint_m from the nominal box, so the cone recipe retains a small panel-claims deduction; inspect it rather than treating the declared dimensions as independently verified.
+Generated cone developed dimensions use the bounding box of an inset sector. Radial edges are offset in parallel by half the joint; circular edges are inset radially by half the joint.
 
 ## Catalogue and provenance
 
@@ -125,3 +126,7 @@ This contains the first two ribs (four arc pieces), two purlins and two panels o
   "notice":"Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction."
  }
 ```
+
+Revolve tool responses and generated documents include crown_summary: asked_height_m, built_height_m, highest_after_cut_m (z), highest_after_cut_point_m ([radius,z]), omitted_area_m2 and arcs (segment number, concave/convex towards the radial exterior). Before framing or panelling, built fields are null. A crown cap is refused if any skin inside the ring departs from its plane beyond the profile surface tolerance.
+
+Design creation limits measured span to 0.5–60 m and rise to 0.1–30 m (zero rise is allowed for flat surfaces); extrusion length is 0.5–200 m. Swept bounds include arc extrema; patch limits use the control hull, and formfind checks its input plan and rise before solving. Generation budgets are 20,000 stock members, 200,000 weighted framing samples, 100,000 connection pairs, 50,000 panels, 100,000 candidate panels, and 250,000 weighted panel samples. Patch samples are weighted by max(1, control-point count/16). These budgets bound geometry generation; scoring has its own cost.

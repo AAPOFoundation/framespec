@@ -14,6 +14,23 @@ export function panelMesh(panel: Panel, doc: DesignDoc, curve: PreviewCurve): Me
   if (panel.kind === 'double') return { points: panel.grid.flat(), columns: panel.grid[0]?.length ?? 0 };
   if (panel.kind === 'flat') return { points: panelOutline(panel), columns: 0 };
   const c = panel.corners;
+  if (panel.kind === 'cylinder' && panel.arc_mid) {
+    const middle = panel.arc_mid;
+    const chord = c[1]!.map((x, i) => x - c[0]![i]!), length = Math.hypot(...chord);
+    const axis = chord.map(x => x / length), mid = c[0]!.map((x, i) => (x + c[1]![i]!) / 2);
+    const delta = middle.map((x, i) => x - mid[i]!), projection = delta.reduce((n, x, i) => n + x * axis[i]!, 0);
+    const perpendicular = delta.map((x, i) => x - projection * axis[i]!), norm = Math.hypot(...perpendicular);
+    const outward = perpendicular.map(x => x / norm), offset = Math.sqrt(Math.max(0, panel.radius_m ** 2 - length ** 2 / 4));
+    const centre = mid.map((x, i) => x - outward[i]! * offset), half = Math.asin(Math.min(1, length / (2 * panel.radius_m)));
+    const count = Math.max(2, Math.ceil(2 * half / (Math.PI / 64))), points: Point3[] = [];
+    for (let i = 0; i <= count; i++) {
+      const angle = -half + 2 * half * i / count;
+      const p = (i === 0 ? c[0] : i === count ? c[1] : centre.map((x, k) => x + panel.radius_m *
+        (axis[k]! * Math.sin(angle) + outward[k]! * Math.cos(angle)))) as Point3;
+      points.push(p, p.map((x, k) => x + c[3]![k]! - c[0]![k]!) as Point3);
+    }
+    return { points, columns: 2 };
+  }
   if (doc.surface.kind === 'extrude' && panel.kind === 'cylinder') {
     const a = c[0]!, b = c[1]!;
     const segment = curve.segmentsOf(doc.surface.profile).filter(s => s.type === 'arc').sort((s, t) => {

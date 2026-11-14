@@ -76,7 +76,7 @@ export function translate(tool: string, error: unknown, input: any = {}): never 
     if (tool === 'design_export' && module === 'export') arg = 'format';
     if (tool === 'design_new') {
       if (module === 'surface' || module === 'curve') {
-        const path = field.replace(/^(?:normalise|point|curvature|summary)\.?/, '');
+        const path = field.replace(/^(?:normalise|point|curvature|summary|bounds)\.?/, '');
         if (/^(profile|arch|control|heights_m|length_m|sweep_deg|size_m|plan|grid|supports|q_ratio|edge_q_ratio|rise_m|load_kpa)([.\[]|$)/.test(path)) arg += '.' + path;
       } else if (input.spec && ['framing', 'panels', 'structure'].includes(module)) {
         const group = module === 'panels' ? 'panels' : 'frame';

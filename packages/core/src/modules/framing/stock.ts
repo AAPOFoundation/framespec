@@ -74,6 +74,8 @@ export function finish(frame: Frame, stock_m: number): void {
   frame.members = [...replacement.values()].flat();
   for (const m of frame.members) for (const p of [m.start, m.end]) node(p).ids.add(m.id);
   frame.connections = [];
+  const connections = [...nodes.values()].reduce((n, node) => n + node.ids.size * (node.ids.size - 1) / 2, 0);
+  if (connections > 100_000) throw new Error(`framing.rib_spacing_m: connection work estimate ${connections} exceeds budget 100000; increase spacings or simplify coincident paths`);
   for (const { at, ids } of nodes.values()) {
     const members = [...ids];
     for (let i = 0; i < members.length; i++) for (let j = i + 1; j < members.length; j++) {

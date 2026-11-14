@@ -28,9 +28,19 @@ export function state(doc: DesignDoc) {
   const status = !frame && !panels ? 'surface only; not yet scored as a building: run frame_set, then panels_set' :
     !frame ? 'panels only; not yet scored as a building: run frame_set' :
     !panels ? 'frame only; not yet scored as a building: run panels_set' : 'frame and panels present';
-  return { status, preliminary: true, ...(doc.measurements ? { measurements: doc.measurements } : {}) };
+  return { status, preliminary: true, ...(doc.measurements ? { measurements: doc.measurements } : {}),
+    ...(doc.crown_summary ? { crown_summary: doc.crown_summary } : {}) };
+}
+export async function structureNote(doc: DesignDoc): Promise<string> {
+  const card = await scored(doc);
+  const checks = card.rows.filter((r: any) => r.id.startsWith('prelim-') && r.status !== 'n/a').map((r: any) => r.id);
+  return (checks.length ? `Preliminary checks run: ${checks.join(', ')}.` : 'No preliminary structural checks apply to this stage.') +
+    ' A licensed structural engineer must verify the design.';
 }
 export function teachingFix(doc: DesignDoc, row: any): string {
+  if (row.id === 'panel-support' && row.score < 1 && doc.surface.kind === 'revolve') {
+    return `${row.fix}; seams along rafters need closer rib_spacing_m`;
+  }
   return row.id === 'prelim-purlin-deflection' && row.score < 1 && ['patch', 'formfind'].includes(doc.surface.kind) ?
     `${row.fix}; review actual supports with frame_set supports (perimeter only where physically supported)` : row.fix;
 }
@@ -87,5 +97,6 @@ export function surfaceSummary(doc: DesignDoc, reg: Awaited<ReturnType<typeof re
   return { ...summary, min_radius_m: Number.isFinite(summary.min_radius_m) ? round(summary.min_radius_m) : null,
     span_m: round(hi[0] - lo[0]), rise_m: round(hi[2] - lo[2]),
     ...(doc.surface.kind === 'extrude' ? { length_m: doc.surface.length_m } : {}),
+    ...(doc.crown_summary ? { crown_summary: doc.crown_summary } : {}),
     ...(doc.measurements ? { ...doc.measurements, kind: 'formfind' } : {}) };
 }

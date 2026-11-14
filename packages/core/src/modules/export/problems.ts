@@ -2,8 +2,12 @@ import type { DesignDoc } from '../../model.ts';
 import { designChecks } from '../../../../../judge/lib/score.mjs';
 import { runCheck } from '../../../../../judge/lib/api.mjs';
 
-export type ProblemCard = { total: number; rows: { id: string; status: string; evidence: Record<string, unknown> }[] };
+export type ProblemCard = { total: number; bar?: number; accepted?: boolean; rows: { id: string; status: string; evidence: Record<string, unknown> }[] };
 export type Problems = Record<string, number>;
+// Preserve the actual score decision through the existing preview call, without
+// a new tool parameter or a duplicated acceptance threshold in the renderer.
+const decisions = new WeakMap<Problems, { bar: number; accepted: boolean }>();
+export const problemDecision = (problems: Problems) => decisions.get(problems);
 const checks = [['panel-support', 'unsupported', 1], ['panel-min-size', 'slivers', 2],
   ['panel-surface-deviation', 'over', 4]] as const;
 
@@ -13,6 +17,7 @@ const checks = [['panel-support', 'unsupported', 1], ['panel-min-size', 'slivers
  */
 export async function problemPanels(doc: DesignDoc, context: unknown, card: ProblemCard): Promise<Problems> {
   const out: Problems = {}, available = await designChecks();
+  if (typeof card.bar === 'number' && typeof card.accepted === 'boolean') decisions.set(out, { bar: card.bar, accepted: card.accepted });
   for (const [id, field, bit] of checks) {
     const whole = card.rows.find(row => row.id === id), expected = whole?.evidence?.[field];
     if (!doc.panels.items.length || whole?.status === 'n/a') continue;

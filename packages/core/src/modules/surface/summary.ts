@@ -3,7 +3,7 @@ import { area, curvature, normal } from './geometry.ts';
 import { extrema, SingularNormalError } from './math.ts';
 
 /** Exact swept-profile bounds; a positive-weight patch stays inside its control hull. */
-function bounds(s: Surface, curve: CurveApi): [Vec3, Vec3] {
+export function bounds(s: Surface, curve: CurveApi): [Vec3, Vec3] {
   const lo: Vec3 = [Infinity, Infinity, Infinity], hi: Vec3 = [-Infinity, -Infinity, -Infinity];
   const include = (p: Vec3) => {
     for (const k of [0, 1, 2] as const) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); }

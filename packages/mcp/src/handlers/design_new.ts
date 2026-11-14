@@ -1,5 +1,5 @@
 import { registry } from '../../../core/src/design.ts';
-import { state, commit, handler, surfaceSummary } from '../common.ts';
+import { structureNote, state, commit, handler, surfaceSummary } from '../common.ts';
 import { designs } from '../store.ts';
 import { refuse } from '../validate.ts';
 
@@ -15,11 +15,34 @@ export default handler('design_new', async (args, env) => {
   const profile = args.profile ?? args.spec?.profile ?? 'conventional-2026', profiles = reg.get('profiles').api!.list();
   if (!profiles.includes(profile)) refuse(env.tool, 'profile', 'unknown fabrication profile', `use ${profiles.join(', ')}`);
   const spec = { ...(args.spec ?? { surface: args.surface }), id, profile };
+  // Check dimensions before form finding, meshing, or judge work. Patch bounds
+  // are the positive-weight control hull; swept bounds include arc extrema.
+  const source = spec.surface, prefix = args.spec ? 'spec.surface' : 'surface';
+  const range = (value: number, field: string, low: number, high: number, flat = false) => {
+    if (!Number.isFinite(value) || (value < low && !(flat && Math.abs(value) < 1e-9)) || value > high) {
+      refuse(env.tool, `${prefix}.${field}`, `${value} m outside dimension limits`,
+        `use ${low} to ${high} m${flat ? ', or 0 for a flat surface' : ''}; coordinates are metres, not millimetres`);
+    }
+  };
+  if (source.kind === 'formfind') {
+    source.plan.size_m.forEach((x: number, i: number) => range(x, `plan.size_m[${i}]`, 0.5, 60));
+    range(source.rise_m, 'rise_m', 0.1, 30);
+  } else {
+    for (const field of ['control', 'heights_m']) if (source[field]?.length > 64 || source[field]?.some((r: unknown[]) => r.length > 64)) {
+      const grid = source[field], columns = grid.reduce((n: number, r: unknown[]) => Math.max(n, r.length), 0);
+      refuse(env.tool, `${prefix}.${field}`, `control net ${grid.length} x ${columns} exceeds limit 64 x 64`, 'reduce rows and columns');
+    }
+    const [lo, hi] = reg.get('surface').api!.bounds(source);
+    const span = source.kind === 'extrude' ? hi[0] - lo[0] : Math.max(hi[0] - lo[0], hi[1] - lo[1]);
+    range(span, 'span_m', 0.5, 60);
+    range(hi[2] - lo[2], 'rise_m', 0.1, 30, true);
+    if (source.kind === 'extrude') range(source.length_m, 'length_m', 0.5, 200);
+  }
   const result = await commit(spec, env), catalog = reg.get('catalog').api!;
   return { ...state(result.doc), id, hash: result.hash, summary: surfaceSummary(result.doc, reg),
-    legend: { units: result.doc.units, limits: { span_m: [0.5, 60], rise_m: [0.1, 30], length_m: [0.5, 200],
+    legend: { units: result.doc.units, limits: { span_m: [0.5, 60], rise_m: [0.1, 30], flat_rise_m: 0, length_m: [0.5, 200],
       rib_spacing_m: [0.3, 12], purlin_spacing_m: [0.3, 6], max_width_m: [0.2, 3], max_length_m: [0.2, 12], joint_m: [0, 0.05] },
       sections: catalog.sections().map((s: { name: string }) => s.name), sheets: catalog.sheets().map((s: { name: string }) => s.name),
-      profiles, data_verified: false }, score: result.score, notes: result.doc.notes, structure_note: result.doc.structure.note,
+      profiles, data_verified: false }, score: result.score, notes: result.doc.notes, structure_note: await structureNote(result.doc),
     next: !spec.frame ? 'frame_set' : !spec.panels ? 'panels_set' : 'design_export' };
 });

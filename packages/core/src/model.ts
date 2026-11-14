@@ -48,6 +48,7 @@ export type Profile = Provenance & {
 };
 
 export type FrameRules = {
+  supports?: 'low' | 'perimeter';
   rib_section?: string;
   rib_spacing_m: number;
   purlin_section?: string;
@@ -80,11 +81,14 @@ type PanelBase = {
 };
 export type Panel = PanelBase & (
   | { kind: 'flat'; corners: Point3[] }
-  | { kind: 'cylinder'; radius_m: number; corners: Point3[] }
+  | { kind: 'cylinder'; radius_m: number; corners: Point3[]; arc_mid?: Point3 }
   | { kind: 'cone'; corners: Point3[]; sector: { inner_radius_m: number; outer_radius_m: number; angle_deg: number } }
   | { kind: 'double'; uv: [number, number, number, number]; grid: Point3[][] }
 );
 export type Connection = { id: string; members: string[]; at: Point3; type: string; approval?: 'engineer' };
+export type CrownSummary = { asked_height_m: number; built_height_m: number | null;
+  highest_after_cut_m: number | null; highest_after_cut_point_m: Point2 | null; omitted_area_m2: number | null;
+  arcs: { segment: number; curvature: 'concave' | 'convex' }[] };
 export type DesignDoc = {
   framespec: 1;
   id: string;
@@ -94,6 +98,7 @@ export type DesignDoc = {
   region: string;
   surface: Surface;
   measurements?: FormfindMeasurements;
+  crown_summary?: CrownSummary;
   frame: { rules: FrameRules; members: Member[]; supports: { at: Point3 }[] };
   panels: PanelRules & { items: Panel[]; minimum_size?: LimitDatum & { unit: 'm' } };
   connections: Connection[];
