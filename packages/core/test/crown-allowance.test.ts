@@ -52,7 +52,7 @@ test('crown departure must stay within the full allowance, including internal sk
   assert.doesNotThrow(() => framing.crownSummary(surface, { layout, notes: [] }, tolerance_m));
   layout.crowns[0].z_m -= 1e-6;
   assert.throws(() => framing.crownSummary(surface, { layout, notes: [] }, tolerance_m),
-    /crown skin departs.*allowance.*End the profile at the ring, lower the crown, or use a pointed cap section/);
+    /crown skin departs.*allowance.*lower the crown, use a smaller purlin_section \(smaller ring\) or end the profile at the ring/);
   // An interior peak inside the ring cannot hide behind a shallow final segment.
   const spike = { kind: 'revolve', sweep_deg: 360, profile: { start: [3, 0], segments: [
     { to: [0.4, 5] }, { to: [0.2, 2] }, { to: [0, 2.001] }] } };

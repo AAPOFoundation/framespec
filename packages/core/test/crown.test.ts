@@ -6,7 +6,7 @@ import type { Spec } from '../src/model.ts';
 const reg = await registry();
 const spec: Spec = { id: 'crown', profile: 'robotic-forming',
   surface: { kind: 'revolve', sweep_deg: 360, profile: { start: [5, 0], segments: [{ to: [0, 5], radius_m: 5, bulge: 'right' }] } },
-  frame: { rib_section: 'SHS100x100x5.0', rib_spacing_m: 2, purlin_section: 'SHS75x75x4.0', purlin_spacing_m: 1.2 },
+  frame: { rib_section: 'SHS75x75x4.0', rib_spacing_m: 2, purlin_section: 'SHS75x75x4.0', purlin_spacing_m: 1.2 },
   panels: { sheet: 'AL5005-3.0-1500x3000', joint_m: 0.01 } };
 
 test('reversing a shallow dome preserves its permitted crown cap and report', () => {
@@ -30,7 +30,9 @@ test('reversing a shallow dome preserves its permitted crown cap and report', ()
 test('closed crown honours a profile minimum and refuses impossible subdivisions without returning slivers', () => {
   const shallow = structuredClone(spec);
   shallow.surface = { kind: 'revolve', sweep_deg: 360, profile: { start: [15, 0], segments: [{ to: [0, 15], radius_m: 15, bulge: 'right' }] } };
-  const doc = buildDoc(shallow, reg), profile = structuredClone(reg.get('profiles').api!.get(spec.profile));
+  // Frame only, as the bays are all this test needs: 65 rafters cannot fit a 0.3 m ring, which panels_set would refuse.
+  const { panels: _unused, ...framed } = shallow;
+  const doc = buildDoc(framed, reg), profile = structuredClone(reg.get('profiles').api!.get(spec.profile));
   const minimum = { value: 0.6, source: 'test-only minimum cut width', verified: false };
   profile.limits.cladding.min_panel_width_m = minimum;
   const bays = { ...doc.frame.rules, ...doc.frame.layout };

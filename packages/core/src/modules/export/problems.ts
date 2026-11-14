@@ -17,6 +17,10 @@ const checks = [['panel-support', 'unsupported', 1], ['panel-min-size', 'slivers
  */
 export async function problemPanels(doc: DesignDoc, context: unknown, card: ProblemCard): Promise<Problems> {
   const out: Problems = {}, available = await designChecks();
+  // A form-found surface scores as its fitted patch (judge/lib/score.mjs scoreDesign makes the same
+  // conversion before every check except the formfind-* rows), so each panel subset is re-run on it.
+  const fitted: DesignDoc = (doc.surface as { kind: string }).kind === 'formfind'
+    ? { ...doc, surface: { kind: 'patch', control: (doc.surface as unknown as { control: unknown }).control } } as unknown as DesignDoc : doc;
   if (typeof card.bar === 'number' && typeof card.accepted === 'boolean') decisions.set(out, { bar: card.bar, accepted: card.accepted });
   for (const [id, field, bit] of checks) {
     const whole = card.rows.find(row => row.id === id), expected = whole?.evidence?.[field];
@@ -27,7 +31,7 @@ export async function problemPanels(doc: DesignDoc, context: unknown, card: Prob
     const marked: string[] = [];
     async function visit(items: DesignDoc['panels']['items'], count?: number): Promise<void> {
       if (count === undefined) {
-        const row = await runCheck(check, { ...doc, panels: { ...doc.panels, items } }, context);
+        const row = await runCheck(check, { ...fitted, panels: { ...doc.panels, items } }, context);
         if (row.status === 'n/a') count = 0;
         else if (row.status === 'ok' && typeof row.evidence[field] === 'number') count = row.evidence[field];
         else throw new Error(`export.preview: ${id} could not identify panels; run design_score`);

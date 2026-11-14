@@ -58,7 +58,7 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
   const crown_radius_m = Math.max(sheet_radius_m, section_radius_m);
   const framing = reg.get('framing').api!;
   const frame = spec.frame ? framing.frame(surface, spec.frame, {
-    stock_length_m: catalog.limit('roll.stock_length_m', profile), crown_radius_m, profile,
+    stock_length_m: catalog.limit('roll.stock_length_m', profile), crown_radius_m, profile, check_crowding: sheet !== undefined,
     ...(sheet ? { usable_sheet_width_m: Math.min(sheet.width_m - 2 * catalog.limit('cladding.edge_allowance_m', profile),
       spec.panels?.max_width_m ?? Infinity) } : {}),
   }) : { rules: { rib_spacing_m: 0 }, members: [], supports: [], connections: [],

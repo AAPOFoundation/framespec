@@ -87,7 +87,16 @@ export function solve(input: Inputs): Net {
     if (i < nu) branches.push([id(i, j), id(i + 1, j), q(0, edgeV)]);
     if (j < nv) branches.push([id(i, j), id(i, j + 1), q(1, edgeU)]);
   }
-  if (fixed.filter(Boolean).length < 2) fail('supports', 'fewer than two distinct supported nodes', 'support an edge or at least two distinct corners');
+  // Free plan coordinates are weighted means of the supported ones (no horizontal load), so supported
+  // nodes on one line, or fewer than three, collapse the whole net onto that line. The test is exact on
+  // integer grid coordinates and is the same rule as the judge's formfind-inputs row.
+  const held = fixed.flatMap((yes, k) => yes ? [[Math.floor(k / (nv + 1)), k % (nv + 1)] as const] : []);
+  const [a, b] = held;
+  if (held.length < 3 || !held.some(c => (b![0] - a![0]) * (c[1] - a![1]) !== (b![1] - a![1]) * (c[0] - a![0]))) {
+    fail('supports', held.length === 0 ? 'no node is supported, so the net has nothing to hang from' :
+      `${held.length === 1 ? 'the one supported node is' : `all ${held.length} supported nodes lie`} on one line in plan, so the net collapses onto it`,
+    'support two opposite edges, an edge and a corner off that edge, or three or more corners');
+  }
   // A positive rectangular grid is connected, so the support count establishes connectivity here.
   const raw = solveGraph(start, fixed, branches, loads), peak_m = Math.max(...raw.map(p => p[2]));
   const q_scale = peak_m / s.rise_m;

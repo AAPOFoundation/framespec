@@ -94,7 +94,8 @@ test('closed and reversed crowns share a sheet-limited ring, a flat disc and eve
     const doc = buildDoc(input, reg), radius = profile === 'robotic-forming' ? 0.3 : 0.7112;
     const caps = doc.panels.items.filter(p => p.kind === 'flat' && 'disc' in p) as any[];
     assert.equal(caps.length, 1); assert.equal(caps[0].disc.radius_m, radius);
-    assert.equal(caps[0].developed.width_m, 2 * radius); assert.equal(caps[0].developed.length_m, 2 * radius);
+    // The corners are the joint-centre square round the disc; the cut blank deducts the 0.01 m joint once per dimension.
+    assert.ok(Math.abs(caps[0].developed.width_m - (2 * radius - 0.01)) < 1e-12); assert.ok(Math.abs(caps[0].developed.length_m - (2 * radius - 0.01)) < 1e-12);
     assert.ok(Math.abs(caps[0].area_m2 - Math.PI * radius ** 2) < 1e-12);
     const rings = doc.frame.members.filter(m => m.role === 'ring' && m.shape === 'arc' && Math.abs(m.radius_m - radius) < 1e-8);
     assert.ok(rings.length > 2);
@@ -154,6 +155,6 @@ test('curved dome reports fallback before framing and refuses a cap beyond toler
     segments: [{ to: [0, 2], radius_m: 2, bulge: 'right' }] } };
   const { panels, frame, ...bare } = input, initial = buildDoc(bare, reg);
   assert.match(initial.notes.join(' '), /0.3 m fallback/);
-  assert.throws(() => buildDoc({ ...bare, frame }, reg), /crown skin departs.*tolerance/);
-  assert.throws(() => buildDoc(input, reg), /crown skin departs.*tolerance/);
+  assert.throws(() => buildDoc({ ...bare, frame }, reg), /crown skin departs.*allowance 0\.005000 m \(ring slope 20\.8 deg exceeds the 15 deg sagitta limit\)/);
+  assert.throws(() => buildDoc(input, reg), /crown skin departs.*allowance 0\.005000 m \(ring slope 20\.8 deg exceeds the 15 deg sagitta limit\)/);
 });

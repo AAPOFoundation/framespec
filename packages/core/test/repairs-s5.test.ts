@@ -24,11 +24,14 @@ test('review spire, chimney, horn and descending pit refuse a misleading flat cr
       input.profile = { start: points.at(-1), segments: s.profile.segments.map((g: any, i: number) => ({ ...g, to: points[i],
         ...(g.bulge ? { bulge: g.bulge === 'left' ? 'right' : 'left' } : {}) })).reverse() };
     }
-    assert.throws(() => framing.frame(input, rules, { crown_radius_m: 0.7112 }), /crown skin departs.*End the profile at the ring.*Asked-for height.*built height.*skin left out/);
+    assert.throws(() => framing.frame(input, rules, { crown_radius_m: 0.7112 }), /crown skin departs.*asked .* m, built .* m, skin left out .* m2; lower the crown.*end the profile at the ring/);
   }
-  assert.throws(() => framing.frame(cases[2], rules), /Profile arc 1: concave/);
-  assert.throws(() => framing.frame(revolve([3, 0], [{ to: [0.2, 8] }, { to: [2, 4] }, { to: [0, 4.001] }]), rules),
-    /crown skin departs/); // An earlier entry inside the ring must not be hidden by the last crossing.
+  assert.throws(() => framing.frame(cases[2], rules), /\(crown not one arc centred on the axis: no sagitta; arc 1 concave\)/);
+  // A needle inside the ring radius earlier on the profile is built skin, not omitted skin: the crown rule does not
+  // measure it (fs-fix7), and the rafters that crowd its tip are refused by the crowding rule instead.
+  const needle = revolve([3, 0], [{ to: [0.2, 8] }, { to: [2, 4] }, { to: [0, 4.001] }]);
+  assert.doesNotThrow(() => framing.frame(needle, rules));
+  assert.throws(() => framing.frame(needle, rules, { check_crowding: true }), /rafters leave .* mm between centres at the 0\.2000 m smallest ring/);
 });
 
 test('retained crown notes measure the built and requested heights and omitted skin', () => {

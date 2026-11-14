@@ -4,7 +4,7 @@ import { count, guard } from './stock.ts';
 import { attach, connect, largestRadius, member, piecesOf } from './geometry.ts';
 
 export function swept(surface: Exclude<Surface, { kind: 'patch' }>, rules: Rules, deps: Dependencies,
-  mass: { rib_kg_m: number; purlin_kg_m: number }, frame: Frame, stock_m: number, sheet_width_m: number): void {
+  mass: { rib_kg_m: number; purlin_kg_m: number }, frame: Frame, stock_m: number, sheet_width_m: number, rib_width_m = 0): void {
   const segments = deps.curve.segmentsOf(surface.profile), length_m = deps.curve.lengthOf(surface.profile);
   // Divide each segment independently so every profile joint has a carried line.
   let offset_m = 0;
@@ -42,6 +42,8 @@ export function swept(surface: Exclude<Surface, { kind: 'patch' }>, rules: Rules
   const lines = stations.filter(u =>
     surface.kind === 'extrude' || Math.hypot(...point(u, 0).slice(0, 2)) >= 0.001);
   frame.counts.purlin_lines = lines.length;
+  if (surface.kind === 'revolve') crowding(surface.sweep_deg, bays, lines.map(u => Math.hypot(...point(u, 0).slice(0, 2))),
+    rib_width_m, sheetBays, sweep_length_m);
   let foot = 0;
   if (surface.kind === 'revolve') {
     const candidates = lines.length ? lines : [0, 1];
@@ -83,4 +85,22 @@ export function swept(surface: Exclude<Surface, { kind: 'patch' }>, rules: Rules
       attach(frame, m, end, u, ribs[next]!, pieces);
     }
   });
+}
+
+/** Rafters meet at small radii. Neighbouring rafters must keep their own section width between
+ * centrelines at the smallest ring (the crown ring when the roof closes at the axis), or the members
+ * overlap. Refuse with the figure and the parameter to change. A rib width of 0 skips the check: until a
+ * sheet is chosen the crown ring is a provisional 0.3 m. Rings under 1 mm radius are omitted, not rings. */
+function crowding(sweep_deg: number, bays: number, radii_m: number[], width_m: number, sheet_bays: number, sweep_length_m: number): void {
+  const ring_m = Math.min(...radii_m.filter(r => r >= 0.001));
+  if (!(ring_m > 0) || !(width_m > 0)) return;
+  const sweep_rad = sweep_deg * Math.PI / 180, centres_m = 2 * ring_m * Math.sin(sweep_rad / bays / 2);
+  if (centres_m >= width_m - 1e-9) return;
+  // The largest count the ring can hold, and whether the sheet width alone forces more.
+  const most = Math.max(1, Math.floor(sweep_rad / (2 * Math.asin(Math.min(1, width_m / (2 * ring_m)))) + 1e-9));
+  const spacing_m = Math.ceil(sweep_length_m / most * 100) / 100;
+  const remedy = sheet_bays > most ? 'use a narrower rib_section or a larger purlin_section (bigger ring)' :
+    `set frame_set rib_spacing_m to ${spacing_m} m or more, or use a narrower rib_section or a larger purlin_section (bigger ring)`;
+  throw new Error(`framing.rib_spacing_m: ${bays} rafters leave ${(centres_m * 1000).toFixed(1)} mm between centres at the ${ring_m.toFixed(4)} m smallest ring, ` +
+    `under the ${(width_m * 1000).toFixed(1)} mm rib width; ${remedy}`);
 }

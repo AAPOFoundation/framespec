@@ -74,5 +74,5 @@ test('replace with surface drops old frame and panel rules', async () => {
 test('panels without a frame cannot silently cap a spire', async () => {
   const ws = workspace();
   await call(ws, 'design_new', { surface: { kind: 'revolve', profile: { start: [1, 0], segments: [{ to: [0, 6] }] } } });
-  await assert.rejects(call(ws, 'panels_set', { sheet: 'AL5005-3.0-1500x3000' }), /crown skin departs.*End the profile at the ring/);
+  await assert.rejects(call(ws, 'panels_set', { sheet: 'AL5005-3.0-1500x3000' }), /crown skin departs.*end the profile at the ring/);
 });

@@ -1,14 +1,29 @@
 type Schema = Record<string, any>;
 export const isObject = (v: unknown): v is Record<string, any> => v !== null && typeof v === 'object' && !Array.isArray(v);
+const bytes = (text: string) => Buffer.byteLength(text);
 const short = (text: string, budget: number) => {
   let out = '';
   for (const char of text) { if (Buffer.byteLength(out + char) > budget) break; out += char; }
   return out;
 };
+/** Fit text into a byte budget at a word boundary, so a number is kept whole or dropped whole. */
+const cut = (text: string, budget: number) => {
+  if (bytes(text) <= budget) return text;
+  const head = short(text, budget), space = head.lastIndexOf(' ');
+  return (space > 0 ? head.slice(0, space) : head).replace(/[\s,;:(]+$/, '');
+};
+/** Keep a fix's first clause (the measured limit) and its last (the remedy): drop middle clauses before cutting words. */
+const shorten = (fix: string, budget: number) => {
+  const parts = fix.split('; ');
+  while (parts.length > 2 && bytes(parts.join('; ')) > budget) parts.splice(parts.length - 2, 1);
+  return cut(parts.join('; '), budget);
+};
+export const REFUSAL_BYTES = 300;
 export function refuse(tool: string, arg: string, what: string, fix: string): never {
-  const prefix = `${tool}.${short(arg, 75)}: `;
-  const ending = '; ' + short(fix, 170);
-  throw new Error(prefix + short(what, 300 - Buffer.byteLength(prefix + ending)) + ending);
+  const prefix = `${tool}.${cut(arg, 75)}: `, room = REFUSAL_BYTES - bytes(prefix) - 2;
+  // The measured fault keeps priority: the remedy yields first, but never below 120 bytes.
+  const shownWhat = cut(what, room - Math.min(bytes(fix), 120)), shownFix = shorten(fix, room - bytes(shownWhat));
+  throw new Error(prefix + shownWhat + '; ' + shownFix);
 }
 function present(v: any, s: Schema): boolean {
   if (s.required && !s.required.every((k: string) => v?.[k] !== undefined)) return false;
@@ -67,7 +82,7 @@ export function validate(tool: string, value: any, schema: Schema, arg = 'argume
 
 export function translate(tool: string, error: unknown, input: any = {}): never {
   const text = error instanceof Error ? error.message : '';
-  if (text.startsWith(tool + '.') && Buffer.byteLength(text) <= 300) throw error;
+  if (text.startsWith(tool + '.') && Buffer.byteLength(text) <= REFUSAL_BYTES) throw error;
   const match = /^(surface|framing|panels|curve|export|structure)(?:\.([A-Za-z0-9_.\[\]]+))?: ([\s\S]*)$/.exec(text);
   if (match) {
     const module = match[1]!, field = match[2] ?? '', detail = match[3]!;

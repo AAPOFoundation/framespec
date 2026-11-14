@@ -11,10 +11,19 @@ function curve(): CurveApi {
   if (!dependency) throw new Error('surface.init: curve dependency is missing; call init(get) with a curve module');
   return dependency;
 }
+// Surfaces this module has already normalised are canonical, so evaluating them again skips the
+// validation (an O(control net) copy plus an area test for every single point).
+const canonical = new WeakSet<object>();
+function normalised(input: unknown, c: CurveApi): Surface {
+  if (input !== null && typeof input === 'object' && canonical.has(input)) return input as Surface;
+  const surface = normalise(input, c);
+  canonical.add(surface);
+  return surface;
+}
 function evaluate<T>(method: string, input: unknown, run: (s: Surface, c: CurveApi) => T): T {
   try {
     const c = curve();
-    return run(normalise(input, c), c);
+    return run(normalised(input, c), c);
   } catch (error) {
     if (!(error instanceof Error)) throw error;
     const detail = error.message.replace(/^surface\./, '').replace(new RegExp(`^${method}(?=[:.])\\.?`), '');
@@ -23,7 +32,7 @@ function evaluate<T>(method: string, input: unknown, run: (s: Surface, c: CurveA
 }
 export const api = {
   basis, patchJet, patchCurvature,
-  normalise: (input: unknown) => normalise(input, curve()),
+  normalise: (input: unknown) => { const s = normalise(input, curve()); canonical.add(s); return s; },
   point: (s: unknown, u: number, v: number) => evaluate('point', s, (s, c) => point(s, u, v, c)),
   normal: (s: unknown, u: number, v: number) => evaluate('normal', s, (s, c) => normal(s, u, v, c)),
   curvature: (s: unknown, u: number, v: number) => evaluate('curvature', s, (s, c) => curvature(s, u, v, c)),

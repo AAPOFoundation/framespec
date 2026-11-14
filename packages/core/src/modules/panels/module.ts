@@ -1,7 +1,7 @@
 import type { Bays, CatalogApi, CurveApi, Dependencies, Profile, Rules, Sag, Schedule, Piece, Surface, SurfaceApi } from './types.ts';
 import { coneDevelopment, cylinderGrid, nonnegative, positive } from './geometry.ts';
 import { checkCount } from './divide.ts';
-import { ruledPanels } from './ruled.ts';
+import { developed, ruledPanels } from './ruled.ts';
 import { patchPanels } from './patch.ts';
 export type { Bays, Panel, Profile, Rules, Schedule, Surface } from './types.ts';
 
@@ -28,7 +28,7 @@ function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile):
   const cost = s.kind === 'patch' ? Math.max(1, s.control.length * s.control[0]!.length / 16) : 1;
   const spend = (n: number) => {
     samples += n * cost;
-    if (samples > 250_000) throw new Error('panels.max_width_m: surface work budget 250000 weighted samples exceeded; increase panel bounds, reduce control rows, or reduce the surface');
+    if (samples > 250_000) throw new Error('panels.max_width_m: surface work budget 250000 weighted samples exceeded; raise max_width_m or max_length_m, or shrink the surface (form-found: smaller plan, lower rise_m or coarser grid)');
   };
   deps.surface.point = (s, u, v) => { spend(1); return base.surface.point(s, u, v); };
   deps.surface.normal = (s, u, v) => { spend(1); return base.surface.normal(s, u, v); };
@@ -44,7 +44,8 @@ function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile):
     }
     pieces.push({ kind: 'flat', disc: { radius_m: r, centre: [0, 0, z], sweep_deg: crown.sweep_deg },
       corners: [[-r, -r, z], [r, -r, z], [r, r, z], [-r, r, z]],
-      developed: { width_m: 2 * r, length_m: 2 * r }, area_m2: Math.PI * r * r * crown.sweep_deg / 360 });
+      // The corners are the joint-centre square round the disc; the cut blank deducts the joint once per dimension.
+      developed: developed({ width_m: 2 * r, length_m: 2 * r, area_m2: 4 * r * r }, joint_m), area_m2: Math.PI * r * r * crown.sweep_deg / 360 });
   }
   // Crown layouts must never return a sliver, even when the requested bays cannot be merged within tolerance.
   const minimum = (profile.limits.cladding as any)?.min_panel_width_m ?? {
