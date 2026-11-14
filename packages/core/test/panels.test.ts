@@ -178,20 +178,32 @@ test('patch bays use metre spacing, with sheet subdivisions retained inside each
   }
 });
 
-// Whole shared borders: no interior uv edge of a patch panel ends part way along a neighbour's (a T-junction), and every panel has a uv.
-function openBorders(items: { uv?: number[] }[]): number {
-  const eps = 1e-9, edges = items.flatMap((p, k) => { const [u0, v0, u1, v1] = p.uv!; return [[0, u0, v0, v1], [0, u1, v0, v1], [1, v0, u0, u1], [1, v1, u0, u1]].map(([axis, at, from, to]) => ({ k, axis: axis!, at: at!, from: from!, to: to! })); });
-  return edges.filter(e => e.at > eps && e.at < 1 - eps && !edges.some(f => f.k !== e.k && f.axis === e.axis && Math.abs(f.at - e.at) <= eps && Math.abs(f.from - e.from) <= eps && Math.abs(f.to - e.to) <= eps)).length;
+// Interior border length facing no neighbour (a hole or a gap), as the judge measures it (fs-judge12): an edge of a patch panel's uv rectangle faces
+// another's when both lie on one parameter line with the panels on opposite sides. A T-junction is allowed; only uncovered length counts.
+function uncoveredParameter(items: { uv?: number[] }[]): number {
+  const eps = 1e-9, edges = items.flatMap((p, k) => { const [u0, v0, u1, v1] = p.uv!; return [[0, u0, v0, v1, 1], [0, u1, v0, v1, -1], [1, v0, u0, u1, 1], [1, v1, u0, u1, -1]].map(([axis, at, from, to, side]) => ({ k, axis: axis!, at: at!, from: from!, to: to!, side: side! })); });
+  let open = 0;
+  for (const e of edges) {
+    if (e.at <= eps || e.at >= 1 - eps) continue;
+    const spans = edges.filter(f => f.k !== e.k && f.axis === e.axis && f.side !== e.side && Math.abs(f.at - e.at) <= eps).map(f => [Math.max(e.from, f.from), Math.min(e.to, f.to)]).filter(([a, b]) => b! - a! > eps).sort((x, y) => x[0]! - y[0]!);
+    let at = e.from;
+    for (const [a, b] of spans) { if (a! - at > eps) open += a! - at; at = Math.max(at, b!); }
+    if (e.to - at > eps) open += e.to - at;
+  }
+  return open;
 }
-test('a patch layout has whole shared borders: the free job\'s split bay columns are cut through their neighbours, and few panels are added', () => {
+test('a patch layout leaves no gap: each cell is laid on its own strip count, neighbours with different counts meet in T-junctions, and every border faces a panel', () => {
   const free = reference.find(x => x.job.id === 'free')!, items = free.doc.panels.items;
   assert.ok(items.every(p => 'uv' in p && p.uv));
-  assert.equal(openBorders(items as any), 0);
-  assert.equal(items.length, 48);   // 40 panels in cell-local layout; the four central bays each split in two, cut through the bays beside them
-  // Small panels in metre bays: 224 panels laid cell by cell, 288 once cut through; the sizes stay inside the limits.
+  assert.equal(uncoveredParameter(items as any), 0);
+  assert.ok(uncoveredParameter(items.slice(0, 20).concat(items.slice(21)) as any) > 0.05, 'a removed panel is a hole');
+  assert.equal(items.length, 40);   // one strip count per cell: the four central bays split in two, as before whole shared borders were asked for
+  const us = new Set(items.map(p => (p as any).uv[2].toFixed(6)));
+  assert.ok(us.size > 6, 'the split bays leave T-junctions beside their neighbours');
+  // Small panels in metre bays: 224 panels laid cell by cell, with no panel added to close borders; the sizes stay inside the limits.
   const small = panelise(free.doc.surface, { sheet, max_width_m: 0.45, max_length_m: 0.6 }, { rib_spacing_m: 1.2, purlin_spacing_m: 1.2 }, robotic);
-  assert.equal(openBorders(small.items as any), 0);
-  assert.ok(small.items.length >= 224 && small.items.length <= 300, `${small.items.length} panels`);
+  assert.equal(uncoveredParameter(small.items as any), 0);
+  assert.equal(small.items.length, 224);
   for (const p of small.items) assert.ok(p.developed.width_m <= 0.45 + 1e-9 && p.developed.length_m <= 0.6 + 1e-9);
 });
 

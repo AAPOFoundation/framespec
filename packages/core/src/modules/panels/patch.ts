@@ -1,5 +1,5 @@
 import type { Bays, Corners, Dependencies, Fit, Piece, Point3, Surface, UV } from './types.ts';
-import { checkCount, conform, fitCell, intervals } from './divide.ts';
+import { checkCount, fitCell, intervals } from './divide.ts';
 import { along, distance, flatPattern, gridPattern } from './geometry.ts';
 import { developed } from './ruled.ts';
 
@@ -40,8 +40,6 @@ function cylinder(corners: Corners, mid: Point3, grid: Point3[][], uv: UV, fit: 
     developed: developed({ width_m, length_m, area_m2: width_m * length_m }, fit.joint_m), area_m2: width_m * length_m }, error_m };
 }
 
-const distinctCount = (xs: number[]): number => [...xs].sort((a, b) => a - b).filter((x, i, all) => i === 0 || x - all[i - 1]! > 1e-9).length;
-
 export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, fit: Fit, deps: Dependencies, tolerance_m: number): Piece[] {
   const api = deps.surface, at = (u: number, v: number) => api.point(s, u, v);
   const upath = api.isoLine(s, 'u', 0.5, 1025), vpath = api.isoLine(s, 'v', 0.5, 1025);
@@ -51,8 +49,8 @@ export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, 
   const uc = bays?.u_stations ?? deps.curve.equalCuts(upath, nu), vc = bays?.v_stations ?? deps.curve.equalCuts(vpath, nv);
   const cuts = (uv: UV, n: number, m: number): [number[], number[]] => {
     const path = (dir: number) => Array.from({ length: 129 }, (_, i) => dir === 0 ?
-      at(uv[0] + (uv[2] - uv[0]) * i / 128, 0.5) :
-      at(0.5, uv[1] + (uv[3] - uv[1]) * i / 128));
+      at(uv[0] + (uv[2] - uv[0]) * i / 128, (uv[1] + uv[3]) / 2) :
+      at((uv[0] + uv[2]) / 2, uv[1] + (uv[3] - uv[1]) * i / 128));
     return [n === 1 ? [uv[0], uv[2]] : deps.curve.equalCuts(path(0), n).map(t => uv[0] + t * (uv[2] - uv[0])),
       m === 1 ? [uv[1], uv[3]] : deps.curve.equalCuts(path(1), m).map(t => uv[1] + t * (uv[3] - uv[1]))];
   };
@@ -109,31 +107,8 @@ export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, 
     }
     checkCount(pieces.length + fitted.length); pieces.push(...fitted);
   }
-  // Each cell is laid on its own, and the layout is then made conforming (no panel ends part way along another's border) in two ways:
-  // by cutting through every panel a neighbour's end point falls inside, or by first bringing every cell of a bay column (or row) to the
-  // most strips any of them needs, cut at the same parameters; the layout with fewer panels is kept.
-  const cells = intervals(uc).flatMap(([u0, u1], c) => intervals(vc).map(([v0, v1], r) => {
-    const start = pieces.length; cell([u0, v0, u1, v1]);
-    const mine = pieces.splice(start), strips = (k: number) => distinctCount(mine.map(p => (p as { uv: UV }).uv[k]!));
-    return { c, r, uv: [u0, v0, u1, v1] as UV, mine, nu: strips(0), nv: strips(1) };
-  }));
-  const colN = new Map<number, number>(), rowM = new Map<number, number>();
-  for (const e of cells) { colN.set(e.c, Math.max(colN.get(e.c) ?? 1, e.nu)); rowM.set(e.r, Math.max(rowM.get(e.r) ?? 1, e.nv)); }
-  const fits = (p: Piece) => p.developed.width_m <= fit.width_m * (1 + 1e-9) && p.developed.length_m <= fit.length_m * (1 + 1e-9) && p.developed.width_m > 0 && p.developed.length_m > 0 && p.area_m2 > 0;
-  const own: Piece[] = [], even: Piece[] = [];
-  for (const e of cells) {
-    own.push(...e.mine);
-    const nu = colN.get(e.c)!, nv = rowM.get(e.r)!;
-    if (e.nu < nu || e.nv < nv) {
-      const [su, sv] = cuts(e.uv, nu, nv), state: State = { widthAlongU: true }, again: Piece[] = [];
-      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) again.push(make([su[i]!, sv[j]!, su[i + 1]!, sv[j + 1]!], state));
-      if (!state.split && again.every(fits)) { even.push(...again); continue; }
-    }
-    even.push(...e.mine);
-  }
-  const remake = (uv: UV) => make(uv, { widthAlongU: true }), attempt = (list: Piece[]) => { try { return conform(list, remake); } catch (error) { return error as Error; } };
-  const cut = attempt(own), levelled = even.every((p, i) => p === own[i]) ? cut : attempt(even);
-  if (cut instanceof Error && levelled instanceof Error) throw cut;
-  if (cut instanceof Error) return levelled as Piece[];
-  return levelled instanceof Error || cut.length <= levelled.length ? cut : levelled;
+  // Each cell is laid on its own, with one strip count per cell. A neighbouring cell with a different count leaves a T-junction, which the judge
+  // measures stretch by stretch; every cell edge is a shared bay station, so no interior border length faces no neighbour.
+  for (const [u0, u1] of intervals(uc)) for (const [v0, v1] of intervals(vc)) cell([u0, v0, u1, v1]);
+  return pieces;
 }

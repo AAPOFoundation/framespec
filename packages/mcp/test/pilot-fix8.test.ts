@@ -37,12 +37,12 @@ test('pilot 1: the 12 x 8 m form-found pavilion on two long edges is accepted at
   assert.ok(exported.result.files.length >= 1);
 });
 
-test('pilot 1: the panels_set calls at 0.9 and 0.7 m wide, which panel inside the call limit with whole shared borders (0.5 and 0.3 m now need over 380 panels)', async () => {
+test('pilot 1: the panels_set calls at 0.5 and 0.3 m wide that the old budget refused now panel inside the call limit', async () => {
   const ws = workspace();
   await call(ws, 'design_new', { name: 'pavilion-shell', profile: 'robotic-forming', surface: pavilion([25, 17]) });
   await call(ws, 'frame_set', { design: 'pavilion-shell', ...pavilionFrame });
   const counts: number[] = [];
-  for (const max_width_m of [0.9, 0.7]) {
+  for (const max_width_m of [0.5, 0.3]) {
     const { result } = await timed(ws, 'panels_set', { design: 'pavilion-shell', sheet, joint_m: 0.01, max_width_m, max_length_m: 2.4 });
     assert.equal(result.status, 'frame and panels present');
     counts.push(result.panels);
@@ -58,7 +58,7 @@ test('pilot 1: panelling that truly exceeds the call limit is refused at once, w
   const started = process.cpuUsage(), message = await refusal(call(ws, 'panels_set', { design: 'pavilion-shell', sheet, joint_m: 0.01, max_width_m: 0.2, max_length_m: 1 }));
   const used = process.cpuUsage(started);
   assert.ok((used.user + used.system) / 1e6 < CORE_LIMIT_S + 1, 'the refusal costs core time only');
-  assert.match(message, /^panels_set\.max_width_m: estimated call time (?:at least )?\d+ s exceeds the 20 s budget \((?:at least )?\d{3,4} panels at about 0\.046 s each when scored\); raise max_width_m or max_length_m for at most 380 panels \((?:about|over) \d\.\d+x the panel area\)/);
+  assert.match(message, /^panels_set\.max_width_m: estimated call time (?:at least )?\d+ s exceeds the 20 s budget \((?:at least )?[78]\d\d panels at about 0\.046 s each when scored\); raise max_width_m or max_length_m for at most 380 panels \((?:about|over) \d\.\d+x the panel area\)/);
   assert.ok(Buffer.byteLength(message) <= 300);
 });
 

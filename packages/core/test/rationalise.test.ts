@@ -94,9 +94,9 @@ test('the free job: the mould count falls well below the panel count, the cover 
   const spec = { id: 'free', profile: 'conventional-2026', surface: { kind: 'patch', control }, frame: { supports: 'low', ...frameArgs }, panels: { joint_m: 0.01, ...panelArgs } };
   const t0 = performance.now(), doc = buildDoc(spec as any, reg) as any, ms = performance.now() - t0;
   const doubles = doc.panels.items.filter((p: any) => p.kind === 'double'), moulded = doubles.filter((p: any) => p.process === 'moulded');
-  // Whole shared borders cut the 4 x 4 net's two split bay columns through, 40 panels becoming 48 (twelve of them cold-bent, 36 moulded).
-  assert.equal(doubles.length, 48);
-  assert.ok(doc.panels.moulds.length < moulded.length / 2, `${doc.panels.moulds.length} moulds`);
+  // One strip count per cell: 40 panels, 36 moulded and 4 cold-bent, on 11 moulds.
+  assert.equal(doubles.length, 40);
+  assert.ok(doc.panels.moulds.length <= 12 && doc.panels.moulds.length < doubles.length / 3, `${doc.panels.moulds.length} moulds`);
   assert.equal(new Set(moulded.map((p: any) => p.mould)).size, doc.panels.moulds.length);
   for (const p of doubles) assert.ok(p.mould === null ? !('pose' in p) : rigid(p.pose), p.id);
   const again = buildDoc({ ...spec, id: 'free-again' } as any, reg) as any;
@@ -106,10 +106,10 @@ test('the free job: the mould count falls well below the panel count, the cover 
   const reuse = card.rows.find((r: any) => r.id === 'mould-reuse').evidence;
   assert.equal(reuse.moulds, doc.panels.moulds.length); assert.ok(reuse.moulds <= reuse.allowed, `${reuse.moulds} moulds against the judge's greedy ${reuse.greedy} (${reuse.allowed} allowed)`);
   for (const id of ['mould-reuse', 'surface-deviation', 'kink-angle', 'divergence', 'panel-formable', 'panel-envelope']) assert.equal(card.rows.find((r: any) => r.id === id).score, 1, id);
-  for (const id of ['kink-angle', 'divergence']) assert.equal(card.rows.find((r: any) => r.id === id).evidence.unpaired, 0, `${id}: every border is shared whole or on the skin edge`);
+  for (const id of ['kink-angle', 'divergence']) { const ev = card.rows.find((r: any) => r.id === id).evidence; assert.equal(ev.unpaired, 0, `${id}: every interior border faces a neighbour`); assert.equal(ev.uncovered_m, 0); }
   assert.equal(reuse.grid_off_mm, 0);
   const rep = reg.get('rationalise').api!.report(doc.panels);
-  assert.equal(rep.double_panels, 48); assert.equal(rep.moulds, doc.panels.moulds.length); assert.equal(rep.unformable.length, 0);
+  assert.equal(rep.double_panels, 40); assert.equal(rep.moulds, doc.panels.moulds.length); assert.equal(rep.unformable.length, 0);
 });
 
 test('rationalising the free job panels alone takes under two seconds', async () => {

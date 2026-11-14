@@ -14,10 +14,9 @@ async function build(profile: string, surface: any = free[0]![1].surface, ws = w
 
 test('panels_set rationalises the free job under conventional-2026 and reports the counts, the worst fit, kink and divergence', async () => {
   const { result } = await build('conventional-2026'), r = result.rationalised;
-  // Whole shared borders turn the free job's 40 panels into 48.
-  assert.equal(r.panels, 48);
-  assert.ok(r.moulds >= 1 && r.moulds < r.processes.moulded / 2, `${r.moulds} moulds`);
-  assert.equal(Object.values(r.processes as Record<string, number>).reduce((a, b) => a + b, 0), 48);
+  assert.equal(r.panels, 40);
+  assert.ok(r.moulds >= 1 && r.moulds < 14, `${r.moulds} moulds`);
+  assert.equal(Object.values(r.processes as Record<string, number>).reduce((a, b) => a + b, 0), 40);
   assert.ok(r.processes.moulded >= r.moulds);
   assert.ok(r.worst_fit_mm <= 3 && r.worst_kink_deg <= 3 && r.worst_divergence_mm <= 6, JSON.stringify(r));
   assert.equal(r.unformable, 0); assert.equal('first_unformable' in r, false);
