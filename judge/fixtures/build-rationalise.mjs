@@ -172,7 +172,21 @@ export function faults(own, greedy, picks) {
     out.teeSeam = { id: 'P15a', lift_mm: lift * 1000, seam_mm: +(0.75 * lift * 1000).toFixed(3), ops: [...tee.filter(o => o.path !== `panels.moulds[${mi}]` && o.path !== `panels.items[${i15}]`),
       { op: 'set', path: `panels.items[${i15}]`, value: exact.panel }, { op: 'set', path: `panels.moulds[${mi}]`, value: { ...exact.mould, shape: { kind: 'patch', control: clean(net) } } }] };
     // 13. A hole: P15 removed, so its four neighbours' borders facing it are covered by no panel.
-    out.hole = { id: 'P15', ops: [{ op: 'del', path: `panels.items[${i15}]` }] }; }
+    out.hole = { id: 'P15', ops: [{ op: 'del', path: `panels.items[${i15}]` }] };
+    // fs-judge13, own-grid panels projected onto the panel. 14. The T-junction of 11 between own-grid panels: P15a and P15b
+    // robotic on their own 5 x 5 grids (the surface sampled on their uv), and P14 and P16 robotic on their recorded grids, no
+    // mould and no pose. P14 and P16 keep nodes (u1 - u0) / 4 apart along the junction, the halves (u1 - u0) / 8, so the
+    // stretch points between P14's nodes are not nodes of P14: the nearest-node reading opened them by a node spacing.
+    const ownHalf = (id, uv) => clean({ id, type: p.type, kind: 'double', grid: designGrid(surface, uv, 5), uv, process: 'robotic' });
+    const ownGrid = id => { const k = indexOf(own, id); return [{ op: 'set', path: `panels.items[${k}].process`, value: 'robotic' }, { op: 'del', path: `panels.items[${k}].mould` }, { op: 'del', path: `panels.items[${k}].pose` }]; };
+    const qa = ownHalf('P15a', [u0, v0, um, v1]), qb = ownHalf('P15b', [um, v0, u1, v1]), along = (g, j) => +Math.max(...g.slice(1).map((r, i) => len(sub(r[j], g[i][j])))).toFixed(4);
+    out.ownTee = { ids: ['P14', 'P15a', 'P15b', 'P16'], split_u: um, node_m: { P14: along(own.panels.items[indexOf(own, 'P14')].grid, 4), P15a: along(qa.grid, 0) },
+      ops: [{ op: 'set', path: `panels.items[${i15}]`, value: qa }, { op: 'set', path: `panels.items[${n}]`, value: qb }, ...ownGrid('P14'), ...ownGrid('P16')] };
+    // 15. The same with a seam on one stretch: the three inner nodes of P15a's v = v0 border row (its border with P14) lifted
+    // 10 mm along their grid normals. Between those nodes P15a's border is the chord of the lifted nodes, 10 mm off, so the
+    // P14 | P15a stretch opens about 10 mm at its inner points; every other border keeps its nodes, so only that stretch opens.
+    const ownLift = 0.01, lifted = qa.grid.map((r, i) => r.map((q, j) => (j === 0 && i > 0 && i < 4 ? add(q, mul(gridNormalOf(qa.grid, i, j), ownLift)) : q)));
+    out.ownTeeSeam = { id: 'P15a', lift_mm: ownLift * 1000, ops: [...out.ownTee.ops.filter(o => o.path !== `panels.items[${i15}]`), { op: 'set', path: `panels.items[${i15}]`, value: clean({ ...qa, grid: lifted }) }] }; }
   return out;
 }
 
