@@ -1,5 +1,6 @@
 // Cladding rationalisation: across every border two panels share, the angle between their fabricated surfaces' normals at the
-// outline's grid points, after each panel is re-posed on its mould (a panel not on a mould is its own grid). Each border is
+// outline's grid points, after each panel is re-posed on its mould (a panel not on a mould is its own grid: its bilinear cells,
+// with the corner nodes' normals blended across each cell, fs-judge13). Each border is
 // held at its largest angle against the profile's kink_deg (a placeholder from glass practice, verified:false). Borders
 // where either panel cannot be built are left to mould-reuse and counted in the evidence as unmeasured. Borders are paired on
 // the design surface (lib/rationalise.mjs surfaceEdges) piecewise (fs-judge12): each stretch of border a neighbour covers is

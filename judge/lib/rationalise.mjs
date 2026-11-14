@@ -6,6 +6,7 @@
 import { add, cross, dot, len, mul, sub } from './geom.mjs';
 import { patchPoint } from './patch.mjs';
 import { closestPatch } from './patch-search.mjs';
+import { faceClosest, facePoint } from './bilinear.mjs';
 import { surfaceDist, profileSegments, panelGeom } from './geom.mjs';
 
 export const PROCESSES = ['flat', 'cold-bent', 'moulded', 'robotic'];
@@ -231,18 +232,38 @@ export function mouldTable(d) {
   }
   return out;
 }
+// A panel with its own grid and no mould is that grid (fs-judge13; until then the nearest node, which quantised a T-junction's
+// stretch points to the node spacing). The fabricated surface is the grid's bilinear cells, as panel-surface-deviation
+// (lib/surface.mjs deviationOf, which samples each cell bilinearly) reads a grid: cell (i, j) is the bilinear face on
+// g[i][j], g[i+1][j], g[i+1][j+1], g[i][j+1], with u along i. project(x) is the closest point of all the cells (lib/bilinear.mjs
+// faceClosest, exact to round-off; the first cell in row order of the least distance wins), and its normal is the four corner nodes' normals (gridNormal)
+// blended with the same bilinear weights and made unit: continuous across cells, and at a node exactly that node's normal.
+// A stretch point that is a node of the grid therefore projects to the node with the node's normal, as before, so every
+// border shared whole (whose stretch points are shared nodes) keeps its gap and kink. Returns { p, n, d, cell: [i, j, u, v] }.
+export function ownGridProjector(g) {
+  const n = g.length, cells = [], N = g.map((row, i) => row.map((_, j) => gridNormal(g, i, j)));
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < n - 1; j++) {
+    const ij = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], c = ij.map(([a, b]) => g[a][b]);
+    cells.push({ i, j, c, nn: ij.map(([a, b]) => N[a][b]) });
+  }
+  return x => {
+    let best = null;
+    for (const cell of cells) { const r = faceClosest(cell.c, x); if (!best || r.d < best.d) best = { cell, ...r }; }
+    const { cell, u, v } = best, w = [(1 - u) * (1 - v), u * (1 - v), u * v, (1 - u) * v], at = w.indexOf(1);
+    const nrm = at >= 0 ? cell.nn[at] : unit(cell.nn.reduce((s, q, k) => add(s, mul(q, w[k])), [0, 0, 0]));
+    return { p: facePoint(cell.c, u, v), n: nrm, d: best.d, cell: [cell.i, cell.j, u, v] };
+  };
+}
 // What was made for a panel: for a panel on a mould, project(x) carries an outline point x to the mould by the inverse pose,
 // takes the closest mould point (u, v) and places it back: { p, n, uv }; for any other panel with a grid, the grid itself is
-// the panel, and project(x) is the closest point of the grid's border or nodes. { error } when it cannot be built.
+// the panel, and project(x) is ownGridProjector's closest point of that grid's bilinear cells. { error } when it cannot be built.
 // A panel that is not on a mould and has no grid (a flat, cylinder or cone piece with corners) is its own panel too: { own,
 // nogrid }. surface-deviation, kink-angle and divergence leave it to panel-surface-deviation; panel-formable judges a
 // cold-bent cylinder or cone by the bending strain of its radius and a flat one by its corners (fs-judge11).
 export function fabricated(d, p, moulds = mouldTable(d)) {
   if (!square(p.grid)) return onMould(p) ? { error: 'panel has no square grid' } : { own: true, nogrid: true };
   if (!onMould(p)) {
-    const g = p.grid, n = g.length, nodes = [];
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) nodes.push({ p: g[i][j], n: gridNormal(g, i, j) });
-    return { own: true, grid: g, project: x => { let best = null; for (const q of nodes) { const dd = len(sub(q.p, x)); if (!best || dd < best.d) best = { ...q, d: dd }; } return best; } };
+    return { own: true, grid: p.grid, project: ownGridProjector(p.grid) };
   }
   if (p.mould === undefined || p.mould === null) return { error: 'moulded panel names no mould' };
   const m = moulds.get(p.mould); if (!m) return { error: 'mould is not in panels.moulds' }; if (m.bad) return { error: 'mould ' + m.bad };

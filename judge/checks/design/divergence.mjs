@@ -1,5 +1,5 @@
 // Cladding rationalisation: the gap between two neighbouring panels after re-posing. Each shared outline point is projected
-// onto both fabricated panels (the mould cut and placed by the pose, or the panel's own grid); the gap is the distance between
+// onto both fabricated panels (the mould cut and placed by the pose, or the bilinear cells of the panel's own grid, fs-judge13); the gap is the distance between
 // the two projections, held at its largest along the border against the profile's divergence_m (a 6 mm placeholder from glass
 // practice, verified:false). The joint width is not added: both projections are of the same outline. The shared outline is
 // the design surface along the border, paired by parameter (lib/rationalise.mjs surfaceEdges, fs-judge11), so a record that
