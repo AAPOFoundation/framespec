@@ -449,5 +449,28 @@
    "kink_deg": 0,
    "p95_deg": 0
   }
+ },
+ {
+  "id": "bad-border-unpaired",
+  "kind": "bad",
+  "base": "rationalise-greedy",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[14].uv",
+    "value": [
+     0.3333333333333333,
+     0.3333333333333333,
+     0.48,
+     0.5
+    ]
+   }
+  ],
+  "why": "P15 records a uv 0.02 narrower than its neighbours: its borders and theirs no longer meet whole and are off the skin edge, so they are unmeasured and score 0",
+  "max": 0.5,
+  "evidence": {
+   "unpaired": 6
+  }
  }
 ]
