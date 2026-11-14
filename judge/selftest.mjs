@@ -34,6 +34,8 @@ import { arches, beams, roofLoad } from './lib/prelim.mjs';
 import { deviationOf, readSurface } from './lib/surface.mjs';
 import { developedBox } from './lib/developed.mjs';
 import { netCrossings } from './lib/intersections.mjs';
+import { faceClosest } from './lib/bilinear.mjs';
+import { ownGridProjector } from './lib/rationalise.mjs';
 import { applyOps } from './lib/cases.mjs';
 import { contractScore } from './lib/contract.mjs';
 import { closed, difference, numeric } from './lib/oracle-methods.mjs';
@@ -101,7 +103,7 @@ const MEASURES = { arc3, member: memberGeom, pointSegDist, profile: profileSegme
   selfCrossing: s => { const r = selfCrossing(s); return { crosses: r.crossings > 0, net_back: r.net_back }; }, census, crownOpening, areaWithin, patternKey, samePattern,
   crownCap: (doc, tol) => crownCap(doc, tol)?.id ?? null, crownOf: (doc, frame) => { const c = crownOf(doc, frame); return { ring: c.ring, cap: c.cap?.id ?? null, items: c.items.length }; },
   roofLoad: doc => roofLoad(doc, ctxOf()), beams: doc => beams(doc, ctxOf()).map(b => [b.id, b.kind, b.length, b.width, b.w]).sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1)), arches: doc => arches(doc, ctxOf()).map(a => [a.id, a.kind, a.span, a.depth]),
-  fdmChain: chainOracle, fdmNet: netOracle,
+  fdmChain: chainOracle, fdmNet: netOracle, faceClosest, ownGrid: (g, x) => ownGridProjector(g)(x),
   fdm: solveFdm, forceGraph: solveForceGraph, formFixtures: formFixtureErrors, pointPatchDistance, patchHeight,
   section: sectionProps, median, round, blend: list => blend(list), profileIds: () => profileIds(data) };
 function measure(c, tol) {

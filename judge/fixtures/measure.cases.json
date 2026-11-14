@@ -15330,6 +15330,486 @@
    ],
    "expect": 0.10102051443364424,
    "derivation": "Circle radius 5, half chord 1. At the chord midpoint the exact nearest-point distance is R-sqrt(R²-1)=5-sqrt24; all other chord points are nearer."
+  },
+  {
+   "id": "face-closest-interior-saddle",
+   "fn": "faceClosest",
+   "args": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    [
+     0.45,
+     0.45,
+     0.35
+    ]
+   ],
+   "expect": {
+    "d": 0.1224744871391589,
+    "u": 0.5,
+    "v": 0.5
+   },
+   "derivation": "fs-judge13. The face S(u, v) = [u, v, uv] (corners [0,0,0], [1,0,0], [1,1,1], [0,1,0]); at (1/2, 1/2) S_u = [1, 0, 1/2] and S_v = [0, 1, 1/2], normal direction [-1/2, -1/2, 1]. The point S(1/2, 1/2) + 0.1 [-1/2, -1/2, 1] has its foot at (1/2, 1/2), an interior stationary point, at 0.1 sqrt(1.5) = 0.1224745"
+  },
+  {
+   "id": "face-closest-interior-skew",
+   "fn": "faceClosest",
+   "args": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      1.2,
+      1,
+      1
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    [
+     0.5117640443549064,
+     0.46176404435490637,
+     0.334119102419206
+    ]
+   ],
+   "expect": {
+    "d": 0.1,
+    "u": 0.5,
+    "v": 0.5
+   },
+   "derivation": "fs-judge13. The face on [0,0,0], [1,0,0], [1.2,1,1], [0,1,0] is S(u, v) = [u + 0.2 uv, v, uv], whose u edge and twist are not orthogonal (b . e = 0.2). At (1/2, 1/2) S = [0.55, 0.5, 0.25], S_u = [1.1, 0, 0.5], S_v = [0.1, 1, 0.5] and S_u x S_v = [-0.5, -0.5, 1.1], of length sqrt(1.71). The point 0.1 m from S(1/2, 1/2) along that normal has its foot there, at 0.1"
+  },
+  {
+   "id": "face-closest-edge-v0",
+   "fn": "faceClosest",
+   "args": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      1,
+      1,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    [
+     0.3,
+     -1,
+     0
+    ]
+   ],
+   "expect": {
+    "d": 1,
+    "u": 0.3,
+    "v": 0
+   },
+   "derivation": "fs-judge13. Unit square face; [0.3, -1, 0] lies 1 m beyond the edge v = 0, foot at u = 0.3"
+  },
+  {
+   "id": "face-closest-edge-u1",
+   "fn": "faceClosest",
+   "args": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      1,
+      1,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    [
+     2,
+     0.25,
+     0
+    ]
+   ],
+   "expect": {
+    "d": 1,
+    "u": 1,
+    "v": 0.25
+   },
+   "derivation": "fs-judge13. Unit square face; [2, 0.25, 0] lies 1 m beyond the edge u = 1, foot at v = 0.25"
+  },
+  {
+   "id": "face-closest-edge-v1",
+   "fn": "faceClosest",
+   "args": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      1,
+      1,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    [
+     0.7,
+     3,
+     0
+    ]
+   ],
+   "expect": {
+    "d": 2,
+    "u": 0.7,
+    "v": 1
+   },
+   "derivation": "fs-judge13. Unit square face; [0.7, 3, 0] lies 2 m beyond the edge v = 1, foot at u = 0.7"
+  },
+  {
+   "id": "face-closest-edge-u0",
+   "fn": "faceClosest",
+   "args": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      1,
+      1,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    [
+     -2,
+     0.6,
+     0
+    ]
+   ],
+   "expect": {
+    "d": 2,
+    "u": 0,
+    "v": 0.6
+   },
+   "derivation": "fs-judge13. Unit square face; [-2, 0.6, 0] lies 2 m beyond the edge u = 0, foot at v = 0.6"
+  },
+  {
+   "id": "face-closest-corner",
+   "fn": "faceClosest",
+   "args": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      1,
+      1,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    [
+     -3,
+     -4,
+     12
+    ]
+   ],
+   "expect": {
+    "d": 13,
+    "u": 0,
+    "v": 0
+   },
+   "derivation": "fs-judge13. Unit square face; [-3, -4, 12] is nearest the corner [0, 0, 0], at sqrt(9 + 16 + 144) = 13"
+  },
+  {
+   "id": "face-closest-curved-edge",
+   "fn": "faceClosest",
+   "args": [
+    [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      0,
+      1,
+      0
+     ]
+    ],
+    [
+     2,
+     0.5,
+     0.5
+    ]
+   ],
+   "expect": {
+    "d": 1,
+    "u": 1,
+    "v": 0.5
+   },
+   "derivation": "fs-judge13. The face S(u, v) = [u, v, uv]; its edge u = 1 is the segment [1,0,0] to [1,1,1]. [2, 0.5, 0.5] stands 1 m from its middle [1, 0.5, 0.5] along [1, 0, 0], square to the edge and pointing out of the face (S_u = [1, 0, 0.5] has a positive share of it), so the foot is that edge point at (1, 1/2); the corners are sqrt(1.5) away"
+  },
+  {
+   "id": "own-grid-between-nodes",
+   "fn": "ownGrid",
+   "args": [
+    [
+     [
+      [
+       -1,
+       0,
+       0
+      ],
+      [
+       -1,
+       1,
+       0
+      ],
+      [
+       -1,
+       2,
+       0
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       0.5
+      ],
+      [
+       0,
+       1,
+       0.5
+      ],
+      [
+       0,
+       2,
+       0.5
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     -0.5447213595499958,
+     0.5,
+     0.3394427190999916
+    ]
+   ],
+   "expect": {
+    "p": [
+     -0.5,
+     0.5,
+     0.25
+    ],
+    "n": [
+     -0.3826834323650898,
+     0,
+     0.9238795325112867
+    ],
+    "d": 0.1,
+    "cell": [
+     0,
+     0,
+     0.5,
+     0.5
+    ]
+   },
+   "derivation": "fs-judge13. A 3 x 3 grid on a ridge: rows x = -1, 0, 1 at z = 0, 0.5, 0, columns y = 0, 1, 2. The point 0.1 m off the middle of cell (0, 0) along its face normal [-1, 0, 2] / sqrt(5) projects to [-0.5, 0.5, 0.25], (u, v) = (1/2, 1/2), and not to a node (the nearest node, 0.56 m away, was the fs-judge12 reading). The node normals (second-order differences) are [-1, 0, 1] / sqrt(2) on row 0 and [0, 0, 1] on the ridge; blended with weights 1/4 each and made unit they give the bisector, 22.5 degrees from z: [-sin 22.5, 0, cos 22.5]"
+  },
+  {
+   "id": "own-grid-at-node",
+   "fn": "ownGrid",
+   "args": [
+    [
+     [
+      [
+       -1,
+       0,
+       0
+      ],
+      [
+       -1,
+       1,
+       0
+      ],
+      [
+       -1,
+       2,
+       0
+      ]
+     ],
+     [
+      [
+       0,
+       0,
+       0.5
+      ],
+      [
+       0,
+       1,
+       0.5
+      ],
+      [
+       0,
+       2,
+       0.5
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       0
+      ],
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    ],
+    [
+     0,
+     1,
+     0.6
+    ]
+   ],
+   "expect": {
+    "p": [
+     0,
+     1,
+     0.5
+    ],
+    "n": [
+     0,
+     0,
+     1
+    ],
+    "d": 0.1,
+    "cell": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "derivation": "fs-judge13. The same ridge grid; [0, 1, 0.6] stands 0.1 m above the ridge node [0, 1, 0.5], its closest point on the convex ridge. It is corner (1, 1) of cell (0, 0), the first cell in row order that holds it, and the normal is that node's own, [0, 0, 1]"
   }
  ]
 }
