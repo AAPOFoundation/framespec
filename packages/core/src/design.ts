@@ -58,10 +58,18 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
   const crown_radius_m = Math.max(sheet_radius_m, section_radius_m);
   const framing = reg.get('framing').api!;
   const frame = spec.frame ? framing.frame(surface, spec.frame, {
-    stock_length_m: catalog.limit('roll.stock_length_m', profile), crown_radius_m,
+    stock_length_m: catalog.limit('roll.stock_length_m', profile), crown_radius_m, profile,
+    ...(sheet ? { usable_sheet_width_m: Math.min(sheet.width_m - 2 * catalog.limit('cladding.edge_allowance_m', profile),
+      spec.panels?.max_width_m ?? Infinity) } : {}),
   }) : { rules: { rib_spacing_m: 0 }, members: [], supports: [], connections: [],
     layout: framing.crown(surface, crown_radius_m), counts: { ribs: 0, rafters: 0, purlin_lines: 0 }, notes: [] };
   notes.push(...frame.notes);
+  const crown_summary = framing.crownSummary(surface, frame,
+    spec.panels ? catalog.limit('cladding.surface_tolerance_m', profile) : undefined);
+  if (crown_summary && !spec.frame && !spec.panels) {
+    crown_summary.built_height_m = null; crown_summary.highest_after_cut_m = null; crown_summary.omitted_area_m2 = null;
+    crown_summary.highest_after_cut_point_m = null;
+  }
   if (frame.layout.crowns.length) {
     const governing = section_radius_m > sheet_radius_m ? 'section' : section_radius_m === sheet_radius_m ? 'sheet and section' : 'sheet';
     notes.push(`Crown radius ${crown_radius_m} m: ${governing} rule governs (sheet ${sheet_radius_m} m; section ${Number(section_radius_m.toFixed(6))} m).`);
@@ -83,10 +91,11 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
     purlins.push({ member: m.id, ...checks.get(key) });
   }
   const note = checks.size ? checks.values().next().value.note :
-    'No preliminary purlin figures apply; only preliminary span/depth is checked for ribs, rafters and rings. A licensed structural engineer must verify the design.';
+    'No non-arc purlin figures are included in this export. See the scorecard for the preliminary checks that ran. A licensed structural engineer must verify the design.';
   const doc: BuiltDoc = { framespec: 1, id: spec.id, units: { length: 'm', section: 'mm', mass: 'kg', force: 'kN' },
     region: 'AU', spec: normalised, spec_hash: hash, profile: profile.id, surface,
     ...(found ? { measurements: found.measurements } : {}),
+    ...(crown_summary ? { crown_summary } : {}),
     frame: { rules: frame.rules, members: frame.members, supports: frame.supports, layout: frame.layout, counts: frame.counts },
     panels, connections: frame.connections, loads, notice: NOTICE, notes, structure: { preliminary: true, note, purlins } };
   freeze(doc);

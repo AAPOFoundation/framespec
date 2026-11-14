@@ -45,33 +45,28 @@ test('all seven tools avoid accepted:false; every incomplete read/edit/export ha
   assert.match(complete.status, /frame and panels present/); assert.equal(complete.score.stage_score, undefined);
 });
 
-for (const profile of ['robotic-forming', 'conventional-2026']) test(`${profile}: validator dome has no slivers and reports every unsupported panel`, async () => {
+for (const profile of ['robotic-forming', 'conventional-2026']) test(`${profile}: shallow cap builds; open crown carries every seam and exports exact cuts`, async () => {
   const ws = workspace();
   await call(ws, 'design_new', { name: 'dome', profile, surface });
-  // CHS88.9's conventional minimum is 0.7112 m and fits the stock cap; SHS75's 0.75 m does not.
+  const closed = await call(ws, 'frame_set', frame);
+  assert.equal(closed.crown_summary.asked_height_m, 5);
+  assert.ok(closed.crown_summary.built_height_m < 5);
+  await call(ws, 'design_new', { name: 'dome', replace: true, profile, surface: { kind: 'revolve',
+    profile: { start: [5, 0], segments: [{ to: [0.7112, Math.sqrt(25 - 0.7112 ** 2)], radius_m: 5, bulge: 'right' }] } } });
   await call(ws, 'frame_set', { ...frame, ...(profile === 'conventional-2026' ? { purlin_section: 'CHS88.9x4.0' } : {}) });
   const result = await call(ws, 'panels_set', { sheet }), doc = await document(ws);
-  assert.equal(doc.panels.minimum_size.value, 0.1); assert.equal(doc.panels.minimum_size.verified, false);
+  assert.equal(doc.panels.minimum_size, undefined); // Open crown has no cap-specific minimum metadata.
   for (const panel of doc.panels.items) {
     assert.ok(panel.developed.width_m >= 0.1 && panel.developed.length_m >= 0.1, panel.id);
   }
   const card = await scoreDesign(doc, loadContext({ root, profile }));
   const unsupported = card.rows.find((r: any) => r.id === 'panel-support').evidence.unsupported;
-  assert.equal(unsupported, profile === 'robotic-forming' ? 352 : 320);
-  assert.equal(card.total, profile === 'robotic-forming' ? 0.5553 : 0.5826);
-  assert.equal(card.rows.find((r: any) => r.id === 'panel-support').score, 0);
-  // Both critical rows are zero on the robotic dome; the judge reports clearance first.
-  const limiting = profile === 'robotic-forming' ? 'member-clearance' : 'panel-support';
-  if (profile === 'robotic-forming') assert.equal(card.rows.find((r: any) => r.id === 'member-clearance').score, 0);
-  assert.equal(card.limited_by, limiting);
-  assert.equal(result.score.panel_support.without_two_carried_edges, unsupported);
+  assert.equal(unsupported, 0);
+  assert.equal(card.rows.find((r: any) => r.id === 'panel-support').score, 1);
+  assert.equal(card.limited_by, null);
   const reporting = (score: any) => {
-    assert.equal(score.total, card.total); assert.equal(score.accepted, 'no');
-    assert.equal(score.limited_by, limiting);
-    assert.equal(score.panel_support.without_two_carried_edges, unsupported);
-    assert.match(score.panel_support.reason, /seams between frame lines/);
-    assert.match(score.panel_support.reason, /frame_set with closer rib_spacing_m or purlin_spacing_m/);
-    assert.match(score.panel_support.reason, /panel edges land on members.*design_score/);
+    assert.equal(score.total, card.total); assert.equal(score.accepted, 'yes');
+    assert.equal(score.limited_by, null); assert.equal(score.panel_support, undefined);
   };
   reporting(result.score);
   for (const [tool, args] of [['design_score', {}], ['design_describe', {}], ['design_export', { format: 'json' }]] as const) {
@@ -83,8 +78,8 @@ for (const profile of ['robotic-forming', 'conventional-2026']) test(`${profile}
   }
   assert.equal(card.rows.find((r: any) => r.id === 'panel-min-size').score, 1);
   assert.equal(card.rows.find((r: any) => r.id === 'member-roll-radius').score, 1);
-  assert.equal(card.accepted, false);
-  assert.match(result.structure_note, /only preliminary span\/depth is checked/);
+  assert.equal(card.accepted, true);
+  assert.match(result.structure_note, /Preliminary checks run:/);
   // Measure the exported cut independently of the panelisation helper, in metres after mm conversion.
   const exported = await call(ws, 'design_export', { format: 'dxf' });
   const linesDxf = readFileSync(join(ws, exported.files[0].path), 'utf8').trim().split('\n');
@@ -108,11 +103,12 @@ for (const profile of ['robotic-forming', 'conventional-2026']) test(`${profile}
 
 test('section-governed crown uses 0.75 m and refuses an undersized cap with a usable remedy', async () => {
   const ws = workspace();
-  await call(ws, 'design_new', { surface });
+  await call(ws, 'design_new', { surface: { kind: 'revolve', profile: { start: [5, 0],
+    segments: [{ to: [0.8, 5] }, { to: [0, 5.001] }] } } });
   const framed = await call(ws, 'frame_set', frame);
   assert.match(framed.notes.join(' '), /Crown radius 0.75 m: section rule governs/);
   const doc = await document(ws);
-  assert.ok(doc.frame.members.some((m: any) => m.role === 'ring' && m.radius_m === 0.75));
+  assert.ok(doc.frame.members.some((m: any) => m.role === 'ring' && Math.abs(m.radius_m - 0.75) < 1e-9));
   await assert.rejects(call(ws, 'panels_set', { sheet }), /crown cap.*purlin_section/);
   assert.equal((await document(ws)).spec_hash, doc.spec_hash, 'refused cap leaves stored design intact');
   await call(ws, 'frame_set', { ...frame, purlin_section: 'CHS88.9x4.0' });

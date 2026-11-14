@@ -63,7 +63,7 @@ function checkConnections(f: Frame): void {
 test('registry discovers framing and its declared dependencies', () => {
   assert.equal(registry.get('framing'), framing);
   assert.equal(framing.kind, 'framing');
-  assert.deepEqual(framing.requires, ['catalog', 'curve', 'surface']);
+  assert.deepEqual(framing.requires, ['catalog', 'curve', 'surface', 'profiles']);
 });
 
 for (const job of jobs) test(`${job.id}: reference frame meets each applicable fabrication and connectivity row`, async () => {
@@ -188,14 +188,14 @@ test('feedback reproduction: a full small revolution uses three rafters and thre
   arcBounds(f); checkConnections(f);
 });
 
-test('feedback reproduction: a 90 degree sweep uses four bays and five rafters at at most 1.2 m', () => {
+test('feedback reproduction: a 90 degree sweep fits the narrowest stocked sheet with five bays and six rafters', () => {
   const requested = { ...ringRules, rib_spacing_m: 1.2 }, f = build(revolve(90, 3), requested);
-  assert.equal(f.counts.rafters, 5);
-  near(f.rules.rib_spacing_m, 2 * Math.PI * 3 / 4 / 4);
+  assert.equal(f.counts.rafters, 6);
+  near(f.rules.rib_spacing_m, 2 * Math.PI * 3 / 4 / 5);
   assert.ok(f.rules.rib_spacing_m <= requested.rib_spacing_m);
-  assert.equal(f.members.filter(m => m.role === 'ring').length, f.counts.purlin_lines * 4);
-  pointNear(f.members.find(m => m.id === 'rafter-5-1')!.start, [0, 3, 0]);
-  assert.equal(f.notes.length, 0);
+  assert.equal(f.members.filter(m => m.role === 'ring').length, f.counts.purlin_lines * 5);
+  pointNear(f.members.find(m => m.id === 'rafter-6-1')!.start, [0, 3, 0]);
+  assert.ok(!f.notes.some(n => n.includes('120 degree')));
   arcBounds(f); checkConnections(f);
 });
 
@@ -213,9 +213,9 @@ test('feedback reproduction: a 300 degree small sweep uses three bays and four r
 
 test('a spacing-driven full revolution has no duplicated seam rafter or minimum-count note', () => {
   const f = build(revolve(360, 3), { ...ringRules, rib_spacing_m: 1.2 });
-  assert.equal(f.counts.rafters, Math.ceil(6 * Math.PI / 1.2));
+  assert.equal(f.counts.rafters, Math.ceil(6 * Math.PI / 1.16));
   assert.equal(f.supports.length, f.counts.rafters);
-  assert.equal(f.notes.length, 0);
+  assert.ok(!f.notes.some(n => n.includes('120 degree')));
   near(f.rules.rib_spacing_m * f.counts.rafters, 6 * Math.PI);
   checkConnections(f);
 });
@@ -224,7 +224,7 @@ test('interior radial bulges determine rafter spacing and curved meridians remai
   const s = surface.api.normalise({ kind: 'revolve', profile: { start: [1, 0],
     segments: [{ to: [1, 2], radius_m: 1, bulge: 'right' }] } });
   const f = framing.api.frame(s, ringRules);
-  assert.equal(f.counts.rafters, Math.ceil(4 * Math.PI / ringRules.rib_spacing_m));
+  assert.equal(f.counts.rafters, Math.ceil(4 * Math.PI / 1.16));
   near(f.rules.rib_spacing_m * f.counts.rafters, 4 * Math.PI);
   const meridians = f.members.filter(m => m.role === 'rafter');
   assert.equal(meridians.length, 2 * f.counts.rafters);
@@ -240,7 +240,7 @@ test('interior radial bulges determine rafter spacing and curved meridians remai
 });
 
 test('reversed meridians stop at a fallback crown ring and support the lowest retained ring', () => {
-  const f = build({ kind: 'revolve', profile: { start: [0, 2], segments: [{ to: [2, 0] }] } }, { ...ringRules, purlin_spacing_m: 3 });
+  const f = build({ kind: 'revolve', profile: { start: [0, 0.01], segments: [{ to: [2, 0] }] } }, { ...ringRules, purlin_spacing_m: 3 });
   assert.equal(f.counts.purlin_lines, 2);
   assert.ok(f.supports.every(s => s.at[2] === 0));
   assert.ok(f.members.filter(m => m.role === 'ring').every(m => m.shape === 'arc' && [0.3, 2].some(r => Math.abs(m.radius_m - r) < 1e-9)));
@@ -280,13 +280,13 @@ test('patch layout follows the two centre lengths and includes every crossing in
     if (m.shape !== 'spline') continue;
     assert.deepEqual(m.start, m.path[0]); assert.deepEqual(m.end, m.path.at(-1));
     near(m.length_m, m.role === 'rib' ? 4 : 6);
-    assert.equal(m.path.length, m.role === 'rib' ? 9 : 7);
+    assert.equal(m.path.length, m.role === 'rib' ? 17 : 13);
   }
   ribs.forEach((rib, i) => purlins.forEach((purlin, j) => {
     if (rib.shape !== 'spline' || purlin.shape !== 'spline') return;
-    assert.deepEqual(rib.path[2 * j], purlin.path[2 * i]);
+    assert.deepEqual(rib.path[4 * j], purlin.path[4 * i]);
     assert.ok(f.connections.some(c => c.members.includes(rib.id) && c.members.includes(purlin.id) &&
-      distance(c.at, rib.path[2 * j]!) < 1e-12));
+      distance(c.at, rib.path[4 * j]!) < 1e-12));
   }));
 });
 
@@ -378,9 +378,9 @@ test('valid patches with two collapsed centre isolines use control polygon lengt
 test('stock splitting preserves geometry, total length and mass for straight, arc and spline members', () => {
   for (const s of [barrel, plane, revolve(360, 3)]) {
     const raw = framing.api.frame(s, rules, { stock_length_m: 100 });
-    const split = framing.api.frame(s, rules, { stock_length_m: 2 });
+    const split = framing.api.frame(s, rules, { stock_length_m: 1 });
     assert.ok(split.members.length > raw.members.length);
-    for (const m of split.members) assert.ok(m.length_m <= 2 + 1e-9, m.id);
+    for (const m of split.members) assert.ok(m.length_m <= 1 + 1e-9, m.id);
     near(split.members.reduce((n, m) => n + m.length_m, 0), raw.members.reduce((n, m) => n + m.length_m, 0), 1e-7);
     near(split.members.reduce((n, m) => n + m.mass_kg, 0), raw.members.reduce((n, m) => n + m.mass_kg, 0), 1e-7);
     for (const a of split.members) for (const b of split.members) if (a.id < b.id) {

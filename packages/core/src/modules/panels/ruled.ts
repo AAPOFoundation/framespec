@@ -59,7 +59,18 @@ export function ruledPanels(s: Ruled, bays: Bays, fit: Fit, tolerance_m: number,
       uCuts.push(...divisions(count).slice(1).map(t => t === 1 ? b : a + (b - a) * t));
     }
     checkCount(pieces.length + (uCuts.length - 1) * vCount);
-    for (const [u0, u1] of intervals(uCuts)) for (const [v0, v1] of intervals(vCuts)) {
+    for (const [u0, u1] of intervals(uCuts)) {
+      let courseCuts = vCuts;
+      if (s.kind === 'revolve' && bays?.v_bays) {
+        // Merge whole carried bays as the circumference shrinks. Every seam stays
+        // on a rafter; balanced integer groups avoid a one-bay sliver at the seam.
+        const radius_m = Math.max(...[u0, (u0 + u1) / 2, u1].map(u => Math.hypot(...deps.surface.point(s, u, 0).slice(0, 2))));
+        const group = Math.max(1, Math.min(Math.floor((fit.width_m + fit.joint_m) / (radius_m * turn_rad / vCount)),
+          Math.floor((2 * Math.PI / 3) / (turn_rad / vCount))));
+        const groups = Math.ceil(vCount / group);
+        courseCuts = Array.from({ length: groups + 1 }, (_, i) => Math.round(i * vCount / groups) / vCount);
+      }
+      for (const [v0, v1] of intervals(courseCuts)) {
       const cell = fitCell([u0, v0, u1, v1], fit, ([a, b, c, d]) => {
         const at = (u: number, v: number) => deps.surface.point(s, u, v);
         let corners: Corners;
@@ -86,7 +97,13 @@ export function ruledPanels(s: Ruled, bays: Bays, fit: Fit, tolerance_m: number,
           developed: sectorBox(insetSector(pattern.sector, fit.joint_m)), area_m2: pattern.area_m2 };
       }, s.kind === 'extrude');
       checkCount(pieces.length + cell.length);
+      if (s.kind === 'revolve' && bays?.v_bays) for (const p of cell) if ('corners' in p) for (const c of p.corners) {
+        let angle = Math.atan2(c[1], c[0]); if (angle < -1e-9) angle += 2 * Math.PI;
+        const bay = angle / turn_rad * vCount;
+        if (Math.abs(bay - Math.round(bay)) > 1e-7) throw new Error('panels.max_width_m: sheet subdivision leaves a seam along the ribs unsupported; reduce frame_set rib_spacing_m to the usable panel width');
+      }
       pieces.push(...cell);
+      }
     }
   }
   positive(pieces.length, 'items');

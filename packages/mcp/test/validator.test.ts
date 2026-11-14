@@ -22,7 +22,7 @@ test('score scope travels through every scored response and cached scoring retur
     for (const card of Object.values(r.profiles ?? {}) as any[]) assert.equal(card.scope, scope);
   }
   const frame = await call(ws, 'frame_set', job.steps[1][1]);
-  assert.match(frame.structure_note, /Simply supported uniform load/);
+  assert.match(frame.structure_note, /Preliminary checks run:.*prelim-purlin-bending.*prelim-purlin-deflection.*prelim-span-depth/);
   assert.equal(frame.score.scope, scope);
 });
 

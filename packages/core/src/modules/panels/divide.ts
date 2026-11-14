@@ -21,14 +21,20 @@ export function intervals(cuts: number[]): [number, number][] {
 }
 
 /** Keep equal divisions within each original cell, measuring every candidate rather than just its centre. */
-export function fitCell(uv: UV, fit: Fit, make: (uv: UV) => Piece, widthAlongU = true): Piece[] {
+export function fitCell(uv: UV, fit: Fit, make: (uv: UV) => Piece, widthAlongU: boolean | (() => boolean) = true,
+  cuts?: (uv: UV, nu: number, nv: number) => [number[], number[]]): Piece[] {
   let nu = 1, nv = 1;
   for (;;) {
     checkCount(nu * nv);
+    if (fit.remaining !== undefined) {
+      fit.remaining -= nu * nv;
+      if (fit.remaining < 0) throw new Error('panels.max_width_m: work budget 100000 candidate panels exceeded; increase panel bounds or reduce the surface');
+    }
     let widthRatio = 1, lengthRatio = 1;
     const pieces: Piece[] = [];
-    const u = (i: number) => i === nu ? uv[2] : uv[0] + (uv[2] - uv[0]) * i / nu;
-    const v = (j: number) => j === nv ? uv[3] : uv[1] + (uv[3] - uv[1]) * j / nv;
+    const stations = cuts?.(uv, nu, nv);
+    const u = (i: number) => stations ? stations[0][i]! : i === nu ? uv[2] : uv[0] + (uv[2] - uv[0]) * i / nu;
+    const v = (j: number) => stations ? stations[1][j]! : j === nv ? uv[3] : uv[1] + (uv[3] - uv[1]) * j / nv;
     for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
       const piece = make([u(i), v(j), u(i + 1), v(j + 1)]);
       widthRatio = Math.max(widthRatio, piece.developed.width_m / fit.width_m);
@@ -43,7 +49,8 @@ export function fitCell(uv: UV, fit: Fit, make: (uv: UV) => Piece, widthAlongU =
     }
     const across = widthRatio <= 1 + 1e-9 ? 1 : Math.ceil(widthRatio - 1e-9);
     const along = lengthRatio <= 1 + 1e-9 ? 1 : Math.ceil(lengthRatio - 1e-9);
-    nu *= widthAlongU ? across : along;
-    nv *= widthAlongU ? along : across;
+    const acrossU = typeof widthAlongU === 'function' ? widthAlongU() : widthAlongU;
+    nu *= acrossU ? across : along;
+    nv *= acrossU ? along : across;
   }
 }

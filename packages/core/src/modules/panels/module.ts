@@ -8,13 +8,13 @@ export type { Bays, Panel, Profile, Rules, Schedule, Surface } from './types.ts'
 let dependency: Dependencies | undefined;
 function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile): Schedule {
   if (!dependency) throw new Error('panels.init: dependencies are missing; call init(get) first');
-  const deps = dependency, sheet = deps.catalog.sheet(rules.sheet);
+  const base = dependency, deps = { ...base, surface: { ...base.surface } }, sheet = deps.catalog.sheet(rules.sheet);
   if (!sheet) throw new Error(`panels.sheet: "${rules.sheet}" is not in the cladding data; use one of ${deps.catalog.sheets().map(s => s.name).join(', ')}`);
   const joint_m = nonnegative(rules.joint_m ?? 0.01, 'joint_m');
   const edge_m = nonnegative(deps.catalog.limit('cladding.edge_allowance_m', profile), 'edge_allowance_m');
   const usable_width_m = positive(sheet.width_m - 2 * edge_m, 'usable_width_m');
   const usable_length_m = positive(sheet.length_m - 2 * edge_m, 'usable_length_m');
-  const fit = { joint_m, width_m: Math.min(usable_width_m, positive(rules.max_width_m ?? usable_width_m, 'max_width_m')),
+  const fit = { joint_m, remaining: 100_000, width_m: Math.min(usable_width_m, positive(rules.max_width_m ?? usable_width_m, 'max_width_m')),
     length_m: Math.min(usable_length_m, positive(rules.max_length_m ?? usable_length_m, 'max_length_m')) };
   if (bays) {
     positive(bays.rib_spacing_m, 'rib_spacing_m');
@@ -24,7 +24,18 @@ function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile):
     throw new Error(`panels.control: control net ${surface.control.length} x ${Math.max(...surface.control.map(r => r.length))} exceeds limit 64 x 64; reduce control rows and columns`);
   }
   const s = deps.surface.normalise(surface);
-  const pieces = s.kind === 'patch' ? patchPanels(s, bays, fit, deps)
+  let samples = 0;
+  const cost = s.kind === 'patch' ? Math.max(1, s.control.length * s.control[0]!.length / 16) : 1;
+  const spend = (n: number) => {
+    samples += n * cost;
+    if (samples > 250_000) throw new Error('panels.max_width_m: surface work budget 250000 weighted samples exceeded; increase panel bounds, reduce control rows, or reduce the surface');
+  };
+  deps.surface.point = (s, u, v) => { spend(1); return base.surface.point(s, u, v); };
+  deps.surface.normal = (s, u, v) => { spend(1); return base.surface.normal(s, u, v); };
+  deps.surface.curvature = (s, u, v) => { spend(1); return base.surface.curvature(s, u, v); };
+  deps.surface.isoLine = (s, dir, t, n) => { spend(n); return base.surface.isoLine(s, dir, t, n); };
+  const pieces = s.kind === 'patch' ? patchPanels(s, bays, fit, deps,
+    positive(deps.catalog.limit('cladding.surface_tolerance_m', profile), 'surface_tolerance_m'))
     : ruledPanels(s, bays, fit, positive(deps.catalog.limit('cladding.surface_tolerance_m', profile), 'surface_tolerance_m'), deps);
   for (const crown of bays?.crowns ?? []) {
     const r = crown.radius_m, z = crown.z_m;

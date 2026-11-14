@@ -193,8 +193,7 @@ test('cone cutting pattern has 16 chords on each of two concentric arcs and the 
   const a = vertices[0]!, b = vertices[16]!;
   const sweep_deg = Math.acos(((a[0] - outer.x) * (b[0] - outer.x) + (a[1] - outer.y) * (b[1] - outer.y)) /
     (radii[0]! * radii[16]!)) * 180 / Math.PI;
-  near(sweep_deg, p.sector.angle_deg - doc.panels.joint_m /
-    ((p.sector.inner_radius_m + p.sector.outer_radius_m) / 2) * 180 / Math.PI, 0.02);
+  near(sweep_deg, p.sector.angle_deg - 2 * Math.asin(doc.panels.joint_m / (2 * p.sector.outer_radius_m - doc.panels.joint_m)) * 180 / Math.PI, 0.02);
 });
 
 test('a cone reaching its apex uses a single origin vertex', () => {
@@ -320,10 +319,11 @@ test('drum DXF exports cylinders; cone cut extents equal scheduled boxes; every 
     if (p.kind === 'cone') {
       const expectedInner = p.sector.inner_radius_m + doc.panels.joint_m / 2;
       const expectedOuter = p.sector.outer_radius_m - doc.panels.joint_m / 2;
-      const expectedAngle = p.sector.angle_deg * Math.PI / 180 - doc.panels.joint_m /
-        ((p.sector.inner_radius_m + p.sector.outer_radius_m) / 2);
-      near(p.developed.width_m, 2 * expectedOuter * Math.sin(expectedAngle / 2));
-      near(p.developed.length_m, expectedOuter - expectedInner * Math.cos(expectedAngle / 2));
+      const half = p.sector.angle_deg * Math.PI / 360;
+      const outerAngle = half - Math.asin(doc.panels.joint_m / (2 * expectedOuter));
+      const innerAngle = half - Math.asin(doc.panels.joint_m / (2 * expectedInner));
+      near(p.developed.width_m, 2 * expectedOuter * Math.sin(outerAngle));
+      near(p.developed.length_m, expectedOuter - expectedInner * Math.cos(innerAngle));
     }
   }
   for (const kind of ['schedule', 'svg', 'dxf'] as const) for (const f of formats[kind](doc)) {

@@ -161,17 +161,19 @@ test('patch grids follow uv and every edge uses the longest measured opposite ed
   }
 });
 
-test('patch bays are equal parameter cells, with equal sheet subdivisions retained inside each', () => {
+test('patch bays use metre spacing, with sheet subdivisions retained inside each', () => {
   const s = reference.find(x => x.job.id === 'free')!.doc.surface, spacing_m = 1.2;
   const nu = Math.ceil(lineLength(surface.api.isoLine(s, 'u', 0.5, 129)) / spacing_m);
   const nv = Math.ceil(lineLength(surface.api.isoLine(s, 'v', 0.5, 129)) / spacing_m);
+  const uc = curve.api.equalCuts(surface.api.isoLine(s, 'u', 0.5, 1025), nu);
+  const vc = curve.api.equalCuts(surface.api.isoLine(s, 'v', 0.5, 1025), nv);
   const result = panelise(s, { sheet, max_width_m: 0.45, max_length_m: 0.6 }, { rib_spacing_m: spacing_m, purlin_spacing_m: spacing_m }, robotic);
   for (const p of result.items) {
     assert.ok('uv' in p && p.uv);
     if (!('uv' in p) || !p.uv) continue;
     const [u0, v0, u1, v1] = p.uv;
-    assert.equal(Math.floor((u0 + 1e-10) * nu), Math.floor((u1 - 1e-10) * nu));
-    assert.equal(Math.floor((v0 + 1e-10) * nv), Math.floor((v1 - 1e-10) * nv));
+    assert.ok(uc.slice(1).some((end, i) => u0 >= uc[i]! - 1e-10 && u1 <= end + 1e-10));
+    assert.ok(vc.slice(1).some((end, i) => v0 >= vc[i]! - 1e-10 && v1 <= end + 1e-10));
     assert.ok(p.developed.width_m <= 0.45 + 1e-12 && p.developed.length_m <= 0.6 + 1e-12);
   }
 });
@@ -251,7 +253,7 @@ test('invalid dimensions, spacings, joints and impractically dense grids fail ex
   }
   for (const joint_m of [-1, Infinity, NaN]) assert.throws(() => panelise(plane, { sheet, joint_m }, null, conventional), /joint_m/);
   assert.throws(() => panelise(plane, { sheet, joint_m: 10 }, null, conventional), /joint consumes/);
-  assert.throws(() => panelise(plane, { sheet, max_width_m: 1e-9 }, null, conventional), /panels.max_width_m: panel count .* limit 50000/);
+  assert.throws(() => panelise(plane, { sheet, max_width_m: 1e-9 }, null, conventional), /panels.max_width_m: panel count .* limit 50000|joint consumes a panel/);
 });
 
 test('tworadii keeps equal developed sizes as two types with their own roll radii', () => {

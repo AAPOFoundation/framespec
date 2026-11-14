@@ -4,7 +4,7 @@ import { count, guard } from './stock.ts';
 import { attach, connect, largestRadius, member, piecesOf } from './geometry.ts';
 
 export function swept(surface: Exclude<Surface, { kind: 'patch' }>, rules: Rules, deps: Dependencies,
-  mass: { rib_kg_m: number; purlin_kg_m: number }, frame: Frame): void {
+  mass: { rib_kg_m: number; purlin_kg_m: number }, frame: Frame, stock_m: number, sheet_width_m: number): void {
   const segments = deps.curve.segmentsOf(surface.profile), length_m = deps.curve.lengthOf(surface.profile);
   // Divide each segment independently so every profile joint has a carried line.
   let offset_m = 0;
@@ -28,14 +28,16 @@ export function swept(surface: Exclude<Surface, { kind: 'patch' }>, rules: Rules
   const sweep_length_m = surface.kind === 'extrude' ? surface.length_m :
     2 * Math.PI * largestRadius(segments) * surface.sweep_deg / 360;
   const requestedBays = count(sweep_length_m / rules.rib_spacing_m);
+  const sheetBays = surface.kind === 'revolve' ? count(sweep_length_m / sheet_width_m) : 1;
   const minimumBays = surface.kind === 'extrude' ? 1 : closed ? 3 : count(surface.sweep_deg / 120);
-  const bays = Math.max(requestedBays, minimumBays), ribCount = closed ? bays : bays + 1;
+  const bays = Math.max(requestedBays, minimumBays, sheetBays), ribCount = closed ? bays : bays + 1;
   guard(ribCount + stations.length * bays);
   Object.assign(frame.layout, { u_stations: stations, v_bays: bays, segment_bays });
   const role = surface.kind === 'extrude' ? 'rib' : 'rafter';
   frame.rules.rib_spacing_m = sweep_length_m / bays;
   frame.counts[role === 'rib' ? 'ribs' : 'rafters'] = ribCount;
-  if (bays > requestedBays) frame.notes.push(`${ribCount} rafters in ${bays} bays: the 120 degree arc minimum increased the count.`);
+  if (minimumBays > requestedBays) frame.notes.push(`${ribCount} rafters in ${bays} bays: the 120 degree arc minimum increased the count.`);
+  if (sheetBays > requestedBays) frame.notes.push(`rib_spacing_m reduced to ${frame.rules.rib_spacing_m} m so the widest bay fits usable sheet width ${sheet_width_m} m; seams along ribs need rafters.`);
 
   const lines = stations.filter(u =>
     surface.kind === 'extrude' || Math.hypot(...point(u, 0).slice(0, 2)) >= 0.001);
@@ -49,6 +51,10 @@ export function swept(surface: Exclude<Surface, { kind: 'patch' }>, rules: Rules
   const pieces = piecesOf(segments, length_m, [u_start, u_end, ...(surface.kind === 'revolve' ? [foot] : [])])
     .filter(p => p.lo >= u_start - 1e-12 && p.hi <= u_end + 1e-12);
   guard(ribCount * pieces.length + lines.length * bays);
+  const ribPieces = pieces.reduce((n, p) => n + count((p.hi - p.lo) * length_m / stock_m), 0);
+  const ringPieces = lines.reduce((n, u) => n + count((surface.kind === 'extrude' ? surface.length_m :
+    Math.hypot(...point(u, 0).slice(0, 2)) * surface.sweep_deg * Math.PI / 180) / bays / stock_m), 0);
+  guard(ribCount * ribPieces + bays * ringPieces);
   if (pieces.length > segments.length) frame.notes.push('Profile segments split at 120 degrees or at an interior support; joins are unresolved.');
   const ribs: Member[][] = [];
   for (let i = 0; i < ribCount; i++) {

@@ -3,6 +3,7 @@ import type { DesignDoc } from '../../model.ts';
 import type { File } from './format.ts';
 import type { PreviewCurve } from './preview-geometry.ts';
 import type { Problems } from './problems.ts';
+import { problemDecision } from './problems.ts';
 import { xml } from './format.ts';
 import { memberPoints } from './geometry.ts';
 import { panelMesh } from './preview-geometry.ts';
@@ -10,8 +11,10 @@ import { panelTypes } from './schedule.ts';
 import { webgl } from './preview-webgl.ts';
 import { runtime } from './preview-runtime.ts';
 
-export type PreviewInfo = { total: number; problems: Problems };
+export type PreviewInfo = { total: number; problems: Problems; bar?: number; accepted?: boolean };
 export function preview(doc: DesignDoc, curve: PreviewCurve, info: PreviewInfo): File {
+  const decision = typeof info.bar === 'number' && typeof info.accepted === 'boolean' ? { bar: info.bar, accepted: info.accepted } : problemDecision(info.problems);
+  const verdict = decision ? ` · Bar: ${decision.bar.toFixed(4)} · ${decision.accepted ? 'Accepted' : 'Below'}` : ' · Acceptance not supplied';
   const groups = panelTypes(doc), types = [...groups.keys()];
   const labels = new Map([...groups.values()].flatMap((panels, index) => panels.map(p => [p.id, index] as const)));
   const data = { version: 1, name: doc.id, profile: doc.profile, total: info.total, quantum_m: 0, coordinate_encoding: 'metres', types,
@@ -49,7 +52,7 @@ label{display:inline-flex;align-items:center;gap:5px;min-height:40px}input{width
 @media(max-width:480px){header,footer{padding:12px 14px}nav{padding:8px 14px;gap:6px}h1{font-size:20px}#view{height:48vh}}
 </style></head><body>
 <header><div class="eyebrow">Framespec / Geometry review</div><h1>${xml(doc.id)}</h1>
-<p class="meta">Profile: ${xml(doc.profile ?? 'unspecified')} · Total score: ${info.total.toFixed(4)}</p></header>
+<p class="meta">Profile: ${xml(doc.profile ?? 'unspecified')} · Total score: ${info.total.toFixed(4)}${verdict}</p></header>
 <nav aria-label="Preview controls"><button id="reset" type="button">Reset view</button>
 <button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="zoom-out" type="button" aria-label="Zoom out">−</button>
 <label><input id="frame" type="checkbox" checked>Frame</label><label><input id="panels" type="checkbox" checked>Panels</label>

@@ -7,7 +7,7 @@ function typeColour(index){
   return [f(0),f(8),f(4)];
 }
 const problemColours=[[135,162,153],[218,98,71],[225,175,44],[190,106,28],[146,112,209],[194,66,138],[108,114,199],[163,58,75]];
-const problemLabels=['No listed problem','Fewer than two supported edges','Below minimum size','Support + size',
+const problemLabels=['Within the shown checks','Fewer than two supported edges','Below minimum size','Support + size',
   'Over surface deviation limit','Support + deviation','Size + deviation','Support + size + deviation'];
 const previewReady=(async()=>{
   const get=id=>document.getElementById(id), canvas=get('view'), status=get('status');
@@ -29,6 +29,7 @@ const previewReady=(async()=>{
     const problem=get('mode').value==='problem', counts=new Map();
     for(const panel of data.panels){const key=problem?panel.problem:panel.type;counts.set(key,(counts.get(key)||0)+1);}
     get('legend').replaceChildren();
+    if(problem){const scope=document.createElement('span');scope.textContent='Problems shown: support, size, deviation; other limits listed in the score';get('legend').append(scope);}
     for(const [key,count] of [...counts].sort((a,b)=>a[0]-b[0])) {
       const item=document.createElement('span'), swatch=document.createElement('i');
       swatch.style.background='rgb('+(problem?problemColours[key]:typeColour(key)).join(',')+')';
@@ -61,9 +62,9 @@ const previewReady=(async()=>{
     changeZoom(Math.exp(-Math.max(-500,Math.min(500,delta))*0.001));
   },{passive:false});
   canvas.addEventListener('keydown',e=>{
-    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','0'].includes(e.key))return;
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','0'].includes(e.key))return;
     e.preventDefault();
-    if(e.key==='0')reset();else if(e.key==='+')changeZoom(1.2);else if(e.key==='-')changeZoom(1/1.2);
+    if(e.key==='0')reset();else if(e.key==='+'||e.key==='=')changeZoom(1.2);else if(e.key==='-')changeZoom(1/1.2);
     else {yaw+=e.key==='ArrowLeft'?-0.1:e.key==='ArrowRight'?0.1:0;
       pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.key==='ArrowUp'?-0.1:e.key==='ArrowDown'?0.1:0)));request();}
   });

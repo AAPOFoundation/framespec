@@ -61,16 +61,24 @@ export function coneDevelopment({ r1_m, r2_m, height_m }: { r1_m: number; r2_m: 
     angle_deg: 360 * big_m / outer_radius_m, area_m2: Math.PI * (r1_m + r2_m) * slant_m };
 }
 
-/** Radial edges move by half a joint; the two angular edges share one joint at the mean radius. */
-export function insetSector(sector: Sector, joint_m: number): Sector {
-  const inner_radius_m = sector.inner_radius_m + joint_m / 2, outer_radius_m = sector.outer_radius_m - joint_m / 2;
-  const angle_deg = sector.angle_deg - joint_m / ((sector.inner_radius_m + sector.outer_radius_m) / 2) * 180 / Math.PI;
-  if (outer_radius_m <= inner_radius_m || angle_deg <= 0) {
+/** At half-angle a, a radial edge has x*cos(a)-y*sin(a)=0.
+ * Its inward parallel at distance d=j/2 has RHS -d. On radius r,
+ * r*sin(theta-a)=-d, hence theta=a-asin(d/r), separately at each ring.
+ * The offset lines meet at y=d/sin(a); a smaller inner ring is consumed.
+ */
+export function insetSector(sector: Sector, joint_m: number) {
+  const d = joint_m / 2, half = sector.angle_deg * Math.PI / 360;
+  const inner_radius_m = Math.max(sector.inner_radius_m + d, d / Math.sin(half));
+  const outer_radius_m = sector.outer_radius_m - d;
+  const outer_half_rad = half - Math.asin(d / outer_radius_m);
+  const inner_half_rad = d === 0 ? half : half - Math.asin(Math.min(1, d / inner_radius_m));
+  if (outer_radius_m <= inner_radius_m || !(outer_half_rad > 0)) {
     throw new Error('panels.joint_m: joint consumes a cone sector; reduce joint_m or use larger bays');
   }
-  return { inner_radius_m, outer_radius_m, angle_deg };
+  return { inner_radius_m, outer_radius_m, angle_deg: sector.angle_deg, inner_half_rad, outer_half_rad };
 }
-export function sectorBox(s: Sector) {
-  const half = s.angle_deg * Math.PI / 360;
-  return { width_m: 2 * s.outer_radius_m * Math.sin(half), length_m: s.outer_radius_m - s.inner_radius_m * Math.cos(half) };
+export function sectorBox(s: Sector & { inner_half_rad?: number; outer_half_rad?: number }) {
+  const outer = s.outer_half_rad ?? s.angle_deg * Math.PI / 360, inner = s.inner_half_rad ?? outer;
+  return { width_m: 2 * s.outer_radius_m * Math.sin(Math.min(Math.PI / 2, outer)),
+    length_m: s.outer_radius_m - Math.min(s.inner_radius_m * Math.cos(inner), s.outer_radius_m * Math.cos(outer)) };
 }

@@ -1,5 +1,6 @@
 import { lengthOf, pointAt, segmentsOf, fault, positive } from './profile.ts';
 import { arcRadius, segmental, threeCentred } from './arches.ts';
+import { equalCuts } from './equal-cuts.ts';
 export type { Point2, Profile, ProfileSegment, ProfilePoint, Seg } from './types.ts';
 
 function angle(angle_deg: number): number {
@@ -9,7 +10,7 @@ function angle(angle_deg: number): number {
   return angle_deg * Math.PI / 180;
 }
 
-export const api = { segmentsOf, lengthOf, pointAt, segmental, threeCentred };
+export const api = { segmentsOf, lengthOf, pointAt, segmental, threeCentred, equalCuts };
 export const probes = {
   'profile.point': ({ profile, s }: { profile: Parameters<typeof pointAt>[0]; s: number }) => {
     const { x, z, tx, tz } = pointAt(profile, s);

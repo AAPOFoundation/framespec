@@ -1,7 +1,7 @@
 import type { CurveApi, Surface } from './types.ts';
 import { normalise } from './validate.ts';
 import { point, normal, curvature, area, isoLine } from './geometry.ts';
-import { summary } from './summary.ts';
+import { bounds, summary } from './summary.ts';
 import { basis, patchJet } from './patch.ts';
 import { patchCurvature } from './math.ts';
 export type { Surface, Extrude, Revolve, Patch, ControlPoint, Vec3, Curvature, Summary } from './types.ts';
@@ -30,6 +30,7 @@ export const api = {
   area: (s: unknown) => evaluate('area', s, area),
   isoLine: (s: unknown, dir: 'u' | 'v', t: number, samples: number) => evaluate('isoLine', s, (s, c) => isoLine(s, dir, t, samples, c)),
   summary: (s: unknown) => evaluate('summary', s, summary),
+  bounds: (s: unknown) => evaluate('bounds', s, bounds),
 };
 export const probes = {
   'surface.point': ({ surface, at }: { surface: Surface; at: [number, number] }) => api.point(surface, at[0], at[1]),

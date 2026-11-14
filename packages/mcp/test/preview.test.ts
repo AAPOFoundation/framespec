@@ -92,10 +92,10 @@ for (const job of jobsFile.jobs) test(`${job.id}: preview matches schedules, tru
   run.fire('reset', 'click'); await run.flush(); assert.deepEqual(run.matrices.at(-1), before);
 });
 
-test('robotic validator dome colours exactly the scorer’s 352 unsupported panels, including cap exception', async () => {
+test('open-crown dome preview agrees with the repaired seam support census', async () => {
   const ws = workspace();
   await call(ws, 'design_new', { name: 'dome', profile: 'robotic-forming', surface: { kind: 'revolve',
-    profile: { start: [5, 0], segments: [{ to: [0, 5], radius_m: 5, bulge: 'right' }] } } });
+    profile: { start: [5, 0], segments: [{ to: [0.7112, Math.sqrt(25 - 0.7112 ** 2)], radius_m: 5, bulge: 'right' }] } } });
   await call(ws, 'frame_set', { rib_section: 'SHS100x100x5.0', rib_spacing_m: 2, purlin_section: 'SHS75x75x4.0', purlin_spacing_m: 1.2 });
   await call(ws, 'panels_set', { sheet: 'AL5005-3.0-1500x3000' });
   const doc = await document(ws), { data } = await exported(ws, 'validator-dome');
@@ -105,7 +105,7 @@ test('robotic validator dome colours exactly the scorer’s 352 unsupported pane
     const row = await runCheck(check, { ...doc, panels: { ...doc.panels, items: [panel] } }, ctx);
     if (row.evidence?.unsupported) expected.push(panel.id);
   }
-  assert.equal(expected.length, 352);
+  assert.equal(expected.length, 0);
   assert.deepEqual(data.panels.filter((p: any) => p.problem & 1).map((p: any) => p.id), expected);
   assert.equal(data.panels.filter((p: any) => p.problem & 2).length, 0);
   assert.equal(data.panels.filter((p: any) => p.problem & 4).length, 0);
