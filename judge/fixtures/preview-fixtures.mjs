@@ -5,7 +5,7 @@ import { scoreDesign } from '../lib/score.mjs';
 import { previewProblems } from '../lib/preview.mjs';
 import { applyOps } from '../lib/cases.mjs';
 const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-export function fixtureHtml(data, notice = 'Preliminary. Not certified. Not a strength check.', encoding) {
+export function fixtureHtml(data, notice = 'Preliminary. Not certified. Not a strength check.', encoding, verdict) {
   const payload = structuredClone(data);
   if (encoding === 'delta') {
     payload.coordinate_encoding = 'delta'; payload.quantum_m = 0.00001;
@@ -17,7 +17,7 @@ export function fixtureHtml(data, notice = 'Preliminary. Not certified. Not a st
   }
   const embedded = encoding ? { encoding: 'gzip-base64', payload: gzipSync(JSON.stringify(payload)).toString('base64') } : payload;
   return '<!doctype html><html><head><style>body{font:14px system-ui}</style></head><body>' +
-    `<p>Profile: ${escape(data.profile)} · Total score: ${data.total.toFixed(4)}</p><p>${escape(notice)}</p>` +
+    `<p>Profile: ${escape(data.profile)} · Total score: ${data.total.toFixed(4)}${verdict ? ` · Bar: ${verdict.bar.toFixed(4)} · ${verdict.accepted ? 'Accepted' : 'Below'}` : ''}</p><p>${escape(notice)}</p>` +
     `<script id="preview-data" type="application/json">${JSON.stringify(embedded).replaceAll('<', '\\u003c')}</script><script>const ready = true;</script></body></html>`;
 }
 const guards = new Map(), bases = new Map();
@@ -52,14 +52,15 @@ export async function previewFixture(doc, ctx, c) {
     members: doc.frame.members.map(m => ({ id: m.id, points: memberGeom(m, 32).line })),
     panels: doc.panels.items.map(p => ({ id: p.id, problem: problems.get(p.id), columns: p.kind === 'double' ? p.grid[0].length : 0,
       points: p.kind === 'double' ? p.grid.flat() : p.disc ? Array.from({ length: 32 }, (_, i) => [p.disc.centre[0] + p.disc.radius_m * Math.cos(2 * Math.PI * i / 32), p.disc.centre[1] + p.disc.radius_m * Math.sin(2 * Math.PI * i / 32), p.disc.centre[2]]) : panelCorners(p) })) };
-    bases.set(key, data);
+    bases.set(key, { data, verdict: { bar: score.bar, accepted: score.accepted } });
   }
-  let data = structuredClone(bases.get(key));
+  const { verdict } = bases.get(key);
+  let data = structuredClone(bases.get(key).data);
   if (c.duplicate_panel) data.panels.push(structuredClone(data.panels[0]));
   if (c.foreign_members) data.members.forEach(m => { m.points = m.points.map(p => [p[0] + 0.3, p[1], p[2]]); });
   if (c.half_members) data.members = data.members.slice(0, data.members.length / 2);
   data = applyOps(data, c.preview_ops);
-  let html = fixtureHtml(data, c.notice, c.encoding);
+  let html = fixtureHtml(data, c.notice, c.encoding, c.verdict === false ? null : verdict);
   if (c.append) html += c.append;
   if (c.replace) html = html.replace(c.replace[0], c.replace[1]);
   if (c.display_score !== undefined) html = html.replace(/Total score:\s*[\d.]+/, 'Total score: ' + c.display_score);

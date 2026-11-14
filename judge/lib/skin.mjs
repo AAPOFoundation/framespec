@@ -81,12 +81,13 @@ export function panelRect(surface, panel, segments) {
 // Census: the skin's parameter rectangle in n x n cells; each cell centre is counted in every panel rectangle that holds it.
 // Returns the shares of cells with no panel and with more than one. Cells are equal in the parameters, not in area. Centres sit
 // at an irrational fraction of each cell (the golden section), so that a seam between panels at a round figure never passes
-// through one, and a rectangle owns its lower sides and not its upper ones.
-export function census(surface, panels, n = 97, opening = 0) {
+// through one, and a rectangle owns its lower sides and not its upper ones. A crown opening leaves out the rows whose profile
+// radius is below `opening` and, when `stations` [lo, hi] is given (crownOf), only those between the crown ring and the axis end.
+export function census(surface, panels, n = 97, opening = 0, stations = null) {
   const segments = surface.kind === 'patch' ? null : profileSegments(surface), rects = panels.map(p => panelRect(surface, p, segments));
   const A = surface.kind === 'patch' ? 1 : segments.reduce((sum, g) => sum + g.length, 0), turn = (surface.sweep_deg ?? 360) * Math.PI / 180, B = surface.kind === 'patch' ? 1 : surface.kind === 'extrude' ? surface.length_m : turn;
   let bare = 0, doubled = 0, cells = 0;
-  for (let i = 0; i < n; i++) { const a = A * (i + OFF) / n; if (opening > 0 && profileAt(segments, a)[0] < opening) continue;
+  for (let i = 0; i < n; i++) { const a = A * (i + OFF) / n; if (opening > 0 && profileAt(segments, a)[0] < opening && within(a, stations)) continue;
     for (let j = 0; j < n; j++) { const b = B * (j + OFF) / n; let count = 0;
       for (const r of rects) { if (a < r[0] || a >= r[2]) continue; if (surface.kind === 'revolve') { let t = b - r[1]; t = ((t % TAU) + TAU) % TAU; if (t < r[3] - r[1]) count++; } else if (b >= r[1] && b < r[3]) count++; }
       cells++; if (count === 0) bare++; else if (count > 1) doubled++; } }
@@ -137,14 +138,29 @@ export function crownOpening(doc, tol = 0.01) {
 // The crown as the panel rows read it: `ring` is the radius of an allowed opening (0 when there is none or the ring is wider
 // than thresholds frame.crown_opening_max_radius_m), `cap` the disc that closes it, and `items` the panels that lie on the
 // design surface, which is every panel but the cap. The cap sits on the ring, below the surface by the sagitta of the opening.
+// `stations` is the meridian interval that opening closes (crownStations); the coverage rows exempt skin only inside it.
 export function crownOf(doc, frame) {
   const r = crownOpening(doc, frame.node_tol_m), ring = r > 0 && r <= frame.crown_opening_max_radius_m ? r : 0, cap = ring ? crownCap(doc, frame.node_tol_m) : null;
-  return { ring: cap ? ring : 0, candidate: ring, cap, items: (doc.panels?.items ?? []).filter(p => p !== cap) };
+  return { ring: cap ? ring : 0, candidate: ring, cap, stations: cap ? crownStations(doc.surface, crownRing(doc, frame.node_tol_m), frame.node_tol_m) : null, items: (doc.panels?.items ?? []).filter(p => p !== cap) };
 }
-// Area of the part of a roof of revolution within `radius` of its axis (Pappus, by 2000 steps along the profile).
-export function areaWithin(surface, radius) {
+// The crown interval: the meridian stations [lo, hi] between the crown ring's own station and the axis end of the profile
+// nearest to it along the meridian, the same interval crownRing chose the ring by and crown-cap measures. Only the closing
+// ring at a profile end that reaches the axis exempts skin: a vase base or an hourglass neck narrower than the ring lies
+// outside this interval and is built skin, which the panels must cover like any other (fs-judge8; review s7 judge gap 1).
+export function crownStations(surface, ring, tol = 0.01) {
+  if (!ring) return null;
+  const segments = profileSegments(surface), total = segments.reduce((n, g) => n + g.length, 0), at = profileParam([ring.r, ring.z], segments).s, ends = [];
+  if (Math.abs(segments[0].a[0]) <= tol) ends.push(0); if (Math.abs(segments.at(-1).b[0]) <= tol) ends.push(total);
+  if (!ends.length) return null;
+  const end = ends.sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0];
+  return [Math.min(at, end), Math.max(at, end)];
+}
+const within = (s, stations) => !stations || (s >= stations[0] && s <= stations[1]);
+// Area of the part of a roof of revolution within `radius` of its axis (Pappus, by 2000 steps along the profile), and when
+// `stations` [lo, hi] is given, only the steps whose meridian station lies in it (the crown interval of crownStations).
+export function areaWithin(surface, radius, stations = null) {
   const segments = profileSegments(surface), total = segments.reduce((sum, g) => sum + g.length, 0), n = 2000; let area = 0;
-  for (let k = 0; k < n; k++) { const q = profileAt(segments, total * (k + 0.5) / n); if (q[0] < radius) area += TAU * q[0] * total / n; }
+  for (let k = 0; k < n; k++) { const s = total * (k + 0.5) / n, q = profileAt(segments, s); if (q[0] < radius && within(s, stations)) area += TAU * q[0] * total / n; }
   return area;
 }
 // What makes two panels the same pattern: kind, flat size and, for rolled pieces, the roll radius of a cylinder or the radii
