@@ -1,0 +1,10 @@
+{
+ "note": "fs-judge8 repair evidence. Exact copies of product exports built by the fs-fix7 hand-off (product at main 3394d81, the same product as this package's base f9f1338) with conventional-2026, SHS75x75x4.0 ribs at 1.2 m, CHS88.9x4.0 purlins at 1.2 m and AL5005-3.0-1500x3000; saved as static fixtures, no runtime product import. Sources are the fs-fix7 package's scratch exports .agent-work/rev/ws-new/<name>/designs/<name>/exports/latest/design.json in that package's worktree.",
+ "fixtures": [
+  { "file": "base/judge8-hemi3dp.json", "sha256": "ed90f2b65fdd0957ee242a611f83fd35ab0de0369f01946ebf37c3fd21028962", "source": "fs-fix7 hemi3dp: the 5 m hemisphere with its profile split at the ring joint typed [0.7112, 4.949]; omitted arc centre 1.12 mm off the axis. Review s7 finding 1 (knob-hemi-rounded-3dp)." },
+  { "file": "base/judge8-dome-9083.json", "sha256": "2ed853b9ede95c3745f78fb611a6f9150a8c03762b899ecc10b3503cd73e8345", "source": "fs-fix7 dome-9083: 5 m base, 1.5 m rise, R 9.083 (rounded to 1 mm); arc centre 0.1 mm off the axis. Review s7 finding 1 (agent-dome-9083)." },
+  { "file": "base/judge8-hourglass.json", "sha256": "edb7d83def638601e93f0902ff245e92b6c7a1cc70381488f7d8faa56f5842b3", "source": "fs-fix7 hourglass: [3,0] -> [0.5,1] -> [0.5,4] -> [3,5] -> arc R 5 -> [0,6]; the 0.5 m neck (9.42 m2, panels 40-51, type T4) is narrower than the 0.711 m crown ring. fs-fix7 blocked.md 1; review s7 judge gap 1." },
+  { "file": "base/judge8-hourglass-wide.json", "sha256": "6625720e4dc6ec9517b27ac5b3fe32d7064281422430ee20f928b7705a9a9216", "source": "fs-fix7 hourglass-wide: as the hourglass with a 1.2 m neck." },
+  { "file": "base/judge8-vase5.json", "sha256": "cd0b75ce761b9a025176be04a736d52774bcb89a39d7cd1595a2d2413e5bd13d", "source": "fs-fix7 vase5: [0.5,0] -> [4,2] -> arc R 5 -> [0,4], axis-centred crown arc; the 0.5 m base is narrower than the crown ring." }
+ ]
+}

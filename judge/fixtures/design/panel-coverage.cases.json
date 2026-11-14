@@ -219,5 +219,100 @@
   "kind": "bad",
   "base": "review7-free-stack-by-type",
   "max": 0.1
+ },
+ {
+  "id": "judge8-axis-centred-vase",
+  "kind": "good",
+  "base": "judge8-vase5",
+  "score": 1,
+  "evidence": {
+   "crown_ring_radius_m": 0.711
+  },
+  "why": "fs-fix7 vase5: the 0.5 m base is narrower than the 0.711 m crown ring but lies at the far end of the meridian; it is panelled and counted as skin. Only the 1.60 m2 between the ring and the axis is a crown opening."
+ },
+ {
+  "id": "judge8-wide-hourglass",
+  "kind": "good",
+  "base": "judge8-hourglass-wide",
+  "score": 1,
+  "evidence": {
+   "crown_opening_m2": 1.595
+  },
+  "why": "fs-fix7 hourglass-wide (neck 1.2 m): the opening is the crown alone."
+ },
+ {
+  "id": "judge8-narrow-hourglass-panelled",
+  "kind": "good",
+  "base": "judge8-hourglass",
+  "score": 1,
+  "evidence": {
+   "surface_m2": 100.054,
+   "panels_m2": 98.445,
+   "crown_opening_m2": 1.597
+  },
+  "why": "fs-fix7 blocked.md 1: the 3 m neck at r 0.5 m (2 pi 0.5 x 3 = 9.42 m2) is below the 0.711 m ring rule but is built and panelled. Before fs-judge8 it was counted as crown opening (12.739 m2) and the row read 112.7 % and 0.1609; the opening is now the crown alone (1.597 m2) and the ratio 0.9999."
+ },
+ {
+  "id": "judge8-narrow-hourglass-neck-bare",
+  "kind": "bad",
+  "base": "judge8-hourglass",
+  "score": 0.3868,
+  "tol": 0.0005,
+  "max": 0.5,
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[51]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[50]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[49]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[48]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[47]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[46]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[45]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[44]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[43]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[42]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[41]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[40]"
+   }
+  ],
+  "evidence": {
+   "panels_m2": 89.02,
+   "crown_opening_m2": 1.597
+  },
+  "why": "The twelve neck panels (40-51, type T4, 9.425 m2) removed. Covered 98.445 - 9.425 = 89.020 m2 of 100.054 - 1.597 = 98.457 m2: ratio 0.9042, gap 0.0958, ramp(0.0958, 0.15, 0.01) = 0.387. The old rule took the neck as crown opening (denominator 87.315 m2, ratio 1.0195, score 0.932) and passed the bare neck."
  }
 ]

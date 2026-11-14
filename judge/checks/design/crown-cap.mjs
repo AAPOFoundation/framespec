@@ -5,9 +5,30 @@
 // allowance only at slope asin(r/R) <= the explicit, owner-unset 15° placeholder.
 // Locate the omitted interval by meridian station: unrelated vase base points
 // cannot contribute. Endpoints and horizontal arc tangents bound its height.
+//
+// "Centred on the axis" within tolerance (fs-judge8). Typed numbers put an arc's centre a little off the axis: a radius
+// rounded to 1 mm moves it about 0.1 mm, a ring joint typed to three decimals about 1.1 mm. Let the omitted arc have
+// radius R and centre (e, cz) and meet the ring at radius r, ring slope θ = asin(r/R). Its highest point above the ring
+// plane (the departure the loop below measures) is
+//   e > 0:  R − sqrt(R² − (r − e)²)                 (the peak at x = e lies inside the omitted interval)
+//   e < 0:  sqrt(R² − e²) − sqrt(R² − (r + |e|)²)   (highest on the axis)
+// against the axis-centred sagitta s = R − sqrt(R² − r²). The slope of sqrt(R² − x²) is x / sqrt(R² − x²) = tan φ, so by the
+// mean value theorem |departure − s| ≤ |e| tan θe + e²/R with θe = asin((r + |e|)/R). With several omitted arcs joined end to
+// end, each centred within e of the axis and of radius within δ of R, the vertical gap from the axis-centred arc of radius R
+// through the ring point is the integral over the run r of the slope difference, and d(tan φ)/dx = 1/(R cos³φ),
+// d(tan φ)/dR = −sin φ/(R cos³φ): gap ≤ sin θe (e + δ sin θe)/cos³θe, plus |1/cos θ − 1| δ for taking s from one arc's R.
+// Centre heights need no test of their own for this bound (the arcs are continuous), but are compared within k t as the
+// product compares them, which can withhold the allowance from a chain of arcs the bound would admit.
+// At the 15° limit with e = δ = k t: (0.2872 + 0.0743 + 0.0353) k t = 0.397 k t (0.40 k t with θe a little above 15°),
+// within the surface tolerance t for k ≤ 2.5.
+// This row uses k = 1, which equals the product's CROWN_AXIS_CENTRE_TOLERANCE_FACTOR (packages/core/src/modules/framing/
+// crown-report.ts), so frame_set refuses exactly the crowns this row rejects; the departure then differs from the
+// axis-centred sagitta by at most about 0.40 t (2.0 mm at t = 5 mm). The review's vase (e = 0.158 m), the gothic crown (e = −0.3 m)
+// and the dimple (e = 1 m) stay far outside it. fixtures/judge8-audit.mjs checks the bound against this row's own measure.
 import { ramp } from '../../lib/api.mjs';
 import { profileSegments } from '../../lib/geom.mjs';
 import { crownOf, crownRing, profileAt, profileParam } from '../../lib/skin.mjs';
+const CENTRE_FACTOR=1;   // k above: the axis-centre, radius and centre-height tolerance in multiples of the surface tolerance
 export default { id: 'crown-cap', run(d, ctx) {
   const crown = crownOf(d, ctx.thresholds.frame); if (!crown.candidate) return null;
   if (!crown.cap) return { score: 0, evidence: { missing: true }, fix: 'provide a crown cap on the crown ring' };
@@ -30,10 +51,11 @@ export default { id: 'crown-cap', run(d, ctx) {
     }
     before+=g.length;
   }
-  const g=omitted[0],R=g?.type==='arc'?g.radius:Infinity;
-  const circular=omitted.length>0&&omitted.every(q=>q.type==='arc'&&Math.abs(q.c[0])<1e-9&&Math.abs(q.radius-R)<1e-9&&Math.abs(q.c[1]-g.c[1])<1e-9);
+  const g=omitted[0],R=g?.type==='arc'?g.radius:Infinity,tol=ctx.lim('cladding.surface_tolerance_m'),centred=CENTRE_FACTOR*tol;
+  const offset=omitted.reduce((n,q)=>Math.max(n,q.type==='arc'?Math.abs(q.c[0]):Infinity),0);
+  const circular=omitted.length>0&&omitted.every(q=>q.type==='arc'&&Math.abs(q.c[0])<=centred&&Math.abs(q.radius-R)<=centred&&Math.abs(q.c[1]-g.c[1])<=centred);
   const slope=Number.isFinite(R)&&ring.r<=R?Math.asin(ring.r/R)*180/Math.PI:90;
   const flat=circular&&slope<=ctx.thresholds.frame.crown_flat_slope_max_deg;
-  const allowance=(flat?R-Math.sqrt(R*R-ring.r*ring.r):0)+ctx.lim('cladding.surface_tolerance_m');
-  return {score:ramp(departure/allowance,ctx.params.bad_ratio,1),evidence:{departure_m:departure,allowance_m:allowance,meridian_radius_m:Number.isFinite(R)?R:null,radius_m:ring.r,slope_deg:slope,flat_crown:flat},fix:departure>allowance?'retain the requested crown surface instead of covering it with a flat cap':''};
+  const allowance=(flat?R-Math.sqrt(R*R-ring.r*ring.r):0)+tol;
+  return {score:ramp(departure/allowance,ctx.params.bad_ratio,1),evidence:{departure_m:departure,allowance_m:allowance,meridian_radius_m:Number.isFinite(R)?R:null,centre_offset_m:Number.isFinite(offset)?offset:null,radius_m:ring.r,slope_deg:slope,flat_crown:flat},fix:departure>allowance?'retain the requested crown surface instead of covering it with a flat cap':''};
 } };

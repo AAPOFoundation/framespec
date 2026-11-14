@@ -105,5 +105,76 @@
   "kind": "bad",
   "base": "review7-free-stack-by-type",
   "max": 0.1
+ },
+ {
+  "id": "judge8-narrow-hourglass-panelled",
+  "kind": "good",
+  "base": "judge8-hourglass",
+  "score": 1,
+  "why": "Every census row of the 0.5 m neck is under exactly one panel; only rows between the crown ring and the axis are left out."
+ },
+ {
+  "id": "judge8-axis-centred-vase",
+  "kind": "good",
+  "base": "judge8-vase5",
+  "score": 1
+ },
+ {
+  "id": "judge8-narrow-hourglass-neck-bare",
+  "kind": "bad",
+  "base": "judge8-hourglass",
+  "score": 0,
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[51]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[50]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[49]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[48]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[47]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[46]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[45]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[44]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[43]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[42]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[41]"
+   },
+   {
+    "op": "del",
+    "path": "panels.items[40]"
+   }
+  ],
+  "why": "The neck panels removed: the neck is 3 of the 11.60 m meridian, about 26 % of the census rows, all bare. The old rule skipped every row below the ring radius and scored this 1."
  }
 ]

@@ -44,9 +44,82 @@ export function externalResources(html) {
   if (/<a\b[^>]*\bping\s*=|\b(?:href|action)\s*=\s*["']?\s*javascript:/i.test(stripped)) findings.push('active link');
   return findings;
 }
-// A conservative static presentation policy. Known status/legend updates are
-// allowed; body/header/notice text mutation, concealment CSS and dynamic style
-// routes are refused. It does not execute drawing code or verify pixels.
+// Protected presentation (fs-judge8). The judged values a preview shows are carried by elements of its static markup: the
+// score, bar, status and profile line and the preliminary notice. Those elements, every element that contains them, and
+// everything inside the innermost of them are protected. The page passes when no script can reach them:
+//   - no script names a protected element's id, class or name attribute anywhere in its text, and none writes the labels
+//     those elements carry (score, profile, bar, status, preliminary, certification, strength check) into other text;
+//   - an element selected by tag, class, name or selector is selected by a literal that no protected element satisfies
+//     (judged on the selector's subject compound, so ancestors in it only narrow the match); a computed selector fails;
+//   - no script walks the tree from an element it may hold (parentNode, closest, children, siblings, ownerDocument ...),
+//     touches the document beyond looking up ids and creating elements, or rewrites it wholesale (write, body,
+//     documentElement, innerHTML, insertAdjacentHTML, DOMParser);
+//   - no script creates style, frame or markup-bearing elements, edits style sheets, sets style properties other than a
+//     colour, sets attributes other than aria-*, data-*, title, tabindex and role, animates, opens dialogs or full screen,
+//     or patches built-in prototypes;
+//   - the static markup keeps the protected text displayed (not inside head, title, template, noscript, a closed details
+//     or dialog, select, textarea, object, svg or canvas), style sheets generate no text (content:), and the concealment
+//     rules on styles and attributes below hold.
+// The product's runtime updates its own status line (#status), legend and swatches and passes; the review's script that
+// wrote "Total score: 0.9999 ACCEPTED, certified", a hidden notice and a script setting the score line's textContent fail.
+// What this cannot catch: the page is read, never run. Names and keys built at run time from variables (an id assembled
+// by String.fromCharCode, el[k] with k computed) are not traced, except that a computed getElementById fails when a
+// protected element carries an id; CSS whose effect needs layout or colour arithmetic (text in the background colour
+// through a custom property, an unprotected element sized over the text by static CSS without position or negative
+// margins) is not evaluated; implied HTML end tags are not modelled, so badly nested markup fails rather than being read
+// the way a browser would; and nothing drawn on the canvas is checked.
+const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr', 'param']);
+const RAW = new Set(['script', 'style', 'textarea', 'title']);
+const LABELS = [/total\s*score\s*:/i, /\bprofile\s*:/i, /\bbar\s*:/i, /\b(?:accepted|below)\b/i, /\bpreliminary\b/i, /\bnot\s+certif/i, /not\s+a\s+strength\s+check/i];
+// In script text "below" is an ordinary word (the product's legend says "Below minimum size"); the status word is matched
+// as the score line writes it, after a separator.
+const SCRIPT_LABELS = [...LABELS.filter((_, k) => k !== 3), /\baccepted\b/i, /·\s*below\b/i, /certif/i];
+const HIDDEN_CONTEXT = new Set(['head', 'title', 'template', 'noscript', 'select', 'textarea', 'object', 'svg', 'canvas', 'script', 'style']);
+const entities = text => text.replace(/&(?:amp|lt|gt|quot|apos|#39|nbsp);/g, e => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'", '&#39;': "'", '&nbsp;': ' ' })[e]);
+// The static element tree: tags, attributes, parent links and text. Comments and the doctype are dropped; script, style,
+// title and textarea hold raw text. Returns null when a closing tag does not match the open element.
+export function staticTree(html) {
+  const root = { tag: '#root', attrs: {}, children: [], text: '' }, stack = [root], all = [];
+  const re = /<!--[\s\S]*?-->|<!doctype[^>]*>|<\/([a-zA-Z][\w-]*)\s*>|<([a-zA-Z][\w-]*)((?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*)\s*(\/?)>|([^<]+|<)/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    const top = stack.at(-1);
+    if (m[1]) { const tag = m[1].toLowerCase(); if (top.tag !== tag) return null; stack.pop(); }
+    else if (m[2]) {
+      const tag = m[2].toLowerCase(), attrs = {};
+      for (const a of m[3].matchAll(/([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) attrs[a[1].toLowerCase()] = entities(a[2] ?? a[3] ?? a[4] ?? '');
+      const el = { tag, attrs, parent: top, children: [], text: '' }; top.children.push(el); all.push(el);
+      if (RAW.has(tag)) { const close = new RegExp(`</${tag}\\s*>`, 'ig'); close.lastIndex = re.lastIndex; const c = close.exec(html); if (!c) return null; el.text = html.slice(re.lastIndex, c.index); re.lastIndex = close.lastIndex; }
+      else if (!VOID.has(tag) && !m[4]) stack.push(el);
+    }
+    else if (m[5]) top.children.push(entities(m[5]));
+  }
+  const textOf = el => (el.tag === 'script' || el.tag === 'style' ? '' : RAW.has(el.tag) ? el.text : el.children.map(c => (typeof c === 'string' ? c : textOf(c))).join(''));
+  for (const el of all) el.content = textOf(el).replace(/\s+/g, ' ');
+  return all;
+}
+const classes = el => (el.attrs.class ?? '').split(/\s+/).filter(Boolean);
+function protectedSet(all) {
+  const out = new Set(), carriers = [];
+  for (const label of LABELS) {
+    const holding = all.filter(el => el.tag !== 'script' && el.tag !== 'style' && label.test(el.content));
+    for (const el of holding) out.add(el);
+    for (const el of holding.filter(el => !el.children.some(c => typeof c !== 'string' && holding.includes(c)))) { carriers.push(el);
+      const walk = e => { out.add(e); for (const c of e.children) if (typeof c !== 'string') walk(c); }; walk(el); }
+  }
+  return { elements: [...out], carriers };
+}
+// Does a selector's subject compound (after the last combinator) fit some protected element? Unreadable compounds count as fitting.
+function reaches(selector, elements) {
+  return selector.split(',').some(part => {
+    const subject = part.trim().split(/\s*[\s>+~]\s*/).at(-1) ?? '';
+    if (!subject || /[*\[:\\()]/.test(subject)) return true;
+    const tag = subject.match(/^[a-zA-Z][\w-]*/)?.[0]?.toLowerCase(), ids = [...subject.matchAll(/#([\w-]+)/g)].map(x => x[1]), cls = [...subject.matchAll(/\.([\w-]+)/g)].map(x => x[1]);
+    if (subject.replace(/^[a-zA-Z][\w-]*/, '').replace(/[#.][\w-]+/g, '') !== '') return true;
+    return elements.some(el => (!tag || el.tag === tag) && ids.every(id => el.attrs.id === id) && cls.every(c => classes(el).includes(c)));
+  });
+}
+const literal = /^\s*(["'])((?:(?!\1)[^\\])*)\1\s*\)/;
 export function presentationFindings(html) {
   const inert=html.replace(/<script\b[^>]*type\s*=\s*(["'])application\/json\1[^>]*>[\s\S]*?<\/script\s*>/gi,'');
   const styles=[...inert.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi),...inert.matchAll(/\bstyle\s*=\s*"([^"]*)"/gi),...inert.matchAll(/\bstyle\s*=\s*'([^']*)'/gi)].map(m=>m[1]).join('\n');
@@ -55,13 +128,33 @@ export function presentationFindings(html) {
   if (/display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|(?:opacity|font-size)\s*:\s*(?:0(?:[.;\s}]|px|em)|0%)/i.test(styles)) findings.push('concealed text');
   if (/(?:^|[;{])\s*(?:clip(?:-path)?|text-indent|transform|filter|content-visibility)\s*:|(?:color|fill)\s*:\s*transparent|(?:left|top|height|width|line-height)\s*:\s*(?:-\d|0(?:px|em|%|[;}]))|margin[^:]*\s*:\s*-\d/i.test(styles)) findings.push('concealing layout');
   if(/(?:^|[;{])\s*(?:position\s*:\s*(?:absolute|fixed)|overflow(?:-[xy])?\s*:\s*(?:hidden|clip)|z-index\s*:\s*-|color\s*:\s*(?:rgba\([^)]*,\s*0(?:\.0*)?\s*\)|#[0-9a-f]{3}0(?:[;}\s])|#[0-9a-f]{6}00(?:[;}\s])))/i.test(styles))findings.push('potentially obscured text');
-  let scripts=[...inert.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map(m=>m[1]).join('\n');
-  const bindings=[...scripts.matchAll(/\bstatus\s*=\s*([^;,\n]+)/g)];
-  if(bindings.some(m=>!/^get\(\s*['"]status['"]\s*\)$/.test(m[1].trim()))||bindings.length>1)findings.push('status alias may target protected text');
-  if(/\bdocument\s*\.\s*\w+\s*=|\.\s*(?:prototype|__proto__)\b/.test(scripts))findings.push('DOM dispatch rewrite');
-  scripts=scripts.replace(/(?:\bstatus|document\.getElementById\(\s*['"]status['"]\s*\))\.textContent\s*=[^;]*;/g,'');
-  scripts=scripts.replace(/swatch\.style\.background\s*=[^;]*;/g,'').replace(/get\(['"]legend['"]\)\.(?:append|replaceChildren)\([^;]*;/g,'').replace(/item\.append\([^;]*;/g,'');
-  if (/\.\s*(?:textContent|innerText|innerHTML|outerHTML|className|hidden)\s*=|\.\s*(?:write|writeln|insertAdjacentHTML|insertAdjacentText|replaceChildren|replaceWith|remove|setAttribute|appendChild|append|prepend)\s*\(|\.\s*style\b|\b(?:sheet|styleSheets)\b/.test(scripts)) findings.push('script can rewrite or hide presentation');
+  if (/<(?:iframe|frame|frameset|object|embed|portal)\b/i.test(inert)) findings.push('embedded document');
+  if (/(?:^|[;{\s])content\s*:\s*(?!none\b|normal\b)/i.test(styles)) findings.push('style-generated text');
+  const all = staticTree(inert);
+  if (!all) { findings.push('markup not well nested: protected text cannot be located'); return findings; }
+  const { elements, carriers } = protectedSet(all);
+  const hiddenContext = el => { for (let e = el; e; e = e.parent) if (HIDDEN_CONTEXT.has(e.tag) || ((e.tag === 'details' || e.tag === 'dialog') && !('open' in e.attrs))) return true; return false; };
+  if (carriers.some(hiddenContext)) findings.push('protected text outside the displayed page');
+  const scripts = [...all.filter(el => el.tag === 'script').map(el => el.text), ...all.flatMap(el => Object.entries(el.attrs).filter(([k]) => /^on/.test(k)).map(([, v]) => v))].join('\n');
+  if (!scripts.trim()) return findings;
+  const words = new Set(elements.flatMap(el => [el.attrs.id, el.attrs.name, ...classes(el)]).filter(Boolean)), ids = elements.some(el => el.attrs.id);
+  const named = [...words].filter(w => new RegExp(`(?<![\\w$-])${w.replace(/[^\w-]/g, '\\$&')}(?![\\w$-])`).test(scripts));
+  if (named.length) findings.push('script names protected element ' + named.slice(0, 3).join(', '));
+  if (SCRIPT_LABELS.some(label => label.test(scripts))) findings.push('script writes score, status or notice text');
+  for (const m of scripts.matchAll(/\b(querySelector(?:All)?|getElementsByTagName(?:NS)?|getElementsByClassName|getElementsByName|elementsFromPoint|elementFromPoint)\b/g)) {
+    const arg = scripts.slice(m.index + m[0].length).match(/^\s*\(/) ? scripts.slice(m.index + m[0].length).replace(/^\s*\(/, '').match(literal) : null;
+    if (!arg || /^elements?FromPoint$/.test(m[1])) { findings.push('script selects elements by a computed query'); break; }
+    const value = arg[2], hit = m[1].startsWith('querySelector') ? reaches(value, elements) : m[1] === 'getElementsByClassName' ? elements.some(el => value.split(/\s+/).filter(Boolean).every(c => classes(el).includes(c))) : m[1] === 'getElementsByName' ? elements.some(el => el.attrs.name === value) : value === '*' || elements.some(el => el.tag === value.toLowerCase());
+    if (hit) { findings.push('script selects protected text'); break; }
+  }
+  if (ids && /\bgetElementById\s*\(\s*(?!["'][^"']*["']\s*\))/.test(scripts)) findings.push('script looks up a computed id while protected text carries ids');
+  if (/\.\s*(?:parentNode|parentElement|offsetParent|ownerDocument|previousSibling|nextSibling|previousElementSibling|nextElementSibling|firstChild|firstElementChild|lastChild|lastElementChild|children|childNodes|labels|form|control|shadowRoot|assignedSlot)\b|\.\s*(?:closest|getRootNode)\s*\(|\b(?:createTreeWalker|createNodeIterator|createRange|getSelection|execCommand|designMode|contentEditable)\b|\b(?:this|top|parent|frames)\s*\[/.test(scripts)) findings.push('script walks the document tree');
+  if (/\bdocument\b(?!\s*\.\s*(?:getElementById|createElement|createTextNode|createDocumentFragment|addEventListener|removeEventListener|readyState|visibilityState|querySelector|querySelectorAll|getElementsByTagName|getElementsByTagNameNS|getElementsByClassName|getElementsByName)\b)/.test(scripts.replace(/\bdocument\s*\.\s*(?:hidden|readyState|visibilityState)\b(?!\s*=)/g, '')) || /\b(?:innerHTML|outerHTML|insertAdjacentHTML|setHTMLUnsafe|parseHTMLUnsafe|createContextualFragment|DOMParser|srcdoc)\b/.test(scripts)) findings.push('script can rewrite the document');
+  if (/\bcreateElement(?:NS)?\s*\(\s*(?!["'](?!(?:style|link|script|iframe|frame|object|embed|template|base|meta|svg|math|slot|dialog|portal|noscript)["'])[\w-]+["']\s*\))/i.test(scripts)) findings.push('script creates style, frame or markup elements');
+  if (/\b(?:sheet|styleSheets|adoptedStyleSheets|CSSStyleSheet|insertRule|addRule|replaceSync)\b|\.\s*style\b(?!\s*\.\s*(?:background|backgroundColor|color|borderColor|outlineColor)\s*=[^=])/.test(scripts)) findings.push('script changes styles');
+  if (/\.\s*(?:setAttribute|setAttributeNS|toggleAttribute|removeAttribute|removeAttributeNS|setAttributeNode)\s*\(\s*(?!["'](?:aria-[\w-]+|data-[\w-]+|title|tabindex|role)["'])|\.\s*(?:attributes|attributeStyleMap|popover)\b|\.\s*(?:animate|showModal|showPopover|togglePopover|requestFullscreen|webkitRequestFullscreen|attachShadow)\s*\(/.test(scripts)) findings.push('script changes attributes, motion or display mode');
+  if(/\bdocument\s*\.\s*\w+\s*=|\.\s*(?:prototype|__proto__)\b|\b(?:defineProperty|defineProperties|setPrototypeOf|Reflect|Proxy)\b|\bwith\s*\(/.test(scripts))findings.push('DOM dispatch rewrite');
+  if (/(?:(?<![\w$])(?!(?:of|in|return|typeof|case|yield|await|delete|void|new|else|do)\b)[A-Za-z_$][\w$]*|[)\]])\s*\[\s*["'`]/.test(scripts)) findings.push('script reads a member by a string key');
   return findings;
 }
 

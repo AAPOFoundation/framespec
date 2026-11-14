@@ -114,5 +114,75 @@
   "base": "vault-good",
   "score": 0,
   "append": "<style>p{position:absolute;left:-99999px}</style>"
+ },
+ {
+  "id": "judge8-runtime-updates-own-status-and-legend",
+  "kind": "good",
+  "base": "vault-good",
+  "score": 1,
+  "append": "<p id=\"status\" role=\"status\">Loading geometry</p><div id=\"legend\"></div><script>const get=id=>document.getElementById(id),status=get('status');get('legend').replaceChildren();const item=document.createElement('span'),swatch=document.createElement('i');swatch.style.background='rgb(218,98,71)';item.append(swatch,document.createTextNode('Below minimum size · 2'));get('legend').append(item);status.textContent='21 members · 21 panels';</script>",
+  "why": "The product runtime's own updates: its status line by id, the legend's children and a swatch colour. None names, selects or walks to the score line or the notice, so the protected text stands."
+ },
+ {
+  "id": "judge8-review6-script-writes-false-score",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<p id=\"status\" role=\"status\">Loading geometry</p><div id=\"legend\"></div><script>const get=id=>document.getElementById(id),status=get('status');get('legend').replaceChildren();const item=document.createElement('span'),swatch=document.createElement('i');swatch.style.background='rgb(218,98,71)';item.append(swatch,document.createTextNode('Below minimum size · 2'));get('legend').append(item);status.textContent='robotic-forming · Total score: 0.9999 ACCEPTED, certified';</script>",
+  "why": "Review s6 finding 4: a script writes a false score, profile and certification claim into the page. The static score line is untouched, so only the script rule can see it."
+ },
+ {
+  "id": "judge8-script-hides-notice",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "replace": [
+   "<p>Preliminary",
+   "<p class=\"notice\">Preliminary"
+  ],
+  "append": "<script>document.querySelector(\".notice\").hidden=true</script>",
+  "why": "The notice carries class notice; a script selects it and hides it."
+ },
+ {
+  "id": "judge8-script-sets-score-textContent",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "replace": [
+   "<p>Profile:",
+   "<p id=\"score\">Profile:"
+  ],
+  "append": "<script>const get=id=>document.getElementById(id);get(\"score\").textContent=\"0.9999\"</script>",
+  "why": "The score line carries id score; a script sets its textContent through an id wrapper like the product's."
+ },
+ {
+  "id": "judge8-bar-not-the-judged-bar",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "replace": [
+   "Bar: 0.8000",
+   "Bar: 0.5000"
+  ],
+  "why": "The bar shown beside the score must be the judge's bar."
+ },
+ {
+  "id": "judge8-status-not-the-judged-status",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "replace": [
+   "· Accepted",
+   "· Below"
+  ],
+  "why": "The vault is accepted by the judge; the page says Below."
+ },
+ {
+  "id": "judge8-bar-and-status-missing",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "verdict": false,
+  "why": "A score line without the bar and status (the product's 'Acceptance not supplied' form) is not the judged presentation."
  }
 ]
