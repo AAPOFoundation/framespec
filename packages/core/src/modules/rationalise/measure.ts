@@ -1,4 +1,5 @@
 import type { Grid, Point3 } from './types.ts';
+import type { Envelope } from './limits.ts';
 import { add, cross, dot, len, mul, planeOf, solve, sub, unit } from './linalg.ts';
 
 /** Unit normal of a grid at (i, j) from second-order differences (central inside, one-sided on the border). */
@@ -41,7 +42,6 @@ export function flatness(g: Grid): { off: number; wall: number } {
   for (let i = 0; i < g.length; i++) for (let j = 0; j < g.length; j++) wall = Math.max(wall, Math.acos(Math.min(1, Math.abs(dot(gridNormal(g, i, j), pl.n)))) * 180 / Math.PI);
   return { off, wall };
 }
-export type Envelope = { length_m: number; width_m: number; depth_m: number; allowance_m: number };
 /** The least envelope ratio over in-plane box orientations every 5 degrees: [length + 2a, width + 2a, depth] against the machine's (both longest first). */
 export function envelopeRatio(g: Grid, env: Envelope): number {
   const pts = g.flat(), pl = planeOf(pts), heights = pts.map(p => dot(sub(p, pl.c), pl.n)), depth = Math.max(...heights) - Math.min(...heights);
@@ -54,4 +54,22 @@ export function envelopeRatio(g: Grid, env: Envelope): number {
     best = Math.min(best, Math.max((L + allow) / EL, (W + allow) / EW, depth / env.depth_m));
   }
   return best;
+}
+/** Bending strain of a sheet of thickness s (m) bent to radius R (m): s / 2R, the strain of its faces; 0 for a flat sheet. */
+export const bendStrain = (thickness_m: number, radius_m: number): number => (Number.isFinite(radius_m) && radius_m > 0 ? thickness_m / (2 * radius_m) : 0);
+/**
+ * A flat, cylinder or cone piece, which carries corners and no grid: its tightest radius (a cylinder's radius_m; a cone's tightest ring
+ * radius from its corners, or small ring radius x slant / rise for a cone with unequal rings), the sagitta of its longest chord at that
+ * radius, and how far it stands off its best-fit plane (the corners' distance, or the sagitta for a curved kind). Read as the judge reads it.
+ */
+export function plainPiece(p: { kind: string; corners: Point3[]; radius_m?: number }): { radius: number; off: number; sagitta: number; box: Grid } {
+  const c = p.corners, pl = planeOf(c), corner = Math.max(...c.map(x => Math.abs(dot(sub(x, pl.c), pl.n))));
+  let radius = Infinity;
+  if (p.kind === 'cylinder') radius = p.radius_m ?? Infinity;
+  else if (p.kind === 'cone') {
+    const rA = Math.hypot(c[0]![0], c[0]![1]), rB = Math.hypot(c[3]![0], c[3]![1]), slant = len(sub(c[0]!, c[3]!)), rise = Math.abs(c[3]![2] - c[0]![2]);
+    radius = Math.abs(rA - rB) < 1e-9 ? rA : rise > 1e-9 ? Math.min(rA, rB) * slant / rise : Infinity;
+  }
+  const chord = Math.max(len(sub(c[0]!, c[1]!)), len(sub(c[3]!, c[2]!))), sagitta = Number.isFinite(radius) ? radius - Math.sqrt(Math.max(0, radius * radius - chord * chord / 4)) : 0;
+  return { radius, off: Math.max(corner, p.kind === 'flat' ? 0 : sagitta), sagitta, box: [[c[0]!, c[1]!], [c[3]!, c[2]!]] };
 }

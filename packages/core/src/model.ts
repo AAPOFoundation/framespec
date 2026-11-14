@@ -80,12 +80,12 @@ type PanelBase = {
   area_m2: number;
 };
 export type Panel = PanelBase & (
-  | { kind: 'flat'; corners: Point3[] }
-  | { kind: 'cylinder'; radius_m: number; corners: Point3[]; arc_mid?: Point3 }
-  | { kind: 'cone'; corners: Point3[]; sector: { inner_radius_m: number; outer_radius_m: number; angle_deg: number } }
+  | ({ kind: 'flat'; corners: Point3[] } & Pick<Forming, 'process'>)
+  | ({ kind: 'cylinder'; radius_m: number; corners: Point3[]; arc_mid?: Point3 } & Pick<Forming, 'process'>)
+  | ({ kind: 'cone'; corners: Point3[]; sector: { inner_radius_m: number; outer_radius_m: number; angle_deg: number } } & Pick<Forming, 'process'>)
   | ({ kind: 'double'; uv: [number, number, number, number]; grid: Point3[][] } & Forming)
 );
-/** Cladding rationalisation (judge/RATIONALISE-CONTRACT.md): a double panel's process, its mould id and the pose placing the mould's shape. */
+/** Cladding rationalisation (judge/RATIONALISE-CONTRACT.md): a panel's process; a double panel's mould id and the pose placing the mould's shape. */
 export type Forming = { process?: 'flat' | 'cold-bent' | 'moulded' | 'robotic'; mould?: string | null;
   pose?: [[number, number, number, number], [number, number, number, number], [number, number, number, number]] };
 export type Mould = { id: string; shape: { kind: 'patch'; control: Point3[][] }; tolerance_m: number };

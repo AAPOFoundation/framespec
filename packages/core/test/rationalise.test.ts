@@ -46,11 +46,25 @@ test('classification: a flat plate is flat, a cylinder cold-bent and a sphere pa
   for (const p of [only(plate, conventional), only(cylinder, conventional)]) { assert.equal(p.mould, null); assert.equal('pose' in p, false); }
 });
 
-test('a schedule with no double panel is returned exactly as panelled', () => {
-  const plate = patchOf(() => 0), flat = { id: 'P1', type: 'T1', kind: 'flat', corners: [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]] };
-  const input = schedule([flat]);
-  assert.equal(run(plate, input, conventional), input);
+test('a profile with no rationalise block returns the schedule exactly as panelled', () => {
+  const plate = patchOf(() => 0), input = schedule([panel(plate, 'P1', [0.4, 0.4, 0.6, 0.6])]), bare = { id: 'bare', limits: {} };
+  assert.equal(run(plate, input, bare), input);
   assert.equal(report(input), null);
+});
+
+// A cylinder piece of radius R and half angle a about the y axis, carrying corners and radius_m and no grid.
+const cylinderPiece = (R: number, a: number, id = 'C1') => {
+  const P = (th: number, y: number): P3 => [R * Math.sin(th), y, R * Math.cos(th) - R];
+  return { id, type: 'T1', kind: 'cylinder', radius_m: R, corners: [P(-a, 0), P(a, 0), P(a, 1), P(-a, 1)], developed: { width_m: 2 * R * a, length_m: 1 }, area_m2: 2 * R * a };
+};
+test('flat and cold-bent pieces carry a process and no grid or mould; a cold bend holds while s / 2R is within the strain limit (R of 0.75 m at 3 mm)', () => {
+  const plate = patchOf(() => 0), flat = { id: 'F1', type: 'T1', kind: 'flat', corners: [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], developed: { width_m: 1, length_m: 1 }, area_m2: 1 };
+  const out = run(plate, schedule([flat, cylinderPiece(3, 0.2, 'C1'), cylinderPiece(0.74, 0.5, 'C2'), cylinderPiece(0.76, 0.5, 'C3')]), conventional) as any, rep = report(out)!;
+  assert.deepEqual(out.items.map((p: any) => p.process), ['flat', 'cold-bent', 'cold-bent', 'cold-bent']);
+  for (const p of out.items) { assert.equal('grid' in p, false); assert.equal('mould' in p, false); assert.equal('pose' in p, false); }
+  assert.deepEqual(out.moulds, []); assert.equal(rep.double_panels, 0); assert.equal(rep.panels, 4);
+  // 0.003 / 1.48 = 0.00203 is over 0.002; 0.003 / 1.52 = 0.00197 is under.
+  assert.deepEqual(rep.unformable.map(u => u.panel), ['C2']); assert.match(rep.unformable[0]!.figure, /bending strain 0\.0020 at radius 0\.74 m against 0\.002/);
 });
 
 // Rigid copies of one grid (a quarter turn about z and a translation, with the grid indices re-ordered to match), so congruent panels need one mould.
@@ -80,8 +94,9 @@ test('the free job: the mould count falls well below the panel count, the cover 
   const spec = { id: 'free', profile: 'conventional-2026', surface: { kind: 'patch', control }, frame: { supports: 'low', ...frameArgs }, panels: { joint_m: 0.01, ...panelArgs } };
   const t0 = performance.now(), doc = buildDoc(spec as any, reg) as any, ms = performance.now() - t0;
   const doubles = doc.panels.items.filter((p: any) => p.kind === 'double'), moulded = doubles.filter((p: any) => p.process === 'moulded');
-  assert.equal(doubles.length, 40);
-  assert.ok(doc.panels.moulds.length <= 12 && doc.panels.moulds.length < doubles.length / 3, `${doc.panels.moulds.length} moulds`);
+  // Whole shared borders cut the 4 x 4 net's two split bay columns through, 40 panels becoming 48 (twelve of them cold-bent, 36 moulded).
+  assert.equal(doubles.length, 48);
+  assert.ok(doc.panels.moulds.length < moulded.length / 2, `${doc.panels.moulds.length} moulds`);
   assert.equal(new Set(moulded.map((p: any) => p.mould)).size, doc.panels.moulds.length);
   for (const p of doubles) assert.ok(p.mould === null ? !('pose' in p) : rigid(p.pose), p.id);
   const again = buildDoc({ ...spec, id: 'free-again' } as any, reg) as any;
@@ -91,8 +106,10 @@ test('the free job: the mould count falls well below the panel count, the cover 
   const reuse = card.rows.find((r: any) => r.id === 'mould-reuse').evidence;
   assert.equal(reuse.moulds, doc.panels.moulds.length); assert.ok(reuse.moulds <= reuse.allowed, `${reuse.moulds} moulds against the judge's greedy ${reuse.greedy} (${reuse.allowed} allowed)`);
   for (const id of ['mould-reuse', 'surface-deviation', 'kink-angle', 'divergence', 'panel-formable', 'panel-envelope']) assert.equal(card.rows.find((r: any) => r.id === id).score, 1, id);
+  for (const id of ['kink-angle', 'divergence']) assert.equal(card.rows.find((r: any) => r.id === id).evidence.unpaired, 0, `${id}: every border is shared whole or on the skin edge`);
+  assert.equal(reuse.grid_off_mm, 0);
   const rep = reg.get('rationalise').api!.report(doc.panels);
-  assert.equal(rep.double_panels, 40); assert.equal(rep.moulds, doc.panels.moulds.length); assert.equal(rep.unformable.length, 0);
+  assert.equal(rep.double_panels, 48); assert.equal(rep.moulds, doc.panels.moulds.length); assert.equal(rep.unformable.length, 0);
 });
 
 test('rationalising the free job panels alone takes under two seconds', async () => {
@@ -112,4 +129,15 @@ test('a panel no offered process forms, and a panel alone on its mould where a f
   assert.match(sr.unformable.map(x => x.figure).join(' '), /needs a family of 2/);
   assert.match(sr.unformable.map(x => x.figure).join(' '), /nearest other panel fits at/);
   assert.equal(sr.unformable.every(x => x.process === 'moulded'), true);
+});
+
+test('every limit is read from the profile\'s rationalise block: a family of one lets a panel alone on its mould stand, and the fit comes from the same block', () => {
+  const alone = patchOf((x, y) => 0.04 * (x * x * x + 3 * y * y)), items = () => schedule([panel(alone, 'P1', [0.2, 0.2, 0.4, 0.4]), panel(alone, 'P2', [0.6, 0.2, 0.8, 0.4])]);
+  assert.ok(report(run(alone, items(), conventional) as object)!.unformable.length > 0);
+  const lenient = structuredClone(conventional) as any; lenient.rationalise.min_family.value = 1;
+  const out = run(alone, items(), lenient) as any, rep = report(out)!;
+  assert.equal(rep.unformable.length, 0); assert.equal(out.moulds[0].tolerance_m, 0.003);
+  const tight = structuredClone(lenient) as any; tight.rationalise.mould_fit_m.value = 0.0005;
+  assert.equal(run(alone, items(), tight).moulds![0]!.tolerance_m, 0.0005);
+  assert.deepEqual(rationalise.api.limits(robotic)!.processes, ['flat', 'cold-bent', 'moulded', 'robotic']); assert.equal(rationalise.api.limits(conventional)!.margin_share, 0.1); assert.equal(rationalise.api.limits(robotic)!.margin_share, null);
 });

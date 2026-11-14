@@ -14,9 +14,10 @@ async function build(profile: string, surface: any = free[0]![1].surface, ws = w
 
 test('panels_set rationalises the free job under conventional-2026 and reports the counts, the worst fit, kink and divergence', async () => {
   const { result } = await build('conventional-2026'), r = result.rationalised;
-  assert.equal(r.panels, 40);
-  assert.ok(r.moulds >= 1 && r.moulds < 14, `${r.moulds} moulds`);
-  assert.equal(Object.values(r.processes as Record<string, number>).reduce((a, b) => a + b, 0), 40);
+  // Whole shared borders turn the free job's 40 panels into 48.
+  assert.equal(r.panels, 48);
+  assert.ok(r.moulds >= 1 && r.moulds < r.processes.moulded / 2, `${r.moulds} moulds`);
+  assert.equal(Object.values(r.processes as Record<string, number>).reduce((a, b) => a + b, 0), 48);
   assert.ok(r.processes.moulded >= r.moulds);
   assert.ok(r.worst_fit_mm <= 3 && r.worst_kink_deg <= 3 && r.worst_divergence_mm <= 6, JSON.stringify(r));
   assert.equal(r.unformable, 0); assert.equal('first_unformable' in r, false);
@@ -56,10 +57,13 @@ test('the schedule carries process and mould on every panel row and a mould depo
   assert.ok(rows.every((r: any) => r.process && 'mould' in r));
 });
 
-test('a design with no double panel is exported without a depot or the extra columns', async () => {
+test('a design of cylinders alone records cold-bent on each, exports the process column with no mould and no depot', async () => {
   const ws = workspace(), vault = jobsFile.jobs[0].steps as [string, any][];
   for (const [tool, args] of vault.slice(0, 3)) await call(ws, tool, args);
   const out = await call(ws, 'design_export', { format: 'schedule' });
   assert.deepEqual(out.files.map((f: any) => f.path.split('/').at(-1)), ['members.csv', 'panels.csv', 'types.csv', 'preview.html']);
-  assert.ok(readFileSync(join(ws, out.files[1].path), 'utf8').split('\n')[0]!.startsWith('mark,type,kind,width_m,length_m,radius_m,area_m2,notice'));
+  const lines = readFileSync(join(ws, out.files[1].path), 'utf8').split('\n'), rows = lines.slice(1).filter(l => /^P\d+,/.test(l)).map(l => l.split(','));
+  assert.ok(lines[0]!.startsWith('mark,type,kind,width_m,length_m,radius_m,area_m2,process,mould,'));
+  assert.ok(rows.length > 0 && rows.every(r => r[2] === 'cylinder' && r[7] === 'cold-bent' && r[8] === ''));
+  assert.deepEqual((await document(ws)).panels.moulds, []);
 });

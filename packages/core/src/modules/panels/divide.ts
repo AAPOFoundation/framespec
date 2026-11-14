@@ -71,3 +71,43 @@ export function fitCell(uv: UV, fit: Fit, make: (uv: UV) => Piece, widthAlongU: 
     nv *= acrossU ? along : across;
   }
 }
+
+/**
+ * Make a patch layout conforming: every border is shared whole by one neighbour or lies on the skin edge, so no panel ends part way along
+ * another's border (a T-junction). A neighbour's end point inside a panel's border cuts that panel through, along the parameter line,
+ * and the cut meets the next panels in turn until it reaches the skin edge or a line already cut there. Each new rectangle is made again by
+ * `remake` (the cell's own panel rules over the smaller rectangle). Cut positions are always existing edge coordinates, so the
+ * process ends; pieces keep their order, a split piece's parts taking its place in u-then-v order.
+ */
+export function conform(pieces: Piece[], remake: (uv: UV) => Piece): Piece[] {
+  const EPS = 1e-9;
+  type Entry = { uv: UV; piece: Piece };
+  let entries: Entry[] = pieces.map(piece => ({ uv: (piece as { uv?: UV }).uv as UV, piece }));
+  if (entries.some(e => !e.uv)) return pieces;
+  const distinct = (xs: number[]) => xs.sort((a, b) => a - b).filter((x, i) => i === 0 || x - xs[i - 1]! > EPS);
+  for (let round = 0; round < 64; round++) {
+    const cuts = entries.map(() => ({ u: [] as number[], v: [] as number[] }));
+    entries.forEach((r, k) => {
+      const [u0, v0, u1, v1] = r.uv;
+      entries.forEach((q, m) => {
+        if (m === k) return;
+        const [a0, b0, a1, b1] = q.uv;
+        if (Math.abs(b0 - v1) <= EPS || Math.abs(b1 - v0) <= EPS) for (const x of [a0, a1]) if (x > u0 + EPS && x < u1 - EPS) cuts[k]!.u.push(x);
+        if (Math.abs(a0 - u1) <= EPS || Math.abs(a1 - u0) <= EPS) for (const y of [b0, b1]) if (y > v0 + EPS && y < v1 - EPS) cuts[k]!.v.push(y);
+      });
+    });
+    if (cuts.every(c => !c.u.length && !c.v.length)) return entries.map(e => e.piece);
+    const next: Entry[] = [];
+    entries.forEach((e, k) => {
+      const [u0, v0, u1, v1] = e.uv, us = distinct([u0, ...cuts[k]!.u, u1]), vs = distinct([v0, ...cuts[k]!.v, v1]);
+      if (us.length === 2 && vs.length === 2) { next.push(e); return; }
+      for (let i = 0; i + 1 < us.length; i++) for (let j = 0; j + 1 < vs.length; j++) {
+        const uv: UV = [us[i]!, vs[j]!, us[i + 1]!, vs[j + 1]!];
+        next.push({ uv, piece: remake(uv) });
+      }
+    });
+    checkCount(next.length);
+    entries = next;
+  }
+  throw new Error('panels.surface: the panel layout does not close into whole shared borders; use a ruled surface or larger panel bounds');
+}

@@ -10,8 +10,8 @@ export default handler('panels_set', async (args, env) => {
   const items = doc.panels.items, classes = { flat: 0, single: 0, double: 0 };
   for (const item of items) classes[item.kind === 'flat' ? 'flat' : item.kind === 'double' ? 'double' : 'single']++;
   const rep = reg.get('rationalise').api!.report(doc.panels);
-  // Cladding rationalisation (docs/AGENT-GUIDE.md): double panels carry a process, and moulded ones a mould and pose.
-  const rationalised = rep && { panels: rep.double_panels, moulds: rep.moulds, processes: rep.processes, worst_fit_mm: rep.worst_fit_mm,
+  // Cladding rationalisation (docs/AGENT-GUIDE.md): every panel carries a process, and moulded double panels a mould and pose.
+  const rationalised = rep && { panels: rep.panels, moulds: rep.moulds, processes: rep.processes, worst_fit_mm: rep.worst_fit_mm,
     worst_kink_deg: rep.worst_kink_deg, worst_divergence_mm: rep.worst_divergence_mm, unformable: rep.unformable.length,
     ...(rep.unformable.length ? { first_unformable: rep.unformable.slice(0, 3).map(({ remedy, ...u }) => u), remedy: rep.unformable[0]!.remedy } : {}) };
   return { ...state(doc), id, hash, panels: items.length, unique_types: new Set(items.map(p => p.type)).size,

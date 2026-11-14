@@ -62,9 +62,11 @@ test('sheet thickness in millimetres produces dead load in kPa rounded to six pl
 
 test('panelisation receives the realized frame bays and supports a design without framing', () => {
   const spec = specFor(jobs[0]), doc = built(spec), api = reg.get('panels').api!, profile = reg.get('profiles').api!.get(spec.profile);
-  assert.deepEqual(doc.panels, api.panelise(doc.surface, spec.panels, doc.frame.rules, profile));
+  // The built panels are the panelisation with each panel's process recorded (modules/rationalise).
+  const recorded = (bays: any) => reg.get('rationalise').api!.rationalise(doc.surface, api.panelise(doc.surface, spec.panels, bays, profile), profile);
+  assert.deepEqual(doc.panels, recorded(doc.frame.rules));
   const { frame, ...unframed } = spec;
-  assert.deepEqual(built(unframed).panels, api.panelise(doc.surface, spec.panels, null, profile));
+  assert.deepEqual(built(unframed).panels, recorded(null));
 });
 
 test('normalised surface and canonical spec ignore input key order', () => {
