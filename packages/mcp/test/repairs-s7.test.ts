@@ -91,13 +91,13 @@ test('a refusal drops a middle clause before it would cut its remedy', async () 
   }
 });
 
-test('a form-found surface that no sheet can panel within the work budget is refused at frame_set before any scoring', async () => {
+test('a form-found surface that no sheet can panel within the work budget is refused at frame_set before any scoring (call budget)', async () => {
   for (const extra of [{ rise_m: 30 }, { plan: { size_m: [60, 60] }, rise_m: 10 }]) {
     const ws = workspace();
     await call(ws, 'design_new', { name: 'huge', profile: 'robotic-forming', surface: formfind({ edges: ['u0', 'u1', 'v0', 'v1'], corners: [] }, { edge_q_ratio: 4, ...extra }) });
     const started = performance.now(), message = await refusal(call(ws, 'frame_set', rules));
     assert.ok(performance.now() - started < 10_000, 'refused in core time');
-    assert.match(message, /^frame_set\.design: panelling this surface exceeds the work budget on every sheet \(250000 weighted samples, 50000 panels\); shrink the surface before framing \(form-found: smaller plan, lower rise_m or coarser grid\)/);
+    assert.match(message, /^frame_set\.design: panelling this surface exceeds the call budget on every sheet \(5 s of core time, 20 s estimated call\); shrink the surface before framing \(form-found: smaller plan, lower rise_m or coarser grid\)/);
     assert.ok(Buffer.byteLength(message) <= 300);
   }
 });

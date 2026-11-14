@@ -5,7 +5,9 @@ import { refuse } from '../validate.ts';
 
 export default handler('design_new', async (args, env) => {
   if ((args.surface !== undefined) === (args.spec !== undefined)) {
-    refuse(env.tool, 'surface', 'ambiguous or missing fields', 'use exactly one of surface or spec');
+    // Both pilot agents passed a surface and a full spec together. Name which one to keep.
+    refuse(env.tool, 'surface', args.spec !== undefined ? 'surface and spec both given' : 'neither surface nor spec given',
+      'pass either surface alone, or spec with its surface inside, not both');
   }
   const reg = await registry(), all = designs(env.workspace, env.tool);
   let index = 1;
