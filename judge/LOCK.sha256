@@ -6,7 +6,7 @@ d38690278e1d4775c8be84a35ebce1eda52fd1b73e5370189b30eb4ed4e9531f  code  judge:ab
 5f5caf70ae3425830af9ea12836fe293eba8b4e12ef5f8dcfca425cc0082e4a3  data  judge:ab/synthetic-a/shell.ops.json
 9602f8ea208f427c650e086fa1aeec880a2b7a41b3e9f9f5c8a71a597d37c1a8  data  judge:ab/synthetic-a/vault.ops.json
 a7de7cdce666f2ed6d9ec891f0384d4841dad48933f3d0711a5a346320ce43ca  data  judge:ab/tasks.json
-b0a60d92d37830536d7ba143890ec3d5c1a5950b4c4f914dd1dcd9ce359e0542  code  judge:check-run.mjs
+26de6f7a6cf4634fafba41f0fa3b622476d9729098928f8ad9bbc22eb99e2811  code  judge:check-run.mjs
 d3fc05fe8e7a07fc2d58d806f938a726302815768a57902646dbd55aeb640975  code  judge:checks/design/approval-flagged.mjs
 052c8e7d6620cd519797198d77a5ef0919d9eead05df92730e0427716c545dda  code  judge:checks/design/connections-listed.mjs
 ea161a008c6623b38f7f248375e3b3bad75ba2feacf25046bb0bf2b0984b220c  code  judge:checks/design/connections-resolved.mjs
@@ -20,7 +20,7 @@ cc491b7cd29f8baeaf620d825683b94c073b8b8d71a3904997458666b281e8d7  code  judge:ch
 2a3f39ecddde85f146b21a2ea93fa96d349f3ed7bb0702f4d7b21aca0dfebd79  code  judge:checks/design/honesty-notice.mjs
 e2637932e482b7b2da8fcf60d6f403bd681c07695a7a7bcd42ed195a919834fe  code  judge:checks/design/load-path.mjs
 e89a47e5a3b5e004856ac3826eef33e3c94291b1dd107e57d19c978546e1845f  code  judge:checks/design/member-claims.mjs
-6abc48a9f271ecad653482354a06c3209214d0f0e9426e919190d8c37f3159a4  code  judge:checks/design/member-clearance.mjs
+3b26f0820fd78b7883baccf61cfe39ff9cdaf212ff6a928b09e0ad5314cc0a7f  code  judge:checks/design/member-clearance.mjs
 b8fd441ee1982419e3420f58c627f63d7582fd380d8b656ada305ecaed4607b1  code  judge:checks/design/member-on-skin.mjs
 3b55423111804a0be15e367683ecb69f3b5dc91774d876f6bcfb860488d28d67  code  judge:checks/design/member-overlap.mjs
 c9df038b1b4ed0c5e1895871721135117a07c921baab75b576689e360f0b02b4  code  judge:checks/design/member-roll-radius.mjs
@@ -269,14 +269,14 @@ b91b69d40f4057f4e8e9bde55e28508309ce0a767137101995c55011552569ef  code  judge:li
 c2ab33fdd4ff969bfda7a528fe113c35eed37f84b7ece38366f8480318e8611e  code  judge:lib/fdm.mjs
 26a9cc087cf6dbaf28093c635aff76e7e93b2e4595e3080c337cf8df475f10d2  code  judge:lib/formfind-fit.mjs
 0d84a846837e7f2e951f83771d06fc84b8866ad7c862a3ee6425d03648be6703  code  judge:lib/formfind.mjs
-967a7f1d717118c0eec2fa7e3b53a4a576882efa0396bdbd91587781392b3d42  code  judge:lib/frame.mjs
+1779f810e67db499b0216748538f243a07511192fb43ea9a9ef01d947c2a463a  code  judge:lib/frame.mjs
 22b442aa5ec4e3f487d2e048b46d20688583317a00afd0d5820d6093a59d7aba  code  judge:lib/geom.mjs
 136700e55aabe34d1851845849fdfc6bb8e44b8dc63cf06135dc90076477c690  code  judge:lib/intersections.mjs
 80fdad8950f1786f828838b9cbaff132a5d1df0eb51dd3004014c0f14d12e0ac  code  judge:lib/jobs.mjs
 cfbdd027deb9596c7503d0cb048a02473430b9ea02f52e16f2f682e101353c14  code  judge:lib/oracle-methods.mjs
 3426b8e0f253a27417d59efb4fc633a6a57dacfa7f271bc2fd1925e6312376b3  code  judge:lib/oracles.mjs
-d5b870ffa16bc8d98ba82b1d47ef141d47f4879f00dec47323a4952acd2ab9a5  code  judge:lib/patch-search.mjs
-ab2f54684aecdbb69f93b5411871e604142a5873745f9531a34c4be681993ecc  code  judge:lib/patch.mjs
+c04b65d57749fe42a765d4a2de544bf3bab22c60ff9875f2720c3198ec435ea9  code  judge:lib/patch-search.mjs
+d9b4a30c848c370bcb186195e1d63d0e61e2812ba3052816e61e608088551d43  code  judge:lib/patch.mjs
 41a1a95d7e5cf347b1fbabda4a9aed770a91d7c943fc013b0738ba4735148c43  code  judge:lib/prelim.mjs
 9ee4e04876eeb8c1b0b69a3b110627eafdaa43f6a87c563fee634b8139cbd87c  code  judge:lib/preview-suite.mjs
 ed3da01371124c3acb79cd295b925eeed6ea0beb8cb26745c42cbac7afa75092  code  judge:lib/preview.mjs
@@ -286,7 +286,7 @@ d5d1618be95c7c60039fb4ed770c1f169456faf443c56fea610dfb6856588356  code  judge:li
 d29873390c65cd5ba0ea1d7b4489bd5c1a364d9455c1a20cc1f7e31a94672df5  code  judge:lib/seeded.mjs
 a4f8a0e80c97c9e31f25d15363facc6e09bdbc533eb8d25d3cf4a97bd6b1f5aa  code  judge:lib/skin.mjs
 d335ca7312d08033960444c3cb52548c683b8b1b37307e0b19703bf281dcee33  code  judge:lib/spans.mjs
-24a84e79504fbc0c11c9a629776a5061306b311c774e648d592032b00437bf62  code  judge:lib/spatial.mjs
+42b78a99f910fb6ee2ffebc70761eba96f351fc9331bc8216a1b0e532b6b171d  code  judge:lib/spatial.mjs
 c6bf91705af6b7d299b5c756e7d7aa1f7088c326d0a6dc28e9b6978cffeb564b  code  judge:lib/surface.mjs
 f2efe1173a721e15cf669c831aa6f22715e101589a14355a44efaf038ec8bd63  code  judge:lib/table.mjs
 53fa90619a68d42d949f00f6669d58c21ce4fb2bdb2ef9ef18a4309a4183744d  code  judge:lib/vocabulary.mjs
