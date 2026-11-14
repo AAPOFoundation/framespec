@@ -9,9 +9,12 @@ import minimum from '../checks/design/panel-min-size.mjs';
 import deviation from '../checks/design/panel-surface-deviation.mjs';
 export function readPreview(html) {
   if (typeof html !== 'string') throw Error('preview.html is missing');
-  const matches = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)].filter(m => /\bid\s*=\s*(["'])preview-data\1/i.test(m[1]));
-  if (matches.length !== 1 || !/\btype\s*=\s*(["'])application\/json\1/i.test(matches[0][1])) throw Error('one JSON preview-data block is required');
-  let data = JSON.parse(matches[0][2]);
+  // The data block is selected from the parsed tree by its own id and type attributes (fs-judge11, review s9 A01: a regular
+  // expression matched `data-type` and `data-id` too).
+  const all = staticTree(html); if (!all) throw Error('preview markup cannot be read as a browser reads it');
+  const matches = all.filter(el => el.tag === 'script' && el.attrs.id === 'preview-data');
+  if (matches.length !== 1 || !isData(matches[0])) throw Error('one JSON preview-data block is required');
+  let data = JSON.parse(matches[0].text);
   if (data.encoding === 'gzip-base64') {
     if (typeof data.payload !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(data.payload)) throw Error('invalid compressed payload');
     data = JSON.parse(gunzipSync(Buffer.from(data.payload, 'base64'), { maxOutputLength: 128_000_000 }).toString('utf8'));
@@ -28,21 +31,39 @@ export function readPreview(html) {
   return data;
 }
 // HTML attributes, CSS resource constructs and executable scripts are inspected
-// separately from inert JSON and user-visible names (which may contain URL text).
+// separately from inert JSON and user-visible names (which may contain URL text). Every element, attribute, style and
+// script is read from the parsed tree (fs-judge11, review s9 A25 to A29: a regular expression stopped at a quoted ">" and
+// never read <link>, `background` or SVG `href`); markup the tree cannot read fails.
+// A script is a data block, never run, only when its own `type` attribute is application/json (HTML: a type that is not a
+// JavaScript MIME type, "module" or empty makes a data block; this reader admits only the one the product writes).
+export const isData = el => el.tag === 'script' && typeof el.attrs.type === 'string' && el.attrs.type.trim().toLowerCase() === 'application/json';
+// The page with its data blocks cut out at their parsed source ranges, or null when the markup cannot be read.
+export function stripData(html) {
+  const all = staticTree(html); if (!all) return null;
+  let out = '', at = 0; for (const el of all) if (isData(el)) { out += html.slice(at, el.start); at = el.end; }
+  return out + html.slice(at);
+}
+const RESOURCE_TAGS = new Set(['script', 'img', 'image', 'iframe', 'frame', 'embed', 'object', 'source', 'video', 'audio', 'input', 'link', 'use', 'track', 'feimage', 'applet', 'portal']);
+const LOADING_ATTRS = /^(?:background|lowsrc|dynsrc|codebase|archive|manifest|srcdoc|imagesrcset|longdesc|profile)$/;
+// An href to a fragment of the same page ("#id", as SVG <use> takes) loads nothing; every other href on these elements does.
+const scriptUrl = v => /^javascript:/i.test(v.replace(/[\u0000-\u0020\u007f-\u00a0]+/g, ''));
 export function externalResources(html) {
-  const findings = [], stripped = html.replace(/<script\b[^>]*type\s*=\s*(["'])application\/json\1[^>]*>[\s\S]*?<\/script\s*>/gi, '');
-  if (/<(?:script|img|image|iframe|frame|embed|object|source|video|audio|input|link|use)\b[^>]*\b(?:src|srcset|href|xlink:href|data|poster)\s*=/i.test(stripped)) findings.push('resource attribute');
-  if (/<(?:base|meta)\b[^>]*(?:href\s*=|http-equiv\s*=\s*["']?refresh)/i.test(stripped)) findings.push('redirect or base');
-  // Style sheets and style attributes, quoted or not, read after CSS escapes and comments are resolved (fs-judge10).
-  const styles = cssClean([...stripped.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi), ...stripped.matchAll(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi)].map(m => m[1] ?? m[2] ?? m[3]).join('\n'));
+  const findings = [], all = staticTree(html);
+  if (!all) return ['markup cannot be read'];
+  const live = all.filter(el => !isData(el)), foreign = el => { for (let e = el; e && e.tag !== '#root'; e = e.parent) if (e.tag === 'svg' || e.tag === 'math') return true; return false; };
+  if (live.some(el => el.tag === 'link' || Object.keys(el.attrs).some(k => LOADING_ATTRS.test(k)) || (RESOURCE_TAGS.has(el.tag) && Object.entries(el.attrs).some(([k, v]) => /^(?:src|srcset|data|poster)$/.test(k) || (/^(?:href|xlink:href)$/.test(k) && !v.trim().startsWith('#'))))
+    || (foreign(el) && Object.entries(el.attrs).some(([k, v]) => /^(?:href|xlink:href)$/.test(k) && !v.trim().startsWith('#'))))) findings.push('resource attribute');
+  if (live.some(el => (el.tag === 'base' && 'href' in el.attrs) || (el.tag === 'meta' && (el.attrs['http-equiv'] ?? '').trim().toLowerCase() === 'refresh'))) findings.push('redirect or base');
+  // Style sheets and style attributes, read after CSS escapes and comments are resolved (fs-judge10).
+  const styles = cssClean([...live.filter(el => el.tag === 'style').map(el => el.text), ...live.filter(el => 'style' in el.attrs).map(el => el.attrs.style)].join('\n'));
   if (/@import\b|\b(?:url|image-set|-webkit-image-set)\s*\(/i.test(styles)) findings.push('CSS resource');
-  const scripts = [...stripped.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi), ...stripped.matchAll(/\bon\w+\s*=\s*["']([^"']*)["']/gi)].map(m => m[1]).join('\n');
+  const scripts = [...live.filter(el => el.tag === 'script').map(el => el.text), ...live.flatMap(el => Object.entries(el.attrs).filter(([k]) => /^on/.test(k)).map(([, v]) => v))].join('\n');
   if (/\b(?:fetch|import|importScripts)\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource|Worker|SharedWorker)\b|\bimport\s+(?:[^;]*?\s+from\s*)?["']/i.test(scripts)) findings.push('network or module loader');
   if (/\b(?:src|srcset|href)\s*=|\bsetAttribute\s*\(\s*["'](?:src|srcset|href)["']|\b(?:eval\s*\(|new\s+Function\b)/i.test(scripts)) findings.push('dynamic resource or executable loader');
   if (/\bDate\s*\(|\b(?:Date\s*\.|new\s+Date|Math\s*\.\s*random|randomUUID|randomBytes|getRandomValues|performance\s*\.\s*now)\b/.test(scripts)) findings.push('clock or randomness');
   if (/\b(?:sendBeacon|Function)\s*\(|\.\s*constructor\b|\b(?:window|globalThis|navigator|self)\s*\[|\b(?:location\s*\.\s*(?:assign|replace)|(?:window|globalThis)\s*\.\s*open)\s*\(/.test(scripts)) findings.push('network or dynamic-code route');
   if (/\bIntl\s*\.\s*DateTimeFormat\b/.test(scripts)) findings.push('implicit clock');
-  if (/<a\b[^>]*\bping\s*=|\b(?:href|action)\s*=\s*["']?\s*javascript:/i.test(stripped)) findings.push('active link');
+  if (live.some(el => 'ping' in el.attrs || Object.entries(el.attrs).some(([k, v]) => /^(?:href|xlink:href|action|formaction)$/.test(k) && scriptUrl(v)))) findings.push('active link');
   return findings;
 }
 // Protected presentation (fs-judge8). The judged values a preview shows are carried by elements of its static markup: the
@@ -125,8 +146,13 @@ export function staticTree(html) {
     else if (m[2]) {
       const tag = m[2].toLowerCase(), attrs = {};
       for (const a of m[3].matchAll(/([^\s"'>\/=][^\s"'>\/=]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) { const name = a[1].toLowerCase(); if (!(name in attrs)) attrs[name] = entities(a[2] ?? a[3] ?? a[4] ?? ''); }
-      const el = { tag, attrs, parent: top, children: [], text: '' }; top.children.push(el); all.push(el);
-      if (RAW.has(tag)) { const close = new RegExp(`</${tag}(?=[\\s/>])[^>]*>`, 'ig'); close.lastIndex = re.lastIndex; const c = close.exec(html); if (!c) return null; el.text = html.slice(re.lastIndex, c.index); re.lastIndex = close.lastIndex; }
+      const el = { tag, attrs, parent: top, children: [], text: '', start: m.index, end: re.lastIndex }; top.children.push(el); all.push(el);
+      // In SVG and MathML a start tag closed by "/>" is a whole element (HTML foreign content; fs-judge11, review s9: an
+      // inline icon's <path .../> made honest markup unreadable). In HTML "/>" is ignored and the element stays open. A
+      // script or style inside SVG is still read to its end tag, as before, so its text stays inspected.
+      const foreign = tag === 'svg' || tag === 'math' || stack.some(e => e.tag === 'svg' || e.tag === 'math'), whole = foreign && /\/\s*>$/.test(m[0]);
+      if (whole) {}
+      else if (RAW.has(tag)) { const close = new RegExp(`</${tag}(?=[\\s/>])[^>]*>`, 'ig'); close.lastIndex = re.lastIndex; const c = close.exec(html); if (!c) return null; el.text = html.slice(re.lastIndex, c.index); re.lastIndex = close.lastIndex; el.end = re.lastIndex; }
       else if (!VOID.has(tag)) stack.push(el);
     }
     else if (m[4]) return null;
@@ -146,7 +172,7 @@ const hiddenContext = el => { for (let e = el; e && e.tag !== '#root'; e = e.par
 const UNSHOWN_ATTRIBUTE = /^(?:class|id|style|on\w+|src|srcset|href|rel|type|name|for|lang|dir|role|tabindex|width|height|charset|http-equiv|media|nonce|integrity|crossorigin|loading|decoding|target|method|action|enctype|autocomplete|data-[\w-]+|aria-(?!label$)[\w-]+)$/;
 // { shown, all }: the readable shown text and every readable text of the page (see above), or null when the markup is unreadable.
 export function previewText(html) {
-  const all = staticTree(html.replace(/<script\b[^>]*type\s*=\s*(["'])application\/json\1[^>]*>[\s\S]*?<\/script\s*>/gi, ''));
+  const inert = stripData(html), all = inert === null ? null : staticTree(inert);
   if (!all) return null;
   const shown = [], every = [...all.root.comments];
   const walk = (el, hidden) => { for (const c of el.children) {
@@ -332,7 +358,7 @@ function styleFindings(all, elements) {
   return [...out];
 }
 export function presentationFindings(html) {
-  const inert = html.replace(/<script\b[^>]*type\s*=\s*(["'])application\/json\1[^>]*>[\s\S]*?<\/script\s*>/gi, '');
+  const inert = stripData(html) ?? html;   // unreadable markup is reported below, where the tree is built
   const findings = [];
   if (/<[a-z][^>]*\s(?:hidden|inert|popover)(?:\s|=|\/|>)/i.test(inert)) findings.push('hidden element');
   if (/<(?:iframe|frame|frameset|object|embed|portal)\b/i.test(inert)) findings.push('embedded document');

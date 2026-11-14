@@ -6,10 +6,14 @@
 //                     corner diagonal), within the profile's strain limit for that process
 //   moulded           the mould is shared by at least min_family panels (conventional-2026: 2, a reused-mould family)
 //   robotic           the largest angle between a local normal and the best-fit plane within wall_angle_deg
-// A moulded panel is measured on its mould cut to its outline; any other on its own grid. Each panel's worst ratio goes on
+// A moulded panel is measured on its mould cut to its outline; any other on its own grid. A flat, cylinder or cone piece
+// without a grid (fs-judge11, lib/rationalise.mjs plainPiece) is judged from its corners: flat by their distance from their
+// best-fit plane (a curved kind declared flat by its sagitta), cold-bent by the bending strain s / 2R of the sheet's
+// thickness s at its tightest radius R against strain.cold-bent; moulded or robotic without a grid cannot be measured and
+// scores 0. Each panel's worst ratio goes on
 // the usual ramp; a process the profile does not offer, or a single-panel mould where a family is required, scores 0.
 import { blend, label, ramp } from '../../lib/api.mjs';
-import { PROCESSES, fabricationOf, flatness, isRationalisedPanel, limitsOf, rationalised, strainOf } from '../../lib/rationalise.mjs';
+import { PROCESSES, bendStrain, fabricationOf, flatness, isRationalisedPanel, limitsOf, plainPiece, rationalised, strainOf } from '../../lib/rationalise.mjs';
 export default { id: 'panel-formable', applies: rationalised, run(d, ctx) {
   const L = limitsOf(ctx), fab = fabricationOf(d), tol = ctx.lim('cladding.surface_tolerance_m'), family = new Map(), rows = [];
   for (const p of fab.keys()) if (p.mould !== undefined && p.mould !== null) family.set(String(p.mould), (family.get(String(p.mould)) ?? 0) + 1);
@@ -17,6 +21,14 @@ export default { id: 'panel-formable', applies: rationalised, run(d, ctx) {
     const process = p.process ?? 'moulded', row = { id: p.id, process };
     if (!PROCESSES.includes(process) || !L.processes.includes(process)) { rows.push({ ...row, score: 0, why: `${process} is not a process ${ctx.profile.id} offers` }); continue; }
     if (f.error) { if (f.error !== 'panel has no square grid') rows.push({ ...row, score: 0, why: f.error }); continue; }
+    if (f.nogrid) { const q = plainPiece(p), sheet = ctx.cladding.get(d.panels?.sheet), s = sheet?.thickness_mm / 1000;
+      if (q.error) { rows.push({ ...row, score: 0, why: q.error }); continue; }
+      let ratio, figure;
+      if (process === 'flat') { ratio = q.off / tol; figure = `${(q.off * 1000).toFixed(1)} mm off flat`; }
+      else if (process === 'cold-bent' && q.kind !== 'flat' && !(s > 0)) { rows.push({ ...row, score: 0, why: 'no sheet thickness to bend' }); continue; }
+      else if (process === 'cold-bent') { const strain = bendStrain(s, q.radius), limit = L.strain['cold-bent']; ratio = strain / limit; figure = `bending strain ${strain.toFixed(4)} at radius ${q.radius.toFixed(2)} m against ${limit}`; }
+      else { rows.push({ ...row, score: 0, why: `a ${process} panel needs its grid to be measured` }); continue; }
+      rows.push({ ...row, ratio, score: ramp(ratio, ctx.params.bad_ratio, 1), why: figure }); continue; }
     if (process === 'moulded' && (family.get(String(p.mould)) ?? 0) < L.min_family) { rows.push({ ...row, score: 0, why: `its mould forms ${family.get(String(p.mould)) ?? 0} panel; ${ctx.profile.id} needs a family of ${L.min_family}` }); continue; }
     let ratio, figure;
     if (process === 'flat') { const off = flatness(f.grid).off; ratio = off / tol; figure = `${(off * 1000).toFixed(1)} mm off flat`; }

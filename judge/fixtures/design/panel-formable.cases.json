@@ -297,6 +297,48 @@
   }
  },
  {
+  "id": "good-dome-cold-bent",
+  "kind": "good",
+  "base": "judge10-dome-4-12-r73",
+  "profile": "conventional-2026",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].process",
+    "value": "cold-bent"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[140].process",
+    "value": "flat"
+   }
+  ],
+  "score": 1,
+  "why": "the accepted dome (R 7.3 on a 4 m base) with its 140 cones recorded cold-bent and its crown disc flat: bending strain 3 mm / 2R at the tightest radius 5.67 m is 0.00026 of 0.002; the disc lies in its plane",
+  "evidence": {
+   "panels": 141,
+   "not_formable": 0
+  }
+ },
+ {
+  "id": "bad-cold-bent-tight-vault",
+  "kind": "bad",
+  "base": "vault-tight",
+  "profile": "conventional-2026",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].process",
+    "value": "cold-bent"
+   }
+  ],
+  "why": "cylinders rolled to 0.25 m recorded cold-bent: 3 mm / 0.5 m = 0.006 against the 0.002 elastic limit, past the ramp end",
+  "score": 0,
+  "evidence": {
+   "process": "cold-bent"
+  }
+ },
+ {
   "id": "bad-flat-on-double",
   "kind": "bad",
   "base": "rationalise-greedy",

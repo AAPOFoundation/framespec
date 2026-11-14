@@ -1010,7 +1010,7 @@
   "crown_flat_slope_note": "Placeholder, 15 degrees; the owner has not set this limit. The sagitta formula applies only to a smooth circular crown centred on the axis; other crowns get fabrication tolerance alone."
  },
  "rationalise": {
-  "note": "Judge-side limits for the cladding-rationalisation checks (RATIONALISE-CONTRACT.md), keyed by fabrication profile id. Every figure is a placeholder with verified:false; the product will mirror them in data/profiles later, and until then the judge reads them only from here. A profile not listed is held to default_profile.",
+  "note": "Judge-side limits for the cladding-rationalisation checks (RATIONALISE-CONTRACT.md), keyed by fabrication profile id. Every figure is a placeholder with verified:false; data/profiles/<id>.json carries the same figures in its own rationalise block (fs-judge11), which the judge reads first; the judge11 audit requires the two to agree. A profile not listed is held to default_profile.",
   "default_profile": "conventional-2026",
   "greedy": {
    "mould_cost": 1,
@@ -1275,6 +1275,9 @@
      "verified": false
     }
    }
-  }
+  },
+  "grid_share_of_tolerance": 0.1,
+  "bound_share_of_tolerance": 0.1,
+  "grid_share_note": "fs-judge11: a moulded panel's recorded grid (the outline that cuts its mould) lies on the design surface within this share of the surface tolerance t, 0.5 mm at t = 5 mm, an order below t so the record cannot move a measured figure by a visible share of the tolerance; and the between-sample bound of surface-deviation refines its lattice until each interpolation term is within half this share of t."
  }
 }

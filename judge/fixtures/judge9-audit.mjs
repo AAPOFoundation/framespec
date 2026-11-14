@@ -35,7 +35,7 @@ export async function judge9Audit() {
       && gridFit(g, grid((x, y) => [x, y, 0], 4)).max === Infinity && gridFit(g, g.map((r, i) => (i === 2 ? r.slice(1) : r))).max === Infinity && gridFit(null, g).max === Infinity; });
   await test('panel-id-order', () => same(['P2', 'P10', 'P1', 'P3', 'P10'].map(id => ({ id })).sort(byId).map(p => p.id), ['P1', 'P10', 'P10', 'P2', 'P3']) && byId({ id: 'a' }, { id: 'a' }) === 0);
   await test('pose-rigid-only', () => poseOf([[1, 0, 0, 1], [0, 1, 0, 2], [0, 0, 1, 3]]) && !poseOf([[1.01, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]) && !poseOf([[-1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]) && !poseOf([[1, 0, 0], [0, 1, 0], [0, 0, 1]]) && !poseOf(null));
-  await test('allowed-moulds', () => allowedMoulds(9, 0.1) === 9 && allowedMoulds(25, 0.1) === 27 && allowedMoulds(10, 0.15) === 11 && allowedMoulds(9, null) === null && allowedMoulds(40, 0) === 40);
+  await test('allowed-moulds', () => allowedMoulds(9, 0.1) === 10 && allowedMoulds(25, 0.1) === 27 && allowedMoulds(10, 0.15) === 11 && allowedMoulds(9, null) === null && allowedMoulds(40, 0) === 41 && allowedMoulds(0, 0.1) === 1);
   // Greedy cover by hand: P10, P2 and P3 are one shape (moved and turned), P1 another. Each of the three covers three panels,
   // so the tie goes to P10, first in string order; P1 is left for a mould of its own.
   await test('greedy-ties-by-id', () => { const s = grid((x, y) => [x, y, (x * x + y * y) / 4]), other = grid((x, y) => [x, y, (x * x - y * y) / 4]), mv = (g, T) => g.map(r => r.map(p => place(poseOf(T), p)));
