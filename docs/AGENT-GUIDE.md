@@ -1,9 +1,9 @@
 # Framespec agent guide
-Framespec: one surface (extrude/revolve/patch/formfind). Closed bodies and joined surfaces are not supported. Overhangs and re-entrant forms are allowed except for formfind; the check penalises self-crossings.
+Framespec: one surface (extrude/revolve/patch/formfind). Closed bodies, joins and bottom-closing revolves are unsupported. Overhangs and re-entrant forms allowed except formfind; the check penalises self-crossings.
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
 `design_new` → `frame_set` → `panels_set` → `design_export`: status/score/accepted (yes/no)/three worst fixes; incomplete: stage_score. Edit one rule; low scores export.
 `design_score`: checks/profiles; `design_describe`: rules/lists. Omit `design` if unique. Edits replace rules/rebuild. New: `surface` XOR `spec`; replace: `name`, `replace` true, `surface` or full `spec`; surface-only drops frame/panels.
-`catalog_find` by `kind`: sections/sheets/limits/profiles. m, z up; sections mm. Spacings: maxima. Patch/formfind ribs v, purlins u. Patch/formfind `supports`: low default (ends ≤0.05 m above sampled perimeter minimum); perimeter: boundary ends.
+`catalog_find` by `kind`: sections/sheets/limits/profiles. m, z up; sections mm. Spacings: maxima. Patch/formfind ribs v, purlins u. `supports` (patch/formfind only): low default (ends ≤0.05 m above perimeter minimum); perimeter: boundary ends.
 docs/DESIGN-DOC.md.
 First four: judge/jobs.json. New/frame below bar; panels/score/export ≥0.8, limited_by null.
 ### Vault: 6 m span, 2.4 m rise, 9 m length

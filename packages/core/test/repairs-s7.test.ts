@@ -42,9 +42,9 @@ test('a dome radius rounded to 1 mm and a hemisphere with its ring joint typed t
   assert.doesNotThrow(() => buildDoc(revolve(joint), reg));
   // The exact cases keep building, and a centre well off the axis (a gothic or dimpled crown) is not axis-centred.
   assert.doesNotThrow(() => buildDoc(revolve(dome(5, 2, 7.25)), reg));
-  assert.ok(axisCentred(1e-4, 0.005) && axisCentred(0.005, 0.005) && !axisCentred(0.0051, 0.005));
+  assert.ok(axisCentred(1e-4, 0.005) && axisCentred(0.0125, 0.005) && !axisCentred(0.0126, 0.005)); // k = 2.5 (fs-fix9)
   for (const profile of [dome(5, Math.sqrt(5.3 ** 2 - 0.09), 5.3), dome(5, Math.sqrt(15), 4)]) {
-    assert.match(refusal(revolve(profile))!, /crown not one arc centred on the axis/);
+    assert.match(refusal(revolve(profile))!, /arc 1 centre [\d.]+ mm off the axis, over the 12\.5 mm limit.*radius_m [\d.]+ to centre it/);
   }
 });
 
@@ -118,6 +118,6 @@ test('the largest form-found grid builds in core within the 10 s call budget, an
     panels: sheet } as Spec & { surface: { plan: { size_m: number[] }; rise_m: number } };
   big.surface.plan.size_m = [60, 60]; big.surface.rise_m = 10;
   const begun = performance.now(), message = refusal(big)!;
-  assert.match(message, /^panels\.max_width_m: estimated call time (?:at least )?\d+ s exceeds the 20 s budget \((?:at least )?\d+ panels at about 0\.04 s each when scored\); raise max_width_m or max_length_m for at most 437 panels \((?:about|over) [\d.]+x the panel area\), or shrink the surface/);
+  assert.match(message, /^panels\.max_width_m: estimated call time (?:at least )?\d+ s exceeds the 20 s budget \((?:at least )?\d+ panels at about 0\.046 s each when scored\); raise max_width_m or max_length_m for at most 380 panels \((?:about|over) [\d.]+x the panel area\), or shrink the surface/);
   assert.ok(performance.now() - begun < 10_000);
 });

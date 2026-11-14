@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { call, workspace } from './helpers.ts';
-import { CALL_LIMIT_S, CORE_LIMIT_S } from '../../core/src/budget.ts';
+import { CALL_LIMIT_S, CORE_LIMIT_S, panelCap } from '../../core/src/budget.ts';
 
 async function timed(ws: string, tool: string, args: object) {
   const before = process.cpuUsage(), result = await call(ws, tool, args), used = process.cpuUsage(before);
@@ -46,7 +46,7 @@ test('pilot 1: the panels_set calls at 0.5 and 0.3 m wide that the old budget re
     const { result } = await timed(ws, 'panels_set', { design: 'pavilion-shell', sheet, joint_m: 0.01, max_width_m, max_length_m: 2.4 });
     assert.equal(result.status, 'frame and panels present');
     counts.push(result.panels);
-    assert.ok(result.panels < 437, 'inside the panel cap');
+    assert.ok(result.panels <= panelCap('patch'), 'inside the panel cap');
   }
   assert.ok(counts[1]! > counts[0]!, `narrower panels are more of them: ${counts.join(', ')}`);
 });
@@ -58,7 +58,7 @@ test('pilot 1: panelling that truly exceeds the call limit is refused at once, w
   const started = process.cpuUsage(), message = await refusal(call(ws, 'panels_set', { design: 'pavilion-shell', sheet, joint_m: 0.01, max_width_m: 0.2, max_length_m: 1 }));
   const used = process.cpuUsage(started);
   assert.ok((used.user + used.system) / 1e6 < CORE_LIMIT_S + 1, 'the refusal costs core time only');
-  assert.match(message, /^panels_set\.max_width_m: estimated call time 3\d s exceeds the 20 s budget \(8\d\d panels at about 0\.04 s each when scored\); raise max_width_m or max_length_m for at most 437 panels \(about 1\.\d+x the panel area\)/);
+  assert.match(message, /^panels_set\.max_width_m: estimated call time (?:at least )?\d+ s exceeds the 20 s budget \((?:at least )?[78]\d\d panels at about 0\.046 s each when scored\); raise max_width_m or max_length_m for at most 380 panels \((?:about|over) \d\.\d+x the panel area\)/);
   assert.ok(Buffer.byteLength(message) <= 300);
 });
 
@@ -96,6 +96,6 @@ test('pilot 2: the 1063-panel call at 0.42 x 0.84 m, which scoring would take ab
   await call(ws, 'design_new', { name: 'garden-shell', profile: 'robotic-forming', surface: shell([12, 12]) });
   await call(ws, 'frame_set', { design: 'garden-shell', ...shellFrame, rib_section: 'CHS114.3x4.5', rib_spacing_m: 0.5, purlin_spacing_m: 0.5 });
   const message = await refusal(call(ws, 'panels_set', { design: 'garden-shell', sheet: 'AL5005-3.0-1500x3000', joint_m: 0.01, max_width_m: 0.42, max_length_m: 0.84 }));
-  assert.match(message, /^panels_set\.max_width_m: estimated call time at least \d+ s exceeds the 20 s budget \(at least \d+ panels at about 0\.04 s each when scored\); raise max_width_m or max_length_m for at most 437 panels \(over [\d.]+x the panel area\)/);
+  assert.match(message, /^panels_set\.max_width_m: estimated call time at least \d+ s exceeds the 20 s budget \(at least \d+ panels at about 0\.046 s each when scored\); raise max_width_m or max_length_m for at most 380 panels \(over [\d.]+x the panel area\)/);
   assert.ok(Buffer.byteLength(message) <= 300);
 });

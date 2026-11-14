@@ -24,9 +24,9 @@ test('review spire, chimney, horn and descending pit refuse a misleading flat cr
       input.profile = { start: points.at(-1), segments: s.profile.segments.map((g: any, i: number) => ({ ...g, to: points[i],
         ...(g.bulge ? { bulge: g.bulge === 'left' ? 'right' : 'left' } : {}) })).reverse() };
     }
-    assert.throws(() => framing.frame(input, rules, { crown_radius_m: 0.7112 }), /crown skin departs.*asked .* m, built .* m, skin left out .* m2; lower the crown.*end the profile at the ring/);
+    assert.throws(() => framing.frame(input, rules, { crown_radius_m: 0.7112 }), /crown skin departs.*asked .* m, built .* m, skin left out .* m2; (lower the crown|set arc \d radius_m [\d.]+.* to centre it, or lower the crown).*end the profile at the ring/);
   }
-  assert.throws(() => framing.frame(cases[2], rules), /\(crown not one arc centred on the axis: no sagitta; arc 1 concave\)/);
+  assert.throws(() => framing.frame(cases[2], rules), /\(arc 1 centre 5000\.0 mm off the axis, over the 12\.5 mm limit; arc 1 concave\).*set arc 1 radius_m 5\.000 and the other bulge side to centre it/);
   // A needle inside the ring radius earlier on the profile is built skin, not omitted skin: the crown rule does not
   // measure it (fs-fix7), and the rafters that crowd its tip are refused by the crowding rule instead.
   const needle = revolve([3, 0], [{ to: [0.2, 8] }, { to: [2, 4] }, { to: [0, 4.001] }]);

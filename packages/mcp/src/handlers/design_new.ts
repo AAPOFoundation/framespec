@@ -1,6 +1,7 @@
 import { registry } from '../../../core/src/design.ts';
 import { structureNote, state, commit, handler, surfaceSummary } from '../common.ts';
 import { designs } from '../store.ts';
+import { CALL_LIMIT_S, formfindSeconds, gridMessage } from '../../../core/src/budget.ts';
 import { refuse } from '../validate.ts';
 
 export default handler('design_new', async (args, env) => {
@@ -29,6 +30,12 @@ export default handler('design_new', async (args, env) => {
   if (source.kind === 'formfind') {
     source.plan.size_m.forEach((x: number, i: number) => range(x, `plan.size_m[${i}]`, 0.5, 60));
     range(source.rise_m, 'rise_m', 0.1, 30);
+    // The judge's form-finding checks cost time that grows with the grid (61 x 61 took 36 s against the 20 s call budget): refuse before solving.
+    const [nu, nv] = source.grid as number[];
+    if (formfindSeconds(nu!, nv!) > CALL_LIMIT_S) {
+      const [what = '', ...fix] = gridMessage(nu!, nv!).split('; ');
+      refuse(env.tool, `${prefix}.grid`, what, fix.join('; '));
+    }
   } else {
     for (const field of ['control', 'heights_m']) if (source[field]?.length > 64 || source[field]?.some((r: unknown[]) => r.length > 64)) {
       const grid = source[field], columns = grid.reduce((n: number, r: unknown[]) => Math.max(n, r.length), 0);
@@ -39,6 +46,20 @@ export default handler('design_new', async (args, env) => {
     range(span, 'span_m', 0.5, 60);
     range(hi[2] - lo[2], 'rise_m', 0.1, 30, true);
     if (source.kind === 'extrude') range(source.length_m, 'length_m', 0.5, 200);
+  }
+  if (source.kind === 'revolve') {
+    // A revolve closes only at the top. A profile that touches the axis at both ends (a sphere, a lens) or that closes on the
+    // axis below its other end (a bowl, a funnel) used to build through every call and fail at scoring (review s8 finding 7).
+    const [start, end] = [source.profile?.start, source.profile?.segments?.at(-1)?.to] as number[][];
+    const axis = (p?: number[]) => Array.isArray(p) && Math.abs(p[0]!) < 1e-9;
+    if (axis(start) && axis(end)) {
+      refuse(env.tool, `${prefix}.profile`, 'both profile ends lie on the axis: a closed body, which is not supported',
+        'start the profile at the foot (x > 0) and end it on the axis at the top, so the revolve is one open dome or cone');
+    }
+    for (const [at, other] of [[start, end], [end, start]] as number[][][]) if (axis(at) && !axis(other) && at![1]! < other![1]! - 1e-9) {
+      refuse(env.tool, `${prefix}.profile`, `the profile closes on the axis at its low end (z ${Number(at![1]!.toFixed(3))} m, a bowl or funnel tip), but only the top of a revolve may close there`,
+        `give that end x > 0 for an open bottom, for example [0.4, ${Number(at![1]!.toFixed(3))}], or draw the profile rising from the foot to the axis`);
+    }
   }
   const result = await commit(spec, env), catalog = reg.get('catalog').api!;
   return { ...state(result.doc), id, hash: result.hash, summary: surfaceSummary(result.doc, reg),

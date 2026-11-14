@@ -13,7 +13,7 @@ const curve = object({ start: point, segments: array(object({ to: point,
 const profile = { $ref: '#/$defs/curve' };
 export const frame = object({ rib_section: text, rib_spacing_m: { ...number(0.3, 12), description: 'Max; revolve: largest ring. Patch/formfind: ribs run along v, purlins u.' },
   purlin_section: text, purlin_spacing_m: number(0.3, 6), supports: { enum: ['perimeter', 'low'], default: 'low',
-    description: 'Patch/formfind: low = ends within 0.05 m of sampled perimeter minimum; perimeter = boundary ends.' } }, ['rib_section', 'rib_spacing_m', 'purlin_section', 'purlin_spacing_m']);
+    description: 'Patch/formfind only; refused on extrude/revolve. low = ends within 0.05 m of perimeter minimum; perimeter = boundary ends.' } }, ['rib_section', 'rib_spacing_m', 'purlin_section', 'purlin_spacing_m']);
 export const panels = object({ sheet: text, max_width_m: number(0.2, 3), max_length_m: number(0.2, 12), joint_m: number(0, 0.05) }, ['sheet']);
 export const surface = { oneOf: [
   object({ kind: { const: 'formfind' }, plan: object({ size_m: array(positive, 2, 2) }, ['size_m']),
