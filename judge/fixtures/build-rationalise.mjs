@@ -154,6 +154,25 @@ export function faults(own, greedy, picks) {
   // 10. One panel of another cluster recorded with an honest 6 x 6 grid (the surface sampled on its uv): the recorded grids
   // could no longer be covered together, but the cover of the design surface is unchanged.
   { const id = picks[1].panels[1], p = P(id); out.grid6 = { id, ops: [{ op: 'set', path: `panels.items[${indexOf(greedy, id)}].grid`, value: clean(designGrid(surface, p.uv, 6)) }] }; }
+  // fs-judge12, borders measured piecewise. 11. A T-junction with no gap: P15 of the own base split along u only at
+  // u = 5/12 into P15a and P15b, each on its own exact mould (Bezier subdivision, as every own mould): P14 across v = 1/3 and
+  // P16 across v = 1/2 each meet both halves, so each of their borders is two covered stretches.
+  { const i15 = indexOf(own, 'P15'), p = own.panels.items[i15], mi = own.panels.moulds.findIndex(m => m.id === p.mould), [u0, v0, u1, v1] = p.uv, um = (u0 + u1) / 2;
+    const half = (id, uv, margin = MARGIN) => { const q = { id, type: p.type, kind: 'double', grid: designGrid(surface, uv, 5), uv }; const { mould, pose } = ownMould(surface, q, 'M-' + id, margin);
+      return { panel: clean({ ...q, process: 'moulded', mould: mould.id, pose }), mould: clean(mould), pose }; };
+    const a = half('P15a', [u0, v0, um, v1]), b = half('P15b', [um, v0, u1, v1]), n = own.panels.items.length, nm = own.panels.moulds.length;
+    const tee = [{ op: 'set', path: `panels.items[${i15}]`, value: a.panel }, { op: 'set', path: `panels.items[${n}]`, value: b.panel },
+      { op: 'set', path: `panels.moulds[${mi}]`, value: a.mould }, { op: 'set', path: `panels.moulds[${nm}]`, value: b.mould }];
+    out.tee = { ids: ['P15a', 'P15b'], split_u: um, ops: tee };
+    // 12. The same T-junction with a 9 mm seam on one stretch only: P15a on its mould cut exactly to its outline (no margin, so
+    // its border rows are its outline) with the two inner control points of its v = v0 border row lifted 12 mm along the
+    // mould's z. That border curve moves by 3 t (1 - t) x 12 mm, 9 mm at its middle and 0 at its ends; the other three border
+    // rows keep their control points, so P15a meets P9, P15b and P16 exactly and only the P14 | P15a stretch opens.
+    const lift = 0.012, exact = half('P15a', [u0, v0, um, v1], 0), net = exact.mould.shape.control.map((row, i) => row.map((q, j) => (j === 0 && (i === 1 || i === 2) ? add(q, [0, 0, lift]) : q)));
+    out.teeSeam = { id: 'P15a', lift_mm: lift * 1000, seam_mm: +(0.75 * lift * 1000).toFixed(3), ops: [...tee.filter(o => o.path !== `panels.moulds[${mi}]` && o.path !== `panels.items[${i15}]`),
+      { op: 'set', path: `panels.items[${i15}]`, value: exact.panel }, { op: 'set', path: `panels.moulds[${mi}]`, value: { ...exact.mould, shape: { kind: 'patch', control: clean(net) } } }] };
+    // 13. A hole: P15 removed, so its four neighbours' borders facing it are covered by no panel.
+    out.hole = { id: 'P15', ops: [{ op: 'del', path: `panels.items[${i15}]` }] }; }
   return out;
 }
 
