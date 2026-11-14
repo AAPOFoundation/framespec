@@ -14,7 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { JUDGE, readJson } from '../lib/api.mjs';
 import { add, cross, dot, len, mul, sub } from '../lib/geom.mjs';
 import { patchPoint } from '../lib/patch.mjs';
-import { gridFit, greedyMoulds, strainOf } from '../lib/rationalise.mjs';
+import { designGrid, fabricated, gridFit, gridNormal as gridNormalOf, greedyMoulds, strainOf } from '../lib/rationalise.mjs';
+const gridNormalAt = g => gridNormalOf(g, (g.length - 1) / 2, (g.length - 1) / 2);
 
 export const MARGIN = 0.1, FIT = 0.003;
 const unit = a => mul(a, 1 / len(a)), base = n => readJson(join(JUDGE, 'fixtures', 'design', 'base', n + '.json'));
@@ -92,7 +93,7 @@ export function faults(own, greedy, picks) {
   const off = P('P15');
   out.misfit = { id: 'P15', ops: [setPose(greedy, 'P15', off.pose.map((r, k) => [...r.slice(0, 3), r[3] + 0.008 * normalOfPose(off.pose)[k]]))] };
   // 1c. The same panel 2 mm and 3.5 mm off its mould, for the mould's own tolerance against the profile's.
-  for (const mm of [2, 3.5]) out['off' + mm] = { id: 'P15', ops: [setPose(greedy, 'P15', off.pose.map((r, k) => [...r.slice(0, 3), r[3] + mm / 1000 * normalOfPose(off.pose)[k]]))] };
+  for (const mm of [2, 3.5, 4.9]) out['off' + mm] = { id: 'P15', ops: [setPose(greedy, 'P15', off.pose.map((r, k) => [...r.slice(0, 3), r[3] + mm / 1000 * normalOfPose(off.pose)[k]]))] };
   // 2. A pose turned 2 degrees about the panel's own u axis through its middle grid point.
   const turnId = 'P15', tp = P(turnId), F = frameOf(tp.grid);
   out.turned = { id: turnId, ops: [setPose(greedy, turnId, compose(rotationAbout(F.e1, 2, F.o), tp.pose))] };
@@ -115,12 +116,44 @@ export function faults(own, greedy, picks) {
   if (!touches(a, b)) throw Error('P15 and P16 are not neighbours');
   const shift = (pose, s) => pose.map((r, k) => [...r.slice(0, 3), r[3] + s * normalOfPose(pose)[k]]);
   out.gap = { ids: ['P15', 'P16'], ops: [setPose(own, 'P15', shift(a.pose, 0.0045)), setPose(own, 'P16', shift(b.pose, -0.0045))] };
-  // 5. One mould more than the greedy count: the last panel of the largest cluster put on its own exact mould.
-  const big = [...picks].sort((x, y) => y.panels.length - x.panels.length)[0], lone = big.panels.at(-1), own1 = ownMould(surface, P(lone), 'M' + (picks.length + 1));
-  out.extra = { id: lone, mould: own1.mould.id, ops: [{ op: 'set', path: `panels.moulds[${picks.length}]`, value: clean(own1.mould) }, { op: 'set', path: `panels.items[${indexOf(greedy, lone)}].mould`, value: own1.mould.id }, setPose(greedy, lone, own1.pose)] };
+  // 5. One mould more than the greedy count allows: the last two panels of the largest cluster each put on its own exact
+  // mould, 11 moulds against G + max(1, floor(0.1 G)) = 10 (fs-judge11: the margin is at least one mould).
+  const big = [...picks].sort((x, y) => y.panels.length - x.panels.length)[0], lones = big.panels.slice(-2);
+  out.extra = { id: lones.join(', '), ops: lones.flatMap((lone, k) => { const own1 = ownMould(surface, P(lone), 'M' + (picks.length + 1 + k));
+    return [{ op: 'set', path: `panels.moulds[${picks.length + k}]`, value: clean(own1.mould) }, { op: 'set', path: `panels.items[${indexOf(greedy, lone)}].mould`, value: own1.mould.id }, setPose(greedy, lone, own1.pose)]; }) };
   // 6. The most strained panel declared cold-bent: no mould, its own grid bent from flat sheet.
   const worst = doubles(greedy).reduce((x, y) => (strainOf(y.grid) > strainOf(x.grid) ? y : x)), wi = indexOf(greedy, worst.id);
   out.cold = { id: worst.id, ops: [{ op: 'set', path: `panels.items[${wi}].process`, value: 'cold-bent' }, { op: 'set', path: `panels.items[${wi}].mould`, value: null }, { op: 'del', path: `panels.items[${wi}].pose` }] };
+  // fs-judge11, the review s9 seeded faults (rat/attacks.mjs), rebuilt here.
+  // 7. The 9 mm seam with each panel's grid moved with its pose (P15 4.5 mm out, P16 4.5 mm in, along the grid's normal at
+  // its middle): the recorded borders no longer meet, so they were never paired.
+  const moved = (d, id, s) => { const p = d.panels.items[indexOf(d, id)], n = gridNormalAt(p.grid), v = mul(n, s);
+    return [{ op: 'set', path: `panels.items[${indexOf(d, id)}].grid`, value: clean(p.grid.map(r => r.map(q => add(q, v)))) }, setPose(d, id, p.pose.map((r, k) => [...r.slice(0, 3), r[3] + v[k]]))]; };
+  out.gridFollows = { ids: ['P15', 'P16'], ops: [...moved(own, 'P15', 0.0045), ...moved(own, 'P16', -0.0045)] };
+  // 8. P15's own mould refined to an N x N clamped cubic B-spline with its control points at the Greville points (the mould
+  // to round-off), then one control point whose support holds none of the old 9 x 9 samples lifted 150 mm along the mould's z.
+  { const p = own.panels.items[indexOf(own, 'P15')], mi = own.panels.moulds.findIndex(m => m.id === p.mould), orig = own.panels.moulds[mi].shape, f = fabricated(own, p);
+    const c = f.cut, n = c.length, uvs = [];
+    for (let i = 0; i <= 2 * (n - 1); i++) for (let j = 0; j <= 2 * (n - 1); j++) { const q = [[Math.floor(i / 2), Math.floor(j / 2)], [Math.ceil(i / 2), Math.ceil(j / 2)], [Math.floor(i / 2), Math.ceil(j / 2)], [Math.ceil(i / 2), Math.floor(j / 2)]].map(([a, b]) => c[a][b].uv); uvs.push([0, 1].map(k => q.reduce((t, x) => t + x[k], 0) / 4)); }
+    const us = uvs.map(q => q[0]), vs = uvs.map(q => q[1]), [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
+    for (const N of [40, 60, 100]) { const kn = Array.from({ length: N + 4 }, (_, i) => Math.min(Math.max(i - 3, 0), N - 3) / (N - 3)), gre = i => (kn[i + 1] + kn[i + 2] + kn[i + 3]) / 3;
+      let best = null; for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) { const box = [kn[a], kn[a + 4], kn[b], kn[b + 4]]; if (box[0] < u0 || box[1] > u1 || box[2] < v0 || box[3] > v1) continue;
+        if (uvs.some(([u, v]) => u > box[0] && u < box[1] && v > box[2] && v < box[3])) continue; const dm = Math.hypot((box[0] + box[1]) / 2 - (u0 + u1) / 2, (box[2] + box[3]) / 2 - (v0 + v1) / 2); if (!best || dm < best.dm) best = { a, b, dm }; }
+      if (!best) continue;
+      const control = Array.from({ length: N }, (_, i) => Array.from({ length: N }, (_, j) => patchPoint(orig, gre(i), gre(j)))); control[best.a][best.b] = add(control[best.a][best.b], [0, 0, 0.15]);
+      out.bump = { id: 'P15', N, control: [best.a, best.b], ops: [{ op: 'set', path: `panels.moulds[${mi}].shape.control`, value: clean(control) }] }; break; } }
+  // 9. The greedy base under conventional-2026 with each four-panel cluster split over two copies of its mould and the interior
+  // grid points moved 2 mm along the normal in a checker (+ for the first pair, - for the second): the recorded grids now
+  // need 18 moulds, while the fabricated panels are still the nine exact moulds.
+  { const ops = [], byMould = new Map(); greedy.panels.items.forEach(p => { if (p.mould) { if (!byMould.has(p.mould)) byMould.set(p.mould, []); byMould.get(p.mould).push(p); } });
+    let next = greedy.panels.moulds.length;
+    for (const [id, ps] of byMould) { const m = greedy.panels.moulds.find(x => x.id === id); ops.push({ op: 'set', path: `panels.moulds[${next++}]`, value: { ...structuredClone(m), id: id + '-b' } });
+      [...ps].sort((a, b) => (a.id < b.id ? -1 : 1)).forEach((p, k) => { const s = k < 2 ? 1 : -1, at = indexOf(greedy, p.id); if (k >= 2) ops.push({ op: 'set', path: `panels.items[${at}].mould`, value: id + '-b' });
+        ops.push({ op: 'set', path: `panels.items[${at}].grid`, value: clean(p.grid.map((r, i) => r.map((q, j) => (i > 0 && j > 0 && i < 4 && j < 4 ? add(q, mul(gridNormalOf(p.grid, i, j), 0.002 * s * (-1) ** (i + j))) : q)))) }); }); }
+    out.inflate = { ops }; }
+  // 10. One panel of another cluster recorded with an honest 6 x 6 grid (the surface sampled on its uv): the recorded grids
+  // could no longer be covered together, but the cover of the design surface is unchanged.
+  { const id = picks[1].panels[1], p = P(id); out.grid6 = { id, ops: [{ op: 'set', path: `panels.items[${indexOf(greedy, id)}].grid`, value: clean(designGrid(surface, p.uv, 6)) }] }; }
   return out;
 }
 

@@ -6,20 +6,22 @@
 import { add, cross, dot, len, mul, sub } from './geom.mjs';
 import { patchPoint } from './patch.mjs';
 import { closestPatch } from './patch-search.mjs';
-import { surfaceDist, profileSegments } from './geom.mjs';
+import { surfaceDist, profileSegments, panelGeom } from './geom.mjs';
 
 export const PROCESSES = ['flat', 'cold-bent', 'moulded', 'robotic'];
 const unit = a => { const l = len(a); return l > 0 ? mul(a, 1 / l) : [0, 0, 0]; };
 // The contract applies when the design records a moulds list or any panel records a process; otherwise every row is n/a.
 export const rationalised = d => Array.isArray(d?.panels?.moulds) || (d?.panels?.items ?? []).some(p => p && typeof p === 'object' && 'process' in p);
 const onMould = p => (p.mould !== undefined && p.mould !== null) || p.process === 'moulded';
-// The profile's rationalisation limits (thresholds.json rationalise.profiles); an unlisted profile is held to the default one.
+// The profile's rationalisation limits: the profile's own `rationalise` block (data/profiles/<id>.json, which the product reads
+// too), else thresholds.json rationalise.profiles.<id> (the same figures; fs-judge11 audits that they agree), else the default.
 export function limitsOf(ctx) {
-  const r = ctx.thresholds.rationalise, own = r.profiles[ctx.profile?.id] ?? r.profiles[r.default_profile];
+  const r = ctx.thresholds.rationalise, own = ctx.profile?.rationalise ?? r.profiles[ctx.profile?.id] ?? r.profiles[r.default_profile];
   const v = node => (node && typeof node === 'object' && 'value' in node ? node.value : node);
   const map = node => Object.fromEntries(Object.entries(node ?? {}).map(([k, x]) => [k, v(x)]));
   return { processes: own.processes, min_family: v(own.min_family), mould_fit_m: v(own.mould_fit_m), margin_share: v(own.mould_margin_share), kink_deg: v(own.kink_deg), divergence_m: v(own.divergence_m),
-    wall_angle_deg: v(own.wall_angle_deg), strain: map(own.strain), envelope: Object.fromEntries(Object.entries(own.envelope ?? {}).map(([k, e]) => [k, map(e)])), greedy: r.greedy };
+    wall_angle_deg: v(own.wall_angle_deg), strain: map(own.strain), envelope: Object.fromEntries(Object.entries(own.envelope ?? {}).map(([k, e]) => [k, map(e)])), greedy: r.greedy,
+    grid_share: r.grid_share_of_tolerance, bound_share: r.bound_share_of_tolerance };
 }
 
 // --- small linear algebra -------------------------------------------------------------------------------------------
@@ -102,8 +104,15 @@ export function gridFit(a, b) {
 // step the candidate with the least cost per newly covered panel, (mould_cost + n x panel_cost) / n, is chosen, ties going to
 // the candidate whose panel id comes first in JavaScript string order; it takes every uncovered panel it covers. With one
 // mould cost for every candidate this is "most newly covered panels, then lowest id". Returns the picks in order.
-// Moulds a design may use beside the judge's greedy count G: G + floor(share x G), or no limit (null) when the profile sets no share.
-export const allowedMoulds = (G, share) => (Number.isFinite(share) ? G + Math.floor(share * G) : null);
+// Moulds a design may use beside the judge's greedy count G: G + max(1, floor(share x G)), or no limit (null) when the profile
+// sets no share. The margin is at least one mould (fs-judge11) so that another correct implementation of the same cover is
+// not refused on round-off. Derivation: two correct implementations of gridFit differ by round-off (about 1e-15 m here), so
+// they can disagree only on a pair whose residual lies within round-off of mould_fit_m; such a pair changes one step's
+// choice, and with it the count by one mould in every case worked here. Computing G at 0.99 x mould_fit_m instead was
+// rejected: it would oblige the product to reproduce a second tolerance, and greedy cover is not monotone in its cover
+// graph, so a tighter G is not an upper bound on the product's count either. One mould absorbs one such disagreement; it is
+// not a bound for disagreements at several steps, which need several pairs within round-off of the limit.
+export const allowedMoulds = (G, share) => (Number.isFinite(share) ? G + Math.max(1, Math.floor(share * G)) : null);
 export const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 // A rigid motion keeps distances, so two points each moved within tol change their distance by at most 2 tol. Every orientation
 // maps corner diagonals to diagonals and border chords to border chords, so if the sorted lists differ by more than 2 tol
@@ -111,15 +120,35 @@ export const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 export const chordSignature = g => { const n = g.length - 1, c = [g[0][0], g[n][0], g[n][n], g[0][n]], d = (a, b) => len(sub(a, b));
   return [[d(c[0], c[2]), d(c[1], c[3])].sort((a, b) => a - b), [d(c[0], c[1]), d(c[1], c[2]), d(c[2], c[3]), d(c[3], c[0])].sort((a, b) => a - b)].flat(); };
 export const mayFit = (a, b, tol) => a.every((x, k) => Math.abs(x - b[k]) <= 2 * tol);
+// The same cover, found faster (fs-judge11; the cover is identical, proved on every fixture by .agent-work/greedy-equal.mjs
+// and pinned by the judge11 audit against the eager form kept in fixtures/judge11-audit.mjs).
+//   Buckets. Panels are bucketed by their two sorted corner diagonals in cells of 2 tol. mayFit needs both diagonals within
+//   2 tol, so a pair that may fit lies in buckets at most one cell apart on each axis; two are searched (round-off in the
+//   division), and mayFit itself still decides, so the neighbour lists are exactly the pairs mayFit admits.
+//   Lazy fits. A candidate's newly covered count n is at most ub, the open panels among itself and its neighbours, kept by
+//   decrementing as panels are covered. With mould_cost >= 0 the cost c(n) = mould_cost / n + panel_cost does not increase
+//   with n, so c(n) >= c(ub): a candidate whose c(ub) is not strictly below the best so far (scanned in id order) cannot win,
+//   exactly as in the eager scan, where only a strictly lower cost replaces the best. Only the others are fitted, against
+//   the panels still open (those covered later are a subset), and each result is kept. A negative mould_cost scans eagerly.
 export function greedyMoulds(panels, tol, { mould_cost = 1, panel_cost = 0.1 } = {}) {
-  const list = panels.filter(p => square(p.grid)).sort(byId), sig = list.map(p => chordSignature(p.grid));
-  const cover = list.map((a, i) => list.filter((b, j) => b === a || (mayFit(sig[i], sig[j], tol) && gridFit(a.grid, b.grid).max <= tol)).map(b => b.id));
-  const open = new Set(list.map(p => p.id)), picks = [];
-  while (open.size) {
+  const list = panels.filter(p => square(p.grid)).sort(byId), N = list.length, sig = list.map(p => chordSignature(p.grid)), w = 2 * tol;
+  const cost = n => (mould_cost + n * panel_cost) / n, cellOf = s => [Math.floor(s[0] / w), Math.floor(s[1] / w)], buckets = new Map();
+  list.forEach((_, i) => { const [a, b] = cellOf(sig[i]), k = a + ',' + b; if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(i); });
+  const nbr = list.map((_, i) => { const [a, b] = cellOf(sig[i]), out = [];
+    for (let x = a - 2; x <= a + 2; x++) for (let y = b - 2; y <= b + 2; y++) for (const j of buckets.get(x + ',' + y) ?? []) if (j !== i && mayFit(sig[i], sig[j], tol)) out.push(j);
+    return out.sort((x, y) => x - y); });
+  const open = new Uint8Array(N).fill(1), ub = nbr.map(l => l.length + 1), exact = new Array(N), lazy = mould_cost >= 0, picks = [];
+  let left = N;
+  while (left) {
     let best = null;
-    list.forEach((p, i) => { const fresh = cover[i].filter(id => open.has(id)), n = fresh.length; if (!n) return;
-      const cost = (mould_cost + n * panel_cost) / n; if (!best || cost < best.cost) best = { cost, id: p.id, panels: fresh }; });
-    for (const id of best.panels) open.delete(id); picks.push({ id: best.id, panels: best.panels });
+    for (let i = 0; i < N; i++) {
+      if (!ub[i] || (lazy && best && !(cost(ub[i]) < best.cost))) continue;
+      exact[i] ??= [i, ...nbr[i].filter(j => open[j] && gridFit(list[i].grid, list[j].grid).max <= tol)].sort((x, y) => x - y);
+      const fresh = exact[i].filter(j => open[j]), n = fresh.length; if (!n) continue;
+      const c = cost(n); if (!best || c < best.cost) best = { cost: c, i, fresh };
+    }
+    for (const j of best.fresh) { open[j] = 0; left--; ub[j]--; for (const k of nbr[j]) ub[k]--; }
+    picks.push({ id: list[best.i].id, panels: best.fresh.map(j => list[j].id) });
   }
   return picks;
 }
@@ -171,6 +200,22 @@ export function envelopeRatio(g, env) {
   return best;
 }
 
+// --- panels without a grid (fs-judge11) ---------------------------------------------------------------------------------
+// A flat, cylinder or cone piece that is not on a mould carries corners and no grid. Its forming is judged from its own
+// geometry (lib/geom.mjs panelGeom, the judge's reading of the corners): flat pieces by the corners' distance from their
+// best-fit plane, a cylinder by its recorded radius_m and a cone by its tightest ring radius computed from its corners. A
+// cylinder or cone is developable (K = 0), so it needs no membrane strain; bending a sheet of thickness s to radius R strains
+// its faces by s / 2R (the bending strain of a plate), which is what a cold bend must hold within the elastic strain limit of
+// the profile (strain.cold-bent, sigma_y / E). The depth across the best-fit plane is the larger of the corners' and the
+// sagitta R - sqrt(R^2 - (c/2)^2) of the longest chord c at the tightest radius (an upper bound for the curved side).
+export function plainPiece(p) {
+  let g; try { g = panelGeom(p); } catch (e) { return { error: String(e.message) }; }
+  const c = p.corners, pl = planeOf(c), off = Math.max(...c.map(x => Math.abs(dot(sub(x, pl.c), pl.n))));
+  const R = g.minRadius, chord = Math.max(len(sub(c[0], c[1])), len(sub(c[3], c[2]))), sag = Number.isFinite(R) ? R - Math.sqrt(Math.max(0, R * R - chord * chord / 4)) : 0;
+  return { kind: p.kind, radius: R, off: Math.max(off, p.kind === 'flat' ? 0 : sag), points: c, sagitta: sag };
+}
+export const bendStrain = (thickness_m, R) => (Number.isFinite(R) && R > 0 ? thickness_m / (2 * R) : 0);
+
 // --- the fabricated panel ----------------------------------------------------------------------------------------------
 const patchOk = s => s?.kind === 'patch' && Array.isArray(s.control) && s.control.length >= 4 && s.control.every(r => Array.isArray(r) && r.length === s.control[0].length && r.length >= 4 && r.every(p => Array.isArray(p) && p.length >= 3 && p.every(Number.isFinite)));
 function patchNormal(shape, u, v, h = 1e-4) {
@@ -189,8 +234,11 @@ export function mouldTable(d) {
 // What was made for a panel: for a panel on a mould, project(x) carries an outline point x to the mould by the inverse pose,
 // takes the closest mould point (u, v) and places it back: { p, n, uv }; for any other panel with a grid, the grid itself is
 // the panel, and project(x) is the closest point of the grid's border or nodes. { error } when it cannot be built.
+// A panel that is not on a mould and has no grid (a flat, cylinder or cone piece with corners) is its own panel too: { own,
+// nogrid }. surface-deviation, kink-angle and divergence leave it to panel-surface-deviation; panel-formable judges a
+// cold-bent cylinder or cone by the bending strain of its radius and a flat one by its corners (fs-judge11).
 export function fabricated(d, p, moulds = mouldTable(d)) {
-  if (!square(p.grid)) return { error: 'panel has no square grid' };
+  if (!square(p.grid)) return onMould(p) ? { error: 'panel has no square grid' } : { own: true, nogrid: true };
   if (!onMould(p)) {
     const g = p.grid, n = g.length, nodes = [];
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) nodes.push({ p: g[i][j], n: gridNormal(g, i, j) });
@@ -198,6 +246,7 @@ export function fabricated(d, p, moulds = mouldTable(d)) {
   }
   if (p.mould === undefined || p.mould === null) return { error: 'moulded panel names no mould' };
   const m = moulds.get(p.mould); if (!m) return { error: 'mould is not in panels.moulds' }; if (m.bad) return { error: 'mould ' + m.bad };
+  if (m.shape.control.some(r => r.some(q => q.length > 3 && q[3] !== 1))) return { error: 'mould is rational; the contract takes [x, y, z] control points' };
   const pose = poseOf(p.pose); if (!pose) return { error: 'pose is not a rigid 3 x 4 transform' };
   const project = x => { const q = unplace(pose, x), r = closestPatch(m.shape, q); return { p: place(pose, patchPoint(m.shape, r.u, r.v)), n: turn(pose, patchNormal(m.shape, r.u, r.v)), uv: [r.u, r.v], d: r.d }; };
   const cut = p.grid.map(row => row.map(project));
@@ -220,6 +269,95 @@ export function surfaceDistance(surface, x, segments) {
   return surfaceDist(surface, x, segments ?? profileSegments(surface)).dist;
 }
 
+// --- measured on the design surface (fs-judge11) -------------------------------------------------------------------------
+// A panel's region of the design surface: its recorded `uv` rectangle [u0, v0, u1, v1] on a patch surface, else the
+// rectangle of its grid's four corners pulled back onto the surface (closest points); null on a surface that is not a patch.
+const rect = r => Array.isArray(r) && r.length === 4 && r.every(Number.isFinite) && r[0] < r[2] && r[1] < r[3] && r[0] >= 0 && r[1] >= 0 && r[2] <= 1 && r[3] <= 1;
+export function panelRegion(d, p) {
+  if (d.surface?.kind !== 'patch') return null;
+  if (rect(p.uv)) return p.uv;
+  if (!square(p.grid)) return null;
+  const n = p.grid.length - 1, q = [p.grid[0][0], p.grid[n][0], p.grid[n][n], p.grid[0][n]].map(x => closestPatch(d.surface, x));
+  const r = [Math.min(...q.map(c => c.u)), Math.min(...q.map(c => c.v)), Math.max(...q.map(c => c.u)), Math.max(...q.map(c => c.v))];
+  return rect(r) ? r : null;
+}
+// The design surface over a region, sampled n x n uniformly in parameter (rows follow u): what the greedy cover compares.
+export const designGrid = (surface, r, n = 5) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => patchPoint(surface, r[0] + (r[2] - r[0]) * i / (n - 1), r[1] + (r[3] - r[1]) * j / (n - 1))));
+// How far a panel's recorded grid stands from the design surface: the largest closest-point distance of its points, and on a
+// patch with a recorded uv the distance of each grid corner from the surface point at the matching uv corner (the grid is
+// then the outline of that region, not of another). The judge requires it within grid_share x t (mould-reuse).
+export function gridOffSurface(d, p, segments) {
+  if (!square(p.grid)) return null;
+  let off = 0; for (const row of p.grid) for (const x of row) off = Math.max(off, surfaceDistance(d.surface, x, segments));
+  if (d.surface?.kind === 'patch' && rect(p.uv)) { const n = p.grid.length - 1, [u0, v0, u1, v1] = p.uv;
+    for (const [i, j, u, v] of [[0, 0, u0, v0], [n, 0, u1, v0], [n, n, u1, v1], [0, n, u0, v1]]) off = Math.max(off, len(sub(p.grid[i][j], patchPoint(d.surface, u, v)))); }
+  return off;
+}
+// Bounds on the second derivatives of a non-rational clamped cubic B-spline patch over a parameter box, from the convex-hull
+// property of its derivative patches: S_uu is a spline of degree (1, 3) whose control points are the second differences
+// 6 (P[i+2] - 2 P[i+1] + P[i]) scaled by its knot spans (in general R_i = 2 (Q[i+1] - Q[i]) / (t[i+4] - t[i+2]) with
+// Q_i = 3 (P[i+1] - P[i]) / (t[i+4] - t[i+1])), so |S_uu| on the box is at most the largest |R_ij| whose basis support meets
+// the box; S_vv likewise, and S_uv from the mixed differences 9 dP / (spans). null for a rational patch.
+const knotVector = n => [0, 0, 0, 0, ...Array.from({ length: n - 4 }, (_, i) => (i + 1) / (n - 3)), 1, 1, 1, 1];
+export function secondBounds(shape, box = [0, 0, 1, 1]) {
+  const c = shape.control; if (c.some(r => r.some(q => q.length > 3 && q[3] !== 1))) return null;
+  const n = c.length, m = c[0].length, K = knotVector(n), L = knotVector(m), meets = (a, b, lo, hi) => a <= hi && b >= lo;
+  const P = (i, j) => c[i][j].slice(0, 3);
+  const first = (k, i) => 3 / (k[i + 4] - k[i + 1]);
+  let uu = 0, vv = 0, uv = 0;
+  for (let i = 0; i + 2 < n; i++) for (let j = 0; j < m; j++) { if (!meets(K[i + 2], K[i + 4], box[0], box[2]) || !meets(L[j], L[j + 4], box[1], box[3])) continue;
+    const q0 = mul(sub(P(i + 1, j), P(i, j)), first(K, i)), q1 = mul(sub(P(i + 2, j), P(i + 1, j)), first(K, i + 1)); uu = Math.max(uu, len(mul(sub(q1, q0), 2 / (K[i + 4] - K[i + 2])))); }
+  for (let i = 0; i < n; i++) for (let j = 0; j + 2 < m; j++) { if (!meets(K[i], K[i + 4], box[0], box[2]) || !meets(L[j + 2], L[j + 4], box[1], box[3])) continue;
+    const q0 = mul(sub(P(i, j + 1), P(i, j)), first(L, j)), q1 = mul(sub(P(i, j + 2), P(i, j + 1)), first(L, j + 1)); vv = Math.max(vv, len(mul(sub(q1, q0), 2 / (L[j + 4] - L[j + 2])))); }
+  for (let i = 0; i + 1 < n; i++) for (let j = 0; j + 1 < m; j++) { if (!meets(K[i + 1], K[i + 4], box[0], box[2]) || !meets(L[j + 1], L[j + 4], box[1], box[3])) continue;
+    uv = Math.max(uv, len(mul(add(sub(P(i + 1, j + 1), P(i + 1, j)), sub(P(i, j), P(i, j + 1))), first(K, i) * first(L, j)))); }
+  return { uu, vv, uv };
+}
+// The fabricated panel's largest distance from the design surface, bounded between samples (fs-judge11; the review's 45 mm
+// bump between the old 9 x 9 samples). The cut's parameter box on the mould, [a0, a1] x [b0, b1], is sampled on a c x c lattice
+// of cells; each lattice point x_k = pose(M(a, b)) has its closest design point S(q_k) at distance f_k. For a point p of a cell
+// with bilinear weights l_k, write B_M(p) = sum l_k x_k and q(p) = sum l_k q_k. Then, since every point of S is no nearer than
+// the closest (and for any q_k, closest or not, with f_k = |x_k - S(q_k)|),
+// dist(pose(M(p)), S) <= |M(p) - B_M(p)| + |B_M(p) - sum l_k S(q_k)| + |sum l_k S(q_k) - S(q(p))|
+//   <= E_M + max f_k + E_S,
+// where E_M = (da^2 |M_aa| + db^2 |M_bb|) / 8 is the bilinear interpolation error of the mould over a cell of sides da, db
+// (one-dimensional linear interpolation errs by at most h^2 max|F''| / 8, and bilinear is two such steps, the second a convex
+// combination), and E_S = (G_ss + G_tt) / 8 with G_ss <= du^2 |S_uu| + 2 |du dv| |S_uv| + dv^2 |S_vv| for the largest parameter
+// steps (du, dv) of q along the cell's s edges (q is bilinear, so G = S o q has no first-order term in its second derivative),
+// G_tt likewise. The derivative bounds are secondBounds (convex hull), the mould's over the cut box and the surface's over the
+// box of the q_k. The lattice starts at max(8, 2 per knot span of the box) cells a side and doubles to at most 128 until each
+// term is within bound_share x t / 2. The bound is returned with the largest sampled distance; it is exact arithmetic up to
+// round-off and the closest-point search's own 1e-7 m. On a surface other than a patch, or a rational one, E_S is not
+// available and `bounded` is false: the samples and E_M are reported, and the row scores the sampled figure plus E_M.
+export function deviationBound(f, surface, segments, t, share = 0.1) {
+  const uvs = f.cut.flat().map(c => c.uv), a0 = Math.min(...uvs.map(q => q[0])), a1 = Math.max(...uvs.map(q => q[0])), b0 = Math.min(...uvs.map(q => q[1])), b1 = Math.max(...uvs.map(q => q[1]));
+  const box = [a0, b0, Math.max(a1, a0 + 1e-9), Math.max(b1, b0 + 1e-9)], M2 = secondBounds(f.shape, box), eps = share * t / 2, patch = surface?.kind === 'patch';
+  const spans = k => (k === 0 ? f.shape.control.length : f.shape.control[0].length) - 3;
+  let cells = Math.min(128, Math.max(8, Math.ceil(2 * spans(0) * (box[2] - box[0])), Math.ceil(2 * spans(1) * (box[3] - box[1])))), out;
+  for (;;) {
+    const lat = [], c = cells;
+    for (let i = 0; i <= c; i++) { const row = []; for (let j = 0; j <= c; j++) {
+      const x = place(f.pose, patchPoint(f.shape, box[0] + (box[2] - box[0]) * i / c, box[1] + (box[3] - box[1]) * j / c));
+      // The derivation holds for any surface parameters q_k (|x_k - S(q_k)| bounds the distance from above), so after one global
+      // closest-point search each sample takes the local search (Newton, epsilon Infinity) from its neighbour's parameters.
+      if (patch) { const prev = j ? row[j - 1] : i ? lat[i - 1][0] : null, r = prev ? closestPatch(surface, x, prev.q, Infinity) : closestPatch(surface, x); row.push({ d: r.d, q: [r.u, r.v] }); }
+      else row.push({ d: surfaceDistance(surface, x, segments) }); }
+      lat.push(row); }
+    const da = (box[2] - box[0]) / c, db = (box[3] - box[1]) / c, EM = (da * da * M2.uu + db * db * M2.vv) / 8;
+    let sampled = 0; for (const row of lat) for (const x of row) sampled = Math.max(sampled, x.d);
+    let S2 = null; if (patch) { const qs = lat.flat().map(x => x.q); S2 = secondBounds(surface, [Math.min(...qs.map(q => q[0])), Math.min(...qs.map(q => q[1])), Math.max(...qs.map(q => q[0])), Math.max(...qs.map(q => q[1]))]); }
+    let bound = 0, ES = 0;
+    for (let i = 0; i < c; i++) for (let j = 0; j < c; j++) {
+      const k = [lat[i][j], lat[i + 1][j], lat[i + 1][j + 1], lat[i][j + 1]], worst = Math.max(...k.map(x => x.d));
+      let es = 0; if (S2) { const step = (p, q) => [Math.abs(q.q[0] - p.q[0]), Math.abs(q.q[1] - p.q[1])], G = (e1, e2) => { const du = Math.max(e1[0], e2[0]), dv = Math.max(e1[1], e2[1]); return du * du * S2.uu + 2 * du * dv * S2.uv + dv * dv * S2.vv; };
+        es = (G(step(k[0], k[1]), step(k[3], k[2])) + G(step(k[0], k[3]), step(k[1], k[2]))) / 8; ES = Math.max(ES, es); }
+      bound = Math.max(bound, worst + EM + es); }
+    out = { sampled, bound, bounded: !!S2, cells: c, mould_term: EM, surface_term: ES };
+    if ((EM <= eps && ES <= eps) || cells >= 128) return out;
+    cells = Math.min(128, cells * 2);
+  }
+}
+
 // --- neighbours ----------------------------------------------------------------------------------------------------------
 const border = g => { const n = g.length - 1; return [g[0], g.map(r => r[n]), [...g[n]].reverse(), g.map(r => r[0]).reverse()]; };
 // Pairs of panels that share a whole border (both end points within `tol`), with the shared outline's points from the first.
@@ -232,6 +370,27 @@ export function sharedEdges(panels, tol = 1e-3) {
     if ((len(sub(s, s2)) <= tol && len(sub(e, e2)) <= tol) || (len(sub(s, e2)) <= tol && len(sub(e, s2)) <= tol)) out.push({ a: panels[A.k], b: panels[B.k], points: A.line });
   }
   return out;
+}
+// Borders paired on the design surface (fs-judge11; the review's 9 mm seam whose grids moved with their poses). On a patch
+// surface every panel with a region (panelRegion) has four parameter edges; two panels share a border when an edge of each
+// lies on the same parameter line (within 1e-9) over the same interval (end points within 1e-9). The border's points are the
+// design surface at n equal parameter steps along it (n the first panel's grid size, else 5), so what both panels are
+// measured against is the surface, not either record. An edge with no partner that is not on the patch boundary is returned
+// in `open` (a T-junction or a hole: the contract requires every border shared whole or on the skin edge). On a surface that
+// is not a patch, the recorded grids are paired as before (sharedEdges) and `open` is empty.
+export function surfaceEdges(d, panels) {
+  if (d.surface?.kind !== 'patch') return { pairs: sharedEdges(panels), open: [], onSurface: false };
+  const S = d.surface, eps = 1e-9, edges = [];
+  panels.forEach((p, k) => { const r = panelRegion(d, p); if (!r) return; const [u0, v0, u1, v1] = r, n = square(p.grid) ? p.grid.length : 5;
+    // border order as sharedEdges reads a grid: u = u0 (row 0), v = v1, u = u1, v = v0
+    for (const [axis, at, from, to] of [[0, u0, v0, v1], [1, v1, u0, u1], [0, u1, v0, v1], [1, v0, u0, u1]]) edges.push({ k, axis, at, from, to, n }); });
+  const pairs = [], paired = new Set();
+  for (let a = 0; a < edges.length; a++) for (let b = a + 1; b < edges.length; b++) {
+    const A = edges[a], B = edges[b]; if (A.k === B.k || A.axis !== B.axis || Math.abs(A.at - B.at) > eps || Math.abs(A.from - B.from) > eps || Math.abs(A.to - B.to) > eps) continue;
+    const points = Array.from({ length: A.n }, (_, i) => { const s = A.from + (A.to - A.from) * i / (A.n - 1); return A.axis === 0 ? patchPoint(S, A.at, s) : patchPoint(S, s, A.at); });
+    pairs.push({ a: panels[A.k], b: panels[B.k], points }); paired.add(a); paired.add(b); }
+  const open = edges.filter((e, i) => !paired.has(i) && e.at > eps && e.at < 1 - eps).map(e => ({ panel: panels[e.k], axis: e.axis, at: e.at }));
+  return { pairs, open, onSurface: true };
 }
 // Gap and kink across one shared outline: the largest distance between the two panels' fabricated points for the same outline
 // point, and the largest angle between their normals there (degrees, either facing).
