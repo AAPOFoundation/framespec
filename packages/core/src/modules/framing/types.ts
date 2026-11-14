@@ -9,7 +9,9 @@ export type Rules = { rib_section: string; rib_spacing_m: number; purlin_section
 export type Crown = { u: number; radius_m: number; z_m: number; sweep_deg: number };
 export type Layout = { u_start: number; u_end: number; crowns: Crown[]; u_stations?: number[]; v_stations?: number[]; v_bays?: number;
   u_bays?: number; segment_bays?: number[] };
-export type Options = { stock_length_m?: number; crown_radius_m?: number; surface_tolerance_m?: number; usable_sheet_width_m?: number; profile?: Profile };
+export type Options = { stock_length_m?: number; crown_radius_m?: number; surface_tolerance_m?: number; usable_sheet_width_m?: number; profile?: Profile;
+  /** Refuse rafters that overlap at the smallest ring. Set only once the ring radius is final (a sheet is chosen). */
+  check_crowding?: boolean };
 export type Frame = {
   rules: { rib_spacing_m: number; purlin_spacing_m: number };
   members: Member[];
@@ -24,7 +26,7 @@ export type Segment = (Ends & { type: 'line' }) | (Ends & {
   type: 'arc'; centre: Point2; radius_m: number; start_rad: number; sweep_rad: number;
 });
 // Dependency contracts are structural; no imports from another module or the registry.
-export type CatalogApi = { sections(): { name: string; mass_kg_m: number }[];
+export type CatalogApi = { sections(): { name: string; mass_kg_m: number; b_mm?: number; od_mm?: number }[];
   sheets(): { width_m: number }[]; limit(path: string, profile?: Profile): number };
 export type ProfilesApi = { get(id: string): Profile };
 export type CurveApi = { segmentsOf(profile: CurveProfile): Segment[]; lengthOf(profile: CurveProfile): number;

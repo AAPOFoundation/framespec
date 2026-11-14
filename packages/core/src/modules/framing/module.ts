@@ -26,8 +26,10 @@ function frame(input: Surface, rules: Rules, options: Options = {}): Frame {
     if (!row) throw new Error(`framing.${field}: "${name}" is not in the catalogue; use one of ${sections.slice(0, 8).map(s => s.name).join(', ')}`);
     return row;
   };
-  const mass = { rib_kg_m: section(rules.rib_section, 'rib_section').mass_kg_m,
-    purlin_kg_m: section(rules.purlin_section, 'purlin_section').mass_kg_m };
+  const ribRow = section(rules.rib_section, 'rib_section');
+  const mass = { rib_kg_m: ribRow.mass_kg_m, purlin_kg_m: section(rules.purlin_section, 'purlin_section').mass_kg_m };
+  // Width of a rib across the skin: the side-by-side clearance two neighbouring rafters need.
+  const rib_width_m = (ribRow.od_mm ?? ribRow.b_mm ?? 0) / 1000;
   if (input.kind === 'patch' && (input.control.length > 64 || input.control.some(row => row.length > 64))) {
     throw new Error(`framing.control: control net ${input.control.length} x ${Math.max(...input.control.map(r => r.length))} exceeds limit 64 x 64; reduce control rows and columns`);
   }
@@ -44,7 +46,8 @@ function frame(input: Surface, rules: Rules, options: Options = {}): Frame {
   const cost = surface.kind === 'patch' ? Math.max(1, surface.control.length * surface.control[0]!.length / 16) : 1;
   const spend = (n: number) => {
     samples += n * cost;
-    if (samples > 200_000) throw new Error('framing.rib_spacing_m: surface work budget 200000 weighted samples exceeded; increase spacings, reduce control rows, or reduce the surface');
+    if (samples > 200_000) throw new Error('framing.rib_spacing_m: surface work budget 200000 weighted samples exceeded; ' +
+      'increase rib_spacing_m or purlin_spacing_m, or shrink the surface (form-found: smaller plan, lower rise_m or coarser grid)');
   };
   deps.surface.point = (s, u, v) => { spend(1); return base.surface.point(s, u, v); };
   deps.surface.isoLine = (s, dir, t, n) => { spend(n); return base.surface.isoLine(s, dir, t, n); };
@@ -56,7 +59,7 @@ function frame(input: Surface, rules: Rules, options: Options = {}): Frame {
   else {
     const width_m = options.usable_sheet_width_m ?? Math.min(...deps.catalog.sheets().map(s => s.width_m)) -
       2 * deps.catalog.limit('cladding.edge_allowance_m', profile);
-    swept(surface, rules, deps, mass, result, stock_m, width_m);
+    swept(surface, rules, deps, mass, result, stock_m, width_m, options.check_crowding ? rib_width_m : 0);
   }
   finish(result, stock_m);
   if (result.layout.crowns.length) result.notes.push(`Crown ring radius ${options.crown_radius_m ?? 0.3} m; ` +

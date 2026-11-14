@@ -3,10 +3,22 @@ import { cross, fault, norm } from './math.ts';
 
 type Basis = { value: number[]; first: number[]; second: number[] };
 
+const knotCache = new Map<number, number[]>();
+function knotsOf(count: number): number[] {
+  let knots = knotCache.get(count);
+  if (!knots) {
+    knots = Array.from({ length: count + 4 }, (_, i) => i < 4 ? 0 : i >= count ? 1 : (i - 3) / (count - 3));
+    if (knotCache.size > 128) knotCache.clear();
+    knotCache.set(count, knots);
+  }
+  return knots;
+}
+/** The knot span holding t; only basis functions span - 3 to span are nonzero there. */
+const spanOf = (count: number, t: number) => t === 1 ? count - 1 : Math.min(count - 1, 3 + Math.floor(t * (count - 3)));
+
 /** Cox-de Boor basis and its first two analytic derivatives, including endpoint limits. */
 export function basis(count: number, t: number): Basis {
-  const knots = Array.from({ length: count + 4 }, (_, i) => i < 4 ? 0 : i >= count ? 1 : (i - 3) / (count - 3));
-  const span = t === 1 ? count - 1 : Math.min(count - 1, 3 + Math.floor(t * (count - 3)));
+  const knots = knotsOf(count), span = spanOf(count, t);
   let value = Array<number>(count + 3).fill(0), first = [...value], second = [...value];
   value[span] = 1;
   for (let degree = 1; degree <= 3; degree++) {
@@ -34,12 +46,16 @@ export function basis(count: number, t: number): Basis {
 export function patchJet(patch: Patch, u: number, v: number): Jet {
   const rows = patch.control.length, columns = patch.control[0]!.length;
   const bu = basis(rows, u), bv = basis(columns, v), origin = patch.control[0]![0]!;
+  // Only the 4 x 4 control points under the knot span carry a nonzero basis value. Every omitted
+  // term is exactly zero, so summing the window alone gives the same bits as summing the whole net.
+  const iLow = Math.max(0, spanOf(rows, u) - 3), iHigh = Math.min(rows - 1, spanOf(rows, u));
+  const jLow = Math.max(0, spanOf(columns, v) - 3), jHigh = Math.min(columns - 1, spanOf(columns, v));
   // Translation and a common weight factor leave a rational surface unchanged, and
   // keep the quotient-rule derivatives accurate for large site coordinates/weights.
   let weightScale = 0;
   for (const row of patch.control) for (const c of row) weightScale = Math.max(weightScale, c[3] ?? 1);
   const h = Array.from({ length: 6 }, () => [0, 0, 0, 0]);
-  for (let i = 0; i < rows; i++) for (let j = 0; j < columns; j++) {
+  for (let i = iLow; i <= iHigh; i++) for (let j = jLow; j <= jHigh; j++) {
     const c = patch.control[i]![j]!, w = (c[3] ?? 1) / weightScale;
     const coeff = [bu.value[i]! * bv.value[j]!, bu.first[i]! * bv.value[j]!, bu.value[i]! * bv.first[j]!,
       bu.second[i]! * bv.value[j]!, bu.first[i]! * bv.first[j]!, bu.value[i]! * bv.second[j]!];

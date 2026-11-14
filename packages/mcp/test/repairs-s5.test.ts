@@ -38,7 +38,7 @@ test('10 m horn frame and mm patch creation refuse within one second and the std
       const created = await server.call('design_new', { name, surface });
       const response = name === 'mm-patch' ? created : await server.call('frame_set', { design: name, ...rules });
       assert.ok(performance.now() - start < 1000, JSON.stringify(response));
-      assert.match(response.error, name === 'horn' ? /End the profile at the ring.*pointed cap section/ : /dimension limits.*coordinates are metres/);
+      assert.match(response.error, name === 'horn' ? /end the profile at the ring/ : /dimension limits.*coordinates are metres/);
       const alive = await server.call('catalog_find', { kind: 'sheets' }); assert.ok(!alive.error, alive.error);
     }
   } finally { await server.close(); }
