@@ -4,7 +4,7 @@ import { cross, fault, norm } from './math.ts';
 type Basis = { value: number[]; first: number[]; second: number[] };
 
 /** Cox-de Boor basis and its first two analytic derivatives, including endpoint limits. */
-function basis(count: number, t: number): Basis {
+export function basis(count: number, t: number): Basis {
   const knots = Array.from({ length: count + 4 }, (_, i) => i < 4 ? 0 : i >= count ? 1 : (i - 3) / (count - 3));
   const span = t === 1 ? count - 1 : Math.min(count - 1, 3 + Math.floor(t * (count - 3)));
   let value = Array<number>(count + 3).fill(0), first = [...value], second = [...value];

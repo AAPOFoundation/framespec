@@ -43,10 +43,12 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
   const initialHash = specHash({ ...spec, profile: spec.profile ?? 'conventional-2026' });
   const hit = cache.get(initialHash);
   if (hit) return hit.id === spec.id ? hit : freeze({ ...hit, id: spec.id, spec: { ...hit.spec, id: spec.id } });
-  const surface = reg.get('surface').api!.normalise(spec.surface);
   const profile = reg.get('profiles').api!.get(spec.profile ?? 'conventional-2026');
   const catalog = reg.get('catalog').api!;
-  const normalised: Spec = JSON.parse(canonical({ ...spec, profile: profile.id, surface }));
+  const found = spec.surface.kind === 'formfind' ? reg.get('formfind').api!.build(spec.surface,
+    catalog.limit('cladding.surface_tolerance_m', profile)) : undefined;
+  const surface = found?.surface ?? reg.get('surface').api!.normalise(spec.surface);
+  const normalised: Spec = JSON.parse(canonical({ ...spec, profile: profile.id, surface: found ? spec.surface : surface }));
   const hash = specHash(normalised), notes: string[] = [];
   const sheet = spec.panels ? catalog.sheet(spec.panels.sheet) : undefined;
   const override = profile.limits.cladding?.min_form_radius_m?.value;
@@ -84,6 +86,7 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
     'No preliminary purlin figures apply; only preliminary span/depth is checked for ribs, rafters and rings. A licensed structural engineer must verify the design.';
   const doc: BuiltDoc = { framespec: 1, id: spec.id, units: { length: 'm', section: 'mm', mass: 'kg', force: 'kN' },
     region: 'AU', spec: normalised, spec_hash: hash, profile: profile.id, surface,
+    ...(found ? { measurements: found.measurements } : {}),
     frame: { rules: frame.rules, members: frame.members, supports: frame.supports, layout: frame.layout, counts: frame.counts },
     panels, connections: frame.connections, loads, notice: NOTICE, notes, structure: { preliminary: true, note, purlins } };
   freeze(doc);

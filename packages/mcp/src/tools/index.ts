@@ -1,34 +1,28 @@
 import { designSchema, frame, name, number, object, panels } from './schema.ts';
 
-export const instructions = 'Use design_new, frame_set, panels_set; read score, change one rule, then design_export. ' +
-  'Low scores are information, not refusals. design_score compares profiles; catalog_find lists names and unverified limits. ' +
-  'Lengths use metres, sections millimetres. Profiles use [x, z], z up; revolve x is radius about the vertical axis. ' +
-  'Scores cover fabrication, not strength. Structural figures are preliminary, not certified; a licensed structural engineer must verify the structure before fabrication.';
-export const capabilities = ['extrude', 'segmental', 'three_centred', 'revolve', 'patch'];
+export const instructions = 'design_new → frame_set → panels_set; read score, edit one rule, design_export. Low scores export. ' +
+  'design_score compares profiles; catalog_find lists names/unverified limits. m, sections mm; profiles [x, z], z up; revolve x = radius about vertical axis. ' +
+  'Scores: fabrication, not strength. Structure preliminary, not certified; a licensed structural engineer must verify it before fabrication. ' +
+  'Formfind: grid cells; q by u/x,v/y; free edges move in plan, no overhangs. Returns bounds/rise/radius/edge sag/fit error.';
+export const capabilities = ['extrude', 'segmental', 'three_centred', 'revolve', 'patch', 'formfind'];
 export const definitions: { name: string; description: string; inputSchema: object }[] = [
-  { name: 'design_new', description: 'Create one surface from exactly one of surface or spec. No closed bodies/joins. Overhangs/re-entrant forms allowed; self-crossings penalised. ' +
-      'Defaults: design-N, conventional-2026, replace false, sweep 360 deg. Returns status, id, hash, summary, units, catalogue and stage score/fixes.',
+  { name: 'design_new', description: 'Create one surface: surface XOR spec. No closed bodies/joins. Overhangs/re-entrant forms allowed; self-crossings penalised. ' +
+      'Defaults: design-N, conventional-2026, replace false, sweep 360 deg. Returns status/id/hash/summary/units/catalogue/stage score/fixes.',
     inputSchema: designSchema },
-  { name: 'frame_set', description: 'Set sections; spacings are upper limits in metres. Defaults: only design, patch supports low. ' +
-      'Returns spacings, counts, types, length, mass, engineer review count and score.',
+  { name: 'frame_set', description: 'Set sections; spacings are upper limits (m). Defaults: only design, supports low. Returns spacings/counts/types/length/mass/engineer-review count/score.',
     inputSchema: object({ design: name, ...frame.properties }, frame.required) },
-  { name: 'panels_set', description: 'Replace panel rules with a catalogue sheet. Defaults: only design, usable sheet sizes, joint_m 0.01 m. ' +
-      'Returns count, types, per-type pattern_m (first 20; rest via design_describe list types), curvature classes and score.',
+  { name: 'panels_set', description: 'Replace sheet/rules. Defaults: only design, usable sheet sizes, joint 0.01 m. Returns count/types/per-type pattern_m (20; rest: design_describe list types)/curvature classes/score.',
     inputSchema: object({ design: name, ...panels.properties }, panels.required) },
-  { name: 'design_score', description: 'Score fabrication under the stored profile; defaults to the only design. ' +
-      'Returns total, bar, accepted (yes/no text), limited_by, checks with fixes below 1, all profile totals and cost drivers. Structural checks are preliminary.',
+  { name: 'design_score', description: 'Score stored profile; default: only design. Returns total/bar/accepted (yes/no)/limited_by/checks (fixes below 1)/profile totals/cost drivers. Structure: preliminary.',
     inputSchema: object({ design: name }) },
-  { name: 'design_describe', description: 'Read a design; defaults to the only design and its summary with score. Set list for members, panels or types. ' +
-      'Pages default to offset 0, limit 20 (maximum 40); returns rows, total and next_offset.',
+  { name: 'design_describe', description: 'Read design. Defaults: only design, summary/score; list selects members/panels/types. Pages: offset 0, limit 20 (max 40). Returns rows/total/next_offset.',
     inputSchema: object({ design: name, list: { enum: ['members', 'panels', 'types'] },
-      offset: { ...number(0, Number.MAX_SAFE_INTEGER), type: 'integer', default: 0, description: 'Zero-based row count to skip (dimensionless).' },
+      offset: { ...number(0, Number.MAX_SAFE_INTEGER), type: 'integer', default: 0, description: 'Rows to skip (count).' },
       limit: { ...number(1, 40), type: 'integer', default: 20 } }) },
-  { name: 'catalog_find', description: 'Read sections, sheets, limits or profiles. Defaults: sections, all families; family filters SHS/RHS/CHS. ' +
-      'Returns units, source and verified flags; limits include profile overrides.',
+  { name: 'catalog_find', description: 'Read sections/sheets/limits/profiles. Defaults: sections, all families; filter SHS/RHS/CHS. Returns units/source/verified; limits include profile overrides.',
     inputSchema: object({ kind: { enum: ['sections', 'sheets', 'limits', 'profiles'], default: 'sections' },
       family: { enum: ['SHS', 'RHS', 'CHS'] } }) },
-  { name: 'design_export', description: 'Write json, schedule, dxf or svg plus preview.html in the workspace. Defaults: only design, out latest. ' +
-      'Returns id, hashes, paths, bytes, total, accepted, limiting check, notice. Low scores export.',
+  { name: 'design_export', description: 'Write json/schedule/dxf/svg + preview.html in workspace. Defaults: only design, out latest. Returns id/hashes/paths/bytes/total/accepted/limiting check/notice. Low scores export.',
     inputSchema: object({ design: name, format: { enum: ['json', 'schedule', 'dxf', 'svg'] },
       out: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]{0,39}$', default: 'latest' } }, ['format']) },
 ];

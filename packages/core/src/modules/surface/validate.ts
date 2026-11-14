@@ -87,7 +87,7 @@ function checkRadii(p: Profile, curve: CurveApi): void {
 
 export function normalise(input: unknown, curve: CurveApi): Surface {
   const s = record(input, 'kind');
-  if (s.kind === 'patch') {
+  if (s.kind === 'patch' || s.kind === 'formfind') {
     const p = patch(s);
     if (!patchHasArea(p)) {
       const coincident: string[] = [];

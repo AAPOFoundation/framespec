@@ -30,7 +30,7 @@ In spec, frame holds rib_section and purlin_section (catalogue names), rib_spaci
 
 | Variant or field | Type, unit and meaning |
 |---|---|
-| kind | String: extrude, revolve or patch. |
+| kind | String: extrude, revolve, patch or formfind. |
 | extrude.length_m | Positive number, m; extrusion along +y from y = 0 m. |
 | extrude.profile | Curve profile in the x-z plane at y = 0 m. |
 | revolve.sweep_deg | Number, degrees, greater than 0 and at most 360; 360 is a full turn. Tool input defaults to 360 degrees. |
@@ -41,6 +41,10 @@ In spec, frame holds rib_section and purlin_section (catalogue names), rib_spaci
 | segment.radius_m? | Positive number, m; a circular minor arc (including a semicircle). Omit for a straight segment. Radius must be at least half the chord. |
 | segment.bulge? | left or right, required for arcs: bulge side looking from start toward to in the x-z plane, x right and z up. |
 | patch.control | Rectangular array, at least 4 × 4 and at most 64 × 64; control[i][j] is [x,y,z] or [x,y,z,w]. w is a positive rational weight, default 1. i advances u, j advances v. The net must span positive area. |
+| formfind inputs | plan.size_m: [X,Y] positive m; grid: [nu,nv] integer cell counts 2–61; supports: edges (u0/u1/v0/v1) and corners (u0v0/u1v0/u0v1/u1v1), both arrays, at least two distinct supported nodes; q_ratio: positive [qu,qv]; edge_q_ratio: positive, default 1; rise_m and load_kpa: positive. Inputs are retained unchanged in spec and surface. |
+| formfind output | control: fitted bicubic patch net; fit_deviation_m: maximum net-node distance to fitted surface, m; q_scale: common density multiplier; max_equilibrium_residual_kn: maximum free-node residual, kN. Downstream geometry uses control as a patch. |
+
+Formfind starts at [iX/nu,jY/nv,0], fixes supported nodes there and solves x, y and z. Loads use the starting grid's tributary plan areas. Free edges move in plan; these forms cannot have overhanging free edges. Densities scale together to make the net's maximum z equal rise_m. A fit beyond the profile's surface tolerance is refused. Root measurements (also returned by every design tool) include plan_size_m, bounds_m, rise_m, lowest_point_m, highest_point_m, min_radius_m, free_edge_sag_m and fit_deviation_m. Patch height extrema are refined; curvature and vertical edge sag relative to the endpoint chord are sampled, with the sampling rule and singular_samples reported.
 
 Surface parameters u and v range from 0 to 1. For extrude, u follows cumulative profile length and v follows extrusion length; for revolve, u follows profile length and v follows sweep angle. A patch is a tensor-product rational cubic B-spline with clamped uniform knots: each end knot has multiplicity four, and for n control points the interior knots are j/(n−3), j = 1 through n−4. Control points generally are not interpolation points. Normals use the exterior orientation; a vertical patch retains its parameter-defined orientation.
 
@@ -92,7 +96,7 @@ Generated exports additionally include notes (string array), frame.layout (stati
 
 ## Complete vault fragment
 
-This contains the first two ribs (four arc pieces), two purlins and two panels of the 6 m span, 2.4 m rise, 9 m long vault, rounded to six decimal places in the stated units. It scores 0.5346 under conventional-2026 at the initial bar 0.8, limited by panel-coverage; it deliberately represents only part of the roof. It is a complete JSON document, not a complete building.
+This contains the first two ribs (four arc pieces), two purlins and two panels of the 6 m span, 2.4 m rise, 9 m long vault, rounded to six decimal places in the stated units. It scores 0.5289 under conventional-2026 at the initial bar 0.8, limited by panel-coverage; it deliberately represents only part of the roof. It is a complete JSON document, not a complete building.
 
 ```json
 {
