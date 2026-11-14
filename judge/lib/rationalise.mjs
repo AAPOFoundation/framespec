@@ -371,25 +371,38 @@ export function sharedEdges(panels, tol = 1e-3) {
   }
   return out;
 }
-// Borders paired on the design surface (fs-judge11; the review's 9 mm seam whose grids moved with their poses). On a patch
-// surface every panel with a region (panelRegion) has four parameter edges; two panels share a border when an edge of each
-// lies on the same parameter line (within 1e-9) over the same interval (end points within 1e-9). The border's points are the
-// design surface at n equal parameter steps along it (n the first panel's grid size, else 5), so what both panels are
-// measured against is the surface, not either record. An edge with no partner that is not on the patch boundary is returned
-// in `open` (a T-junction or a hole: the contract requires every border shared whole or on the skin edge). On a surface that
-// is not a patch, the recorded grids are paired as before (sharedEdges) and `open` is empty.
+// Borders paired piecewise on the design surface (fs-judge12; fs-judge11 paired them whole). On a patch surface every panel
+// with a region (panelRegion) has four parameter edges, each with a side: the panel lies at larger u (or v) than an edge at
+// u0 (v0) and at smaller than one at u1 (v1). Two edges face each other when they lie on the same parameter line (within
+// 1e-9) on opposite sides; where their intervals overlap (more than 1e-9, ends within 1e-9 snapped to the first edge's), that
+// covered sub-segment is one pair. So a T-junction, where one panel's border meets two neighbours, is two pairs, each measured
+// against the neighbour that covers it. The pair's points are the design surface at m equal parameter steps along the
+// sub-segment, m - 1 = ceil((n - 1) l / L) (n the first edge's panel's grid size, else 5; l and L the surface lengths of the
+// sub-segment and of that whole edge): today's density per metre, and n points on a border shared whole. A stretch of an
+// interior edge (off the patch boundary) that no facing edge covers, a hole or an overlap's gap, is returned in `open` with
+// its length. On a surface that is not a patch, the recorded grids are paired whole as before (sharedEdges) and `open` is
+// empty. Lengths are the surface polyline at 16 equal parameter steps.
 export function surfaceEdges(d, panels) {
   if (d.surface?.kind !== 'patch') return { pairs: sharedEdges(panels), open: [], onSurface: false };
   const S = d.surface, eps = 1e-9, edges = [];
+  const at = (e, s) => (e.axis === 0 ? patchPoint(S, e.at, s) : patchPoint(S, s, e.at));
+  const length = (e, s0, s1) => { let l = 0, p = at(e, s0); for (let i = 1; i <= 16; i++) { const q = at(e, s0 + (s1 - s0) * i / 16); l += len(sub(q, p)); p = q; } return l; };
   panels.forEach((p, k) => { const r = panelRegion(d, p); if (!r) return; const [u0, v0, u1, v1] = r, n = square(p.grid) ? p.grid.length : 5;
-    // border order as sharedEdges reads a grid: u = u0 (row 0), v = v1, u = u1, v = v0
-    for (const [axis, at, from, to] of [[0, u0, v0, v1], [1, v1, u0, u1], [0, u1, v0, v1], [1, v0, u0, u1]]) edges.push({ k, axis, at, from, to, n }); });
-  const pairs = [], paired = new Set();
+    // border order as sharedEdges reads a grid: u = u0 (row 0), v = v1, u = u1, v = v0; side +1 when the panel lies beyond the line
+    for (const [axis, at, from, to, side] of [[0, u0, v0, v1, 1], [1, v1, u0, u1, -1], [0, u1, v0, v1, -1], [1, v0, u0, u1, 1]]) edges.push({ k, axis, at, from, to, side, n, cover: [] }); });
+  const pairs = [];
   for (let a = 0; a < edges.length; a++) for (let b = a + 1; b < edges.length; b++) {
-    const A = edges[a], B = edges[b]; if (A.k === B.k || A.axis !== B.axis || Math.abs(A.at - B.at) > eps || Math.abs(A.from - B.from) > eps || Math.abs(A.to - B.to) > eps) continue;
-    const points = Array.from({ length: A.n }, (_, i) => { const s = A.from + (A.to - A.from) * i / (A.n - 1); return A.axis === 0 ? patchPoint(S, A.at, s) : patchPoint(S, s, A.at); });
-    pairs.push({ a: panels[A.k], b: panels[B.k], points }); paired.add(a); paired.add(b); }
-  const open = edges.filter((e, i) => !paired.has(i) && e.at > eps && e.at < 1 - eps).map(e => ({ panel: panels[e.k], axis: e.axis, at: e.at }));
+    const A = edges[a], B = edges[b]; if (A.k === B.k || A.axis !== B.axis || A.side === B.side || Math.abs(A.at - B.at) > eps) continue;
+    let s0 = Math.max(A.from, B.from), s1 = Math.min(A.to, B.to); if (s1 - s0 <= eps) continue;
+    if (Math.abs(s0 - A.from) <= eps) s0 = A.from; if (Math.abs(s1 - A.to) <= eps) s1 = A.to;
+    A.cover.push([s0, s1]); B.cover.push([s0, s1]);
+    A.L ??= length(A, A.from, A.to); const l = s0 === A.from && s1 === A.to ? A.L : length(A, s0, s1), m = Math.max(1, Math.ceil((A.n - 1) * l / A.L - 1e-9)) + 1;
+    const points = Array.from({ length: m }, (_, i) => at(A, s0 + (s1 - s0) * i / (m - 1)));
+    pairs.push({ a: panels[A.k], b: panels[B.k], points, length_m: l, interval: [s0, s1] }); }
+  const open = [];
+  for (const e of edges) { if (e.at <= eps || e.at >= 1 - eps) continue;
+    let s = e.from; for (const [c0, c1] of e.cover.sort((x, y) => x[0] - y[0])) { if (c0 - s > eps) open.push({ panel: panels[e.k], axis: e.axis, at: e.at, interval: [s, c0], length_m: length(e, s, c0) }); s = Math.max(s, c1); }
+    if (e.to - s > eps) open.push({ panel: panels[e.k], axis: e.axis, at: e.at, interval: [s, e.to], length_m: length(e, s, e.to) }); }
   return { pairs, open, onSurface: true };
 }
 // Gap and kink across one shared outline: the largest distance between the two panels' fabricated points for the same outline

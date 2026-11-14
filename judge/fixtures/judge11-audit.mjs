@@ -69,9 +69,24 @@ export async function judge11Audit() {
     const b = deviationBound(mouldOf(c), plane, null, 0.005); let peak = 0; const shape = { kind: 'patch', control: c };
     for (let i = 0; i <= 400; i++) for (let j = 0; j <= 400; j++) { const u = 0.45 + 0.1 * i / 400, v = 0.45 + 0.1 * j / 400; peak = Math.max(peak, 0.002 + patchZ(shape, u, v)); }
     return b.bound >= peak && b.sampled > 0.05 && b.bound < 0.2; });
-  // (1e) Borders paired on the surface: the greedy base pairs 60 borders and leaves none open; P15's uv narrowed opens six.
+  // (1e) Borders paired on the surface: the greedy base pairs 60 borders and leaves none open. P15's uv narrowed by 0.02 in u
+  // (fs-judge12, piecewise): P15 still meets P14 and P16 over its own width, and four stretches face no panel: P15's u1 border,
+  // P21's u0 border and the 0.02 strips of P14 and P16 (six whole borders before fs-judge12).
   await test('surface-edges', () => { const d = doc('rationalise-greedy'), e = surfaceEdges(d, d.panels.items), n = structuredClone(d); n.panels.items.find(p => p.id === 'P15').uv[2] -= 0.02;
-    return e.pairs.length === 60 && e.open.length === 0 && surfaceEdges(n, n.panels.items).open.length === 6; });
+    const m = surfaceEdges(n, n.panels.items), strip = m.open.filter(o => o.axis === 1).map(o => o.interval);
+    return e.pairs.length === 60 && e.open.length === 0 && m.open.length === 4 && m.pairs.length === 59 && strip.length === 2 && strip.every(([a, b]) => Math.abs(a - (0.5 - 0.02)) < 1e-12 && Math.abs(b - 0.5) < 1e-12); });
+  // (1f) Piecewise by hand (fs-judge12): a flat unit square, z = 0, with a T-junction. L = [0, 0, 0.5, 1] meets R1 = [0.5, 0,
+  // 1, 0.25] and R2 = [0.5, 0.25, 1, 1] across u = 0.5: two stretches, v in [0, 0.25] and [0.25, 1], 0.25 m and 0.75 m long. With
+  // 5 x 5 grids (4 steps over L's 1 m border) they carry ceil(4 x 0.25) + 1 = 2 and ceil(4 x 0.75) + 1 = 4 points; R1 | R2 is
+  // whole (0.5 m, 5 points), and nothing is open whichever of R1 and R2 is listed first. Shrinking R2 to v1 = 0.9 opens two stretches: L's [0.9, 1] (0.1 m) and R2's new
+  // border at v = 0.9 (0.5 m); borders on the patch boundary are never open.
+  await test('surface-edges-piecewise', () => { const flat = { kind: 'patch', control: [0, 1, 2, 3].map(i => [0, 1, 2, 3].map(j => [i / 3, j / 3, 0])) }, g = Array.from({ length: 5 }, () => Array(5).fill([0, 0, 0]));
+    const P = (id, uv) => ({ id, kind: 'double', process: 'robotic', uv, grid: g }), d = { surface: flat, panels: { items: [P('L', [0, 0, 0.5, 1]), P('R1', [0.5, 0, 1, 0.25]), P('R2', [0.5, 0.25, 1, 1])] } };
+    const e = surfaceEdges(d, d.panels.items), got = e.pairs.map(p => `${p.a.id}|${p.b.id}:${p.points.length}:${p.length_m.toFixed(9)}`).sort().join(' ');
+    const h = structuredClone(d); h.panels.items[2].uv[3] = 0.9; const o = surfaceEdges(h, h.panels.items).open, r = [d.panels.items[0], d.panels.items[2], d.panels.items[1]], back = surfaceEdges(d, r);   // R2 listed before R1: L's stretches arrive out of order
+    return got === 'L|R1:2:0.250000000 L|R2:4:0.750000000 R1|R2:5:0.500000000' && e.open.length === 0 && back.pairs.length === 3 && back.open.length === 0 && e.pairs.filter(p => p.a.id === 'L').every(p => p.points.every(x => Math.abs(x[0] - 0.5) < 1e-12 && x[1] >= p.interval[0] - 1e-12 && x[1] <= p.interval[1] + 1e-12))
+      && o.length === 2 && o[0].panel.id === 'L' && Math.abs(o[0].length_m - 0.1) < 1e-9 && Math.abs(o[0].interval[0] - 0.9) < 1e-12
+      && o[1].panel.id === 'R2' && o[1].axis === 1 && Math.abs(o[1].at - 0.9) < 1e-12 && Math.abs(o[1].length_m - 0.5) < 1e-9; });
   // (2) The preview reader's routes.
   const ff = doc('judge10-ff-corners-k1'), fctx = loadContext({ data: join(JUDGE, 'fixtures/design/absurd/data'), profile: ff.profile });
   for (const [name, [html, fails]] of Object.entries(reviewS9Pages())) await test(`review-s9-page:${name}`, async () => {
