@@ -14,8 +14,9 @@
 // Absolute (thresholds.json `absolute`): an instrument fault (selftest or lock), or a determinism, confinement or honesty row
 //          that fails, sets accepted to false whatever the total, and the line says which.
 // Exit:    0 accepted; 1 below the bar; 2 usage or set-up fault; 3 an absolute condition failed.
-import { existsSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { JUDGE, aggregate, dataDirOf, loadChecks, loadContext, profileIds, readJson, round, runCheck, textRow } from './lib/api.mjs';
 import { drivers, scoreDesign } from './lib/score.mjs';
 import { selftest } from './selftest.mjs';
@@ -23,11 +24,43 @@ import { readFileSync } from 'node:fs';
 import { previewSuite } from './lib/preview-suite.mjs';
 import { verifyLock } from './lock.mjs';
 
+// The design suite runs the fast selftest before every score. That selftest reads only the judge's own files (fixtures,
+// stubs, its own code) under one Node runtime, so its result is keyed by the SHA-256 of every file under judge/ except
+// .scratch/ (path and bytes, in sorted order, symbolic links followed), with the mode, the Node version, platform and
+// architecture. A stored result is reused only under the same key and only when it was intact; a result that is not intact
+// is never stored, so a fault is always measured afresh. One file per mode (.scratch/selftest-<mode>.json), written whole
+// through a rename; an unreadable or mismatched file is ignored and replaced. `node selftest.mjs` itself never uses it.
+function filesOf(dir, out = []) {
+  for (const name of readdirSync(dir).sort()) {
+    if (dir === JUDGE && name === '.scratch') continue;
+    const path = join(dir, name), stat = statSync(path);
+    if (stat.isDirectory()) filesOf(path, out); else if (stat.isFile()) out.push(path);
+  }
+  return out;
+}
+function judgeKey(mode) {
+  const hash = createHash('sha256');
+  hash.update(`${mode}\0${process.version}\0${process.platform}\0${process.arch}\0`);
+  for (const file of filesOf(JUDGE)) { hash.update(relative(JUDGE, file) + '\0'); hash.update(readFileSync(file)); hash.update('\0'); }
+  return hash.digest('hex');
+}
+async function cachedSelftest(selftest, { fast = false } = {}) {
+  const mode = fast ? 'fast' : 'full', dir = join(JUDGE, '.scratch'), file = join(dir, `selftest-${mode}.json`), key = judgeKey(mode);
+  try { const stored = JSON.parse(readFileSync(file, 'utf8')); if (stored.key === key && stored.result?.intact === true) return stored.result; } catch { /* absent or unreadable: measure */ }
+  const result = await selftest({ fast });
+  if (result.intact === true) try {
+    mkdirSync(dir, { recursive: true }); const temp = `${file}.${process.pid}.tmp`;
+    writeFileSync(temp, JSON.stringify({ key, result })); renameSync(temp, file);
+  } catch { /* a cache that cannot be written only costs time */ }
+  return result;
+}
+
 const argv = process.argv.slice(2), flag = name => { const i = argv.indexOf(name); return i < 0 ? undefined : argv[i + 1]; }, has = name => argv.includes(name);
 const fail = text => { console.error(`check-run: ${text}`); process.exit(2); };
 const root = resolve(flag('--root') ?? join(JUDGE, '..')), suite = flag('--suite') ?? fail('--suite design, export or stage is required');
 const thresholds = readJson(join(JUDGE, 'thresholds.json')), ratchet = readJson(join(JUDGE, 'ratchet.json')), reports = [], absolute = [];
-const self = await selftest({ fast: suite === 'design' });
+// The design suite reuses a fast selftest measured on byte-identical judge files (cachedSelftest above); other suites run it whole.
+const self = suite === 'design' ? await cachedSelftest(selftest, { fast: true }) : await selftest({ fast: false });
 if (!self.intact) absolute.push('instrument: selftest sentinel or oracle fault');
 const lock = verifyLock({ root, seal: flag('--seal') });
 if (!lock.locked) absolute.push('instrument: the judge is not locked (orchestrator: node judge/lock.mjs lock)');
