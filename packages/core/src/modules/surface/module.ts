@@ -2,6 +2,8 @@ import type { CurveApi, Surface } from './types.ts';
 import { normalise } from './validate.ts';
 import { point, normal, curvature, area, isoLine } from './geometry.ts';
 import { summary } from './summary.ts';
+import { basis, patchJet } from './patch.ts';
+import { patchCurvature } from './math.ts';
 export type { Surface, Extrude, Revolve, Patch, ControlPoint, Vec3, Curvature, Summary } from './types.ts';
 
 let dependency: CurveApi | undefined;
@@ -20,6 +22,7 @@ function evaluate<T>(method: string, input: unknown, run: (s: Surface, c: CurveA
   }
 }
 export const api = {
+  basis, patchJet, patchCurvature,
   normalise: (input: unknown) => normalise(input, curve()),
   point: (s: unknown, u: number, v: number) => evaluate('point', s, (s, c) => point(s, u, v, c)),
   normal: (s: unknown, u: number, v: number) => evaluate('normal', s, (s, c) => normal(s, u, v, c)),

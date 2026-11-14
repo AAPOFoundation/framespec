@@ -28,10 +28,10 @@ export function state(doc: DesignDoc) {
   const status = !frame && !panels ? 'surface only; not yet scored as a building: run frame_set, then panels_set' :
     !frame ? 'panels only; not yet scored as a building: run frame_set' :
     !panels ? 'frame only; not yet scored as a building: run panels_set' : 'frame and panels present';
-  return { status, preliminary: true };
+  return { status, preliminary: true, ...(doc.measurements ? { measurements: doc.measurements } : {}) };
 }
 export function teachingFix(doc: DesignDoc, row: any): string {
-  return row.id === 'prelim-purlin-deflection' && row.score < 1 && doc.surface.kind === 'patch' ?
+  return row.id === 'prelim-purlin-deflection' && row.score < 1 && ['patch', 'formfind'].includes(doc.surface.kind) ?
     `${row.fix}; review actual supports with frame_set supports (perimeter only where physically supported)` : row.fix;
 }
 export function supportReport(doc: DesignDoc, card: any) {
@@ -86,5 +86,6 @@ export function surfaceSummary(doc: DesignDoc, reg: Awaited<ReturnType<typeof re
   const [lo, hi] = summary.bounds_m;
   return { ...summary, min_radius_m: Number.isFinite(summary.min_radius_m) ? round(summary.min_radius_m) : null,
     span_m: round(hi[0] - lo[0]), rise_m: round(hi[2] - lo[2]),
-    ...(doc.surface.kind === 'extrude' ? { length_m: doc.surface.length_m } : {}) };
+    ...(doc.surface.kind === 'extrude' ? { length_m: doc.surface.length_m } : {}),
+    ...(doc.measurements ? { ...doc.measurements, kind: 'formfind' } : {}) };
 }

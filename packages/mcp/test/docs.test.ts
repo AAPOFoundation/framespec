@@ -33,7 +33,7 @@ async function document(ws: string, design?: string) {
   return JSON.parse(readFileSync(join(ws, output.files[0].path), 'utf8'));
 }
 
-test('all JSON fences parse, and the four recipes are exact copies of the locked jobs', () => {
+test('all JSON fences parse, and the four reference recipes are exact copies of the locked jobs', () => {
   for (const text of [guide, reference, read('README.md')]) {
     const fences = [...text.matchAll(/^```(\w*)\n([\s\S]*?)^```/gm)];
     for (const [, language, body] of fences) {
@@ -41,8 +41,9 @@ test('all JSON fences parse, and the four recipes are exact copies of the locked
       if (language === 'json') assert.doesNotThrow(() => JSON.parse(body));
     }
   }
-  assert.equal(recipes.length, 4);
-  assert.deepEqual(recipes, jobs.jobs.map((j: any) => j.steps));
+  assert.equal(recipes.length, 6);
+  assert.deepEqual(recipes.slice(0, 4), jobs.jobs.map((j: any) => j.steps));
+  assert.ok(recipes.slice(4).every(r => r[0][1].surface.kind === 'formfind'));
 });
 
 for (const [index, job] of jobs.jobs.entries()) test(`${job.id}: guide calls reproduce every documented result and finish accepted`, async () => {
@@ -64,6 +65,50 @@ for (const [index, job] of jobs.jobs.entries()) test(`${job.id}: guide calls rep
   }
   assert.deepEqual(results[4].files.map((f: any) => f.path.split('/').at(-1)), ['members.csv', 'panels.csv', 'types.csv', 'preview.html']);
   for (const f of results[4].files) assert.ok(readFileSync(join(ws, f.path), 'utf8').includes(NOTICE));
+});
+
+for (const index of [4, 5]) test(`formfind recipe ${index - 3}: live measurements, downstream stages and repeat exports`, async () => {
+  const recipe = recipes[index], { ws, results } = await replay(recipe);
+  const totals = results.map((r: any) => (r.score ?? r).total.toFixed(4)).join(', ');
+  assert.equal(guide.match(/^Totals: .+$/gm)![index], `Totals: ${totals}.`);
+  const doc = await document(ws), measurements = doc.measurements;
+  assert.deepEqual(doc.spec.surface, recipe[0][1].surface);
+  assert.deepEqual(measurements.plan_size_m, [6, 6]);
+  assert.ok(Math.abs(measurements.rise_m - 1) < 0.01);
+  assert.ok(Math.abs(measurements.lowest_point_m[2]) < 0.005);
+  assert.ok(Math.abs(measurements.highest_point_m[2] - 1) < 0.01);
+  assert.ok(measurements.min_radius_m > 0);
+  assert.ok(measurements.fit_deviation_m <= 0.005);
+  assert.equal(measurements.fit_deviation_m, doc.surface.fit_deviation_m);
+  assert.ok(doc.surface.q_scale > 0 && doc.surface.max_equilibrium_residual_kn < 1e-9);
+  assert.deepEqual(Object.keys(measurements.free_edge_sag_m), index === 4 ? [] : ['v0', 'v1']);
+  if (index === 5) for (const sag of Object.values(measurements.free_edge_sag_m)) assert.ok((sag as number) > 0.5);
+  assert.deepEqual(results.map((r: any) => (r.score ?? r).accepted), ['no', 'no', 'yes', 'yes', 'yes']);
+  const card = results[3];
+  assert.equal(card.profile, 'robotic-forming'); assert.equal(card.limited_by, null);
+  for (const id of ['formfind-net', 'formfind-honest', 'formfind-rise', 'formfind-inputs']) {
+    assert.equal(card.checks.find((r: any) => r.id === id).score, 1, id);
+  }
+  assert.equal(card.profiles['conventional-2026'].accepted, 'no');
+  assert.equal(card.profiles['conventional-2026'].limited_by, 'member-shape-allowed');
+  for (const args of [{}, { list: 'members' }, { list: 'panels' }, { list: 'types' }]) {
+    results.push(await call(ws, 'design_describe', args));
+  }
+  for (const format of ['schedule', 'dxf', 'svg']) {
+    const exported = await call(ws, 'design_export', { format }); results.push(exported);
+    assert.ok(exported.files.length >= 2);
+    assert.ok(exported.files.every((f: any) => f.bytes > 0));
+    const preview = exported.files.find((f: any) => f.path.endsWith('preview.html'));
+    const html = readFileSync(join(ws, preview.path), 'utf8');
+    const model = JSON.parse(html.match(/<script id="preview-data" type="application\/json">([\s\S]*?)<\/script>/)![1]);
+    assert.equal(model.members.length, doc.frame.members.length);
+    assert.equal(model.panels.length, doc.panels.items.length);
+    assert.ok(model.panels.every((p: any) => p.points.length >= 4));
+  }
+  for (const response of results) assert.deepEqual(response.measurements, measurements);
+  const second = await replay(recipe), repeated = await document(second.ws);
+  assert.equal(JSON.stringify(repeated), JSON.stringify(doc));
+  assert.deepEqual(second.results[4].files.map((f: any) => f.sha256), results[4].files.map((f: any) => f.sha256));
 });
 
 test('the documented free profile block equals live results under both profiles', async () => {

@@ -8,10 +8,23 @@ export type Point3 = [number, number, number];
 export type ControlPoint = Point3 | [number, number, number, number];
 export type ProfileSegment = { to: Point2; radius_m?: number; bulge?: 'left' | 'right' };
 export type CurveProfile = { start: Point2; segments: ProfileSegment[] };
+export type FormfindInput = {
+  kind: 'formfind'; plan: { size_m: [number, number] }; grid: [number, number];
+  supports: { edges: ('u0' | 'u1' | 'v0' | 'v1')[]; corners: ('u0v0' | 'u1v0' | 'u0v1' | 'u1v1')[] };
+  q_ratio: [number, number]; edge_q_ratio?: number; rise_m: number; load_kpa: number;
+};
+export type FormfindSurface = FormfindInput & { control: Point3[][]; fit_deviation_m: number;
+  q_scale: number; max_equilibrium_residual_kn: number };
+export type FormfindMeasurements = {
+  plan_size_m: [number, number]; bounds_m: Point3[]; lowest_point_m: Point3; highest_point_m: Point3;
+  rise_m: number; min_radius_m: number | null; free_edge_sag_m: Record<string, number>; fit_deviation_m: number;
+  singular_samples: number; sampling: string;
+};
 export type Surface =
   | { kind: 'extrude'; length_m: number; profile: CurveProfile }
   | { kind: 'revolve'; sweep_deg: number; profile: CurveProfile }
-  | { kind: 'patch'; control: ControlPoint[][] };
+  | { kind: 'patch'; control: ControlPoint[][] }
+  | FormfindSurface;
 
 export type SectionDimensions =
   | { family: 'SHS' | 'RHS'; b_mm: number; d_mm: number; t_mm: number; r_out_mm?: number }
@@ -41,7 +54,7 @@ export type FrameRules = {
   purlin_spacing_m?: number;
 };
 export type PanelRules = { sheet: string; joint_m: number; max_width_m?: number; max_length_m?: number };
-export type Spec = { id: string; profile: string; surface: Surface; frame?: FrameRules; panels?: PanelRules };
+export type Spec = { id: string; profile: string; surface: Surface | FormfindInput; frame?: FrameRules; panels?: PanelRules };
 
 type MemberBase = {
   id: string;
@@ -80,6 +93,7 @@ export type DesignDoc = {
   units: { length: 'm'; section: 'mm'; mass: 'kg'; force: 'kN' };
   region: string;
   surface: Surface;
+  measurements?: FormfindMeasurements;
   frame: { rules: FrameRules; members: Member[]; supports: { at: Point3 }[] };
   panels: PanelRules & { items: Panel[]; minimum_size?: LimitDatum & { unit: 'm' } };
   connections: Connection[];

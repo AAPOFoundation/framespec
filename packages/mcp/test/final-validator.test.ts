@@ -58,12 +58,16 @@ for (const profile of ['robotic-forming', 'conventional-2026']) test(`${profile}
   const card = await scoreDesign(doc, loadContext({ root, profile }));
   const unsupported = card.rows.find((r: any) => r.id === 'panel-support').evidence.unsupported;
   assert.equal(unsupported, profile === 'robotic-forming' ? 352 : 320);
-  assert.equal(card.total, profile === 'robotic-forming' ? 0.8082 : 0.8103);
-  assert.equal(card.limited_by, 'panel-support');
+  assert.equal(card.total, profile === 'robotic-forming' ? 0.5553 : 0.5826);
+  assert.equal(card.rows.find((r: any) => r.id === 'panel-support').score, 0);
+  // Both critical rows are zero on the robotic dome; the judge reports clearance first.
+  const limiting = profile === 'robotic-forming' ? 'member-clearance' : 'panel-support';
+  if (profile === 'robotic-forming') assert.equal(card.rows.find((r: any) => r.id === 'member-clearance').score, 0);
+  assert.equal(card.limited_by, limiting);
   assert.equal(result.score.panel_support.without_two_carried_edges, unsupported);
   const reporting = (score: any) => {
-    assert.equal(score.total, card.total); assert.equal(score.accepted, 'yes');
-    assert.equal(score.limited_by, 'panel-support');
+    assert.equal(score.total, card.total); assert.equal(score.accepted, 'no');
+    assert.equal(score.limited_by, limiting);
     assert.equal(score.panel_support.without_two_carried_edges, unsupported);
     assert.match(score.panel_support.reason, /seams between frame lines/);
     assert.match(score.panel_support.reason, /frame_set with closer rib_spacing_m or purlin_spacing_m/);
@@ -79,7 +83,7 @@ for (const profile of ['robotic-forming', 'conventional-2026']) test(`${profile}
   }
   assert.equal(card.rows.find((r: any) => r.id === 'panel-min-size').score, 1);
   assert.equal(card.rows.find((r: any) => r.id === 'member-roll-radius').score, 1);
-  assert.equal(card.accepted, true);
+  assert.equal(card.accepted, false);
   assert.match(result.structure_note, /only preliminary span\/depth is checked/);
   // Measure the exported cut independently of the panelisation helper, in metres after mm conversion.
   const exported = await call(ws, 'design_export', { format: 'dxf' });
