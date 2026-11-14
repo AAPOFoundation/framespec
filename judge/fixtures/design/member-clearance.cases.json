@@ -34,5 +34,11 @@
   "kind": "good",
   "base": "reference-free",
   "score": 1
+ },
+ {
+  "id": "review7-shallow-dome",
+  "kind": "good",
+  "base": "review7-cap10-20-SHS100",
+  "score": 1
  }
 ]

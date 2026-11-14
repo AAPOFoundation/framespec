@@ -46,5 +46,42 @@
   "kind": "bad",
   "base": "review-dome-axis",
   "score": 0
+ },
+ {
+  "id": "review7-pknob-1.2",
+  "kind": "bad",
+  "base": "review7-pknob-1.2",
+  "score": 0
+ },
+ {
+  "id": "review7-pspire-1.2",
+  "kind": "bad",
+  "base": "review7-pspire-1.2",
+  "score": 0
+ },
+ {
+  "id": "review7-gothic_a03",
+  "kind": "bad",
+  "base": "review7-gothic_a03",
+  "score": 0
+ },
+ {
+  "id": "review7-dimple",
+  "kind": "bad",
+  "base": "review7-dimple",
+  "score": 0
+ },
+ {
+  "id": "review7-knob-hemi-down",
+  "kind": "bad",
+  "base": "review7-knob-hemi-down",
+  "score": 0
+ },
+ {
+  "id": "review7-vase-cap-found",
+  "kind": "bad",
+  "base": "review7-vase",
+  "score": 0,
+  "why": "The correct cap is found at z=4.4664, but the off-axis meridian is not a smooth circular crown, so it gets tolerance alone."
  }
 ]

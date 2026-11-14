@@ -114,5 +114,82 @@
    "type=\"application/json\" id=\"preview-data\""
   ],
   "why": "Inert JSON remains inert when a following attribute contains an equals sign."
+ },
+ {
+  "id": "send-beacon",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>navigator.sendBeacon(\"x\",\"y\")</script>"
+ },
+ {
+  "id": "xhr",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>new XMLHttpRequest()</script>"
+ },
+ {
+  "id": "function-call",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>Function(\"x\")</script>"
+ },
+ {
+  "id": "global-brackets",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>globalThis[\"fe\"+\"tch\"](\"x\")</script>"
+ },
+ {
+  "id": "window-brackets",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>window[\"fe\"+\"tch\"](\"x\")</script>"
+ },
+ {
+  "id": "location-assign",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>location.assign(\"x\")</script>"
+ },
+ {
+  "id": "window-open",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>window.open(\"x\")</script>"
+ },
+ {
+  "id": "constructor-code",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>[].constructor.constructor(\"x\")()</script>"
+ },
+ {
+  "id": "intl-clock",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<script>new Intl.DateTimeFormat().format()</script>"
+ },
+ {
+  "id": "anchor-ping",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<a ping=\"https://example.invalid\" href=\"#\">x</a>"
+ },
+ {
+  "id": "css-image-set",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "append": "<style>body{background-image:image-set(\"https://example.invalid/a.png\" 1x)}</style>"
  }
 ]

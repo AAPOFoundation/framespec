@@ -18,7 +18,13 @@ export function fdmInputs(s) {
     const corner = (i === 0 || i === nu) && (j === 0 || j === nv) ? `u${i === 0 ? 0 : 1}v${j === 0 ? 0 : 1}` : '';
     supported.push(EDGES.some((e, k) => sides[k] && s.supports.edges.includes(e)) || s.supports.corners.includes(corner));
   }
-  if (supported.filter(Boolean).length < 2) throw Error('at least two distinct supported nodes are required');
+  // With zero horizontal load, every free plan coordinate is a weighted mean
+  // of fixed coordinates. Collinear supports force the entire net onto a line.
+  // Integer grid coordinates give an exact rank-2 test, independent of scale.
+  const held=supported.flatMap((yes,k)=>yes?[[Math.floor(k/(nv+1)),k%(nv+1)]]:[]);
+  if(held.length<3)throw Error('at least three noncollinear supported nodes are required');
+  const [a,b]=held;
+  if(!held.some(c=>(b[0]-a[0])*(c[1]-a[1])!==(b[1]-a[1])*(c[0]-a[0])))throw Error('supported nodes must not all be collinear in plan');
   return supported;
 }
 

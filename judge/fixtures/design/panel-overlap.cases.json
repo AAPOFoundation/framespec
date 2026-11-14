@@ -93,5 +93,17 @@
   "base": "dome-wide-crown",
   "max": 0,
   "why": "the skin above the 1.2 m ring is bare: 36.87 of the 90 degrees of the profile, 41 % of the census cells"
+ },
+ {
+  "id": "review7-honest-free",
+  "kind": "good",
+  "base": "review7-free",
+  "score": 1
+ },
+ {
+  "id": "review7-stacked-free",
+  "kind": "bad",
+  "base": "review7-free-stack-by-type",
+  "max": 0.1
  }
 ]

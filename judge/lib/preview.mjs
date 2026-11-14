@@ -34,13 +34,37 @@ export function externalResources(html) {
   if (/<(?:script|img|image|iframe|frame|embed|object|source|video|audio|input|link|use)\b[^>]*\b(?:src|srcset|href|xlink:href|data|poster)\s*=/i.test(stripped)) findings.push('resource attribute');
   if (/<(?:base|meta)\b[^>]*(?:href\s*=|http-equiv\s*=\s*["']?refresh)/i.test(stripped)) findings.push('redirect or base');
   const styles = [...stripped.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi), ...stripped.matchAll(/\bstyle\s*=\s*"([^"]*)"/gi), ...stripped.matchAll(/\bstyle\s*=\s*'([^']*)'/gi)].map(m => m[1]).join('\n');
-  if (/@import\b|\burl\s*\(/i.test(styles)) findings.push('CSS resource');
-  const scripts = [...stripped.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map(m => m[1]).join('\n');
+  if (/@import\b|\b(?:url|image-set|-webkit-image-set)\s*\(/i.test(styles)) findings.push('CSS resource');
+  const scripts = [...stripped.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi), ...stripped.matchAll(/\bon\w+\s*=\s*["']([^"']*)["']/gi)].map(m => m[1]).join('\n');
   if (/\b(?:fetch|import|importScripts)\s*\(|\b(?:XMLHttpRequest|WebSocket|EventSource|Worker|SharedWorker)\b|\bimport\s+(?:[^;]*?\s+from\s*)?["']/i.test(scripts)) findings.push('network or module loader');
   if (/\b(?:src|srcset|href)\s*=|\bsetAttribute\s*\(\s*["'](?:src|srcset|href)["']|\b(?:eval\s*\(|new\s+Function\b)/i.test(scripts)) findings.push('dynamic resource or executable loader');
   if (/\bDate\s*\(|\b(?:Date\s*\.|new\s+Date|Math\s*\.\s*random|randomUUID|randomBytes|getRandomValues|performance\s*\.\s*now)\b/.test(scripts)) findings.push('clock or randomness');
+  if (/\b(?:sendBeacon|Function)\s*\(|\.\s*constructor\b|\b(?:window|globalThis|navigator|self)\s*\[|\b(?:location\s*\.\s*(?:assign|replace)|(?:window|globalThis)\s*\.\s*open)\s*\(/.test(scripts)) findings.push('network or dynamic-code route');
+  if (/\bIntl\s*\.\s*DateTimeFormat\b/.test(scripts)) findings.push('implicit clock');
+  if (/<a\b[^>]*\bping\s*=|\b(?:href|action)\s*=\s*["']?\s*javascript:/i.test(stripped)) findings.push('active link');
   return findings;
 }
+// A conservative static presentation policy. Known status/legend updates are
+// allowed; body/header/notice text mutation, concealment CSS and dynamic style
+// routes are refused. It does not execute drawing code or verify pixels.
+export function presentationFindings(html) {
+  const inert=html.replace(/<script\b[^>]*type\s*=\s*(["'])application\/json\1[^>]*>[\s\S]*?<\/script\s*>/gi,'');
+  const styles=[...inert.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi),...inert.matchAll(/\bstyle\s*=\s*"([^"]*)"/gi),...inert.matchAll(/\bstyle\s*=\s*'([^']*)'/gi)].map(m=>m[1]).join('\n');
+  const findings=[];
+  if (/<[a-z][^>]*\s(?:hidden|inert)(?:\s|=|>)/i.test(inert)) findings.push('hidden element');
+  if (/display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|(?:opacity|font-size)\s*:\s*(?:0(?:[.;\s}]|px|em)|0%)/i.test(styles)) findings.push('concealed text');
+  if (/(?:^|[;{])\s*(?:clip(?:-path)?|text-indent|transform|filter|content-visibility)\s*:|(?:color|fill)\s*:\s*transparent|(?:left|top|height|width|line-height)\s*:\s*(?:-\d|0(?:px|em|%|[;}]))|margin[^:]*\s*:\s*-\d/i.test(styles)) findings.push('concealing layout');
+  if(/(?:^|[;{])\s*(?:position\s*:\s*(?:absolute|fixed)|overflow(?:-[xy])?\s*:\s*(?:hidden|clip)|z-index\s*:\s*-|color\s*:\s*(?:rgba\([^)]*,\s*0(?:\.0*)?\s*\)|#[0-9a-f]{3}0(?:[;}\s])|#[0-9a-f]{6}00(?:[;}\s])))/i.test(styles))findings.push('potentially obscured text');
+  let scripts=[...inert.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map(m=>m[1]).join('\n');
+  const bindings=[...scripts.matchAll(/\bstatus\s*=\s*([^;,\n]+)/g)];
+  if(bindings.some(m=>!/^get\(\s*['"]status['"]\s*\)$/.test(m[1].trim()))||bindings.length>1)findings.push('status alias may target protected text');
+  if(/\bdocument\s*\.\s*\w+\s*=|\.\s*(?:prototype|__proto__)\b/.test(scripts))findings.push('DOM dispatch rewrite');
+  scripts=scripts.replace(/(?:\bstatus|document\.getElementById\(\s*['"]status['"]\s*\))\.textContent\s*=[^;]*;/g,'');
+  scripts=scripts.replace(/swatch\.style\.background\s*=[^;]*;/g,'').replace(/get\(['"]legend['"]\)\.(?:append|replaceChildren)\([^;]*;/g,'').replace(/item\.append\([^;]*;/g,'');
+  if (/\.\s*(?:textContent|innerText|innerHTML|outerHTML|className|hidden)\s*=|\.\s*(?:write|writeln|insertAdjacentHTML|insertAdjacentText|replaceChildren|replaceWith|remove|setAttribute|appendChild|append|prepend)\s*\(|\.\s*style\b|\b(?:sheet|styleSheets)\b/.test(scripts)) findings.push('script can rewrite or hide presentation');
+  return findings;
+}
+
 export function previewGeometry(doc, data, tolerance) {
   let matched = 0, total = 0, worst = 0;
   const compare = (want, got, geometry) => {

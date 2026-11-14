@@ -49,6 +49,7 @@ import { solveFdm, solveForceGraph } from './lib/fdm.mjs';
 import { pointPatchDistance, patchHeight } from './lib/formfind.mjs';
 import { previewSuite } from './lib/preview-suite.mjs';
 import { auditFixture } from './fixtures/preview-audit.mjs';
+import { judge7Audit } from './fixtures/judge7-audit.mjs';
 import { judge6Audit } from './fixtures/judge6-audit.mjs';
 
 const near = (a, b) => Math.abs(a - b) < 1e-9, data = join(JUDGE, 'fixtures', 'data');
@@ -190,6 +191,7 @@ export async function selftest({ fast = false } = {}) {
     && JSON.stringify(questions('arc.length', 's', 3)) !== JSON.stringify(questions('arc.length', 't', 3)));
   const refusal = { tolerance: { product_rel: 1e-6 }, oracles: [{ id: 'r', probe: 'x', inputs: {}, refuses: 'control.*coincid' }] }, said = text => oracleAgreement({ x: () => { throw Error(text); } }, {}, refusal).rows[0].status;
   sentinel('oracle-refusal', said('surface.control: all control points coincide') === 'ok' && said('boom') === 'unclear' && oracleAgreement({ x: () => 1 }, {}, refusal).rows[0].status === 'accepted' && oracleAgreement({}, {}, refusal).rows[0].status === 'missing');
+  for (const r of await judge7Audit()) sentinel(`judge7:${r.name}`, r.ok);
   for (const r of await judge6Audit()) sentinel(`judge6:${r.name}`, r.ok);
   // 2. oracles
   const oracles = verifyOracles({ withNumeric: !fast });
