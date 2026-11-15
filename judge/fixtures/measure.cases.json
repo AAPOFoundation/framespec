@@ -17186,6 +17186,255 @@
     "gauss_negative": false
    },
    "derivation": "fs-judge18. On a cube face with four irregular corners, (0.3, 0.7) lies in the child at corner 3, whose axes are the parent turned by three quarters: the second derivatives carried through the turned and halved parameters agree with central differences of the points, and the blob is convex."
+  },
+  {
+   "id": "cage-face-limit-key-divisions",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      9,
+      9
+     ],
+     "divisions": [
+      12,
+      12,
+      12
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.divisions: the cage would hold 864 faces"
+   },
+   "derivation": "fs-judge19, settled refusal key of the 400-face limit (judge/CAGE-CONTRACT-NOTES.md): without extrude it is `divisions`. Box 12 x 12 x 12 has 6 x 144 = 864 faces."
+  },
+  {
+   "id": "cage-face-limit-key-extrude",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      12,
+      12,
+      1
+     ],
+     "divisions": [
+      12,
+      12,
+      1
+     ],
+     "extrude": [
+      {
+       "faces": [
+        "top-*"
+       ],
+       "by_m": 1
+      },
+      {
+       "faces": [
+        "top-*"
+       ],
+       "by_m": 1
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.extrude: the cage would hold 432 faces"
+   },
+   "derivation": "fs-judge19, settled refusal key: with extrude it is `extrude`. Box 12 x 12 x 1: 2 x 144 + 4 x 12 = 336 faces; each extrusion of the 144 top faces adds the 48 side faces of its boundary: 384, then 432."
+  },
+  {
+   "id": "cage-torus-bounds-max",
+   "fn": "cageMeasureField",
+   "args": [
+    "torus-6x4",
+    "bounds_m.1"
+   ],
+   "expect": [
+    6.111111111111111,
+    6.086234087707306,
+    3.3333333333333335
+   ],
+   "tol": 1e-12,
+   "derivation": "fs-judge19. Torus R 6, r 2 at 6 x 4: the largest x is the limit of vertex (0, 0) by symmetry, (16 P + 4 sum e + sum f) / 36 with x of P = 8, of the edge neighbours 4, 4, 6, 6 and of the diagonals 3 x 4: (128 + 80 + 12) / 36 = 220 / 36 = 6.1111. z does not depend on the ring parameter, so its largest value is the cubic B-spline of the tube heights 2, 4, 2 at the vertex: (2 + 16 + 2) / 6 = 3.3333. The y figure is the judge's pattern search (q = 90 degrees lies between ring vertices), confirmed to rounding by cage-bounds-by-mesh-torus."
+  },
+  {
+   "id": "cage-torus-bounds-min-z",
+   "fn": "cageMeasureField",
+   "args": [
+    "torus-6x4",
+    "bounds_m.0.2"
+   ],
+   "expect": 0.6666666666666666,
+   "tol": 1e-12,
+   "derivation": "fs-judge19. The lowest z: tube heights 2, 0, 2 about b = 3: (2 + 0 + 2) / 6 = 0.6667."
+  },
+  {
+   "id": "cage-bounds-by-mesh-torus-6x4",
+   "fn": "cageBoundsByMesh",
+   "args": [
+    "torus-6x4",
+    3
+   ],
+   "expect": {
+    "inside": true,
+    "gap": 0
+   },
+   "tol": 1e-11,
+   "derivation": "fs-judge19. Second route to bounds_m: the box of the limit points of every level-3 vertex lies inside it, and where every extreme sits on a lattice point by symmetry the two agree to rounding (measured gap at most 4e-15 m), so the pattern search reaches the extreme."
+  },
+  {
+   "id": "cage-bounds-by-mesh-cube-1-1-1",
+   "fn": "cageBoundsByMesh",
+   "args": [
+    "cube-1-1-1",
+    3
+   ],
+   "expect": {
+    "inside": true,
+    "gap": 0
+   },
+   "tol": 1e-11,
+   "derivation": "fs-judge19. Second route to bounds_m: the box of the limit points of every level-3 vertex lies inside it, and where every extreme sits on a lattice point by symmetry the two agree to rounding (measured gap at most 4e-15 m), so the pattern search reaches the extreme."
+  },
+  {
+   "id": "cage-bounds-by-mesh-box-3-2-1",
+   "fn": "cageBoundsByMesh",
+   "args": [
+    "box-3-2-1",
+    3
+   ],
+   "expect": {
+    "inside": true,
+    "gap": 0
+   },
+   "tol": 1e-11,
+   "derivation": "fs-judge19. Second route to bounds_m: the box of the limit points of every level-3 vertex lies inside it, and where every extreme sits on a lattice point by symmetry the two agree to rounding (measured gap at most 4e-15 m), so the pattern search reaches the extreme."
+  },
+  {
+   "id": "cage-bounds-by-mesh-box-3-3-2-skylight",
+   "fn": "cageBoundsByMesh",
+   "args": [
+    "box-3-3-2-skylight",
+    3
+   ],
+   "expect": {
+    "inside": true,
+    "gap": 0
+   },
+   "tol": 1e-11,
+   "derivation": "fs-judge19. Second route to bounds_m: the box of the limit points of every level-3 vertex lies inside it, and where every extreme sits on a lattice point by symmetry the two agree to rounding (measured gap at most 4e-15 m), so the pattern search reaches the extreme."
+  },
+  {
+   "id": "cage-area-by-mesh-torus-6x4",
+   "fn": "cageAreaByMesh",
+   "args": [
+    "torus-6x4",
+    3
+   ],
+   "expect": 0,
+   "tol": 0.0001,
+   "derivation": "fs-judge19. Second route to area_m2: quads of limit points at levels 3 and 4, extrapolated at 1/4. Measured differences 5e-7 to 6e-6 relative, against cage-honest's 1e-3."
+  },
+  {
+   "id": "cage-area-by-mesh-cube-1-1-1",
+   "fn": "cageAreaByMesh",
+   "args": [
+    "cube-1-1-1",
+    3
+   ],
+   "expect": 0,
+   "tol": 0.0001,
+   "derivation": "fs-judge19. Second route to area_m2: quads of limit points at levels 3 and 4, extrapolated at 1/4. Measured differences 5e-7 to 6e-6 relative, against cage-honest's 1e-3."
+  },
+  {
+   "id": "cage-area-by-mesh-box-3-2-1-open-bottom",
+   "fn": "cageAreaByMesh",
+   "args": [
+    "box-3-2-1-open-bottom",
+    3
+   ],
+   "expect": 0,
+   "tol": 0.0001,
+   "derivation": "fs-judge19. Second route to area_m2: quads of limit points at levels 3 and 4, extrapolated at 1/4. Measured differences 5e-7 to 6e-6 relative, against cage-honest's 1e-3."
+  },
+  {
+   "id": "cage-area-by-mesh-box-3-3-2-skylight",
+   "fn": "cageAreaByMesh",
+   "args": [
+    "box-3-3-2-skylight",
+    3
+   ],
+   "expect": 0,
+   "tol": 0.0001,
+   "derivation": "fs-judge19. Second route to area_m2: quads of limit points at levels 3 and 4, extrapolated at 1/4. Measured differences 5e-7 to 6e-6 relative, against cage-honest's 1e-3."
+  },
+  {
+   "id": "cage-radius-fd-torus-6x4",
+   "fn": "cageRadiusFd",
+   "args": [
+    "torus-6x4"
+   ],
+   "expect": 0,
+   "tol": 0.001,
+   "derivation": "fs-judge19. Second route to min_radius_m and the approach radii: central differences of evaluated points. Measured 8e-5 to 1e-4 relative (the difference step), against 1 % and 2 %."
+  },
+  {
+   "id": "cage-radius-fd-box-3-2-1",
+   "fn": "cageRadiusFd",
+   "args": [
+    "box-3-2-1"
+   ],
+   "expect": 0,
+   "tol": 0.001,
+   "derivation": "fs-judge19. Second route to min_radius_m and the approach radii: central differences of evaluated points. Measured 8e-5 to 1e-4 relative (the difference step), against 1 % and 2 %."
+  },
+  {
+   "id": "cage-radius-fd-box-3-3-2-skylight",
+   "fn": "cageRadiusFd",
+   "args": [
+    "box-3-3-2-skylight"
+   ],
+   "expect": 0,
+   "tol": 0.001,
+   "derivation": "fs-judge19. Second route to min_radius_m and the approach radii: central differences of evaluated points. Measured 8e-5 to 1e-4 relative (the difference step), against 1 % and 2 %."
+  },
+  {
+   "id": "cage-skylight-irregular",
+   "fn": "cageMeasureField",
+   "args": [
+    "box-3-3-2-skylight",
+    "irregular.by_edges"
+   ],
+   "expect": {
+    "3": 8,
+    "4": 4
+   },
+   "derivation": "fs-judge19. Box 3, 3, 2 with top-1-1 removed: the eight box corners have three edges and no sharp edge (smooth, irregular); the four corners of the opening have four edges of which two are boundary edges that turn a corner, so the sharp pair does not continue (contract section 3: irregular)."
+  },
+  {
+   "id": "cage-skylight-kind",
+   "fn": "cageMeasureField",
+   "args": [
+    "box-3-3-2-skylight",
+    "irregular.tightest.0.class"
+   ],
+   "expect": "smooth",
+   "derivation": "fs-judge19. The settled IRREGULAR_KINDS name of a vertex with no sharp edge: smooth, as the contract's own example in section 5."
+  },
+  {
+   "id": "cage-branch-crease-kind",
+   "fn": "cageMeasureField",
+   "args": [
+    "box-3-3-1-branch-creased",
+    "irregular.tightest.0.class"
+   ],
+   "expect": "crease",
+   "derivation": "fs-judge19. With top-* creased the tightest irregular vertex of the branch has two sharp edges that turn a corner of the extruded square: crease."
   }
  ]
 }

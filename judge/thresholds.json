@@ -69,8 +69,10 @@
     "surface-deviation",
     "panel-formable",
     "panel-envelope",
-    "divergence"
+    "divergence",
+    "cage-honest"
    ],
+   "cage_critical_note": "cage-honest (fs-judge19) is critical by the cage contract, section 8: a document whose recorded cage or measurements are not those of its own inputs must not be relied on, whatever its other rows say.",
    "panel_critical_note": "Panel support is the share lacking two carried edges: score=max(0,1-share/0.20). A share of 20% or more scores 0, so the critical factor is at most 0.6 and the design is rejected. Weight, critical status and bar are unchanged. Panel-min-size remains critical.",
    "ratchet": {
     "enabled": true,
@@ -231,8 +233,10 @@
   "tests": {
    "weight": 2,
    "params": {
-    "min_tests": 8
-   }
+    "min_tests": 8,
+    "timeout_ms_per_file": 120000
+   },
+   "note": "fs-judge19 (orchestrator ruling, 16 Nov 2026): each test file runs in its own process under its own timeout, and the score is passing tests over tests run, times min(1, tests run / min_tests). A file that times out counts the tests it reported, at least one, all as failed; its process group is killed."
   },
   "oracle-agreement": {
    "weight": 5
@@ -363,6 +367,32 @@
   },
   "formfind-inputs": {
    "weight": 2
+  },
+  "cage-honest": {
+   "weight": 3,
+   "params": {
+    "vertex_m_per_m": 1e-12,
+    "bounds_abs_m": 0.001,
+    "bounds_rel": 0.0001,
+    "area_rel": 0.001,
+    "volume_rel": 0.0001,
+    "bad_factor": 10
+   },
+   "note": "Tolerances of the cage contract section 9 (placeholders: replayed vertices 1e-12 m x max(1, largest coordinate); bounds the larger of 1 mm and 1e-4 of the extent; area 0.1 %; volume 1e-4). Each figure ramps from its tolerance (1) to bad_factor x it (0)."
+  },
+  "cage-inputs": {
+   "weight": 2
+  },
+  "cage-curvature-flagged": {
+   "weight": 2,
+   "params": {
+    "position_m_per_m": 1e-12,
+    "radius_rel": 0.01,
+    "approach_rel": 0.02,
+    "flat_per_m": 1e-09,
+    "bad_factor": 10
+   },
+   "note": "Tolerances of the cage contract section 9 (placeholders: min_radius_m and max_radius_m 1 %, approach radii 2 %); the position of an irregular vertex is its limit mask, 1e-12 m x the scale as cage-limit-mask. flat_per_m is the judge's flat sample (lib/cage.mjs CAGE_FLAT_PER_M)."
   },
   "preview-offline": {
    "weight": 2
