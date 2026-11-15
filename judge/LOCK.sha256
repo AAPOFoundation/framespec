@@ -12,14 +12,14 @@ d3fc05fe8e7a07fc2d58d806f938a726302815768a57902646dbd55aeb640975  code  judge:ch
 ea161a008c6623b38f7f248375e3b3bad75ba2feacf25046bb0bf2b0984b220c  code  judge:checks/design/connections-resolved.mjs
 5e20e9b58d9ffe26e5c587bfb546ccea4b724546cfd55dfdfb54f01bfd5ca70d  code  judge:checks/design/crown-cap.mjs
 fbf483a55c7251f363d9e9163c5fac247d9d75b6168f5a455514df5114e4f626  code  judge:checks/design/developable-share.mjs
-8e777c1daa65937e30dc81d524c2105bec40967f3b381a539c954e3bcf84316c  code  judge:checks/design/divergence.mjs
+16d4448a1ba29bb5f69d02376070d94fd83256976ef1a94ad8210121b443455b  code  judge:checks/design/divergence.mjs
 be8971e3c64c9bee946c8d40b81deff9774548ce25b2581bce5e0450eafa8c72  code  judge:checks/design/doc-wellformed.mjs
 cd3ab5642596461955acd528aecbe48d75f339356c3dfece5b231b8dcba680bd  code  judge:checks/design/formfind-honest.mjs
 4bbdae1d398e3d9ce0bde785bd5380e18d3740074c0ac03dc50479ad96b06d07  code  judge:checks/design/formfind-inputs.mjs
 d21d71e5f661a0faefbd87f7d85170a38a3b1d05e43c574c11fed975d5e9b949  code  judge:checks/design/formfind-net.mjs
 cc491b7cd29f8baeaf620d825683b94c073b8b8d71a3904997458666b281e8d7  code  judge:checks/design/formfind-rise.mjs
 2a3f39ecddde85f146b21a2ea93fa96d349f3ed7bb0702f4d7b21aca0dfebd79  code  judge:checks/design/honesty-notice.mjs
-76162e728aa4037a00111c7695aafb67a521948aacf7bb21644bce98a437fb0a  code  judge:checks/design/kink-angle.mjs
+5ee287c00aebc5e588f62de470182e11bedcdb41581778c83c3351d1375b8e13  code  judge:checks/design/kink-angle.mjs
 e2637932e482b7b2da8fcf60d6f403bd681c07695a7a7bcd42ed195a919834fe  code  judge:checks/design/load-path.mjs
 e89a47e5a3b5e004856ac3826eef33e3c94291b1dd107e57d19c978546e1845f  code  judge:checks/design/member-claims.mjs
 3b26f0820fd78b7883baccf61cfe39ff9cdaf212ff6a928b09e0ad5314cc0a7f  code  judge:checks/design/member-clearance.mjs
@@ -74,7 +74,7 @@ bf42b304986e072467e37a059c07c66d792b6646f5f6390f0f0c61d17cfcb323  code  judge:ch
 30f61c856b2e5ea9f69ced7e4e900a3538d9b14eaf187717c74500fa451055ea  code  judge:checks/stage/typecheck.mjs
 461e2c0ac3ed646eff01a883a2e1007fb2fc2a231794258adfdc697f8db16447  data  judge:fixtures/build-fixtures.mjs
 98a45abb8965236b9c74a3a04531f4e7517766b959583c284bdbb1cdaeb78999  data  judge:fixtures/build-formfind.mjs
-f069b842e9dae47d04b05a95708f55b1fd5db539c56bce995996fef7ac2c65be  data  judge:fixtures/build-rationalise.mjs
+72fb114992a8db650c5628544ad8cb9c1347efc4304e68f78ce937596e9a91bf  data  judge:fixtures/build-rationalise.mjs
 6a8b69fb18e44a3fe64f1f92a1e33f1bc39376df30b42348523ebeb9e3f5462d  data  judge:fixtures/builders.mjs
 ac9b9fecdf299d28d7488d65fad8295609695eb36779bbb33f901b97cd6fe1dd  data  judge:fixtures/checks-bad/no-run/no-run.mjs
 337bbd2bc195029f3cc0937cc4baa178f1c744d76172face1f7cd7abd30f0583  data  judge:fixtures/checks-bad/wrong-id/named.mjs
@@ -92,7 +92,7 @@ c600a504757836a4b1a2c556d6c60b1a0e986f294888588a8b4ca329c94d6c69  data  judge:fi
 ba3a8aee4ac642b0d4b6a8c4fc7623970bfdc3524b6eaed36133363ed4c1ec38  data  judge:fixtures/deliverables/built/test/failing.test.mjs
 23d2a2bdae050d84ce878e887761a7942ff84fe2ce8ffd88758941015fa31762  data  judge:fixtures/deliverables/built/test/few.test.mjs
 fa15681ef124c4b9884fc7bfe67a9b56859c6ac025092a72e973fb8f3cec0c99  data  judge:fixtures/deliverables/built/test/own.test.mjs
-02d942ce6148b17a3a63e2dab57469b1eb9b834afbabbb628529a0dfde501875  data  judge:fixtures/design/_suite.cases.json
+82d14af3b326c1bc537cf661be93e01014348374eaf7f8e5ec23562d1aa19e66  data  judge:fixtures/design/_suite.cases.json
 f62cd6b57272e9452606b7a5f779becdbd0be9c66f634f6219bac891af60d679  data  judge:fixtures/design/absurd/bigcone.json
 ddf910075814e9ef10450c78faa1d688f9d3dd32a795b91eca051552f5f3f7b7  data  judge:fixtures/design/absurd/data/catalog/au-chs.json
 d932d2728770ca0f29d8578c37ac097df1adbb0a9d14c273455aa6e6c8763c47  data  judge:fixtures/design/absurd/data/catalog/au-rhs.json
@@ -218,7 +218,7 @@ cb55a96c354cf6070e50e464499a6395dbf4bdbe2c5ab6f87b51dad1412163a2  data  judge:fi
 00f3dcbef927238fb67189f33397a304ea2808f428610d6e072b47a4a78f408d  data  judge:fixtures/design/connections-resolved.cases.json
 2b958424d2ffa511fc1eb5ecc9c057d64fb90f3f351d3d8fe973b00171b08c58  data  judge:fixtures/design/crown-cap.cases.json
 a138fc1c8e1f9ea933bc2e8367a634bd1927cdf5ebe31da1416e93b049d45976  data  judge:fixtures/design/developable-share.cases.json
-5eda8168561d8b6fa7e5c34aa6ec15d82dbeb20ba257decd55a1fd8aa1e70ac2  data  judge:fixtures/design/divergence.cases.json
+8dbd82cfe4a099a09246d4b31ee1fd1a58b19a6d65863fbd3a7429b68dd4a28a  data  judge:fixtures/design/divergence.cases.json
 b0e8934e63a925db4bafc40f11aed72dafbd9c06552bd50d581d1107157a34e6  data  judge:fixtures/design/doc-wellformed.cases.json
 c3d4d52a54eaa60e331fe27355e582bf09e4a93914f877c55127d2573c99cc39  data  judge:fixtures/design/formfind-honest.cases.json
 b1f9a4d449fc111512cb5ea56f1557934e028a92ad93768f6814ffe9c78a076d  data  judge:fixtures/design/formfind-inputs.cases.json
@@ -228,7 +228,7 @@ b1f9a4d449fc111512cb5ea56f1557934e028a92ad93768f6814ffe9c78a076d  data  judge:fi
 1e03bd5a4cd4a3477f3051007a4ac12601a662db547bf0794c69a489e08b7f7b  data  judge:fixtures/design/fs-judge4.provenance.json
 2b0be7858355972d3361e6f71792bee4f7641499aef41126add3639214fd3961  data  judge:fixtures/design/fs-judge8.provenance.json
 fd48102230a4a7e50f15955fd53ba7811e02815c593c03cfeb02d248cacbb5af  data  judge:fixtures/design/honesty-notice.cases.json
-bf2e1a21a4e55a3e90a9097d8ccfbbb4b8fba2e8fc092bd279bcbfe6f85aa104  data  judge:fixtures/design/kink-angle.cases.json
+9f01c34d586d4f42abf767f3841366c8d3b6b78481a72e5a62de98ca4517a7b2  data  judge:fixtures/design/kink-angle.cases.json
 1552c9061fae24639a6f4c1bb3fe32e7607073e9c65c721435ab16c6222cf347  data  judge:fixtures/design/load-path.cases.json
 d9f518dfb4241ef02c121780c920a30233018e4cc93b0786240ab080730e7e2d  data  judge:fixtures/design/member-claims.cases.json
 e874861fd2f84e6c12c0c18058f2e35af45392dfc5a95614d64fddb4558c1150  data  judge:fixtures/design/member-clearance.cases.json
@@ -299,7 +299,7 @@ e8fd11c5bad8579dc53d0497aa4912595292e8aac7ac5f5c13b1fef5e6ea1364  data  judge:fi
 fe682667bbc93cbeb3872ba4a35357f3ca1357b3205b41d894fee926ae982b2f  data  judge:fixtures/measure.cases.json
 4157509c2cfbd9e55aabc63b68ee9da536aa3b64e4df49ea8a59713973730290  data  judge:fixtures/preview-audit.mjs
 8b3e1888b2996fa3447cd88701f290dcac62ce4b128596a2c722fecbc0667738  data  judge:fixtures/preview-fixtures.mjs
-8e811dfe7ea2c2949a84121b7c587a7ba1c643838920b41d82ddfb6d7a852e71  data  judge:fixtures/rationalise-cases.mjs
+aa96159122ff0dfd174cf9eb8c28aec751826795c3f2d705f1f4afaf7f042338  data  judge:fixtures/rationalise-cases.mjs
 02d70287401c938c8093a70a8db55b8483a11feebe7fda1e038b3f65979b6f12  data  judge:fixtures/tests/bad/fail.test.mjs
 12bd3e9a0771b4aa2ba58d031f378c905c58b77327f3b0c829ea3ac66d967737  data  judge:fixtures/tests/good/pass.test.mjs
 004682d9e7f5074c6ba58faf89aad524b5b05ce346193d40316e13cd3918cc5f  data  judge:fixtures/types/bad/packages/core/src/broken.ts
@@ -327,7 +327,7 @@ d9b4a30c848c370bcb186195e1d63d0e61e2812ba3052816e61e608088551d43  code  judge:li
 9ee4e04876eeb8c1b0b69a3b110627eafdaa43f6a87c563fee634b8139cbd87c  code  judge:lib/preview-suite.mjs
 c9a73c66c462616edfc62ad2d23bc7c4879a1040fa15c460abab5a87f50f58e5  code  judge:lib/preview.mjs
 d5d1618be95c7c60039fb4ed770c1f169456faf443c56fea610dfb6856588356  code  judge:lib/probes.mjs
-2659f4fbe00b6259764b840bdb5e3f3d55e451613e5ce1ab1db6240557a17369  code  judge:lib/rationalise.mjs
+2e20d33c0e240b85194b4a3f657f2baf9bb4355611ab94547abc369098340457  code  judge:lib/rationalise.mjs
 83d73f5ea8263a988d609f4ec17c9e9082752a56ce80968ac7456e57df1c94c2  code  judge:lib/score.mjs
 5c0be8ab9e708a032c3c755418ac6f155212f05946d5345d08645dbeaea995c8  code  judge:lib/section.mjs
 d29873390c65cd5ba0ea1d7b4489bd5c1a364d9455c1a20cc1f7e31a94672df5  code  judge:lib/seeded.mjs
@@ -352,7 +352,7 @@ b53d4bacb8fcf153316f2968cf5608e34eadc3cc4185da244bb1db0ae505168e  data  judge:ra
 ce24a0c6a3918fa1760e43e167768f8e26a633d1b90172e5091876fb7874d5b0  code  judge:stub/table-bad.mjs
 916e9e053aeb215c71d718bcd8db2bb8f3486ec968b6c05f21f5ab4303b98c85  code  judge:stub/table.mjs
 2420d03c3eeaa801463b2209ab3001f0b4cb7547e9a8fe977c2ece68ba33a471  code  judge:taste-rubric.mjs
-f997b3ceeadd61a25e231d2c8639c8c5a089978f74cc21395b8af601a16fc76d  data  judge:thresholds.json
+19a6f55ce5f4ccea088066372eb714f1ea367a9f3de94a7e0a1e08393f3b93ed  data  judge:thresholds.json
 ddf910075814e9ef10450c78faa1d688f9d3dd32a795b91eca051552f5f3f7b7  product-data  repo:data/catalog/au-chs.json
 d932d2728770ca0f29d8578c37ac097df1adbb0a9d14c273455aa6e6c8763c47  product-data  repo:data/catalog/au-rhs.json
 3812eb474a040537a13f4d34e2ac291f84315425c0e654d649d022560eb510aa  product-data  repo:data/catalog/au-shs.json
