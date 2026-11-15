@@ -1,9 +1,11 @@
 // Cladding rationalisation: every panel with a recorded process can be formed by it under this profile.
 //   process allowed   the profile lists it (conventional-2026: flat, cold-bent, moulded; robotic-forming adds robotic)
 //   flat              the panel is flat within the surface tolerance (largest distance from its best-fit plane)
-//   cold-bent, moulded, robotic  the membrane strain a flat sheet needs, |K| r^2 / 6 (K the largest Gaussian curvature over
-//                     the whole fabricated panel, border included, lib/rationalise.mjs panelCurvature (fs-judge15; until then
-//                     a quadric fit at the interior grid points only), r half the longer corner diagonal), within the
+//   cold-bent, moulded, robotic  the membrane strain a flat sheet needs, |K| min(r^2 / 6, A(y1, g1), A(y2, g2)) (K the largest
+//                     Gaussian curvature over the whole fabricated panel, border included, and its knot lines,
+//                     lib/rationalise.mjs panelCurvature (fs-judge15, fs-judge16); r, y and g the panel's radius, half widths
+//                     and middle-line geodesic curvatures, A(y, g) = y^2 (1/2 + g y / 6) / (1 - g y), panelStrain and
+//                     membraneLengths (fs-judge16; until then r^2 / 6 with r half the longer corner diagonal)), within the
 //                     profile's strain limit for that process; a cold-bent panel with a grid by the outer fibre's strain, the
 //                     membrane strain plus the bending strain s kappa_max / 2 (fs-judge15, lib/rationalise.mjs panelStrain: s the
 //                     sheet's thickness_mm, kappa_max the largest principal curvature over the whole panel; fs-judge14 held
