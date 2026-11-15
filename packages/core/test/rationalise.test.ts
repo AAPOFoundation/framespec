@@ -46,6 +46,22 @@ test('classification: a flat plate is flat, a cylinder cold-bent and a sphere pa
   for (const p of [only(plate, conventional), only(cylinder, conventional)]) { assert.equal(p.mould, null); assert.equal('pose' in p, false); }
 });
 
+// A 1 m patch bent into a cylinder of radius R about the y axis: no Gaussian curvature, so only the bending strain s kappa / 2 can refuse a cold bend.
+const ridgeOf = (R: number) => normalise({ kind: 'patch', control: Array.from({ length: 8 }, (_, i) => Array.from({ length: 8 }, (_, j) => {
+  const x = -0.5 + i / 7, y = -0.5 + j / 7; return [x, y, R - Math.sqrt(R * R - x * x)]; })) });
+test('a cold-bent double panel is held to bending strain s kappa / 2 as well as membrane strain: a 3 mm sheet bent to R 0.6 m is formed another way', () => {
+  const wide = [0.1, 0.2, 0.9, 0.8], gentle = ridgeOf(1.2), sharp = ridgeOf(0.6);   // 0.003 / 2.4 = 0.00125 against 0.003 / 1.2 = 0.0025, the limit being 0.002
+  assert.equal(only(gentle, robotic, wide).process, 'cold-bent'); assert.equal(only(gentle, conventional, wide).process, 'cold-bent');
+  assert.equal(only(sharp, robotic, wide).process, 'robotic');
+  const moulded = run(sharp, schedule([panel(sharp, 'P1', wide)]), conventional) as any;
+  assert.equal(moulded.items[0].process, 'moulded');
+  // A cylinder piece of the same radius is refused by the same rule (s / 2R), so the two classes now agree.
+  assert.deepEqual(report(run(sharp, schedule([cylinderPiece(0.6, 0.5)]), robotic) as object)!.unformable.map(u => u.panel), ['C1']);
+  // The figure that governs is the bending strain, with its radius.
+  const none = run(sharp, schedule([panel(sharp, 'P1', wide)]), { ...conventional, rationalise: { ...(conventional as any).rationalise, processes: ['cold-bent'] } }) as any;
+  assert.match(report(none)!.unformable[0]!.figure, /bending strain 0\.00\d+ \(radius 0\.\d+ m\) against 0\.002/);
+});
+
 test('a profile with no rationalise block returns the schedule exactly as panelled', () => {
   const plate = patchOf(() => 0), input = schedule([panel(plate, 'P1', [0.4, 0.4, 0.6, 0.6])]), bare = { id: 'bare', limits: {} };
   assert.equal(run(plate, input, bare), input);

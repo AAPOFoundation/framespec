@@ -3,11 +3,31 @@ import { coneDevelopment, cylinderGrid, nonnegative, positive } from './geometry
 import { checkCount, withPanelCap } from './divide.ts';
 import { SAMPLE_LIMIT, sampleMessage } from '../../budget.ts';
 import { developed, ruledPanels } from './ruled.ts';
-import { patchPanels } from './patch.ts';
+import { patchPanels, TolerancePanel } from './patch.ts';
 export type { Bays, Panel, Profile, Rules, Schedule, Surface } from './types.ts';
 
 let dependency: Dependencies | undefined;
+/**
+ * Panel a surface. A patch cell that cannot meet the surface tolerance is refused with its figures and a remedy that has been run. A cell
+ * is split along u until its whole-cell trial passes, so the lever is the bay size: with a frame, its rib and purlin spacings are tried
+ * from coarse to fine (what frame_set would lay); with none, the panel bounds. The first that builds is named with its panel count,
+ * and when none does the refusal says which were tried.
+ */
 function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile): Schedule {
+  try { return build(surface, rules, bays, profile); } catch (error) {
+    if (!(error instanceof TolerancePanel)) throw error;
+    const spacing = bays ? Math.min(bays.rib_spacing_m, bays.purlin_spacing_m) : Math.min(rules.max_width_m ?? Infinity, rules.max_length_m ?? Infinity);
+    const tried = STEPS_M.filter(m => m < spacing - 1e-9);
+    for (const m of tried) {
+      let count: number | undefined;
+      try { count = (bays ? build(surface, rules, { rib_spacing_m: m, purlin_spacing_m: m }, profile) : build(surface, { ...rules, max_width_m: m, max_length_m: m }, null, profile)).items.length; } catch { /* not a remedy */ }
+      if (count !== undefined) throw new Error(`panels.max_width_m: ${error.what}; ${bays ? 'frame_set rib_spacing_m and purlin_spacing_m' : 'set max_width_m and max_length_m'} to ${m} (re-run: ${count} panels)`);
+    }
+    throw new Error(`panels.max_width_m: ${error.what}; ` + (tried.length ? `none of ${bays ? 'the bay sizes' : 'the panel bounds'} ${tried.join(', ')} m builds it either` : 'no smaller bay size is available'));
+  }
+}
+const STEPS_M = [1, 0.75, 0.5, 0.35];
+function build(surface: Surface, rules: Rules, bays: Bays, profile: Profile): Schedule {
   if (!dependency) throw new Error('panels.init: dependencies are missing; call init(get) first');
   const base = dependency, deps = { ...base, surface: { ...base.surface } }, sheet = deps.catalog.sheet(rules.sheet);
   if (!sheet) throw new Error(`panels.sheet: "${rules.sheet}" is not in the cladding data; use one of ${deps.catalog.sheets().map(s => s.name).join(', ')}`);
@@ -15,7 +35,7 @@ function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile):
   const edge_m = nonnegative(deps.catalog.limit('cladding.edge_allowance_m', profile), 'edge_allowance_m');
   const usable_width_m = positive(sheet.width_m - 2 * edge_m, 'usable_width_m');
   const usable_length_m = positive(sheet.length_m - 2 * edge_m, 'usable_length_m');
-  const fit = { joint_m, remaining: 100_000, width_m: Math.min(usable_width_m, positive(rules.max_width_m ?? usable_width_m, 'max_width_m')),
+  const fit = { joint_m, joint_given: rules.joint_m !== undefined, remaining: 100_000, width_m: Math.min(usable_width_m, positive(rules.max_width_m ?? usable_width_m, 'max_width_m')),
     length_m: Math.min(usable_length_m, positive(rules.max_length_m ?? usable_length_m, 'max_length_m')) };
   if (bays) {
     positive(bays.rib_spacing_m, 'rib_spacing_m');

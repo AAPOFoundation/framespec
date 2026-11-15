@@ -38,4 +38,4 @@ export type SurfaceApi = {
 export type Sheet = { name: string; width_m: number; length_m: number };
 export type CatalogApi = { sheet(name: string): Sheet | undefined; sheets(): Sheet[]; limit(path: string, p: Profile): number };
 export type Dependencies = { catalog: CatalogApi; curve: CurveApi; surface: SurfaceApi; sag: Sag };
-export type Fit = { width_m: number; length_m: number; joint_m: number; remaining?: number };
+export type Fit = { width_m: number; length_m: number; joint_m: number; remaining?: number; joint_given?: boolean };

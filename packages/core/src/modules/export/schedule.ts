@@ -57,12 +57,12 @@ function typeRows(doc: DesignDoc): Cell[][] {
   return rows;
 }
 
-/** The mould depot: one row per mould, with the panels formed on it and the size of its shape (the control net's box in the mould frame, a bound on the tool). */
+/** The mould depot: one row per mould, with the panels formed on it and the size of its shape (the control net's box in the mould frame, a bound on the tool): length the longer of the x and y spans, width the shorter, depth the z span. */
 function mouldRows(doc: DesignDoc): Cell[][] {
   return (doc.panels.moulds ?? []).map(m => {
     const pts = m.shape.control.flat(), span = (k: number) => Math.max(...pts.map(q => q[k]!)) - Math.min(...pts.map(q => q[k]!));
     const on = doc.panels.items.filter(p => p.kind === 'double' && p.mould === m.id).map(p => p.id);
-    return [m.id, on.length, on.join(' '), fixed(span(0)), fixed(span(1)), fixed(span(2)), m.tolerance_m];
+    return [m.id, on.length, on.join(' '), fixed(Math.max(span(0), span(1))), fixed(Math.min(span(0), span(1))), fixed(span(2)), m.tolerance_m];
   });
 }
 export function schedule(doc: DesignDoc): File[] {
@@ -80,7 +80,7 @@ export function schedule(doc: DesignDoc): File[] {
     { name: 'types.csv', text: csv('kind,type,count,section_or_sheet,length_m,width_m,radius_m,total_mass_kg,total_area_m2,sector_inner_radius_m,sector_outer_radius_m,sector_angle_deg',
       typeRows(doc), doc.notice, [...identity(doc), 'preliminary: true']) },
     ...(depot.length ? [{ name: 'moulds.csv', text: csv('mould,panels,panel_marks,length_m,width_m,depth_m,tolerance_m', depot, doc.notice,
-      [...identity(doc), 'size is the control net box in the mould frame; moulds and limits are unverified placeholders', 'preliminary: true']) }] : []),
+      [...identity(doc), 'size is the control net box in the mould frame: length the longer of its x and y spans, width the shorter, depth z; moulds and limits are unverified placeholders', 'preliminary: true']) }] : []),
   ];
 }
 
