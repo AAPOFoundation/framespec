@@ -106,6 +106,8 @@ test('the rationalised report gives the bounds the rows score beside the sampled
 const rationalNet = (w: number) => [[[-3, -3, 0, 1], [-3, -1, 1, 1], [-3, 1, 1, 1], [-3, 3, 0, 1]], [[-1, -3, 1, 1], [-1, -1, 3, w], [-1, 1, 3, w], [-1, 3, 1, 1]],
   [[1, -3, 1, 1], [1, -1, 3, w], [1, 1, 3, w], [1, 3, 1, 1]], [[3, -3, 0, 1], [3, -1, 1, 1], [3, 1, 1, 1], [3, 3, 0, 1]]];
 const formNet = { controls: 8 * 8, spread: 1 };   // a form-found net is fitted as an 8 x 8 patch
+// fs-fix15: the 25 x 17 pavilion is now fitted as a 10 x 10 patch, the smallest within the surface tolerance between nodes as well as at them.
+const pavilionNet = { controls: 10 * 10, spread: 1 };
 const patchNet = (w: number) => netOf({ kind: 'patch', control: rationalNet(w) });
 // fs-fix14 (review s12 finding 2): the estimate is a fit, within ESTIMATE_MARGIN of each call timed (18 by this package, one load of about 5; 5 by review s12 with the
 // check off), and refuses no call that finished inside the budget by more than that margin. Review s12's refusals of 15.4 s and 16.4 s calls are now builds.
@@ -168,5 +170,5 @@ test('a conventional pavilion over the budget is refused at once with the terms 
   assert.equal(result.status, 'frame and panels present');
   // The figures named were run, not scaled: the call builds exactly those panels and moulds, and its estimate is the one the message gives, inside the budget.
   assert.deepEqual([result.panels, result.rationalised.moulds], [Number(says[1]), Number(says[2])]);
-  assert.equal(tenths(callSeconds('patch', result.panels, result.rationalised.moulds, formNet)), says[3]); assert.ok(!overBudget(Number(says[3])));
+  assert.equal(tenths(callSeconds('patch', result.panels, result.rationalised.moulds, pavilionNet)), says[3]); assert.ok(!overBudget(Number(says[3])));
 });

@@ -57,35 +57,84 @@ const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const distance = (a: Point3, b: Point3) => Math.hypot(...a.map((x, i) => x - b[i]!));
 const dot = (a: Point3, b: Point3) => a.reduce((sum, x, i) => sum + x * b[i]!, 0);
 
-/** Closest-point projection, with independent coarse starts and analytic patch tangents. */
-export function deviation(patch: Patch, points: Point3[], grid: [number, number], api: SplineApi): number {
-  const lattice = Array.from({ length: 25 }, (_, k): [number, number] => [Math.floor(k / 5) / 4, k % 5 / 4]);
-  const positions = lattice.map(uv => api.patchJet(patch, ...uv).p);
+/** One node's closest point by Gauss-Newton with a bound-constrained active set: a parameter at 0 or 1 whose
+ * gradient points out of the domain is held, so a node whose nearest surface point lies on the patch boundary
+ * (a free edge that moves inward in plan) converges along that boundary instead of stalling. */
+function project(patch: Patch, target: Point3, start: [number, number], api: SplineApi): number {
+  let uv = start, error = distance(api.patchJet(patch, ...uv).p, target);
+  for (let step = 0; step < 60 && error > 1e-13; step++) {
+    const { p, du, dv } = api.patchJet(patch, ...uv), r = p.map((x, c) => x - target[c]!) as Point3;
+    const uu = dot(du, du), vv = dot(dv, dv), cross = dot(du, dv), det = uu * vv - cross * cross;
+    const ru = dot(du, r), rv = dot(dv, r);
+    const heldU = (uv[0] <= 0 && ru > 0) || (uv[0] >= 1 && ru < 0), heldV = (uv[1] <= 0 && rv > 0) || (uv[1] >= 1 && rv < 0);
+    const directions: [number, number][] = [];
+    if (!heldU && !heldV && det > Number.EPSILON * uu * vv) directions.push([(vv * ru - cross * rv) / det, (uu * rv - cross * ru) / det]);
+    if (!heldU && uu > 0) directions.push([ru / uu, 0]);
+    if (!heldV && vv > 0) directions.push([0, rv / vv]);
+    let moved = false;
+    for (const delta of directions) {
+      for (let fraction = 1; fraction >= 1 / 4096 && !moved; fraction /= 2) {
+        const next: [number, number] = [clamp(uv[0] - fraction * delta[0]), clamp(uv[1] - fraction * delta[1])];
+        const e = distance(api.patchJet(patch, ...next).p, target);
+        if (e < error) { uv = next; error = e; moved = true; }
+      }
+      if (moved) break;
+    }
+    if (!moved) break;
+  }
+  return error;
+}
+
+type Seeds = { uv: [number, number]; p: Point3 }[];
+const seeds = (patch: Patch, api: SplineApi): Seeds => {
+  const nu = Math.max(4, 2 * (patch.control.length - 3)), nv = Math.max(4, 2 * (patch.control[0]!.length - 3)), out: Seeds = [];
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+    const uv: [number, number] = [i / nu, j / nv];
+    out.push({ uv, p: api.patchJet(patch, ...uv).p });
+  }
+  return out;
+};
+/** Distance from one point to the patch, as part of a running maximum: the projection from the parameter hint bounds it
+ * from above, so the four nearest lattice seeds are projected only when that bound could raise the maximum. */
+function nearest(patch: Patch, target: Point3, hint: [number, number], lattice: Seeds, api: SplineApi, maximum_m: number): number {
+  let best = project(patch, target, hint, api);
+  if (best <= maximum_m) return best;
+  const near: { uv: [number, number]; error: number }[] = [];
+  for (const { uv, p } of lattice) {
+    const error = distance(p, target);
+    if (near.length < 4 || error < near[3]!.error) { near.push({ uv, error }); near.sort((a, b) => a.error - b.error); near.length = Math.min(4, near.length); }
+  }
+  for (const start of near) best = Math.min(best, project(patch, target, start.uv, api));
+  return best;
+}
+
+/** Largest distance from a net node to the patch (the recorded fit_deviation_m). With a finite `stop_m` the scan ends as soon as
+ * the maximum passes it, returning a lower bound that only says the patch fails. */
+export function deviation(patch: Patch, points: Point3[], grid: [number, number], api: SplineApi, stop_m = Infinity): number {
+  const lattice = seeds(patch, api);
   let maximum_m = 0;
   for (const [k, target] of points.entries()) {
     const hint: [number, number] = [Math.floor(k / (grid[1] + 1)) / grid[0], k % (grid[1] + 1) / grid[1]];
-    const starts = [{ uv: hint, error: distance(api.patchJet(patch, ...hint).p, target) },
-      ...lattice.map((uv, i) => ({ uv, error: distance(positions[i]!, target) }))].sort((a, b) => a.error - b.error).slice(0, 4);
-    let best = Infinity;
-    for (const start of starts) {
-      let uv = start.uv, error = start.error;
-      for (let step = 0; step < 50 && error > 1e-13; step++) {
-        const { p, du, dv } = api.patchJet(patch, ...uv), r = p.map((x, c) => x - target[c]!) as Point3;
-        const uu = dot(du, du), vv = dot(dv, dv), cross = dot(du, dv), det = uu * vv - cross * cross;
-        if (!(det > Number.EPSILON * uu * vv)) break;
-        const ru = dot(du, r), rv = dot(dv, r);
-        const delta = [(vv * ru - cross * rv) / det, (uu * rv - cross * ru) / det];
-        let moved = false;
-        for (let fraction = 1; fraction >= 1 / 4096; fraction /= 2) {
-          const next: [number, number] = [clamp(uv[0] - fraction * delta[0]!), clamp(uv[1] - fraction * delta[1]!)];
-          const e = distance(api.patchJet(patch, ...next).p, target);
-          if (e < error) { uv = next; error = e; moved = true; break; }
-        }
-        if (!moved) break;
-      }
-      best = Math.min(best, error);
-    }
-    maximum_m = Math.max(maximum_m, best);
+    maximum_m = Math.max(maximum_m, nearest(patch, target, hint, lattice, api, maximum_m));
+    if (maximum_m > stop_m) break;
+  }
+  return maximum_m;
+}
+
+/** Largest distance from the patch to the net's interpolating bicubic surface, sampled at least 32 times and eight times
+ * per knot span of either surface in each direction. A coarse patch can pass through every node within tolerance yet
+ * leave the net between nodes; this is the between-node half of the fit. */
+export function departure(patch: Patch, reference: Patch, api: SplineApi, floor_m = 0, stop_m = Infinity): number {
+  const spans = (s: Patch, axis: 0 | 1) => (axis === 0 ? s.control.length : s.control[0]!.length) - 3;
+  const su = Math.max(32, 8 * spans(patch, 0), 8 * spans(reference, 0)), sv = Math.max(32, 8 * spans(patch, 1), 8 * spans(reference, 1));
+  const lattice = seeds(reference, api);
+  let maximum_m = floor_m;
+  for (let i = 0; i <= su; i++) for (let j = 0; j <= sv; j++) {
+    const uv: [number, number] = [i / su, j / sv], q = api.patchJet(patch, ...uv).p;
+    // The reference point at the same parameters bounds the distance from above: skip when it cannot raise the maximum.
+    if (distance(q, api.patchJet(reference, ...uv).p) <= maximum_m) continue;
+    maximum_m = Math.max(maximum_m, nearest(reference, q, uv, lattice, api, maximum_m));
+    if (maximum_m > stop_m) return maximum_m;
   }
   return maximum_m;
 }
