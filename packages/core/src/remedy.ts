@@ -7,13 +7,18 @@ import type { Net } from './budget.ts';
  * Moulds do not fall with the panel count (review s12: 40 moulds at 366 panels, 24 at 196), so a panel count never stands for a remedy.
  */
 export type Trial = { panels: number; moulds: number; seconds: number; unformable: number; at?: string };
-export type Change = { max_width_m?: number; bay_m?: number; profile?: string; spread?: number };
+export type Change = { max_width_m?: number; max_length_m?: number; bay_m?: number; profile?: string; spread?: number };
 export type Levers = {
   /** The sheet's usable width: a max_width_m above it changes nothing. */
   usable_width_m: number;
   /** The max_width_m in force (undefined: the sheet's usable width) and the frame's bays (null: none). */
   max_width_m: number | undefined; bay_m: number | null;
   net: Net;
+  /**
+   * Set when the refusal is blocked (no bay or panel bound that meets the surface tolerance fits the budget): the coarsest bound that meets the tolerance, which another
+   * profile is run at (fs-fix17, review s13 finding 3) because, unbounded, it asks for the panels that fail the tolerance.
+   */
+  blocked?: { m: number; bays: boolean };
   /** Another profile that forms the surface without moulds, when the profile in force uses them. */
   other_profile: string | undefined;
   /** Weights are a lever on a patch whose net carries them. */
@@ -45,9 +50,11 @@ function finest(values: number[], trial: (v: number) => Trial | null): Found | u
   }
   return builds(best.trial) ? { ...best, ok: true } : { ...best, ok: false, why: 'formable' };
 }
-const counts = (t: { panels: number; moulds: number }, from: { panels: number; moulds: number }) =>
-  `${t.panels} panels${t.panels === from.panels ? '' : ` (from ${from.panels})`}, ${t.moulds} moulds${t.moulds === from.moulds ? '' : ` (from ${from.moulds})`}`;
-const change = (what: string, from: { panels: number; moulds: number }, t: Trial) =>
+type From = { panels: number; moulds?: number; atLeast?: boolean };
+// `atLeast`: the refused build stopped counting past the panel cap, so its count is a floor.
+const counts = (t: { panels: number; moulds: number }, from: From) =>
+  `${t.panels} panels${t.panels === from.panels ? '' : ` (from ${from.atLeast ? 'at least ' : ''}${from.panels})`}, ${t.moulds} moulds${t.moulds === from.moulds || from.moulds === undefined ? '' : ` (from ${from.moulds})`}`;
+const change = (what: string, from: From, t: Trial) =>
   `${what}: ${counts(t, from)}, ${tenths(t.seconds)} s`;
 
 /**
@@ -57,7 +64,7 @@ const change = (what: string, from: { panels: number; moulds: number }, t: Trial
  * (the interface keeps the first and last, 300 bytes in all): lever statements that failed come first, then the lever that builds, led by the
  * weights' cost when the net has weights.
  */
-export function remedyText(from: { panels: number; moulds: number; seconds: number; at?: string }, levers: Levers): string {
+export function remedyText(from: From & { seconds: number; at?: string }, levers: Levers): string {
   const failed: string[] = [], { net } = levers, w0 = levers.max_width_m ?? levers.usable_width_m;
   const cost = mouldSeconds(net), weight = SCORE_PER_MOULD_S.per_weight_spread * (net.spread - 1);
   const heavy = net.spread > 1 && weight >= 0.2;
@@ -82,8 +89,12 @@ export function remedyText(from: { panels: number; moulds: number; seconds: numb
     lever(finest(BAYS_M.filter(b => b > levers.bay_m! + 1e-9), b => levers.run({ bay_m: b })), v => `frame_set rib_spacing_m and purlin_spacing_m ${v} build it`, v => `bays of ${v} m`);
   }
   if (!named && levers.other_profile) {
-    const t = levers.run({ profile: levers.other_profile });
-    if (builds(t)) named = from.at ? `${levers.other_profile} forms ${t.panels} panels on ${t.moulds} moulds in ${tenths(t.seconds)} s` : `${levers.other_profile}${t.at ?? ''} forms ${counts(t, from)}, ${tenths(t.seconds)} s`;
+    // The other profile as it stands, then (a blocked build) at the blocked bounds: the two changes are named together, since either alone leaves the tolerance unmet.
+    const blocked = levers.blocked, other = levers.other_profile;
+    let t = levers.run({ profile: other });
+    if (!builds(t) && blocked) t = levers.run({ profile: other, ...(blocked.bays ? { bay_m: blocked.m } : { max_width_m: blocked.m, max_length_m: blocked.m }) });
+    // The refusal's lead already names the bound (`from.at`), so the clause stays within the tool's 300 bytes with two-digit cell numbers; it is the build at that bound that is named.
+    if (builds(t)) named = from.at ? `${other} forms ${t.panels} panels on ${t.moulds} moulds in ${tenths(t.seconds)} s` : `${other}${t.at ?? ''} forms ${counts(t, from)}, ${tenths(t.seconds)} s`;
   }
   if (!named && levers.weights && net.spread > 1) {
     const found = finest(SPREADS.filter(s => s < net.spread - 1e-9).sort((a, b) => b - a), s => levers.run({ spread: s }));

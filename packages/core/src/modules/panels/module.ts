@@ -1,21 +1,25 @@
 import type { Bays, CatalogApi, CurveApi, Dependencies, Profile, Rules, Sag, Schedule, Piece, Surface, SurfaceApi } from './types.ts';
 import { coneDevelopment, cylinderGrid, nonnegative, positive } from './geometry.ts';
 import { checkCount, withPanelCap } from './divide.ts';
-import { BudgetBlocked, CALL_LIMIT_S, SAMPLE_LIMIT, sampleMessage, tenths, ToleranceRemedy, WorkRefusal } from '../../budget.ts';
+import { BudgetBlocked, CALL_LIMIT_S, RetryRejected, SAMPLE_LIMIT, sampleMessage, tenths, ToleranceRemedy, WorkRefusal } from '../../budget.ts';
 import { developed, ruledPanels } from './ruled.ts';
 import { patchPanels, TolerancePanel } from './patch.ts';
+import type { Retry } from './patch.ts';
 export type { Bays, Panel, Profile, Rules, Schedule, Surface } from './types.ts';
 
 let dependency: Dependencies | undefined;
+/** What the caller can say of a schedule: it throws for one the call budget refuses, and (given the ids of a retried layout's panels) `RetryRejected` for one of them that cannot be formed. */
+type Afford = (schedule: Schedule, retried?: string[]) => void;
 /**
  * Panel a surface. A patch cell that cannot meet the surface tolerance is refused with its figures and a remedy that has been run. A cell
  * is split along u until its whole-cell trial passes, so the lever is the bay size: with a frame, its rib and purlin spacings are tried
  * from coarse to fine (what frame_set would lay); with none, the panel bounds. The first that builds, and that `afford` accepts, is named
  * with its panel count; `afford` (fs-fix13, review s11 finding 3) throws for a schedule whose scoring would exceed the call budget, which
- * only the caller can say since it also knows the moulds the schedule will need. When none does, the refusal says which were tried.
+ * only the caller can say since it also knows the moulds the schedule will need. When none does, the refusal says which were tried. The first layout
+ * of a call may be laid again along v (`layout` below); each step of that search is laid as it always was, so the bay it names is the one a call at that bay builds.
  */
-function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile, afford?: (schedule: Schedule) => void): Schedule {
-  try { return build(surface, rules, bays, profile); } catch (error) {
+function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile, afford?: Afford): Schedule {
+  try { return layout(surface, rules, bays, profile, afford); } catch (error) {
     if (!(error instanceof TolerancePanel)) throw error;
     const spacing = bays ? Math.min(bays.rib_spacing_m, bays.purlin_spacing_m) : Math.min(rules.max_width_m ?? Infinity, rules.max_length_m ?? Infinity);
     const tried = STEPS_M.filter(m => m < spacing - 1e-9), over: { m: number; panels: number; moulds: number; seconds: number }[] = [];
@@ -35,7 +39,23 @@ function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile, 
   }
 }
 const STEPS_M = [1, 0.75, 0.5, 0.35];
-function build(surface: Surface, rules: Rules, bays: Bays, profile: Profile): Schedule {
+/**
+ * The panels of one layout (fs-fix17). A patch whose double-curved cells are halved along u alone, and one of whose bays then meets the surface tolerance
+ * nowhere, has that bay laid again halved along its longer side (patch.ts `Retry`): a bay that builds along u alone is laid as it always was. The second
+ * layout stands only when every panel of a bay laid again is carried (all four corners on a frame station, patch.ts `Unsupported`) and formable (`afford` is given the
+ * retried panels' ids and throws `RetryRejected` for one that cannot be formed) and the call budget accepts it. Otherwise, whatever the second layout meets, the refusal
+ * the first such bay ended in stands, as a call without the retry throws it, and the remedy search that follows it is laid as it always was.
+ */
+function layout(surface: Surface, rules: Rules, bays: Bays, profile: Profile, afford?: Afford): Schedule {
+  // Without a frame there are no members to carry a panel, so no second layout can be carried.
+  const retry: Retry | undefined = bays ? { retried: [] } : undefined;
+  let schedule: Schedule;
+  try { schedule = build(surface, rules, bays, profile, retry); } catch (error) { throw retry?.refusal ?? error; }
+  if (!retry?.refusal) return schedule;
+  try { afford?.(schedule, retry.retried.map(i => `P${i + 1}`)); } catch (budget) { throw budget instanceof WorkRefusal || budget instanceof RetryRejected ? retry.refusal : budget; }
+  return schedule;
+}
+function build(surface: Surface, rules: Rules, bays: Bays, profile: Profile, retry?: Retry): Schedule {
   if (!dependency) throw new Error('panels.init: dependencies are missing; call init(get) first');
   const base = dependency, deps = { ...base, surface: { ...base.surface } }, sheet = deps.catalog.sheet(rules.sheet);
   if (!sheet) throw new Error(`panels.sheet: "${rules.sheet}" is not in the cladding data; use one of ${deps.catalog.sheets().map(s => s.name).join(', ')}`);
@@ -65,7 +85,7 @@ function build(surface: Surface, rules: Rules, bays: Bays, profile: Profile): Sc
   deps.surface.curvature = (s, u, v) => { spend(1); return base.surface.curvature(s, u, v); };
   deps.surface.isoLine = (s, dir, t, n) => { spend(n); return base.surface.isoLine(s, dir, t, n); };
   const tolerance_m = positive(deps.catalog.limit('cladding.surface_tolerance_m', profile), 'surface_tolerance_m');
-  const pieces = withPanelCap(s.kind === 'patch' ? 'patch' : 'ruled', () => s.kind === 'patch' ? patchPanels(s, bays, fit, deps, tolerance_m)
+  const pieces = withPanelCap(s.kind === 'patch' ? 'patch' : 'ruled', () => s.kind === 'patch' ? patchPanels(s, bays, fit, deps, tolerance_m, retry)
     : ruledPanels(s, bays, fit, tolerance_m, deps));
   for (const crown of bays?.crowns ?? []) {
     const r = crown.radius_m, z = crown.z_m;
