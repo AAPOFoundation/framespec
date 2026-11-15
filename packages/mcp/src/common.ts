@@ -6,6 +6,7 @@ import { drivers, scoreDesign, scoreSummary } from '../../../judge/lib/score.mjs
 import { definitions } from './tools/index.ts';
 import { openDesign, saveDesign } from './store.ts';
 import { refuse, translate, validate } from './validate.ts';
+import { formfindSeconds, gridMessage, netOf, overBudget } from '../../core/src/budget.ts';
 
 export type Env = { workspace: string; tool: string };
 export const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -118,7 +119,14 @@ export async function opened(env: Env, design?: string) {
   return { reg, spec, doc: buildDoc(spec, reg) };
 }
 export async function commit(spec: Spec, env: Env) {
-  const reg = await registry(), doc = buildDoc(spec, reg), summary = await score(doc);
+  const reg = await registry(), doc = buildDoc(spec, reg);
+  // The net's controls are known only now (a grid brings its own net since fs-fix15): a grid whose scoring is estimated over the call budget is refused
+  // after the fit (0.1 to 4 s) and before the scoring (up to 50 s). design_new has already refused a grid no net could score inside the budget (budget.ts).
+  if (doc.surface.kind === 'formfind') {
+    const [nu, nv] = (spec.surface as { grid: number[] }).grid, controls = netOf(doc.surface).controls;
+    if (overBudget(formfindSeconds(nu!, nv!, controls))) throw new Error(`surface.grid: ${gridMessage(nu!, nv!, controls)}`);
+  }
+  const summary = await score(doc);
   saveDesign(env.workspace, env.tool, (doc as DesignDoc & { spec: Spec }).spec);
   return { doc, score: summary, id: doc.id, hash: doc.spec_hash };
 }

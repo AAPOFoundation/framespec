@@ -6,8 +6,8 @@ export const instructions = 'design_new → frame_set → panels_set; read score
   'Formfind: grid cells; q by u/x,v/y; free edges move in plan, no overhangs. Returns bounds/rise/radius/edge sag/fit error.';
 export const capabilities = ['extrude', 'segmental', 'three_centred', 'revolve', 'patch', 'formfind'];
 export const definitions: { name: string; description: string; inputSchema: object }[] = [
-  { name: 'design_new', description: 'Create one surface: surface XOR spec. No closed bodies/joins. Overhangs/re-entrant forms allowed; self-crossings penalised. ' +
-      'Defaults: design-N, conventional-2026, replace false, sweep 360 deg. Returns status/id/hash/summary/units/catalogue/stage score/fixes.',
+  { name: 'design_new', description: 'Create one surface: surface or spec, never both. No closed bodies/joins. Overhangs/re-entrant forms allowed; self-crossings penalised. ' +
+      'Default name design-N. Returns status/id/hash/summary/units/catalogue/stage score/fixes.',
     inputSchema: designSchema },
   { name: 'frame_set', description: 'Set sections; spacings are upper limits (m). Defaults: only design. Returns spacings/counts/types/length/mass/engineer-review count/score.',
     inputSchema: object({ design: name, ...frame.properties }, frame.required) },
@@ -15,14 +15,14 @@ export const definitions: { name: string; description: string; inputSchema: obje
     inputSchema: object({ design: name, ...panels.properties }, panels.required) },
   { name: 'design_score', description: 'Score stored profile; default: only design. Returns total/bar/accepted (yes/no)/limited_by/checks (fixes below 1)/profile totals/cost drivers. Structure: preliminary.',
     inputSchema: object({ design: name }) },
-  { name: 'design_describe', description: 'Read design. Defaults: only design, summary/score; list selects members/panels/types. Pages: offset 0, limit 20 (max 40). Returns rows/total/next_offset.',
+  { name: 'design_describe', description: 'Read design. Defaults: only design, summary/score; list selects members/panels/types. Paged by offset, limit. Returns rows/total/next_offset.',
     inputSchema: object({ design: name, list: { enum: ['members', 'panels', 'types'] },
       offset: { ...number(0, Number.MAX_SAFE_INTEGER), type: 'integer', default: 0 },
       limit: { ...number(1, 40), type: 'integer', default: 20 } }) },
   { name: 'catalog_find', description: 'Read sections/sheets/limits/profiles. Defaults: sections, all families; filter SHS/RHS/CHS. Returns units/source/verified; limits include profile overrides.',
     inputSchema: object({ kind: { enum: ['sections', 'sheets', 'limits', 'profiles'], default: 'sections' },
       family: { enum: ['SHS', 'RHS', 'CHS'] } }) },
-  { name: 'design_export', description: 'Write json/schedule/dxf/svg + preview.html in workspace. Defaults: only design, out latest. Returns id/hashes/paths/bytes/total/accepted/limiting check/notice. Low scores export.',
+  { name: 'design_export', description: 'Write json/schedule/dxf/svg + preview.html in workspace. Defaults: only design, out latest. Returns id/hashes/paths/bytes/total/accepted/limiting check/notice.',
     inputSchema: object({ design: name, format: { enum: ['json', 'schedule', 'dxf', 'svg'] },
       out: { type: 'string', pattern: '^[a-z0-9][a-z0-9-]{0,39}$', default: 'latest' } }, ['format']) },
 ];

@@ -2,7 +2,7 @@
 Scope: one surface (extrude/revolve/patch/formfind). Closed bodies, joins and bottom-closing revolves are unsupported. Overhangs and re-entrant forms allowed except formfind; check penalises self-crossings.
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
 `design_new`→`frame_set`→`panels_set`→`design_export`: status/score/accepted yes/no/three worst fixes; incomplete: stage_score. Edit one rule; low scores export.
-`design_score`: checks/profiles; `design_describe`: rules/lists. Omit `design` if unique. New: `surface` XOR `spec`; replace: `name`, `replace` true, `surface` or full `spec`; surface-only drops frame/panels.
+`design_score`: checks/profiles; `design_describe`: rules/lists. Omit `design` if unique. New: `surface` or `spec` (surface, frame, panels inside; see DESIGN-DOC), never both; replace: `name`, `replace` true, `surface` or full `spec`; surface-only drops frame/panels.
 `catalog_find` by `kind`: sections/sheets/limits/profiles. m, z up; sections mm. Spacings: maxima. Patch/formfind ribs v, purlins u. `supports` (patch/formfind only): low default (ends ≤0.05 m above sampled perimeter min); perimeter: boundary ends.
 docs/DESIGN-DOC.md.
 First four: judge/jobs.json. New/frame below bar; panels/score/export ≥0.8, limited_by null.
@@ -48,8 +48,8 @@ Free profiles (robotic build):
 {"profiles":{"conventional-2026":{"total":0.518,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9776,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
 ```
 ## Cladding processes
-panels_set records a process on every panel: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent (outer-fibre strain, membrane |K|min(r^2/6,strip) + bending s kappa/2 over the panel, max 0.002), robotic or moulded (greedy shared moulds; conventional-2026 needs 2). Block rationalised: counts, fit, unformable, kink/divergence sampled and bounded (worst_*_bound_*).
-Call time: 2 s + 0.05/panel + 0.05-1.4 s/mould (±20%); over 20 s refused, fix re-run.
+panels_set records a process on every panel: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent (outer-fibre strain, membrane |K|min(r^2/6,strip) + bending s kappa/2 over the panel, max 0.002), robotic or moulded (greedy shared moulds; conventional-2026 needs 2).
+Call time: 2 s + 0.05/panel + 0.05-1.4 s/mould (±20%; larger nets cost more); over 20 s refused, fix re-run.
 ## Read the scorecard
 Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest critical).
 | Check id | Weight | Lowered by; fix |

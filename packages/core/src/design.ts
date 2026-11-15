@@ -1,7 +1,7 @@
 import { loadModules } from './registry.ts';
 import type { Registry } from './registry.ts';
 import { canonical, NOTICE, specHash } from './model.ts';
-import { BudgetBlocked, checkWork, ToleranceRemedy, workMessage, workOf, WorkRefusal } from './budget.ts';
+import { BudgetBlocked, checkWork, REMEDY_PANELS, ToleranceRemedy, workMessage, workOf, WorkRefusal } from './budget.ts';
 import { remedyText } from './remedy.ts';
 import type { Change, Trial } from './remedy.ts';
 import type { DesignDoc, Spec } from './model.ts';
@@ -135,15 +135,20 @@ function levers(c: { surface: any; spec: Spec; bays: any; profile: any; reg: Reg
   const net = workOf(surface, { items: [] }).net, rows = Array.isArray(surface.control) && net.spread > 1;
   const reweight = (spread: number) => ({ ...surface, control: surface.control.map((row: number[][]) => row.map((p: number[]) => p.length > 3 ?
     [p[0], p[1], p[2], p[3]! ** (Math.log(spread) / Math.log(net.spread))] : p)) });
+  // The search builds at most REMEDY_PANELS panels in all (budget.ts): once it has, no further candidate is run.
+  let built_panels = 0;
   const run = (change: Change, follow = true): Trial | null => {
+    if (built_panels >= REMEDY_PANELS) return null;
     try {
       const prof = change.profile ? profiles.get(change.profile) : profile, surf = change.spread ? reweight(change.spread) : surface;
       const rules = change.max_width_m ? { ...spec.panels!, max_width_m: change.max_width_m } : spec.panels!;
       const b = change.bay_m && bays ? { rib_spacing_m: change.bay_m, purlin_spacing_m: change.bay_m } : bays;
       const built = rationalise.rationalise(surf, panels.panelise(surf, rules, b, prof, (schedule: any) => checkWork(surf, rationalise.rationalise(surf, schedule, prof))), prof);
       const w = workOf(surf, built);
+      built_panels += w.panels;
       return { panels: w.panels, moulds: w.moulds, seconds: w.seconds, unformable: rationalise.report(built)?.unformable.length ?? 0 };
     } catch (error) {
+      if (error instanceof WorkRefusal) built_panels += error.panels;
       // The changed design needs a finer bay to meet the surface tolerance: its trial is that bay (profile and weight levers only).
       if (follow && (change.profile || change.spread) && error instanceof ToleranceRemedy) {
         const t = run({ ...change, ...(error.bays ? { bay_m: error.m } : { max_width_m: error.m }) }, false);
@@ -154,5 +159,5 @@ function levers(c: { surface: any; spec: Spec; bays: any; profile: any; reg: Reg
   };
   const other = profile.id !== 'robotic-forming' && profiles.list().includes('robotic-forming') ? 'robotic-forming' : undefined;
   return { usable_width_m: usable, max_width_m: c.blocked ? undefined : spec.panels!.max_width_m, bay_m: c.blocked || !bays ? null : Math.max(bays.rib_spacing_m, bays.purlin_spacing_m),
-    net, other_profile: other, weights: rows, run };
+    net, other_profile: other, weights: rows, run, stopped: () => built_panels >= REMEDY_PANELS };
 }

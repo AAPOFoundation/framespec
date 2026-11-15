@@ -1,4 +1,4 @@
-import { CALL_LIMIT_S, mouldSeconds, overBudget, SCORE_PER_MOULD_S, tenths } from './budget.ts';
+import { CALL_LIMIT_S, mouldSeconds, REMEDY_LIMIT_S, overBudget, SCORE_PER_MOULD_S, tenths } from './budget.ts';
 import type { Net } from './budget.ts';
 
 /**
@@ -19,6 +19,8 @@ export type Levers = {
   /** Weights are a lever on a patch whose net carries them. */
   weights: boolean;
   run(change: Change): Trial | null;
+  /** True once the search has built its allowance of panels (budget.ts REMEDY_LIMIT_S): the candidates left were not run. */
+  stopped?: () => boolean;
 };
 const WIDTHS_M = [0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.75, 0.9, 1, 1.2, 1.5, 2];
 const BAYS_M = [0.5, 0.75, 1, 1.2, 1.5, 2, 2.5, 3];
@@ -88,5 +90,6 @@ export function remedyText(from: { panels: number; moulds: number; seconds: numb
     if (found?.ok) named = change(`weights of ${found.value}:1${found.trial!.at ?? ''} build it`, from, found.trial!);
   }
   if (!named && !tried && !lead && !levers.other_profile) return '';
-  return [...failed, `${lead}${named ?? `no change tried builds it inside the ${CALL_LIMIT_S} s budget`}`].join('; ');
+  const stopped = levers.stopped?.() ? ` (search stopped at its ${REMEDY_LIMIT_S} s limit)` : '';
+  return [...failed, `${lead}${named ?? `no change tried builds it inside the ${CALL_LIMIT_S} s budget${stopped}`}${named ? stopped : ''}`].join('; ');
 }
