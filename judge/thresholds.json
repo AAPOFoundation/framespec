@@ -68,7 +68,8 @@
     "mould-reuse",
     "surface-deviation",
     "panel-formable",
-    "panel-envelope"
+    "panel-envelope",
+    "divergence"
    ],
    "panel_critical_note": "Panel support is the share lacking two carried edges: score=max(0,1-share/0.20). A share of 20% or more scores 0, so the critical factor is at most 0.6 and the design is rejected. Weight, critical status and bar are unchanged. Panel-min-size remains critical.",
    "ratchet": {
@@ -77,7 +78,7 @@
     "max_bar": 0.92
    },
    "note": "total = weighted mean x (0.6 + 0.4 x the lowest critical row). A row is critical when a document that fails it cannot be built or must not be relied on, whatever its other rows say, so that no surplus elsewhere carries it over the bar. Critical since hardening 3, each for a design the stage 2-3 validator had accepted: member-stock-length (a 60 m rib in one piece cannot be delivered); prelim-span-depth (a 60 m arch on a 50 mm tube); supports-grounded (a frame hanging below its supports, or supports in mid-roof); member-on-skin (members through open space, which the tools do not model); member-overlap (every member listed twice); surface-simple (a skin that passes through itself); panel-overlap (half the skin bare under an unchanged area sum); connections-listed (a connection list that is empty or names nothing real); steel-excess (several times the steel a roof of that size needs). Rows of taste or economy inside a workable range stay uncritical: developable-share, member-unique-types, panel-unique-types, steel-intensity, panel-min-size, panel-support, member-claims, panel-claims, connections-resolved. The structural rows are preliminary and say so; they are critical because a design that fails even a span rule of thumb should not go to an engineer as it stands, and passing them certifies nothing.",
-   "rationalise_critical_note": "Cladding rationalisation (fs-judge9): mould-reuse and surface-deviation are critical because a panel that does not sit on its claimed mould, or a mould that does not reproduce the surface, is a false fabrication claim. panel-formable and panel-envelope are critical for the same reason as panel-bend-radius and panel-fits-sheet: a panel the process cannot form, or a panel larger than the machine, cannot be made; panel-formable also carries the profile rule that lets panel-class-allowed admit a double panel by its recorded process. kink-angle and divergence weigh 2 and are not critical: their 3 degree and 6 mm figures are glass placeholders, and a wider joint or a cover strip absorbs a miss."
+   "rationalise_critical_note": "Cladding rationalisation (fs-judge9): mould-reuse and surface-deviation are critical because a panel that does not sit on its claimed mould, or a mould that does not reproduce the surface, is a false fabrication claim. panel-formable and panel-envelope are critical for the same reason as panel-bend-radius and panel-fits-sheet: a panel the process cannot form, or a panel larger than the machine, cannot be made; panel-formable also carries the profile rule that lets panel-class-allowed admit a double panel by its recorded process. divergence is critical since fs-judge17 (owner decision of 16 Nov 2026, ROADMAP stage 8): a seam whose bounded gap opens wider than the joint is a false fit claim, as a mould off the surface is for surface-deviation, so a stretch bounded past divergence_m scores 0 and one within it 1 (no continuous ramp from 1 at the limit keeps every stretch past it under the 1/6 the 0.8 bar needs). Criticality follows the measured gap, never the panel topology: a T-junction or staggered joint whose stretches stay within the limit scores 1 as before. An interior border that no neighbour covers already scored 0 here (fs-judge11) and so is now critical too. kink-angle weighs 2 and is not critical: its 3 degree figure is a glass placeholder, and a cover strip or a wider joint absorbs a miss."
   },
   "stage": {
    "accept": 0.75,
@@ -415,10 +416,7 @@
    }
   },
   "divergence": {
-   "weight": 2,
-   "params": {
-    "bad_ratio": 1.25
-   }
+   "weight": 2
   },
   "panel-formable": {
    "weight": 3,

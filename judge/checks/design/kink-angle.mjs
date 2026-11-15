@@ -10,6 +10,8 @@
 // bounded (fs-judge14, lib/rationalise.mjs seamBound) and each row scores the bound (kink_deg sampled, bound_deg bounded). An
 // own-grid panel on the design surface takes the surface's normal at the projected parameter; one off it takes its cell's own
 // normal, and the seam is judged against kink_deg plus half of each such cell's chord angle (chord_allowance_deg).
+// fs-judge17: such a panel's point and normal at a seam are the design surface's at the stretch's own parameter, clamped into
+// its region (lib/rationalise.mjs seamBound), and its p-curve S along that parameter, bounded as a mould's.
 import { blend, label, ramp } from '../../lib/api.mjs';
 import { fabricationOf, isRationalisedPanel, limitsOf, rationalised, seamOf, surfaceEdges } from '../../lib/rationalise.mjs';
 export default { id: 'kink-angle', applies: rationalised, run(d, ctx) {

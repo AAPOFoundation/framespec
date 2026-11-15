@@ -187,6 +187,24 @@ export function faults(own, greedy, picks) {
     // P14 | P15a stretch opens about 10 mm at its inner points; every other border keeps its nodes, so only that stretch opens.
     const ownLift = 0.01, lifted = qa.grid.map((r, i) => r.map((q, j) => (j === 0 && i > 0 && i < 4 ? add(q, mul(gridNormalOf(qa.grid, i, j), ownLift)) : q)));
     out.ownTeeSeam = { id: 'P15a', lift_mm: ownLift * 1000, ops: [...out.ownTee.ops.filter(o => o.path !== `panels.items[${i15}]`), { op: 'set', path: `panels.items[${i15}]`, value: clean({ ...qa, grid: lifted }) }] }; }
+  // fs-judge17, the seam made critical. 16. Every panel robotic on its own recorded grid (no mould, no pose), then the three
+  // inner nodes of P15's border row with P16 (its v1 column) lifted h along their grid normals and P16's facing row (its v0
+  // column) lowered h: P15 | P16 opens 2h at the inner nodes while each panel stays within h of the surface and keeps its
+  // corners, so no other border moves and the kink stays within its chord allowance. 2h = 7 mm and 6.2 mm are past the 6 mm
+  // divergence placeholder (accepted before fs-judge17); 5 mm is the known-good beside them.
+  out.ownSeam = {};
+  for (const h of [0.0035, 0.0031, 0.0025]) {
+    const ops = [{ op: 'set', path: 'panels.items[*].process', value: 'robotic' }, { op: 'set', path: 'panels.items[*].mould', value: null }, { op: 'del', path: 'panels.items[*].pose' }];
+    for (const [id, side, s] of [['P15', 'last', 1], ['P16', 'first', -1]]) { const k = indexOf(own, id), g = own.panels.items[k].grid, n = g.length - 1, col = side === 'last' ? n : 0;
+      ops.push({ op: 'set', path: `panels.items[${k}].grid`, value: clean(g.map((r, i) => r.map((q, j) => (j === col && i > 0 && i < n ? add(q, mul(gridNormalOf(g, i, j), s * h)) : q)))) }); }
+    out.ownSeam[+(2000 * h).toFixed(1)] = { ids: ['P15', 'P16'], lift_mm: +(1000 * h).toFixed(2), gap_mm: +(2000 * h).toFixed(1), ops }; }
+  // fs-judge17, second pass. 17. The own-grid T-junction of 14 with P14 and P16 rebuilt from the design surface on 3 x 3 grids
+  // (every node on the surface at its uv): along the junction their nodes stand (u1 - u0) / 2 apart, the halves' (u1 - u0) / 8,
+  // so read as bilinear cells the stretches part by the coarse chords' sag, about 9 mm (the pilot 2 garden shell's 6.94 mm at
+  // P3 | P4 on 5 x 5 grids is the same artefact). Read as the surface over their regions they part by the record limits alone.
+  // The facets themselves are panel-surface-deviation's to judge, and it is critical.
+  if (out.ownTee) out.ownTeeCoarse = { ids: ['P14', 'P16'], n: 3, ops: [...out.ownTee.ops, ...['P14', 'P16'].map(id => { const k = indexOf(own, id);
+    return { op: 'set', path: `panels.items[${k}].grid`, value: clean(designGrid(own.surface, own.panels.items[k].uv, 3)) }; })] };
   return out;
 }
 

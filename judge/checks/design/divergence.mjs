@@ -8,7 +8,15 @@
 // covers (a hole or a gap) scores 0, one row per stretch, and the evidence gives the covered and uncovered length.
 // Between the stretch samples the gap is bounded (fs-judge14, lib/rationalise.mjs seamBound): each row scores the bound; the
 // evidence gives the worst stretch's sampled gap (gap_mm, over every sample taken) and its bound (bound_mm).
-import { blend, label, ramp } from '../../lib/api.mjs';
+// fs-judge17: the row is critical (thresholds.json rationalise_critical_note), and a stretch scores 1 when its bound is within
+// divergence_m and 0 when it is past it. The total is mean x (0.6 + 0.4 x row) and the row is 0.4 x the stretches' mean + 0.6 x
+// the worst stretch, so with every other row at 1 the design falls below the 0.8 bar only when the worst stretch scores under
+// 1/6. Under the 1.25 ramp with the row critical, the own-grid seam fixture bounded at 6.77 mm scored 0.69 and its design was
+// still accepted at 0.848; no continuous ramp from 1 at the limit can score every stretch past it under 1/6, hence the step.
+// A stretch within the limit scores 1 as before, so no seam that keeps its bounded gap within 6 mm moves any total.
+// An own grid on the design surface is read there as the surface over its region (fs-judge17, lib/rationalise.mjs seamBound),
+// each such panel adding the 0.5 mm record limit to the bound, so its chord facets at a staggered joint are not a seam.
+import { blend, label } from '../../lib/api.mjs';
 import { fabricationOf, isRationalisedPanel, limitsOf, rationalised, seamOf, surfaceEdges } from '../../lib/rationalise.mjs';
 export default { id: 'divergence', applies: rationalised, run(d, ctx) {
   const L = limitsOf(ctx), fab = fabricationOf(d), rows = [], tol = ctx.lim('cladding.surface_tolerance_m');
@@ -18,7 +26,7 @@ export default { id: 'divergence', applies: rationalised, run(d, ctx) {
     if (!isRationalisedPanel(e.a) && !isRationalisedPanel(e.b)) continue;
     covered += e.length_m ?? 0;
     const fa = fab.get(e.a), fb = fab.get(e.b); if (fa.error || fb.error || fa.nogrid || fb.nogrid) { unmeasured++; continue; }
-    const s = seamOf(d, k, e, fa, fb, opts); rows.push({ id: `${e.a.id}|${e.b.id}`, gap: s.gapBound, sampled: s.gap, score: ramp(s.gapBound / L.divergence_m, ctx.params.bad_ratio, 1) }); }
+    const s = seamOf(d, k, e, fa, fb, opts); rows.push({ id: `${e.a.id}|${e.b.id}`, gap: s.gapBound, sampled: s.gap, score: Number.isFinite(s.gapBound) && s.gapBound <= L.divergence_m ? 1 : 0 }); }
   if (!rows.length && !unpaired.length) return null;
   const scores = [...rows.map(r => r.score), ...unpaired.map(() => 0)], lone = unpaired[0] ? label(unpaired[0].panel.id, 80) : undefined;
   const lengths = E.onSurface ? { covered_m: +covered.toFixed(3), uncovered_m: +unpaired.reduce((t, e) => t + e.length_m, 0).toFixed(3) } : {};
