@@ -724,6 +724,22 @@ export function sampleOn(f, x, mode, L, R) {
   if (mode.on) { const L = f.lattice, h = L.at(...G), c = closestPatch(L.surface, r.p, h, Infinity), q = [c.u, c.v]; return { p: r.p, n: unit(crossAt(L.surface, ...q)), G, q }; }
   return { p: r.p, n: unit(faceCross(faceParts(cellCorners(f.grid, i, j)), u, v)), G, cell: [i, j] };
 }
+// fs-judge17: an own grid on the design surface, read at a seam as the surface over its region (as panelCurvature reads it,
+// fs-judge16). Its point for the stretch parameter uv is S at the parameter of its region nearest uv (uv clamped into the
+// region: the stretch lies on the region's edge to 1e-9), its normal S's there; q carries the parameter to the bound.
+const clampTo = (r, uv) => [Math.min(Math.max(uv[0], r[0]), r[2]), Math.min(Math.max(uv[1], r[1]), r[3])];
+function onSurfaceAt(f, q) { const S = f.lattice.surface; return { p: patchPoint(S, ...q), n: unit(crossAt(S, ...q)), q }; }
+// Every weight of a patch positive (derivBounds is null otherwise, and the surface reading then has no bound).
+const positiveWeights = S => S.control.every(r => r.every(q => (q[3] ?? 1) > 0));
+// Two panels read on the same surface S at q_A(t) and q_B(t), each linear in t: the gap at t is |S(q_A(t)) - S(q_B(t))|, at
+// most |d_u| max|S_u| + |d_v| max|S_v| along the segment between them, d(t) = q_B(t) - q_A(t) linear, so each |d| at most its
+// larger end; the segment lies in the box of the four end parameters, over which derivBounds' hulls bound |S_u| and |S_v|.
+function sameSurfaceGap(S, L, R) {
+  const qs = [L.A.q, L.B.q, R.A.q, R.B.q], box = [Math.min(...qs.map(q => q[0])), Math.min(...qs.map(q => q[1])), 0, 0]; box[2] = Math.max(box[0] + 1e-9, ...qs.map(q => q[0])); box[3] = Math.max(box[1] + 1e-9, ...qs.map(q => q[1]));
+  const D = derivBounds(S, box); if (!D) return Infinity;
+  const du = Math.max(Math.abs(L.B.q[0] - L.A.q[0]), Math.abs(R.B.q[0] - R.A.q[0])), dv = Math.max(Math.abs(L.B.q[1] - L.A.q[1]), Math.abs(R.B.q[1] - R.A.q[1]));
+  return du * D.u + dv * D.v;
+}
 // The normal's turning along a curve t -> X(a + t da, b + t db), t in [0, 1], on a patch with derivative bounds D over the
 // curve's box: N = X_a x X_b, |N'| <= (|X_aa||da| + |X_ab||db|) |X_b| + |X_a| (|X_ab||da| + |X_bb||db|), and |N| >= the
 // smaller end's |N| less |N'| / 2 (every t is within 1/2 of an end). The unit normal turns by at most |N'| / min |N| radians.
@@ -747,6 +763,8 @@ const boxOf = (q0, q1) => [Math.min(q0[0], q1[0]), Math.min(q0[1], q1[1]), Math.
 //   X_u and X_v linear in t so their largest norms are at the piece's ends), plus the angle between the two cells' normals at
 //   each crossing (j).
 export function pcurveTerms(f, A, B, mode) {
+  if (mode.surf) { const S = f.lattice.surface, D = derivBounds(S, boxOf(A.q, B.q)), da = Math.abs(B.q[0] - A.q[0]), db = Math.abs(B.q[1] - A.q[1]);
+    return { e: (da * da * D.uu + 2 * da * db * D.uv + db * db * D.vv) / 8, s: turning(S, D, A.q, B.q), j: 0 }; }
   if (!f.own) { const D = derivBounds(f.shape, boxOf(A.uv, B.uv)), da = Math.abs(B.uv[0] - A.uv[0]), db = Math.abs(B.uv[1] - A.uv[1]);
     return { e: (da * da * D.uu + 2 * da * db * D.uv + db * db * D.vv) / 8, s: turning(f.shape, D, A.uv, B.uv), j: 0 }; }
   const g = f.grid, n = g.length - 1, dI = B.G[0] - A.G[0], dJ = B.G[1] - A.G[1], cuts = [0, 1];
@@ -816,21 +834,34 @@ function onPcurve(f, L, R, mode) {
   if (mode.on) { const q = [0, 1].map(k => (L.q[k] + R.q[k]) / 2); return { p, n: unit(crossAt(f.lattice.surface, ...q)), G, q }; }
   return { p, n: unit(faceCross(faceParts(c), u, v)), G, cell: ij };
 }
+// fs-judge17: an own grid on the design surface (normalMode on: every node within onLimit, the record limit, of S at its
+// lattice point, the test panelCurvature uses) is read as S over its region when the stretch carries its surface parameter
+// (at.uv, from stretchOf) and S's weights are positive: its samples are S at the stretch parameter clamped into its region,
+// refined samples S at the middle of the two ends' parameters, and its terms those of a mould with S for the mould and the
+// identity pose (pcurveTerms). Its border on S is exact to the record limit only at the nodes; between them the reading rests
+// on the record-limit claim, as the curvature reading does, so each such panel adds onLimit to the gap bound (rec), inside
+// refine so that the refinement test and the bound agree. Two such panels on the same S give gap(t) <= sameSurfaceGap (their
+// parameters differ by at most 1e-9), so their stretch bounds at 2 x onLimit, 1 mm, whatever their node spacing: the chord
+// facets of two own grids at a staggered joint (pilot 2's P3 | P4, 6.94 mm bounded on robotic 5 x 5 grids on S to 1e-8 mm)
+// no longer read as a seam. Any other own grid keeps its bilinear cells, so a seam built by lifting nodes past the record
+// limit is read as before; a caller without at.uv (a surface that is not a patch) reads as before.
 export function seamBound(fa, fb, points, at, { onLimit = 0.0005, gapEps = 0.0006, kinkEps = 0.3, gapLimit = 0.006, kinkLimit = 3, share = 0.1, depth = 6 } = {}) {
   const m = points.length;
-  const ma = normalMode(fa, onLimit), mb = normalMode(fb, onLimit), deg = 180 / Math.PI, both = ma.on && mb.on && fa.lattice.surface === fb.lattice.surface;
-  const ownPair = fa.own && fb.own;
+  const surf = f => !!at.uv && normalMode(f, onLimit).on && positiveWeights(f.lattice.surface);
+  const ma = { ...normalMode(fa, onLimit), surf: surf(fa) }, mb = { ...normalMode(fb, onLimit), surf: surf(fb) }, deg = 180 / Math.PI, both = ma.on && mb.on && fa.lattice.surface === fb.lattice.surface;
+  const ownPair = fa.own && fb.own, bothSurf = both && ma.surf && mb.surf, rec = (ma.surf ? onLimit : 0) + (mb.surf ? onLimit : 0);
   let gap = 0, kink = 0, gapBound = 0, kinkBound = 0, allow = 0;
-  const on = (f, x, mode, l, r) => (ownPair && l && r ? onPcurve(f, l, r, mode) : sampleOn(f, x, mode, l, r));
-  const sample = (s, x = at(s), L, R) => { const A = on(fa, x, ma, L?.A, R?.A), B = on(fb, x, mb, L?.B, R?.B), r = { s, A, B, gap: len(sub(A.p, B.p)), kink: angleDeg(A.n, B.n) };
+  const on = (f, x, mode, l, r, s) => (mode.surf ? onSurfaceAt(f, l && r ? [0, 1].map(k => (l.q[k] + r.q[k]) / 2) : clampTo(f.lattice.region, at.uv(s)))
+    : ownPair && l && r ? onPcurve(f, l, r, mode) : sampleOn(f, x, mode, l, r));
+  const sample = (s, x = at(s), L, R) => { const A = on(fa, x, ma, L?.A, R?.A, s), B = on(fb, x, mb, L?.B, R?.B, s), r = { s, A, B, gap: len(sub(A.p, B.p)), kink: angleDeg(A.n, B.n) };
     gap = Math.max(gap, r.gap); kink = Math.max(kink, r.kink); allow = Math.max(allow, (A.cell ? ma.chord(A.cell) : 0) / 2 + (B.cell ? mb.chord(B.cell) : 0) / 2); return r; };
   const refine = (L, R, left) => {
     const ta = pcurveTerms(fa, L.A, R.A, ma), tb = pcurveTerms(fb, L.B, R.B, mb), e = ta.e + tb.e, s = (ta.s + tb.s) * deg;
-    const g = Math.max(L.gap, R.gap) + e, k = Math.max(L.kink, R.kink, Math.min((L.kink + R.kink + s + (ta.j + tb.j) * deg) / 2, both ? sameSurface(fa.lattice.surface, L, R) * deg : Infinity));
+    const g = Math.min(Math.max(L.gap, R.gap) + e, bothSurf ? sameSurfaceGap(fa.lattice.surface, L, R) : Infinity) + rec, k = Math.max(L.kink, R.kink, Math.min((L.kink + R.kink + s + (ta.j + tb.j) * deg) / 2, both ? sameSurface(fa.lattice.surface, L, R) * deg : Infinity));
     if (((e > gapEps && g > (1 - share) * gapLimit) || (s > kinkEps && k > (1 - share) * kinkLimit)) && left > 0) { const M = sample((L.s + R.s) / 2, undefined, L, R); refine(L, M, left - 1); refine(M, R, left - 1); return; }
     gapBound = Math.max(gapBound, g); kinkBound = Math.max(kinkBound, k); };
   const pts = points.map((x, k) => sample(m > 1 ? k / (m - 1) : 0, x));
-  if (m === 1) { gapBound = pts[0].gap; kinkBound = pts[0].kink; }
+  if (m === 1) { gapBound = pts[0].gap + rec; kinkBound = pts[0].kink; }
   for (let k = 0; k + 1 < m; k++) refine(pts[k], pts[k + 1], depth);
   return { gap, kink, gapBound, kinkBound, allow };
 }
@@ -844,7 +875,8 @@ export function seamOf(d, k, e, fa, fb, opts) {
 }
 // The stretch as a function of s in [0, 1]: the design surface along a pair's parameter line, else the outline polyline.
 export function stretchOf(d, e) {
-  if (e.line) { const { axis, at: c } = e.line, [s0, s1] = e.interval, S = d.surface; return s => (axis === 0 ? patchPoint(S, c, s0 + (s1 - s0) * s) : patchPoint(S, s0 + (s1 - s0) * s, c)); }
+  if (e.line) { const { axis, at: c } = e.line, [s0, s1] = e.interval, S = d.surface, uv = s => (axis === 0 ? [c, s0 + (s1 - s0) * s] : [s0 + (s1 - s0) * s, c]);
+    return Object.assign(s => patchPoint(S, ...uv(s)), { uv }); }
   const P = e.points, m = P.length; return s => { const x = s * (m - 1), k = Math.min(m - 2, Math.floor(x)); return m < 2 ? P[0] : add(P[k], mul(sub(P[k + 1], P[k]), x - k)); };
 }
 // Every rationalised panel's fabrication, built once per document and kept by the document object (weakly).
