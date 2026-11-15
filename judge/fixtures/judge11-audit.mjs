@@ -49,10 +49,11 @@ export async function judge11Audit() {
   // three cost settings, and on 120 copies of one cylinder panel (every pair passes the chord test).
   const sets = [doc('rationalise-own').panels.items, doc('rationalise-greedy').panels.items, Array.from({ length: 120 }, (_, k) => ({ id: 'P' + k, grid: Array.from({ length: 5 }, (_, i) => Array.from({ length: 5 }, (_, j) => { const a = (k % 7) * 0.3 + j * 0.06; return [k * 1.5 + i * 0.3, 4 * Math.sin(a), 4 * Math.cos(a)]; })) }))];
   await test('greedy-equals-eager', () => sets.every(ps => [0.001, 0.003, 0.02, 0.06].every(tol => [undefined, { mould_cost: 0, panel_cost: 1 }, { mould_cost: 5, panel_cost: 0 }].every(c => same(greedyMoulds(ps, tol, c), eagerGreedy(ps, tol, c))))));
-  // (1c) Second-derivative bounds: z = x^2 as a cubic Bezier strip over [0, 1] has |S_uu| = 2 exactly; a plane has none.
+  // (1c) Second-derivative bounds: z = x^2 as a cubic Bezier strip over [0, 1] has |S_uu| = 2 exactly; a plane has none; the strip
+  // with every weight 2 is the same surface, and the quotient-rule bound (fs-judge14) gives the same figures.
   const strip = { kind: 'patch', control: [0, 1, 2, 3].map(i => [0, 1, 2, 3].map(j => [i / 3, j / 3, i === 0 ? 0 : i === 1 ? 0 : i === 2 ? 1 / 3 : 1])) };
   await test('second-bounds', () => { const b = secondBounds(strip), p = secondBounds({ kind: 'patch', control: [0, 1, 2, 3].map(i => [0, 1, 2, 3].map(j => [i, j, 0.5 * i - j])) });
-    return Math.abs(b.uu - 2) < 1e-12 && b.vv < 1e-12 && b.uv < 1e-12 && p.uu < 1e-12 && p.vv < 1e-12 && p.uv < 1e-12 && secondBounds({ kind: 'patch', control: strip.control.map(r => r.map(q => [...q, 2])) }) === null; });
+    return Math.abs(b.uu - 2) < 1e-12 && b.vv < 1e-12 && b.uv < 1e-12 && p.uu < 1e-12 && p.vv < 1e-12 && p.uv < 1e-12 && (r => Math.abs(r.uu - 2) < 1e-9 && r.vv < 1e-9 && r.uv < 1e-9)(secondBounds({ kind: 'patch', control: strip.control.map(r => r.map(q => [...q, 2])) })); });
   // (1d) The bound on a worked case: a flat 1 m mould placed 2 mm above a flat design surface measures 2 mm with both
   // interpolation terms 0, so the bound is 2 mm; the same mould with an inner control point lifted 150 mm, a bump wholly between
   // four lattice points of the first lattice, is bounded above its peak.

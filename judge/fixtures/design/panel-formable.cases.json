@@ -361,5 +361,21 @@
   ],
   "why": "P15 is double-curved and declared flat: tens of millimetres off its best-fit plane against the 5 mm tolerance",
   "score": 0.3889
+ },
+ {
+  "id": "bad-s10-cold-bent-tight-doubles",
+  "kind": "bad",
+  "base": "rationalise-s10-tightcyl-rob",
+  "profile": "robotic-forming",
+  "ops": [],
+  "why": "review s10 finding 2: 14 of 28 double panels recorded cold-bent bend 3 mm sheet to R 0.643 m (quadric fit), bending strain 0.0023 against 0.002, which the membrane strain alone never saw",
+  "max": 0.6,
+  "evidence": {
+   "not_formable": 14,
+   "worst": "P21",
+   "process": "cold-bent",
+   "ratio": 1.1659
+  },
+  "fix": "^P\\d+ \\(cold-bent\\): bending strain 0\\.0023 at radius 0\\.6"
  }
 ]
