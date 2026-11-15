@@ -1,7 +1,7 @@
 import type { Bays, CatalogApi, CurveApi, Dependencies, Profile, Rules, Sag, Schedule, Piece, Surface, SurfaceApi } from './types.ts';
 import { coneDevelopment, cylinderGrid, nonnegative, positive } from './geometry.ts';
 import { checkCount, withPanelCap } from './divide.ts';
-import { SAMPLE_LIMIT, sampleMessage } from '../../budget.ts';
+import { CALL_LIMIT_S, SAMPLE_LIMIT, sampleMessage } from '../../budget.ts';
 import { developed, ruledPanels } from './ruled.ts';
 import { patchPanels, TolerancePanel } from './patch.ts';
 export type { Bays, Panel, Profile, Rules, Schedule, Surface } from './types.ts';
@@ -10,20 +10,24 @@ let dependency: Dependencies | undefined;
 /**
  * Panel a surface. A patch cell that cannot meet the surface tolerance is refused with its figures and a remedy that has been run. A cell
  * is split along u until its whole-cell trial passes, so the lever is the bay size: with a frame, its rib and purlin spacings are tried
- * from coarse to fine (what frame_set would lay); with none, the panel bounds. The first that builds is named with its panel count,
- * and when none does the refusal says which were tried.
+ * from coarse to fine (what frame_set would lay); with none, the panel bounds. The first that builds, and that `afford` accepts, is named
+ * with its panel count; `afford` (fs-fix13, review s11 finding 3) throws for a schedule whose scoring would exceed the call budget, which
+ * only the caller can say since it also knows the moulds the schedule will need. When none does, the refusal says which were tried.
  */
-function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile): Schedule {
+function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile, afford?: (schedule: Schedule) => void): Schedule {
   try { return build(surface, rules, bays, profile); } catch (error) {
     if (!(error instanceof TolerancePanel)) throw error;
     const spacing = bays ? Math.min(bays.rib_spacing_m, bays.purlin_spacing_m) : Math.min(rules.max_width_m ?? Infinity, rules.max_length_m ?? Infinity);
-    const tried = STEPS_M.filter(m => m < spacing - 1e-9);
+    const tried = STEPS_M.filter(m => m < spacing - 1e-9), over: string[] = [];
     for (const m of tried) {
-      let count: number | undefined;
-      try { count = (bays ? build(surface, rules, { rib_spacing_m: m, purlin_spacing_m: m }, profile) : build(surface, { ...rules, max_width_m: m, max_length_m: m }, null, profile)).items.length; } catch { /* not a remedy */ }
-      if (count !== undefined) throw new Error(`panels.max_width_m: ${error.what}; ${bays ? 'frame_set rib_spacing_m and purlin_spacing_m' : 'set max_width_m and max_length_m'} to ${m} (re-run: ${count} panels)`);
+      let schedule: Schedule | undefined;
+      try { schedule = bays ? build(surface, rules, { rib_spacing_m: m, purlin_spacing_m: m }, profile) : build(surface, { ...rules, max_width_m: m, max_length_m: m }, null, profile); } catch { /* not a remedy */ }
+      if (!schedule) continue;
+      try { afford?.(schedule); } catch (budget) { over.push(`${m} m: ${schedule.items.length} panels, ${(/estimated call time (\d+) s/.exec((budget as Error).message) ?? [])[1] ?? 'over'} s`); continue; }
+      throw new Error(`panels.max_width_m: ${error.what}; ${bays ? 'frame_set rib_spacing_m and purlin_spacing_m' : 'set max_width_m and max_length_m'} to ${m} (re-run: ${schedule.items.length} panels)`);
     }
-    throw new Error(`panels.max_width_m: ${error.what}; ` + (tried.length ? `none of ${bays ? 'the bay sizes' : 'the panel bounds'} ${tried.join(', ')} m builds it either` : 'no smaller bay size is available'));
+    throw new Error(`panels.max_width_m: ${error.what}; ` + (over.length ? `no smaller ${bays ? 'bay' : 'panel bound'} fits the ${CALL_LIMIT_S} s budget (${over[0]})`
+      : tried.length ? `none of ${bays ? 'the bay sizes' : 'the panel bounds'} ${tried.join(', ')} m builds it either` : 'no smaller bay size is available'));
   }
 }
 const STEPS_M = [1, 0.75, 0.5, 0.35];

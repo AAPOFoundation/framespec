@@ -36,20 +36,20 @@ Totals: 0.3938, 0.5597, 0.9785, 0.9785, 0.9785.
 [["design_new",{"name":"edge-cables","profile":"robotic-forming","surface":{"kind":"formfind","plan":{"size_m":[6,6]},"grid":[8,8],"supports":{"edges":["u0","u1"],"corners":[]},"q_ratio":[1,1],"edge_q_ratio":4,"rise_m":1,"load_kpa":1}}],["frame_set",{"rib_section":"CHS88.9x4.0","rib_spacing_m":1.2,"purlin_section":"CHS88.9x4.0","purlin_spacing_m":1.2}],["panels_set",{"sheet":"AL5005-3.0-1500x3000"}],["design_score",{}],["design_export",{"format":"json"}]]
 ```
 Totals: 0.3938, 0.5533, 0.9683, 0.9683, 0.9683.
-Both accepted; conventional-2026 rejects spline ribs.
 ## Fabrication profiles
 Profiles/limits: `catalog_find`; unverified.
 |Profile|Shapes/panels|Radius/depth min (ratio)|Other|
 |---|---|---|---|
 |conventional-2026|Straight/arcs; flat/single; double: cold-bent or moulded|SHS/RHS 10, CHS 8, I 20|Catalogue only; no printed nodes|
 |robotic-forming|Also splines; double: robotic|All families 3|Custom sections/printed nodes; radius 0.3 m|
-Stock 12 m; edge 0.02 m/side; surface/support tolerance 0.005/0.05 m. Robotic weights: catalogue 1 noncritical, types 2.
+Stock 12 m; edge 0.02 m/side; surface/support tolerance 0.005/0.05 m.
 Free profiles (robotic build):
 ```json
-{"profiles":{"conventional-2026":{"total":0.5242,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9776,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
+{"profiles":{"conventional-2026":{"total":0.518,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9776,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
 ```
 ## Cladding processes
-panels_set records a process on every panel: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent (membrane and bending strain s kappa/2), robotic or moulded (shared moulds by greedy cover; conventional-2026 needs 2). T-junctions are measured piecewise. Block rationalised: counts, worst fit, unformable, judge kink/divergence.
+panels_set records a process on every panel: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent (outer-fibre strain, membrane |K|r^2/6 + bending s kappa/2 over the panel, max 0.002), robotic or moulded (greedy shared moulds; conventional-2026 needs 2). Block rationalised: counts, worst fit, unformable, kink/divergence sampled and as the bounds scored (worst_*_bound_*).
+Call time: 2.5 s + 0.046/panel + 0.1-1.5 s/mould; over 20 s refused.
 ## Read the scorecard
 Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest critical).
 | Check id | Weight | Lowered by; fix |
@@ -131,4 +131,4 @@ Form: tool.arg: what; fix. judge/jobs.json cases:
 |dxf|patterns.dxf: mm cuts; forming.csv: double sizes/radius; grids in json|
 |svg|plan/elevation.svg; large drawings thin type labels|
 |preview|preview.html: 3D; colours type/problems; open after edits|
-Crown minimum 0.1 m (unverified). panel_support counts seams lacking two carried edges. Oversize caps: shallower ring/profile. No DXF nesting/connections
+Crown minimum 0.1 m (unverified). panel_support: seams lacking two carried edges. Oversize: shallower ring/profile. No DXF nesting/connections

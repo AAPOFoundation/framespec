@@ -1,6 +1,7 @@
 import { loadModules } from './registry.ts';
 import type { Registry } from './registry.ts';
 import { canonical, NOTICE, specHash } from './model.ts';
+import { checkWork } from './budget.ts';
 import type { DesignDoc, Spec } from './model.ts';
 
 let loaded: Promise<Registry> | undefined;
@@ -80,7 +81,9 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
   const bays = spec.frame ? { ...frame.rules, ...frame.layout } : frame.layout.crowns.length ?
     { rib_spacing_m: 12, purlin_spacing_m: 6, ...frame.layout } : null;
   // Double panels get a process, and the moulded ones a mould and pose, by judge/RATIONALISE-CONTRACT.md (modules/rationalise).
-  const panels = spec.panels ? reg.get('rationalise').api!.rationalise(surface, reg.get('panels').api!.panelise(surface, spec.panels, bays, profile), profile)
+  // The call budget (src/budget.ts) is checked once the moulds are known, and a remedy panelise names is run through the same check first.
+  const rationalise = reg.get('rationalise').api!, affordable = (schedule: any) => checkWork(surface, rationalise.rationalise(surface, schedule, profile));
+  const panels = spec.panels ? (() => { const built = rationalise.rationalise(surface, reg.get('panels').api!.panelise(surface, spec.panels, bays, profile, affordable), profile); checkWork(surface, built); return built; })()
     : { sheet: '', joint_m: 0.01, items: [] };
   const loads = { preliminary: true as const, roof_live_kpa: catalog.limit('prelim.roof_live_kpa', profile),
     cladding_dead_kpa: Number((catalog.limit('cladding.density_kg_m3', profile) * 9.81 * (sheet?.thickness_mm ?? 0) / 1e6).toFixed(6)) };

@@ -57,9 +57,34 @@ test('a cold-bent double panel is held to bending strain s kappa / 2 as well as 
   assert.equal(moulded.items[0].process, 'moulded');
   // A cylinder piece of the same radius is refused by the same rule (s / 2R), so the two classes now agree.
   assert.deepEqual(report(run(sharp, schedule([cylinderPiece(0.6, 0.5)]), robotic) as object)!.unformable.map(u => u.panel), ['C1']);
-  // The figure that governs is the bending strain, with its radius.
+  // The figure that governs is the outer-fibre strain, with its membrane and bending parts and the bending radius (fs-fix13: the sum, not the larger).
   const none = run(sharp, schedule([panel(sharp, 'P1', wide)]), { ...conventional, rationalise: { ...(conventional as any).rationalise, processes: ['cold-bent'] } }) as any;
-  assert.match(report(none)!.unformable[0]!.figure, /bending strain 0\.00\d+ \(radius 0\.\d+ m\) against 0\.002/);
+  assert.match(report(none)!.unformable[0]!.figure, /outer-fibre strain 0\.00\d+ \(membrane 0\.00\d+ \+ bending 0\.00\d+ at radius 0\.\d+ m\) against 0\.002/);
+});
+
+// fs-fix13 (review s11 findings 1 and 2): the cold-bent test reads the design surface over the whole panel, border included, and holds the sum
+// of the membrane and bending strains to the limit, since the outer face of a sheet that is stretched and bent at once carries both.
+test('a panel whose tightest bend is on its border is not cold-bent: the grid fit over the interior nodes read R 0.76 m where the surface is R 0.68 m there', () => {
+  const edge = [0, 0.2, 0.3, 0.8], ridge08 = ridgeOf(0.8);   // R 0.8 m on 3 mm sheet: 0.001875 at the fit's reading, 0.0022 on the border
+  const p = only(ridge08, robotic, edge);
+  assert.equal(p.process, 'robotic');
+  const none = run(ridge08, schedule([panel(ridge08, 'P1', edge)]), { ...conventional, rationalise: { ...(conventional as any).rationalise, processes: ['cold-bent'] } }) as any;
+  assert.match(report(none)!.unformable[0]!.figure, /outer-fibre strain 0\.002\d \(membrane 0\.0000 \+ bending 0\.002\d at radius 0\.6\d m\) against 0\.002/);
+  // The same sheet over a gentler ridge stays cold-bent at the same place.
+  assert.equal(only(ridgeOf(1.2), robotic, edge).process, 'cold-bent');
+});
+// A 3 m patch over a sphere of radius R, whose panels are too deep to be flat (over 5 mm) at the size that makes membrane and bending strain comparable.
+const capOf = (R: number) => normalise({ kind: 'patch', control: Array.from({ length: 8 }, (_, i) => Array.from({ length: 8 }, (_, j) => {
+  const x = -1.5 + 3 * i / 7, y = -1.5 + 3 * j / 7; return [x, y, R - Math.sqrt(R * R - x * x - y * y)]; })) });
+test('a doubly curved cold-bent panel is held to membrane plus bending strain: 0.0018 and 0.0005 are each under 0.002 and their sum is not', () => {
+  const sphere3 = capOf(3), centre = [0.4, 0.4, 0.6, 0.6];   // 0.6 m square on R 3 m: 7.8 mm off its best-fit plane, so not flat
+  const p = only(sphere3, robotic, centre);
+  assert.equal(p.process, 'robotic');
+  const none = run(sphere3, schedule([panel(sphere3, 'P1', centre)]), { ...conventional, rationalise: { ...(conventional as any).rationalise, processes: ['cold-bent'] } }) as any;
+  const figure = report(none)!.unformable[0]!.figure, found = /outer-fibre strain (0\.\d+) \(membrane (0\.\d+) \+ bending (0\.\d+) at/.exec(figure);
+  assert.ok(found, figure);
+  const [sum, membrane, bending] = [1, 2, 3].map(k => Number(found![k]));
+  assert.ok(membrane! < 0.002 && bending! < 0.002 && sum! > 0.002, figure);
 });
 
 test('a profile with no rationalise block returns the schedule exactly as panelled', () => {
