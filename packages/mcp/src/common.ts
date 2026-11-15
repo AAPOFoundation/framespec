@@ -50,6 +50,15 @@ function jointAngle_deg(doc: DesignDoc, ids: string[]): number | null {
   const [u, v] = [leaving(a), leaving(b)], cos = u.reduce((n, x, i) => n + x * v[i]!, 0) / (Math.hypot(...u) * Math.hypot(...v));
   return Number.isFinite(cos) ? Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI : null;
 }
+// A form-found net with supported edges still draws its free edges inward to meet the supports obliquely; supporting those
+// edges too cleared the 33 degree clash of the 12 x 8 m two-edge pilot (fs-fix15). Corner-only supports pinch them into a cusp.
+function edgeHint(doc: DesignDoc): string {
+  const s = doc.surface as { kind: string; supports?: { edges?: string[] } };
+  const held = s.kind === 'formfind' ? s.supports?.edges ?? [] : [];
+  const free = ['u0', 'u1', 'v0', 'v1'].filter(e => !held.includes(e));
+  return held.length && free.length ? `free edges ${free.join(' and ')} curve inward to meet the supports at a narrow angle: support them too`
+    : 'corner-only supports pinch the free edges into a cusp: support edges instead';
+}
 export function teachingFix(doc: DesignDoc, row: any): string {
   // Two tubes that leave a joint at an angle below about 60 degrees stay closer than their widths beyond the joint
   // neighbourhood whatever their sizes, so the remedy is the form, not the sections. Measured on the 6 m corner-supported pilot:
@@ -58,7 +67,7 @@ export function teachingFix(doc: DesignDoc, row: any): string {
   const angle = Array.isArray(pair) ? jointAngle_deg(doc, pair) : null;
   if (angle !== null && angle < 50) {
     return `${pair.join(' and ')} leave their joint ${Math.round(angle)} degrees apart, so the tubes overlap beyond it for any section sizes; ` +
-      'edit the form so members meet at 60 degrees or more (corner-only supports pinch the free edges into a cusp: support edges instead)';
+      `edit the form so members meet at 60 degrees or more (${edgeHint(doc)})`;
   }
   if (row.id === 'panel-support' && row.score < 1 && doc.surface.kind === 'revolve') {
     return `${row.fix}; seams along rafters need closer rib_spacing_m`;

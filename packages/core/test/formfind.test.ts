@@ -83,7 +83,7 @@ test('fit uses distances to the surface, refines to tolerance and preserves inpu
     Array.from({ length: 4 }, (_, j): Point3 => [i / 3, j / 3, 0])) };
   // Deliberately misleading parameter hints; every point still lies on the plane.
   close(deviation(p, [[0.25, 0.75, 0], [0.4, 0.2, 0], [0.8, 0.8, 0], [0.3, 0.2, 0]], [1, 1], spline as any), 0);
-  assert.throws(() => api.build(base, 1e-20), /finer control net.*coarser grid.*lower rise_m/);
+  assert.throws(() => api.build(base, 1e-20), /one control point per net node.*coarser grid.*lower rise_m/);
   const finer = api.build({ ...base, grid: [16, 16] }, 0.005);
   assert.ok(Math.abs(finer.measurements.highest_point_m[2] / built.measurements.highest_point_m[2] - 1) < 0.01);
 });
@@ -95,4 +95,36 @@ test('normalised spec retains original formfind inputs; repeat documents are byt
   assert.equal(first.surface.kind, 'formfind');
   assert.equal(reg.get('surface').api!.normalise(first.surface).kind, 'patch');
   assert.equal(JSON.stringify(buildDoc(JSON.parse(JSON.stringify(spec)), reg)), JSON.stringify(first));
+});
+
+// The 12 x 8 m pilot (fs-fix15): free edges u0 and u1 move inward in plan, so boundary nodes project onto the patch's
+// boundary curve. The former projection stalled there and recorded 2.73 mm against a true 2.11 mm, and the 8 x 8 patch it
+// accepted left the interpolating net surface by 6.6 mm between nodes against a 5 mm tolerance.
+const pilot: Inputs = { kind: 'formfind', plan: { size_m: [12, 8] }, grid: [24, 16], supports: { edges: ['v0', 'v1'], corners: [] },
+  q_ratio: [2, 1], edge_q_ratio: 2, rise_m: 2.5, load_kpa: 0.5 };
+
+test('pilot net: recorded node deviation is the true distance and the patch stays within tolerance between nodes', async () => {
+  const reg = await registry(), api = reg.get('formfind').api!, spline = reg.get('surface').api! as any;
+  const { fit: fitNet, departure } = await import('../src/modules/formfind/fit.ts');
+  const net = solve(pilot), coarse = fitNet(net.points, pilot.grid, [8, 8], spline);
+  // Independent oracle: the node's distance can be no larger than to any surface point; a 1/400 parameter scan of the
+  // worst boundary node, refined locally, finds the closest point on the u = 1 edge.
+  const node = net.points[24 * 17 + 2]!, at = (u: number, v: number) => spline.patchJet(coarse, u, v).p as Point3;
+  const gap = (u: number, v: number) => Math.hypot(...at(u, v).map((x, c) => x - node[c]!));
+  let best = { d: Infinity, u: 0, v: 0 };
+  for (let i = 0; i <= 400; i++) for (let j = 0; j <= 400; j++) { const d = gap(i / 400, j / 400); if (d < best.d) best = { d, u: i / 400, v: j / 400 }; }
+  for (let h = 1 / 400; h > 1e-10; h /= 4) for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) {
+    const u = Math.max(0, Math.min(1, best.u + a * h)), v = Math.max(0, Math.min(1, best.v + b * h)), d = gap(u, v);
+    if (d < best.d) best = { d, u, v };
+  }
+  assert.equal(best.u, 1);
+  close(deviation(coarse, [node], [1, 1], spline), best.d, 1e-9);
+  close(best.d, 0.0021119680, 1e-9);
+  const reference = fitNet(net.points, pilot.grid, [25, 17], spline);
+  assert.ok(departure(coarse, reference, spline) > 0.0065);
+  const built = api.build(pilot, 0.005), patch = { kind: 'patch' as const, control: built.surface.control };
+  assert.ok(built.surface.fit_deviation_m <= 0.005 && departure(patch, reference, spline) <= 0.005);
+  close(built.surface.fit_deviation_m, deviation(patch, net.points, pilot.grid, spline), 0);
+  assert.equal(built.surface.q_scale, net.q_scale);
+  assert.equal(built.surface.max_equilibrium_residual_kn, net.max_equilibrium_residual_kn);
 });
