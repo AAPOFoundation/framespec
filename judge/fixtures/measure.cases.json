@@ -15810,6 +15810,1382 @@
     ]
    },
    "derivation": "fs-judge13. The same ridge grid; [0, 1, 0.6] stands 0.1 m above the ridge node [0, 1, 0.5], its closest point on the convex ridge. It is corner (1, 1) of cell (0, 0), the first cell in row order that holds it, and the normal is that node's own, [0, 0, 1]"
+  },
+  {
+   "id": "cage-box-counts",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      6,
+      3
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ]
+    }
+   ],
+   "expect": {
+    "vertices": 24,
+    "faces": 22,
+    "sharp": 0
+   },
+   "derivation": "fs-judge18. Box 3 x 2 x 1: lattice points on the surface are 4*3*2 - 2*1*0 = 24; faces 2*(3*2) + 2*(2*1) + 2*(3*1) = 22; no crease."
+  },
+  {
+   "id": "cage-box-first-faces",
+   "fn": "cageFaces",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      6,
+      3
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ]
+    },
+    0,
+    2
+   ],
+   "expect": [
+    {
+     "id": "bottom-0-0",
+     "v": [
+      0,
+      4,
+      5,
+      1
+     ]
+    },
+    {
+     "id": "bottom-1-0",
+     "v": [
+      1,
+      5,
+      6,
+      2
+     ]
+    }
+   ],
+   "derivation": "fs-judge18. Contract section 2: bottom-i-j has the cycle (i,j,0) (i,j+1,0) (i+1,j+1,0) (i+1,j,0) and the layer k = 0 is indexed i + 4 j, so bottom-0-0 is 0, 4, 5, 1 and bottom-1-0 (i fastest, j the outer loop) is 1, 5, 6, 2."
+  },
+  {
+   "id": "cage-box-top-face",
+   "fn": "cageFaces",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      6,
+      3
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ]
+    },
+    6,
+    7
+   ],
+   "expect": [
+    {
+     "id": "top-0-0",
+     "v": [
+      12,
+      13,
+      17,
+      16
+     ]
+    }
+   ],
+   "derivation": "fs-judge18. After the six bottom faces: top-0-0, cycle (0,0,1) (1,0,1) (1,1,1) (0,1,1); the top layer starts at index 12, so 12, 13, 17, 16."
+  },
+  {
+   "id": "cage-box-side-faces",
+   "fn": "cageFaces",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      6,
+      3
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ]
+    },
+    12,
+    13
+   ],
+   "expect": [
+    {
+     "id": "x0-0-0",
+     "v": [
+      0,
+      12,
+      16,
+      4
+     ]
+    }
+   ],
+   "derivation": "fs-judge18. Face 12 is x0-0-0 (after 6 bottom and 6 top faces): (0,0,0) (0,0,1) (0,1,1) (0,1,0) = 0, 12, 16, 4."
+  },
+  {
+   "id": "cage-box-y0-face",
+   "fn": "cageFaces",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      6,
+      3
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ]
+    },
+    16,
+    17
+   ],
+   "expect": [
+    {
+     "id": "y0-0-0",
+     "v": [
+      0,
+      1,
+      13,
+      12
+     ]
+    }
+   ],
+   "derivation": "fs-judge18. Faces 14 and 15 are x1; face 16 is y0-0-0: (0,0,0) (1,0,0) (1,0,1) (0,0,1) = 0, 1, 13, 12."
+  },
+  {
+   "id": "cage-box-vertex",
+   "fn": "cageVertex",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      6,
+      3
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ]
+    },
+    17
+   ],
+   "expect": [
+    -1.5,
+    0,
+    3
+   ],
+   "derivation": "fs-judge18. Vertex 17 is lattice (1,1,1): x = -9/2 + 1*3, y = -6/2 + 1*3, z = 1*3."
+  },
+  {
+   "id": "cage-box-interior-skipped",
+   "fn": "cageVertex",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      3,
+      3,
+      3
+     ],
+     "divisions": [
+      2,
+      2,
+      2
+     ]
+    },
+    13
+   ],
+   "expect": [
+    1.5,
+    0,
+    1.5
+   ],
+   "derivation": "fs-judge18. Box 2 x 2 x 2: layer k = 1 skips the interior point (1,1,1), so after (0,0,1)..(0,1,1) = 9..12 the next index 13 is (2,1,1) at (1.5, 0, 1.5)."
+  },
+  {
+   "id": "cage-torus-vertex",
+   "fn": "cageVertex",
+   "args": [
+    {
+     "kind": "cage",
+     "torus_m": [
+      6,
+      2
+     ],
+     "divisions": [
+      6,
+      4
+     ]
+    },
+    7
+   ],
+   "expect": [
+    3,
+    5.196152422706632,
+    4
+   ],
+   "derivation": "fs-judge18. Torus R 6, r 2, 6 x 4: vertex 7 is (a,b) = (1,1), q = 60 deg, p = 90 deg: ((6 + 0) cos 60, (6 + 0) sin 60, 2 + 2 sin 90) = (3, 5.19615242..., 4)."
+  },
+  {
+   "id": "cage-torus-faces",
+   "fn": "cageFaces",
+   "args": [
+    {
+     "kind": "cage",
+     "torus_m": [
+      6,
+      2
+     ],
+     "divisions": [
+      6,
+      4
+     ]
+    },
+    23,
+    24
+   ],
+   "expect": [
+    {
+     "id": "ring-5-3",
+     "v": [
+      23,
+      18,
+      0,
+      5
+     ]
+    }
+   ],
+   "derivation": "fs-judge18. ring-5-3 wraps both ways: (5,3) (0,3) (0,0) (5,0) at a + 6 b = 23, 18, 0, 5."
+  },
+  {
+   "id": "cage-extrude-counts",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      9,
+      3
+     ],
+     "divisions": [
+      3,
+      3,
+      1
+     ],
+     "extrude": [
+      {
+       "faces": [
+        "top-1-1"
+       ],
+       "by_m": 3,
+       "scale": 0.6
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "vertices": 36,
+    "faces": 34,
+    "sharp": 0
+   },
+   "derivation": "fs-judge18. Box 3 x 3 x 1 has 32 vertices and 30 faces; extruding top-1-1 adds its 4 vertices and 4 side faces."
+  },
+  {
+   "id": "cage-extrude-region-face",
+   "fn": "cageFaces",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      9,
+      3
+     ],
+     "divisions": [
+      3,
+      3,
+      1
+     ],
+     "extrude": [
+      {
+       "faces": [
+        "top-1-1"
+       ],
+       "by_m": 3,
+       "scale": 0.6
+      }
+     ]
+    },
+    13,
+    14
+   ],
+   "expect": [
+    {
+     "id": "top-1-1",
+     "v": [
+      32,
+      33,
+      35,
+      34
+     ]
+    }
+   ],
+   "derivation": "fs-judge18. top-1-1 keeps its id and place (9 bottoms, then top-1-1 is the fifth top face) with old cycle 21, 22, 26, 25; old vertices 21, 22, 25, 26 in ascending order become 32 to 35, so the cycle reads 32, 33, 35, 34."
+  },
+  {
+   "id": "cage-extrude-side-ids",
+   "fn": "cageFaces",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      9,
+      3
+     ],
+     "divisions": [
+      3,
+      3,
+      1
+     ],
+     "extrude": [
+      {
+       "faces": [
+        "top-1-1"
+       ],
+       "by_m": 3,
+       "scale": 0.6
+      }
+     ]
+    },
+    30,
+    34
+   ],
+   "expect": [
+    {
+     "id": "top-1-1.e1.0",
+     "v": [
+      21,
+      22,
+      33,
+      32
+     ]
+    },
+    {
+     "id": "top-1-1.e1.1",
+     "v": [
+      22,
+      26,
+      35,
+      33
+     ]
+    },
+    {
+     "id": "top-1-1.e1.2",
+     "v": [
+      26,
+      25,
+      34,
+      35
+     ]
+    },
+    {
+     "id": "top-1-1.e1.3",
+     "v": [
+      25,
+      21,
+      32,
+      34
+     ]
+    }
+   ],
+   "derivation": "fs-judge18. Side face F.en.k (entry n counted from 1) has the cycle (old k, old k+1, new k+1, new k): edge 0 of top-1-1 is 21 -> 22, so (21, 22, 33, 32), and so on round the cycle."
+  },
+  {
+   "id": "cage-extrude-vertex",
+   "fn": "cageVertex",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      9,
+      3
+     ],
+     "divisions": [
+      3,
+      3,
+      1
+     ],
+     "extrude": [
+      {
+       "faces": [
+        "top-1-1"
+       ],
+       "by_m": 3,
+       "scale": 0.6
+      }
+     ]
+    },
+    35
+   ],
+   "expect": [
+    0.9,
+    0.9,
+    6
+   ],
+   "derivation": "fs-judge18. c = mean of (+-1.5, +-1.5, 3) = (0, 0, 3), N = +z; new = c + 0.6 (v - c) + 3 N, so old vertex 26 at (1.5, 1.5, 3) becomes (0.9, 0.9, 6)."
+  },
+  {
+   "id": "cage-crease-count",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      9,
+      3
+     ],
+     "divisions": [
+      3,
+      3,
+      1
+     ],
+     "extrude": [
+      {
+       "faces": [
+        "top-1-1"
+       ],
+       "by_m": 3,
+       "scale": 0.6
+      }
+     ],
+     "crease": [
+      "top-*"
+     ]
+    }
+   ],
+   "expect": {
+    "vertices": 36,
+    "faces": 34,
+    "sharp": 20
+   },
+   "derivation": "fs-judge18. top-* selects the nine top faces and not top-1-1.e1.k (a * does not cross a dot): sharp edges are the top perimeter (12), the foot of the extrusion (4) and the rim of its cap (4)."
+  },
+  {
+   "id": "cage-crease-first-edges",
+   "fn": "cageSharp",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      9,
+      3
+     ],
+     "divisions": [
+      3,
+      3,
+      1
+     ],
+     "extrude": [
+      {
+       "faces": [
+        "top-1-1"
+       ],
+       "by_m": 3,
+       "scale": 0.6
+      }
+     ],
+     "crease": [
+      "top-*"
+     ]
+    },
+    0,
+    2
+   ],
+   "expect": [
+    [
+     16,
+     17
+    ],
+    [
+     16,
+     20
+    ]
+   ],
+   "derivation": "fs-judge18. Sorted pairs: the top corner 16 = (0,0,1) has two perimeter edges, to 17 = (1,0,1) and 20 = (0,1,1)."
+  },
+  {
+   "id": "cage-refuse-two-primitives",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      1,
+      1,
+      1
+     ],
+     "torus_m": [
+      2,
+      1
+     ],
+     "divisions": [
+      1,
+      1,
+      1
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.(box_m|torus_m): .*both.*; "
+   },
+   "derivation": "fs-judge18. Exactly one of box_m and torus_m."
+  },
+  {
+   "id": "cage-refuse-no-primitive",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "divisions": [
+      1,
+      1,
+      1
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.box_m: no primitive"
+   },
+   "derivation": "fs-judge18. Exactly one of box_m and torus_m."
+  },
+  {
+   "id": "cage-refuse-divisions",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      6,
+      3
+     ],
+     "divisions": [
+      13,
+      1,
+      1
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.divisions: .*1 to 12"
+   },
+   "derivation": "fs-judge18. Divisions are integers 1 to 12."
+  },
+  {
+   "id": "cage-refuse-small-box",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      0.4,
+      1,
+      1
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.box_m: .*0\\.5 to 200"
+   },
+   "derivation": "fs-judge18. Box sizes 0.5 to 200 m."
+  },
+  {
+   "id": "cage-refuse-fat-torus",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "torus_m": [
+      2,
+      2
+     ],
+     "divisions": [
+      4,
+      4
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.torus_m: "
+   },
+   "derivation": "fs-judge18. r < R is required."
+  },
+  {
+   "id": "cage-refuse-remove-all",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      2,
+      2,
+      2
+     ],
+     "divisions": [
+      1,
+      1,
+      1
+     ],
+     "remove": [
+      "*"
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.remove: every face"
+   },
+   "derivation": "fs-judge18. At least one face must remain; * selects every id without a dot."
+  },
+  {
+   "id": "cage-refuse-no-match",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      6,
+      3
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ],
+     "remove": [
+      "roof-*"
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.remove: .*no live face.*nearest live ids: bottom-0-0"
+   },
+   "derivation": "fs-judge18. A selector with no match is refused with the nearest live ids named."
+  },
+  {
+   "id": "cage-refuse-pinch",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      4,
+      4,
+      2
+     ],
+     "divisions": [
+      2,
+      2,
+      1
+     ],
+     "remove": [
+      "top-0-0",
+      "top-1-1"
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.remove: vertex 13 .*only at a point"
+   },
+   "derivation": "fs-judge18. Removing two diagonal top faces of a 2 x 2 top leaves top-1-0 and top-0-1 meeting only at the top centre, lattice (1,1,1), index 9 + 4 = 13."
+  },
+  {
+   "id": "cage-refuse-two-bodies",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      3,
+      1,
+      1
+     ],
+     "divisions": [
+      3,
+      1,
+      1
+     ],
+     "remove": [
+      "top-1-0",
+      "bottom-1-0",
+      "y0-1-0",
+      "y1-1-0"
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.remove: .*separate bodies"
+   },
+   "derivation": "fs-judge18. Removing the middle ring of a 3 x 1 x 1 box leaves two caps that share no vertex."
+  },
+  {
+   "id": "cage-refuse-extrude-apart",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      3,
+      3
+     ],
+     "divisions": [
+      3,
+      1,
+      1
+     ],
+     "extrude": [
+      {
+       "faces": [
+        "top-0-0",
+        "top-2-0"
+       ],
+       "by_m": 1
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.extrude: .*not joined by edges"
+   },
+   "derivation": "fs-judge18. Two top faces with one between them are not joined by an edge."
+  },
+  {
+   "id": "cage-refuse-extrude-whole",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      2,
+      2,
+      2
+     ],
+     "divisions": [
+      1,
+      1,
+      1
+     ],
+     "extrude": [
+      {
+       "faces": [
+        "*"
+       ],
+       "by_m": 1
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.extrude: .*whole cage"
+   },
+   "derivation": "fs-judge18. An extrusion may not cover the whole cage."
+  },
+  {
+   "id": "cage-refuse-extrude-cancel",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      2,
+      2,
+      2
+     ],
+     "divisions": [
+      1,
+      1,
+      1
+     ],
+     "extrude": [
+      {
+       "faces": [
+        "x0-*",
+        "x1-*",
+        "y0-*",
+        "y1-*"
+       ],
+       "by_m": 1
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.extrude: .*normals cancel"
+   },
+   "derivation": "fs-judge18. The four sides of a cube are joined in a ring and their area vectors sum to zero."
+  },
+  {
+   "id": "cage-refuse-extrude-zero",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      2,
+      2,
+      2
+     ],
+     "divisions": [
+      1,
+      1,
+      1
+     ],
+     "extrude": [
+      {
+       "faces": [
+        "top-0-0"
+       ],
+       "by_m": 0
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.extrude: .*by_m"
+   },
+   "derivation": "fs-judge18. by_m is nonzero."
+  },
+  {
+   "id": "cage-refuse-face-limit",
+   "fn": "cageCounts",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      9,
+      9
+     ],
+     "divisions": [
+      12,
+      12,
+      12
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "^design_new\\.surface\\.divisions: .*864 faces.*400"
+   },
+   "derivation": "fs-judge18. 6 * 12 * 12 = 864 faces is over the 400 limit."
+  },
+  {
+   "id": "cage-topology-torus",
+   "fn": "cageTopology",
+   "args": [
+    {
+     "kind": "cage",
+     "torus_m": [
+      6,
+      2
+     ],
+     "divisions": [
+      6,
+      4
+     ]
+    }
+   ],
+   "expect": {
+    "V": 24,
+    "E": 48,
+    "F": 24,
+    "openings": 0,
+    "handles": 1,
+    "closed": true
+   },
+   "derivation": "fs-judge18. V - E + F = 0 = 2 - 2 h - 0: one handle, no opening."
+  },
+  {
+   "id": "cage-topology-open-box",
+   "fn": "cageTopology",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      6,
+      3
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ],
+     "remove": [
+      "bottom-*"
+     ]
+    }
+   ],
+   "expect": {
+    "V": 22,
+    "E": 37,
+    "F": 16,
+    "openings": 1,
+    "handles": 0,
+    "closed": false
+   },
+   "derivation": "fs-judge18. Box 3 x 2 x 1 less its 6 bottom faces: 24 vertices less the 2 bottom interior ones, 44 edges less the 7 interior bottom edges, 16 faces, one boundary loop: 22 - 37 + 16 = 1 = 2 - 0 - 1."
+  },
+  {
+   "id": "cage-topology-two-holes",
+   "fn": "cageTopology",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      9,
+      3
+     ],
+     "divisions": [
+      3,
+      3,
+      1
+     ],
+     "remove": [
+      "top-0-0",
+      "top-2-2"
+     ]
+    }
+   ],
+   "expect": {
+    "V": 32,
+    "E": 60,
+    "F": 28,
+    "openings": 2,
+    "handles": 0,
+    "closed": false
+   },
+   "derivation": "fs-judge18. Two separated top faces removed: V and E unchanged (32, 60), F = 30 - 2, two loops: 32 - 60 + 28 = 0 = 2 - 0 - 2."
+  },
+  {
+   "id": "cage-mask-cube-corner",
+   "fn": "cageMask",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      2,
+      2,
+      2
+     ],
+     "divisions": [
+      1,
+      1,
+      1
+     ]
+    },
+    0
+   ],
+   "expect": [
+    -0.5,
+    -0.5,
+    0.5
+   ],
+   "derivation": "fs-judge18. Cube 2 m, vertex 0 = (-1,-1,0), n = 3: e = (1,-1,0), (-1,1,0), (-1,-1,2); f = (1,1,0), (1,-1,2), (-1,1,2); (9 P + 4 sum e + sum f) / 24 = ((-9,-9,0) + (-4,-4,8) + (1,1,4)) / 24 = (-0.5, -0.5, 0.5)."
+  },
+  {
+   "id": "cage-ring-limit-cube-corner",
+   "fn": "cageRingLimit",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      2,
+      2,
+      2
+     ],
+     "divisions": [
+      1,
+      1,
+      1
+     ]
+    },
+    0
+   ],
+   "expect": [
+    -0.5,
+    -0.5,
+    0.5
+   ],
+   "derivation": "fs-judge18. The same corner by sixty steps of its own ring with the subdivision rules alone (no mask): the independent route to the mask.",
+   "tol": 1e-12
+  },
+  {
+   "id": "cage-mask-normal-cube-corner",
+   "fn": "cageMaskNormal",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      2,
+      2,
+      2
+     ],
+     "divisions": [
+      1,
+      1,
+      1
+     ]
+    },
+    0
+   ],
+   "expect": [
+    -0.5773502691896258,
+    -0.5773502691896258,
+    -0.5773502691896258
+   ],
+   "derivation": "fs-judge18. By symmetry the corner normal of a cube cage points along the diagonal away from the centre (0, 0, 1): -(1,1,1)/sqrt 3; t1 x t2 for a counter-clockwise ring is exterior."
+  },
+  {
+   "id": "cage-A4",
+   "fn": "cageA",
+   "args": [
+    4
+   ],
+   "expect": 4,
+   "derivation": "fs-judge18. A_4 = 1 + cos(pi/2) + cos(pi/4) sqrt(2 (9 + cos(pi/2))) = 1 + 0 + (sqrt 2 / 2) sqrt 18 = 4, the B-spline derivative stencil."
+  },
+  {
+   "id": "cage-A3",
+   "fn": "cageA",
+   "args": [
+    3
+   ],
+   "expect": 2.5615528128088303,
+   "derivation": "fs-judge18. A_3 = 1 + cos(120 deg) + cos(60 deg) sqrt(2 (9 - 0.5)) = 0.5 + 0.5 sqrt 17."
+  },
+  {
+   "id": "cage-mask-boundary-edge",
+   "fn": "cageMask",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      6,
+      3
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ],
+     "remove": [
+      "bottom-*"
+     ]
+    },
+    1
+   ],
+   "expect": [
+    -1.5,
+    -3,
+    0
+   ],
+   "derivation": "fs-judge18. Open box, vertex 1 on the bottom loop with sharp neighbours 0 and 2 on one straight line at equal spacing: (A + 4 P + B) / 6 = P."
+  },
+  {
+   "id": "cage-mask-boundary-corner",
+   "fn": "cageMask",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      6,
+      3
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ],
+     "remove": [
+      "bottom-*"
+     ]
+    },
+    0
+   ],
+   "expect": [
+    -4,
+    -2.5,
+    0
+   ],
+   "derivation": "fs-judge18. Open box, corner 0 = (-4.5,-3,0), boundary neighbours 1 = (-1.5,-3,0) and 4 = (-4.5,0,0): (A + 4 P + B) / 6 = (-24, -15, 0) / 6."
+  },
+  {
+   "id": "cage-mask-three-sharp",
+   "fn": "cageMask",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      6,
+      3
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ],
+     "remove": [
+      "bottom-*"
+     ],
+     "crease": [
+      "x0-*"
+     ]
+    },
+    0
+   ],
+   "expect": [
+    -4.5,
+    -3,
+    0
+   ],
+   "derivation": "fs-judge18. With x0-* creased the corner 0 has its two boundary edges and the creased vertical edge between x0-0-0 and y0-0-0: three sharp edges, so the limit is P."
+  },
+  {
+   "id": "cage-mask-invariance-creased",
+   "fn": "cageMaskInvariance",
+   "args": [
+    "box-3-3-1-branch-creased",
+    5
+   ],
+   "expect": 0,
+   "derivation": "fs-judge18. The mask at a vertex equals the mask at its own successor after five refinement steps, at every vertex (smooth n 3, 4, 5; crease n 3, 4, 5): measured 1.3e-15 m.",
+   "tol": 1e-12
+  },
+  {
+   "id": "cage-mask-invariance-skylight",
+   "fn": "cageMaskInvariance",
+   "args": [
+    "box-3-3-2-skylight",
+    5
+   ],
+   "expect": 0,
+   "derivation": "fs-judge18. The same on the skylight cage, whose hole corners are boundary vertices with four edges: 2.2e-15 m.",
+   "tol": 1e-12
+  },
+  {
+   "id": "cage-window-ring-torus",
+   "fn": "cageWindowVsRing",
+   "args": [
+    "torus-6x4"
+   ],
+   "expect": {
+    "faces": 24,
+    "d": 0
+   },
+   "derivation": "fs-judge18. Window layout on smooth-regular faces: the bicubic of each window at (i/4, j/4) against the limit of the level-2 vertex there by forty ring steps, no mask and no window: 4.5e-15 m.",
+   "tol": 1e-12
+  },
+  {
+   "id": "cage-window-ring-boundary",
+   "fn": "cageWindowVsRing",
+   "args": [
+    "box-3-2-1-open-bottom"
+   ],
+   "expect": {
+    "faces": 4,
+    "d": 0
+   },
+   "derivation": "fs-judge18. The reflected row on a boundary (two of the four regular faces have a boundary side): 8.9e-16 m against the ring limit.",
+   "tol": 1e-12
+  },
+  {
+   "id": "cage-window-ring-crease",
+   "fn": "cageWindowVsRing",
+   "args": [
+    "box-3-3-1-branch-creased"
+   ],
+   "expect": {
+    "faces": 9,
+    "d": 0
+   },
+   "derivation": "fs-judge18. The reflected row on a crease, where the row beyond is present and replaced (four of the nine regular faces): 1.3e-15 m.",
+   "tol": 1e-12
+  },
+  {
+   "id": "cage-comparator-torus",
+   "fn": "cageComparator",
+   "args": [
+    "torus-6x4"
+   ],
+   "expect": 0,
+   "derivation": "fs-judge18. The 10 x 10 clamped net read by lib/patch.mjs at ((3 + s)/7, (3 + t)/7) against the uniform bicubic, 9 x 9 lattice: 4.8e-15 m.",
+   "tol": 1e-12
+  },
+  {
+   "id": "cage-comparator-crease",
+   "fn": "cageComparator",
+   "args": [
+    "box-3-3-1-branch-creased"
+   ],
+   "expect": 0,
+   "derivation": "fs-judge18. The same with reflected windows: 2.5e-15 m.",
+   "tol": 1e-12
+  },
+  {
+   "id": "cage-evaluator-cube",
+   "fn": "cageEvaluator",
+   "args": [
+    "cube-1-1-1"
+   ],
+   "expect": 0,
+   "derivation": "fs-judge18. The local-refinement evaluator (the stub product) at (i/4, j/4) on faces with four irregular corners, against the masks at the level-2 vertices: 9.4e-16 m.",
+   "tol": 1e-12
+  },
+  {
+   "id": "cage-evaluator-creased",
+   "fn": "cageEvaluator",
+   "args": [
+    "box-3-3-1-branch-creased"
+   ],
+   "expect": 0,
+   "derivation": "fs-judge18. The same on the creased branch, every face: 1.8e-15 m.",
+   "tol": 1e-12
+  },
+  {
+   "id": "cage-normal-approach-n3",
+   "fn": "cageNormalApproach",
+   "args": [
+    "box-3-2-1",
+    0
+   ],
+   "expect": {
+    "edges": 3,
+    "falls": true,
+    "within": true
+   },
+   "derivation": "fs-judge18. Tangent mask, n = 3: the window normal at 2^-m along each incident diagonal approaches the mask normal, falling by more than 4 each four levels (4.4e-1 at m 2, 2.7e-3 at 8, 2.2e-6 at 16, 6.6e-8 at 20) and within 1e-3 at m 20."
+  },
+  {
+   "id": "cage-normal-approach-n5",
+   "fn": "cageNormalApproach",
+   "args": [
+    "box-3-3-1-branch",
+    21
+   ],
+   "expect": {
+    "edges": 5,
+    "falls": true,
+    "within": true
+   },
+   "derivation": "fs-judge18. Tangent mask, n = 5: 3.0e-2 at m 8, 4.3e-3 at 12, 6.1e-4 at 16, 8.7e-5 at 20 (the slower approach of a five-edge vertex)."
+  },
+  {
+   "id": "cage-volume-torus",
+   "fn": "cageVolumeCheck",
+   "args": [
+    "torus-6x4"
+   ],
+   "expect": {
+    "within": true,
+    "ratios": true
+   },
+   "derivation": "fs-judge18. The volume extrapolated from levels 4 and 5 at ratio 1/4 against exact Gauss quadrature of S . (S_s x S_t) / 3 on the all-regular torus (141.3430439 m3): relative 5.9e-7; successive differences fall by 0.198 to 0.249."
+  },
+  {
+   "id": "cage-curvature-torus-outer",
+   "fn": "cageCurvature",
+   "args": [
+    "torus-6x4",
+    "ring-0-0",
+    0.5,
+    0.1
+   ],
+   "expect": {
+    "gauss": true,
+    "kmax": true,
+    "k1_negative": true,
+    "k2_negative": true,
+    "gauss_negative": false
+   },
+   "derivation": "fs-judge18. Near the outer equator of the torus cage the surface is convex seen from outside: both principal curvatures negative by the convention (n . d2S with the exterior normal, a sphere negative). Gaussian curvature and the largest magnitude from the second derivatives agree with central differences of the points (h 1e-3) to 1e-4 relative."
+  },
+  {
+   "id": "cage-curvature-torus-inner",
+   "fn": "cageCurvature",
+   "args": [
+    "torus-6x4",
+    "ring-0-2",
+    0.5,
+    0.1
+   ],
+   "expect": {
+    "gauss": true,
+    "kmax": true,
+    "k1_negative": true,
+    "k2_negative": false,
+    "gauss_negative": true
+   },
+   "derivation": "fs-judge18. Near the inner equator (b = 2, p = 180 deg) the torus is a saddle: Gaussian curvature negative, one principal curvature of each sign; the two routes agree as above."
+  },
+  {
+   "id": "cage-curvature-cube-rotated-child",
+   "fn": "cageCurvature",
+   "args": [
+    "cube-1-1-1",
+    "top-0-0",
+    0.3,
+    0.7
+   ],
+   "expect": {
+    "gauss": true,
+    "kmax": true,
+    "k1_negative": true,
+    "k2_negative": true,
+    "gauss_negative": false
+   },
+   "derivation": "fs-judge18. On a cube face with four irregular corners, (0.3, 0.7) lies in the child at corner 3, whose axes are the parent turned by three quarters: the second derivatives carried through the turned and halved parameters agree with central differences of the points, and the blob is convex."
   }
  ]
 }
