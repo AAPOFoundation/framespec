@@ -6,6 +6,7 @@ import { refuse } from '../validate.ts';
 
 export default handler('frame_set', async (args, env) => {
   const { spec, reg } = await opened(env, args.design), catalog = reg.get('catalog').api!;
+  if (spec.surface.kind === 'cage') refuse(env.tool, 'design', 'a cage cannot be framed yet', 'keep the cage as designed and read its measurements with design_describe; frame_set arrives with the cage-skin release');
   for (const key of ['rib_section', 'purlin_section']) {
     if (!catalog.section(args[key])) refuse(env.tool, key, 'unknown section', 'use catalog_find kind sections, for example SHS100x100x5.0');
   }

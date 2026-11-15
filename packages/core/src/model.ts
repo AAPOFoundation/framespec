@@ -20,7 +20,12 @@ export type FormfindMeasurements = {
   rise_m: number; min_radius_m: number | null; free_edge_sag_m: Record<string, number>; fit_deviation_m: number;
   singular_samples: number; sampling: string;
 };
+/** The `cage` surface kind (contract: .agent-work/pkg-fs-mvp/cage-contract.md): the inputs and, beside them, the cage they produce. */
+export type CageInput = { kind: 'cage'; box_m?: Point3; torus_m?: Point2; divisions: number[]; remove?: string[] };
+export type CageSurface = CageInput & { cage: { vertices: Point3[]; faces: { id: string; v: number[] }[]; sharp: [number, number][] } };
+export type CageMeasurements = Record<string, unknown> & { bounds_m: Point3[]; area_m2: number; closed: boolean; openings: number; handles: number };
 export type Surface =
+  | CageSurface
   | { kind: 'extrude'; length_m: number; profile: CurveProfile }
   | { kind: 'revolve'; sweep_deg: number; profile: CurveProfile }
   | { kind: 'patch'; control: ControlPoint[][] }
@@ -55,7 +60,7 @@ export type FrameRules = {
   purlin_spacing_m?: number;
 };
 export type PanelRules = { sheet: string; joint_m: number; max_width_m?: number; max_length_m?: number };
-export type Spec = { id: string; profile: string; surface: Surface | FormfindInput; frame?: FrameRules; panels?: PanelRules };
+export type Spec = { id: string; profile: string; surface: Surface | FormfindInput | CageInput; frame?: FrameRules; panels?: PanelRules };
 
 type MemberBase = {
   id: string;
@@ -101,7 +106,7 @@ export type DesignDoc = {
   units: { length: 'm'; section: 'mm'; mass: 'kg'; force: 'kN' };
   region: string;
   surface: Surface;
-  measurements?: FormfindMeasurements;
+  measurements?: FormfindMeasurements | CageMeasurements;
   crown_summary?: CrownSummary;
   frame: { rules: FrameRules; members: Member[]; supports: { at: Point3 }[] };
   panels: PanelRules & { items: Panel[]; moulds?: Mould[]; minimum_size?: LimitDatum & { unit: 'm' } };

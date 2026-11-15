@@ -38,6 +38,17 @@ function guardSurface(surface: Spec['surface']): void {
   }
 }
 
+/** A cage design: the cage module's cage and measurements as the surface and its measurements, with no frame and no panels (they arrive with the cage-skin release). */
+function cageDoc(spec: Spec, reg: Registry, profile: any, catalog: any): BuiltDoc {
+  if (spec.frame || spec.panels) throw new Error('framing: a cage takes no frame or panels yet; build the cage alone and read its measurements');
+  const built = reg.get('cage').api!.build(spec.surface), normalised: Spec = JSON.parse(canonical({ ...spec, profile: profile.id }));
+  return { framespec: 1, id: spec.id, units: { length: 'm', section: 'mm', mass: 'kg', force: 'kN' }, region: 'AU', spec: normalised, spec_hash: specHash(normalised), profile: profile.id,
+    surface: { ...(spec.surface as object), cage: built.cage } as any, measurements: built.measurements,
+    frame: { rules: { rib_spacing_m: 0 }, members: [], supports: [], layout: { u_start: 0, u_end: 1, crowns: [] } as any, counts: { ribs: 0, rafters: 0, purlin_lines: 0 } },
+    panels: { sheet: '', joint_m: 0.01, items: [] }, connections: [], loads: { preliminary: true, roof_live_kpa: catalog.limit('prelim.roof_live_kpa', profile), cladding_dead_kpa: 0 }, notice: NOTICE, notes: [],
+    structure: { preliminary: true, note: 'No structural figures are included for a cage. A licensed structural engineer must verify the design.', purlins: [] } };
+}
+
 /** Normalised JSON is persistent identity. Cached geometry is immutable; id is excluded from spec_hash. */
 export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
   guardSurface(spec.surface);
@@ -48,6 +59,12 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
   if (hit) return hit.id === spec.id ? hit : freeze({ ...hit, id: spec.id, spec: { ...hit.spec, id: spec.id } });
   const profile = reg.get('profiles').api!.get(spec.profile ?? 'conventional-2026');
   const catalog = reg.get('catalog').api!;
+  if (spec.surface.kind === 'cage') {
+    const made = cageDoc(spec, reg, profile, catalog);
+    freeze(made); cache.set(initialHash, made); cache.set(made.spec_hash!, made);
+    while (cache.size > 8) cache.delete(cache.keys().next().value!);
+    return made;
+  }
   const found = spec.surface.kind === 'formfind' ? reg.get('formfind').api!.build(spec.surface,
     catalog.limit('cladding.surface_tolerance_m', profile)) : undefined;
   const surface = found?.surface ?? reg.get('surface').api!.normalise(spec.surface);

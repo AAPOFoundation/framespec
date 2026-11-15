@@ -4,6 +4,7 @@ import { refuse } from '../validate.ts';
 
 export default handler('panels_set', async (args, env) => {
   const { spec, reg, doc: previous } = await opened(env, args.design);
+  if (spec.surface.kind === 'cage') refuse(env.tool, 'design', 'a cage cannot be panelled yet', 'keep the cage as designed and read its measurements with design_describe; panels_set arrives with the cage-skin release');
   if (!reg.get('catalog').api!.sheet(args.sheet)) refuse(env.tool, 'sheet', 'unknown sheet', 'use catalog_find kind sheets, for example AL5005-3.0-1500x3000');
   const { design, ...panels } = args;
   const { doc, id, hash, score } = await commit({ ...spec, panels: { joint_m: 0.01, ...panels } }, env);
