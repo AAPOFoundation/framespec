@@ -26,7 +26,8 @@ export default handler('design_new', async (args, env) => {
   const spec = { ...(args.spec ?? { surface: args.surface }), id, profile };
   // Check dimensions before form finding, meshing, or judge work. Patch bounds
   // are the positive-weight control hull; swept bounds include arc extrema.
-  const source = spec.surface, prefix = args.spec ? 'spec.surface' : 'surface';
+  const source = spec.surface, prefix = args.spec ? 'spec.surface' : 'surface', cage = source.kind === 'cage';
+  for (const part of ['frame', 'panels']) if (cage && spec[part] !== undefined) refuse(env.tool, `spec.${part}`, `a cage takes no ${part} yet`, 'create the cage alone; frame_set and panels_set arrive with the cage-skin release');
   const range = (value: number, field: string, low: number, high: number, flat = false) => {
     if (!Number.isFinite(value) || (value < low && !(flat && Math.abs(value) < 1e-9)) || value > high) {
       refuse(env.tool, `${prefix}.${field}`, `${value} m outside dimension limits`,
@@ -42,7 +43,7 @@ export default handler('design_new', async (args, env) => {
       const [what = '', ...fix] = gridMessage(nu!, nv!).split('; ');
       refuse(env.tool, `${prefix}.grid`, what, fix.join('; '));
     }
-  } else {
+  } else if (!cage) {
     for (const field of ['control', 'heights_m']) if (source[field]?.length > 64 || source[field]?.some((r: unknown[]) => r.length > 64)) {
       const grid = source[field], columns = grid.reduce((n: number, r: unknown[]) => Math.max(n, r.length), 0);
       refuse(env.tool, `${prefix}.${field}`, `control net ${grid.length} x ${columns} exceeds limit 64 x 64`, 'reduce rows and columns');
@@ -67,11 +68,11 @@ export default handler('design_new', async (args, env) => {
         `give that end x > 0 for an open bottom, for example [0.4, ${Number(at![1]!.toFixed(3))}], or draw the profile rising from the foot to the axis`);
     }
   }
-  const result = await commit(spec, env), catalog = reg.get('catalog').api!;
-  return { ...state(result.doc), id, hash: result.hash, summary: surfaceSummary(result.doc, reg),
-    legend: { units: result.doc.units, limits: { span_m: [0.5, 60], rise_m: [0.1, 30], flat_rise_m: 0, length_m: [0.5, 200],
+  const result = await commit(spec, env), catalog = reg.get('catalog').api!, cageApi = cage ? reg.get('cage').api! : undefined;
+  return { ...state(result.doc), ...(cageApi ? cageApi.view(result.doc, true) : {}), id, hash: result.hash, summary: cageApi ? cageApi.inputs(result.doc.surface) : surfaceSummary(result.doc, reg),
+    legend: { units: result.doc.units, limits: cage ? { box_m: [0.5, 200], torus_m: [0.25, 100], divisions: [1, 12], faces: 400 } : { span_m: [0.5, 60], rise_m: [0.1, 30], flat_rise_m: 0, length_m: [0.5, 200],
       rib_spacing_m: [0.3, 12], purlin_spacing_m: [0.3, 6], max_width_m: [0.2, 3], max_length_m: [0.2, 12], joint_m: [0, 0.05] },
       sections: catalog.sections().map((s: { name: string }) => s.name), sheets: catalog.sheets().map((s: { name: string }) => s.name),
-      profiles, data_verified: false }, score: result.score, notes: result.doc.notes, structure_note: await structureNote(result.doc),
-    next: !spec.frame ? 'frame_set' : !spec.panels ? 'panels_set' : 'design_export' };
+      profiles, data_verified: false }, score: cageApi ? { stage_score: cageApi.view(result.doc, true).status } : result.score, notes: result.doc.notes, structure_note: await structureNote(result.doc),
+    next: cage ? 'design_describe' : !spec.frame ? 'frame_set' : !spec.panels ? 'panels_set' : 'design_export' };
 });

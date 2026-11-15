@@ -18,7 +18,7 @@ const fault = (pattern: RegExp) => (error: Error) => {
 test('seven discoverable tools advertise bounded schemas, defaults and all surface capabilities', () => {
   assert.deepEqual(definitions.map(d => d.name), ['design_new', 'frame_set', 'panels_set', 'design_score',
     'design_describe', 'catalog_find', 'design_export']);
-  assert.deepEqual(capabilities, ['extrude', 'segmental', 'three_centred', 'revolve', 'patch', 'formfind']);
+  assert.deepEqual(capabilities, ['extrude', 'segmental', 'three_centred', 'revolve', 'patch', 'formfind', 'cage']);
   assert.ok(Buffer.byteLength(instructions) <= 600);
   assert.ok(Buffer.byteLength(JSON.stringify(definitions)) + Buffer.byteLength(instructions) <= 9000);
   for (const def of definitions) {

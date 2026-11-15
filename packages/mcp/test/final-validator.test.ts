@@ -132,6 +132,6 @@ test('surface scope is explicit in guide and tool contract within byte budgets',
   assert.match(guide, /one surface/); assert.match(guide, /Closed bodies, joins and bottom-closing revolves are unsupported/);
   assert.match(guide, /Overhangs and re-entrant forms allowed.*penalises self-crossings/);
   const description = definitions.find(d => d.name === 'design_new')!.description;
-  assert.match(description, /one surface.*No closed bodies\/joins.*Overhangs\/re-entrant forms allowed.*self-crossings penalised/);
+  assert.match(description, /one surface.*Cage: closed bodies, openings.*Overhangs\/re-entrant forms allowed.*self-crossings penalised/);
   assert.ok(Buffer.byteLength(JSON.stringify(definitions)) + Buffer.byteLength(instructions) <= 9000);
 });

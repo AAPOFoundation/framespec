@@ -1,3 +1,4 @@
+import { specParts } from './tools/schema.ts';
 type Schema = Record<string, any>;
 export const isObject = (v: unknown): v is Record<string, any> => v !== null && typeof v === 'object' && !Array.isArray(v);
 const bytes = (text: string) => Buffer.byteLength(text);
@@ -33,6 +34,8 @@ function present(v: any, s: Schema): boolean {
 }
 export function validate(tool: string, value: any, schema: Schema, arg = 'arguments', defs = schema.$defs ?? {}): void {
   if (schema.$ref) return validate(tool, value, defs[schema.$ref.split('/').at(-1)], arg, defs);
+  // design_new publishes spec.frame and spec.panels as plain objects; the server checks them with the schemas frame_set and panels_set publish.
+  if (tool === 'design_new' && schema.properties === undefined && specParts[arg]) schema = specParts[arg];
   const primary = tool === 'design_new' ? 'surface' : tool === 'catalog_find' ? 'kind' : tool === 'design_export' ? 'format' : 'design';
   const fail = (what: string, fix: string): never => refuse(tool, arg === 'arguments' ? primary : arg, what, fix);
   if (schema.type === 'object') {
@@ -92,7 +95,7 @@ export function translate(tool: string, error: unknown, input: any = {}): never 
     if (tool === 'design_new') {
       if (module === 'surface' || module === 'curve') {
         const path = field.replace(/^(?:normalise|point|curvature|summary|bounds)\.?/, '');
-        if (/^(profile|arch|control|heights_m|length_m|sweep_deg|size_m|plan|grid|supports|q_ratio|edge_q_ratio|rise_m|load_kpa)([.\[]|$)/.test(path)) arg += '.' + path;
+        if (/^(profile|arch|control|heights_m|length_m|sweep_deg|size_m|plan|grid|supports|q_ratio|edge_q_ratio|rise_m|load_kpa|box_m|torus_m|divisions|remove|extrude|crease)([.\[]|$)/.test(path)) arg += '.' + path;
       } else if (input.spec && ['framing', 'panels', 'structure'].includes(module)) {
         const group = module === 'panels' ? 'panels' : 'frame';
         arg = `spec.${group}`;
