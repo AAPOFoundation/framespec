@@ -2213,14 +2213,14 @@
    }
   ],
   "score": 1,
-  "why": "the T-junction of good-tee-junction with P14, P15a, P15b and P16 robotic on their own 5 x 5 grids, no mould: along the junction P14 and P16 keep nodes 0.2573 m apart and the halves 0.1292 m, so the stretch points between nodes are projected onto each grid's bilinear cells and the two panels part by the difference of their chord sags, 2.24 mm at the worst (P15a | P16; the nearest-node reading opened 128 mm there)",
+  "why": "the T-junction of good-tee-junction with P14, P15a, P15b and P16 robotic on their own 5 x 5 grids, no mould: along the junction P14 and P16 keep nodes 0.2573 m apart and the halves 0.1292 m, so the stretch points between nodes are projected onto each grid's bilinear cells and the two panels part by the difference of their chord sags, 2.24 mm at the worst (P15a | P16; the nearest-node reading opened 128 mm there); fs-judge15: the samples refined between two own grids lie on the p-curve their bound describes, so the bound is 3.6 mm (2.9 mm with closest-point refinement)",
   "evidence": {
    "borders": 63,
    "over": 0,
    "unpaired": 0,
    "uncovered_m": 0,
    "gap_mm": 1.46,
-   "bound_mm": 2.9
+   "bound_mm": 3.6
   }
  },
  {
@@ -2562,16 +2562,16 @@
     }
    }
   ],
-  "why": "the own-grid T-junction with the three inner nodes of P15a's border row with P14 lifted 10 mm along their grid normals: P15a's border there is the chord of the lifted nodes, and at the inner stretch points the two panels part by 10 mm and P14's chord sag, 11.38 mm at the stretch points and 12.02 mm between them (fs-judge14), past 1.25 x 6 mm; P15a's other borders keep their nodes and stay closed, so 0.4 x 62/63 = 0.3937",
+  "why": "the own-grid T-junction with the three inner nodes of P15a's border row with P14 lifted 10 mm along their grid normals: P15a's border there is the chord of the lifted nodes, and at the inner stretch points the two panels part by 10 mm and P14's chord sag, 11.38 mm at the stretch points and 12.02 mm between them (fs-judge14), past 1.25 x 6 mm; P15a's other borders keep their nodes and stay closed, so 0.4 x 62/63 = 0.3937; fs-judge15: refined samples on the p-curve read 12.07 mm (12.02 by closest point)",
   "score": 0.3937,
   "evidence": {
    "borders": 63,
    "over": 1,
    "unpaired": 0,
    "worst": "P14|P15a",
-   "gap_mm": 12.02
+   "gap_mm": 12.07
   },
-  "fix": "^P14\\|P15a open 12\\.0 mm apart"
+  "fix": "^P14\\|P15a open 12\\.1 mm apart"
  },
  {
   "id": "bad-s10-seam-between",

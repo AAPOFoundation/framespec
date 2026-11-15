@@ -1440,12 +1440,12 @@
   "base": "rationalise-s10-pav-rob-03",
   "profile": "robotic-forming",
   "score": 1,
-  "why": "review s10 finding 3: 282 narrow own-grid panels lying on the surface: their normals are the design surface's at the projected parameters, so the 3.2 degree reading of finite differences on P235 is gone (0.15 degrees sampled at the worst bounded stretch)",
+  "why": "review s10 finding 3: 282 narrow own-grid panels lying on the surface: their normals are the design surface's at the projected parameters, so the 3.2 degree reading of finite differences on P235 is gone (0.15 degrees sampled at the worst bounded stretch); fs-judge15: refined samples on the p-curve (shared chord) read 0.038 degrees, bound 0.34 (0.147 and 1.906 with closest-point refinement, whose projections onto two chord facets were the 1.9 degrees)",
   "evidence": {
    "borders": 703,
    "over": 0,
-   "kink_deg": 0.147,
-   "bound_deg": 1.906
+   "kink_deg": 0.038,
+   "bound_deg": 0.34
   }
  },
  {
@@ -1787,15 +1787,15 @@
     }
    }
   ],
-  "why": "the own-grid T-junction with P15a's three inner border nodes lifted 10 mm: P15a's grid is off the surface (fs-judge14), so its normal is its cell's own and the limit is 3 degrees plus half the cells' chord angles (2.255 degrees); the lifted cells meet P14 at 6.87 degrees sampled, 8.74 bounded; 0.4 x 62/63 = 0.3937",
+  "why": "the own-grid T-junction with P15a's three inner border nodes lifted 10 mm: P15a's grid is off the surface (fs-judge14), so its normal is its cell's own and the limit is 3 degrees plus half the cells' chord angles (2.255 degrees); the lifted cells meet P14 at 6.87 degrees sampled, 8.74 bounded; 0.4 x 62/63 = 0.3937; fs-judge15: refined samples on the p-curve read 6.757 degrees, bound 8.698 (6.866 and 8.741 by closest point)",
   "score": 0.3937,
   "evidence": {
    "over": 1,
    "worst": "P14|P15a",
-   "kink_deg": 6.866,
-   "bound_deg": 8.741,
+   "kink_deg": 6.757,
+   "bound_deg": 8.698,
    "chord_allowance_deg": 2.255
   },
-  "fix": "^P14\\|P15a meet at a 6\\.9 degree kink; the limit is 5\\.255 degrees"
+  "fix": "^P14\\|P15a meet at a 6\\.8 degree kink; the limit is 5\\.255 degrees"
  }
 ]

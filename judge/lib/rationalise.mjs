@@ -4,7 +4,7 @@
 // product code. Rigid fits use Horn's quaternion method (a 4 x 4 symmetric eigenproblem by cyclic Jacobi rotations),
 // curvature a least-squares quadric in the local tangent frame, and the closest points the judge's own patch search.
 import { add, cross, dot, len, mul, sub } from './geom.mjs';
-import { patchPoint } from './patch.mjs';
+import { fdCurvature, patchPoint, patchPointFinite } from './patch.mjs';
 import { closestPatch } from './patch-search.mjs';
 import { faceClosest, facePoint } from './bilinear.mjs';
 import { surfaceDist, profileSegments, panelGeom } from './geom.mjs';
@@ -123,9 +123,24 @@ export const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 // centre to the centre and the corners to the corners, the centroid of four points each moved within tol moves within tol, so
 // this distance too changes by at most 2 tol. (The distance to the corners' best-fit plane was not taken: the plane can tilt by
 // more than tol / size when the corners move, so it has no 2 tol bound.)
+// fs-judge15 (review s11 finding 7): panels with the same corners and centre but different shapes (an antisymmetric bulge,
+// zero on the centre row) all passed the signature, so every pair was fitted. The signature now also carries the grid's three
+// principal spreads, rho_k = sigma_k / sqrt(N), sigma_k the singular values (descending) of the N x 3 matrix X of its N = n^2
+// points less their centroid (the square roots of the eigenvalues of X^T X / N). If grid b is grid a rigidly placed within tol
+// at every point, b_k = R a_k + t + delta_k with |delta_k| <= tol, then b's centred matrix is X R^T + (Delta less its column
+// means); X R^T has X's singular values, and by Weyl's inequality each singular value moves by at most the spectral norm of the
+// perturbation, which is at most its Frobenius norm, at most that of Delta, at most sqrt(N) tol. So each rho_k moves by at most
+// tol, within the 2 tol every other entry is held to. Every orientation of the square only re-indexes the points, which
+// leaves the spreads unchanged. The bulge of amplitude a moves the least spread by about 0.4 a on a 5 x 5 grid, so panels more
+// than a few bulge steps apart no longer pass.
 const centreOf = g => { const n = g.length - 1, a = Math.floor(n / 2), b = Math.ceil(n / 2); return mul(add(add(g[a][a], g[a][b]), add(g[b][a], g[b][b])), 0.25); };
+export function spreadsOf(g) {
+  const pts = g.flat(), c = centroid(pts), S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  for (const p of pts) { const q = sub(p, c); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) S[i][j] += q[i] * q[j] / pts.length; }
+  return eigenSym(S).map(e => Math.sqrt(Math.max(0, e.value)));
+}
 export const chordSignature = g => { const n = g.length - 1, c = [g[0][0], g[n][0], g[n][n], g[0][n]], d = (a, b) => len(sub(a, b));
-  return [[d(c[0], c[2]), d(c[1], c[3])].sort((a, b) => a - b), [d(c[0], c[1]), d(c[1], c[2]), d(c[2], c[3]), d(c[3], c[0])].sort((a, b) => a - b), d(centreOf(g), mul(c.reduce(add, [0, 0, 0]), 0.25))].flat(); };
+  return [[d(c[0], c[2]), d(c[1], c[3])].sort((a, b) => a - b), [d(c[0], c[1]), d(c[1], c[2]), d(c[2], c[3]), d(c[3], c[0])].sort((a, b) => a - b), d(centreOf(g), mul(c.reduce(add, [0, 0, 0]), 0.25)), spreadsOf(g)].flat(); };
 export const mayFit = (a, b, tol) => a.every((x, k) => Math.abs(x - b[k]) <= 2 * tol);
 // The same cover, found faster (fs-judge11; the cover is identical, proved on every fixture by .agent-work/greedy-equal.mjs
 // and pinned by the judge11 audit against the eager form kept in fixtures/judge11-audit.mjs).
@@ -203,7 +218,68 @@ export function gridCurvature(g) {
 }
 // Membrane strain a flat sheet needs to take this shape: |K| r^2 / 6 with r the half of the longer corner diagonal
 // (Bertrand-Diguet-Puiseux: a geodesic circle of radius r has circumference 2 pi r (1 - K r^2 / 6 + ...)).
-export function strainOf(g) { const n = g.length - 1, r = Math.max(len(sub(g[n][n], g[0][0])), len(sub(g[n][0], g[0][n]))) / 2; return gridGauss(g) * r * r / 6; }
+export const halfDiagonal = g => { const n = g.length - 1; return Math.max(len(sub(g[n][n], g[0][0])), len(sub(g[n][0], g[0][n]))) / 2; };
+export function strainOf(g) { const r = halfDiagonal(g); return gridGauss(g) * r * r / 6; }
+// The same quadric fit at every node of the grid, border included (fs-judge15, review s11 finding 1): node (i, j) is fitted
+// to the other eight nodes of the 3 x 3 window centred at (clamp(i, 1, n - 2), clamp(j, 1, n - 2)), so a border or corner
+// node takes a one-sided window inside the grid; at an interior node the window is gridCurvature's. The fit is exact to
+// second order for any surface sampled at the nodes (the quadric's five terms are the surface's Taylor terms through the
+// node), one-sided windows only lose an order of accuracy in the cubic terms. Returns the largest |K| and |kappa|.
+export function gridCurvatureAll(g) {
+  const n = g.length, cl = k => Math.min(n - 2, Math.max(1, k)); let K = 0, kmax = 0;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const a = cl(i), b = cl(j), c = g[i][j], nn = unit(cross(sub(g[a + 1][b], g[a - 1][b]), sub(g[a][b + 1], g[a][b - 1]))), du = sub(g[a + 1][b], g[a - 1][b]);
+    const e1 = unit(sub(du, mul(nn, dot(du, nn)))), e2 = cross(nn, e1), M = Array.from({ length: 5 }, () => new Array(5).fill(0)), rhs = new Array(5).fill(0);
+    for (let x = a - 1; x <= a + 1; x++) for (let y = b - 1; y <= b + 1; y++) { if (x === i && y === j) continue;
+      const q = sub(g[x][y], c), px = dot(q, e1), py = dot(q, e2), pz = dot(q, nn), row = [px * px, px * py, py * py, px, py];
+      for (let r = 0; r < 5; r++) { rhs[r] += row[r] * pz; for (let k = 0; k < 5; k++) M[r][k] += row[r] * row[k]; } }
+    const s = solve(M, rhs); if (!s) return { K: Infinity, kmax: Infinity };
+    const [qa, qb, qc, qd, qe] = s, E = 1 + qd * qd, F = qd * qe, G = 1 + qe * qe, W = Math.sqrt(1 + qd * qd + qe * qe), Lf = 2 * qa / W, Mf = qb / W, Nf = 2 * qc / W, det = E * G - F * F;
+    const k = (Lf * Nf - Mf * Mf) / det, H = (E * Nf - 2 * F * Mf + G * Lf) / (2 * det);
+    K = Math.max(K, Math.abs(k)); kmax = Math.max(kmax, Math.abs(H) + Math.sqrt(Math.max(0, H * H - k)));
+  }
+  return { K, kmax };
+}
+// Curvature over the whole fabricated panel, border included (fs-judge15, review s11 finding 1; until then gridCurvature at
+// the interior nodes only, which read the tight cylinder's border-row panels at R 0.815 m where they bend to 0.687 m). The
+// panel's surface is sampled on an L x L lattice, L = 4 (n - 1) + 1 (17 on a 5 x 5 grid: every node, every edge midpoint and
+// the points between), and at each lattice point K and the largest |kappa| are read from the first and second fundamental
+// forms by central differences (lib/patch.mjs fdCurvature, step 1e-3 in parameter):
+//   on a mould      the mould at parameters bilinear between the four pulled-back parameters of the cut's cell (a rigid pose
+//                   keeps curvature, so the mould frame is read);
+//   an own grid on the design surface (every node within onLimit of its lattice point of S, as normalMode)  S over the
+//                   panel's region, uniformly in parameter;
+//   any other own grid  gridCurvatureAll, the quadric fit at every node with one-sided windows on the border.
+// Returns { K, kmax, over } (over names the reading).
+const finite = new WeakMap();
+const pointFn = S => { let ok = finite.get(S); if (ok === undefined) { ok = patchOk(S) && S.control.every(r => r.every(p => (p[3] ?? 1) > 0 && Number.isFinite(p[3] ?? 1))); finite.set(S, ok); }
+  return ok ? (a, b) => patchPointFinite(S, a, b) : (a, b) => patchPoint(S, a, b); };
+export function panelCurvature(f, onLimit = 0.0005) {
+  const g = f.grid, n = g.length, L = 4 * (n - 1) + 1; let K = 0, kmax = 0;
+  const read = (S, u, v) => { const c = fdCurvature(S, u, v); if (!Number.isFinite(c.gauss_per_m2) || !Number.isFinite(c.k_max_per_m)) { K = Infinity; kmax = Infinity; return; } K = Math.max(K, Math.abs(c.gauss_per_m2)); kmax = Math.max(kmax, c.k_max_per_m); };
+  if (!f.own) { const P = pointFn(f.shape), c = f.cut;
+    for (let a = 0; a < L; a++) for (let b = 0; b < L; b++) { const x = a / 4, y = b / 4, i = Math.min(n - 2, Math.floor(x)), j = Math.min(n - 2, Math.floor(y)), s = x - i, t = y - j;
+      const uv = [0, 1].map(k => (1 - s) * (1 - t) * c[i][j].uv[k] + s * (1 - t) * c[i + 1][j].uv[k] + s * t * c[i + 1][j + 1].uv[k] + (1 - s) * t * c[i][j + 1].uv[k]); read(P, ...uv); }
+    return { K, kmax, over: 'mould' }; }
+  const lat = f.lattice;
+  if (lat && lat.off <= onLimit) { const P = pointFn(lat.surface), r = lat.region;
+    for (let a = 0; a < L; a++) for (let b = 0; b < L; b++) read(P, r[0] + (r[2] - r[0]) * a / (L - 1), r[1] + (r[3] - r[1]) * b / (L - 1));
+    return { K, kmax, over: 'surface' }; }
+  return { ...gridCurvatureAll(g), over: 'grid' };
+}
+// The strains a panel's forming must hold (fs-judge15, review s11 finding 2). A sheet of thickness s whose mid-surface is
+// stretched by the membrane strain e_m and bent to curvature kappa strains at height z from the mid-surface by
+// e(z) = e_m + z kappa (Kirchhoff: plane sections stay plane and normal), so its outer face, z = +-s / 2, carries
+// e_m + s kappa / 2 where the two are of one sign. The judge does not know the membrane strain's direction or sign at the
+// point where kappa is largest, so the bound for every face and direction is the triangle inequality on the strain tensor,
+// |e| <= |e_m| + s |kappa|max / 2: membrane = |K| r^2 / 6 over the whole panel, bending = s kappa_max / 2, and the outer fibre
+// their sum. Exact for a developable panel (K = 0: bending alone, the cylinder's s / 2R) and for a panel without bending
+// stiffness to speak of (s -> 0: membrane alone). Until fs-judge15 the larger of the two was held, which under-reads by up to
+// a factor of 2 where they are equal.
+export function panelStrain(f, thickness_m, onLimit) {
+  const c = panelCurvature(f, onLimit), r = halfDiagonal(f.grid), membrane = c.K * r * r / 6, bending = thickness_m > 0 ? thickness_m * c.kmax / 2 : 0;
+  return { membrane, bending, outer: membrane + bending, kmax: c.kmax, K: c.K, over: c.over };
+}
 // Off-plane departure and the largest angle between a local normal and the best-fit plane's normal (degrees).
 export function flatness(g) {
   const pts = g.flat(), pl = planeOf(pts); let off = 0, wall = 0;
@@ -641,11 +717,28 @@ export function normalMode(f, onLimit) {
 // smooth turning s_A + s_B exceeds share x kink_deg, at most `depth` times (64 pieces of each interval). The bound holds at any
 // control-net size, since every hull is a bound over its box; the depth cap only leaves it coarser, so no net size is refused.
 // Returns the largest sampled gap and kink (over every sample taken), their bounds, and the kink allowance (chord angles).
+// fs-judge15 (review s11 finding 4): between two own grids the refined samples are taken on the border the bound describes.
+// The bound between two samples is a bound on each panel's p-curve, the cells at grid coordinates linear between the two
+// samples' (pcurveTerms), so a sample refined between them is taken on that p-curve too: at the middle of the two grid
+// coordinates (s is halved, and the p-curve is linear in s), its point the cell's bilinear face there, its normal S's at the
+// middle of the two surface parameters on the design surface (linear in s, as the turning bound takes it) or the cell's own
+// off it. Until fs-judge15 the refined samples were closest points, which review s11 measured up to 3.35 mm from the p-curve
+// whose bound they were scored against (pav-rob-03 P242|P243: bound 0 mm on a shared chord). A bound for the closest-point
+// border itself was derived (the triangle through the stretch point, gap <= d(x, A) + d(x, B) <= the two chords' sags plus
+// the nodes' departures) and rejected: it read 10.3 mm on the honest pavilion (dense sampling 2.05 mm) and 16.6 mm on the
+// rational patch, so honest designs would lose the row (.agent-work/blocked.md). Pairs with a mould are unchanged.
+function onPcurve(f, L, R, mode) {
+  const g = f.grid, n = g.length - 1, G = [0, 1].map(k => (L.G[k] + R.G[k]) / 2), ij = G.map(x => Math.min(n - 1, Math.max(0, Math.floor(x)))), c = cellCorners(g, ...ij), u = G[0] - ij[0], v = G[1] - ij[1], p = facePoint(c, u, v);
+  if (mode.on) { const q = [0, 1].map(k => (L.q[k] + R.q[k]) / 2); return { p, n: unit(crossAt(f.lattice.surface, ...q)), G, q }; }
+  return { p, n: unit(faceCross(faceParts(c), u, v)), G, cell: ij };
+}
 export function seamBound(fa, fb, points, at, { onLimit = 0.0005, gapEps = 0.0006, kinkEps = 0.3, gapLimit = 0.006, kinkLimit = 3, share = 0.1, depth = 6 } = {}) {
   const m = points.length;
   const ma = normalMode(fa, onLimit), mb = normalMode(fb, onLimit), deg = 180 / Math.PI, both = ma.on && mb.on && fa.lattice.surface === fb.lattice.surface;
+  const ownPair = fa.own && fb.own;
   let gap = 0, kink = 0, gapBound = 0, kinkBound = 0, allow = 0;
-  const sample = (s, x = at(s), L, R) => { const A = sampleOn(fa, x, ma, L?.A, R?.A), B = sampleOn(fb, x, mb, L?.B, R?.B), r = { s, A, B, gap: len(sub(A.p, B.p)), kink: angleDeg(A.n, B.n) };
+  const on = (f, x, mode, l, r) => (ownPair && l && r ? onPcurve(f, l, r, mode) : sampleOn(f, x, mode, l, r));
+  const sample = (s, x = at(s), L, R) => { const A = on(fa, x, ma, L?.A, R?.A), B = on(fb, x, mb, L?.B, R?.B), r = { s, A, B, gap: len(sub(A.p, B.p)), kink: angleDeg(A.n, B.n) };
     gap = Math.max(gap, r.gap); kink = Math.max(kink, r.kink); allow = Math.max(allow, (A.cell ? ma.chord(A.cell) : 0) / 2 + (B.cell ? mb.chord(B.cell) : 0) / 2); return r; };
   const refine = (L, R, left) => {
     const ta = pcurveTerms(fa, L.A, R.A, ma), tb = pcurveTerms(fb, L.B, R.B, mb), e = ta.e + tb.e, s = (ta.s + tb.s) * deg;
