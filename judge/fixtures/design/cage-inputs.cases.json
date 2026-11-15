@@ -1,0 +1,205 @@
+[
+ {
+  "id": "good-cage-torus",
+  "kind": "good",
+  "base": "cage-torus",
+  "score": 1
+ },
+ {
+  "id": "good-cage-open-bottom",
+  "kind": "good",
+  "base": "cage-open-bottom",
+  "score": 1
+ },
+ {
+  "id": "good-cage-skylight",
+  "kind": "good",
+  "base": "cage-skylight",
+  "score": 1
+ },
+ {
+  "id": "good-cage-torus-evidence",
+  "kind": "good",
+  "base": "cage-torus",
+  "score": 1,
+  "evidence": {
+   "faces": 24,
+   "vertices": 24,
+   "primitive": "torus"
+  }
+ },
+ {
+  "id": "good-cage-skylight-evidence",
+  "kind": "good",
+  "base": "cage-skylight",
+  "score": 1,
+  "evidence": {
+   "faces": 41,
+   "vertices": 44,
+   "primitive": "box"
+  }
+ },
+ {
+  "id": "divisions-13",
+  "kind": "bad",
+  "base": "cage-open-bottom",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.divisions",
+    "value": [
+     13,
+     2,
+     1
+    ]
+   }
+  ],
+  "fix": "refuses these inputs"
+ },
+ {
+  "id": "removal-pinches-a-vertex",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.remove",
+    "value": [
+     "top-1-1",
+     "top-0-0"
+    ]
+   }
+  ],
+  "why": "top-1-0 and top-0-1 then meet only at the lattice point (1, 1) of the top"
+ },
+ {
+  "id": "removal-leaves-two-bodies",
+  "kind": "bad",
+  "base": "cage-open-bottom",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.remove",
+    "value": [
+     "bottom-*",
+     "x0-*",
+     "x1-*",
+     "y0-*",
+     "y1-*",
+     "top-1-*"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "every-face-removed",
+  "kind": "bad",
+  "base": "cage-open-bottom",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.remove",
+    "value": [
+     "*"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "box-below-half-a-metre",
+  "kind": "bad",
+  "base": "cage-open-bottom",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.box_m",
+    "value": [
+     9,
+     6,
+     0.4
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tube-as-wide-as-the-ring",
+  "kind": "bad",
+  "base": "cage-torus",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.torus_m",
+    "value": [
+     6,
+     6
+    ]
+   }
+  ]
+ },
+ {
+  "id": "two-primitives",
+  "kind": "bad",
+  "base": "cage-torus",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.box_m",
+    "value": [
+     9,
+     6,
+     3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "over-400-faces",
+  "kind": "bad",
+  "base": "cage-open-bottom",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.divisions",
+    "value": [
+     12,
+     12,
+     12
+    ]
+   },
+   {
+    "op": "set",
+    "path": "surface.remove",
+    "value": [
+     "bottom-0-0"
+    ]
+   }
+  ],
+  "evidence": {
+   "refused": "design_new.surface.divisions: the cage would hold 863 faces; keep it to 400 faces"
+  }
+ },
+ {
+  "id": "largest-torus-lattice",
+  "kind": "good",
+  "base": "cage-torus",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.divisions",
+    "value": [
+     12,
+     12
+    ]
+   }
+  ]
+ }
+]

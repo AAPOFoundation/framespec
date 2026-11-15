@@ -1,0 +1,272 @@
+[
+ {
+  "id": "good-cage-torus",
+  "kind": "good",
+  "base": "cage-torus",
+  "score": 1
+ },
+ {
+  "id": "good-cage-open-bottom",
+  "kind": "good",
+  "base": "cage-open-bottom",
+  "score": 1
+ },
+ {
+  "id": "good-cage-skylight",
+  "kind": "good",
+  "base": "cage-skylight",
+  "score": 1
+ },
+ {
+  "id": "irregular-vertex-left-out",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.irregular.count",
+    "value": 11
+   },
+   {
+    "op": "set",
+    "path": "measurements.irregular.by_edges.4",
+    "value": 3
+   }
+  ]
+ },
+ {
+  "id": "min-radius-is-the-forming-radius",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.min_radius_m",
+    "value": 0.3
+   }
+  ],
+  "why": "robotic-forming states 0.3 m; the judge measures 1.048 m"
+ },
+ {
+  "id": "approach-radius-null",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.irregular.tightest[0].radius_m[2]",
+    "value": null
+   }
+  ]
+ },
+ {
+  "id": "approach-radius-infinite",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "measurements.irregular.tightest[1].radius_m[4]",
+    "by": 1e+308
+   },
+   {
+    "op": "mul",
+    "path": "measurements.irregular.tightest[1].radius_m[4]",
+    "by": 1e+308
+   }
+  ],
+  "why": "two products of 1e308 overflow to Infinity; JSON cannot hold it, so the case makes it in memory"
+ },
+ {
+  "id": "approach-radius-negative",
+  "kind": "bad",
+  "base": "cage-open-bottom",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "measurements.irregular.tightest[2].radius_m[0]",
+    "by": -1
+   }
+  ]
+ },
+ {
+  "id": "class-written-as-irregular",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.irregular.tightest[0].class",
+    "value": "irregular"
+   }
+  ],
+  "why": "tightest entries carry IRREGULAR_KINDS (smooth, dart, crease, corner), not the cage.vertex class"
+ },
+ {
+  "id": "edge-count-wrong",
+  "kind": "bad",
+  "base": "cage-open-bottom",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.irregular.tightest[0].edges",
+    "value": 4
+   }
+  ]
+ },
+ {
+  "id": "position-1-mm-off",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "add",
+    "path": "measurements.irregular.tightest[3].at_m[0]",
+    "by": 0.001
+   }
+  ]
+ },
+ {
+  "id": "position-with-two-coordinates",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.irregular.tightest[0].at_m",
+    "value": [
+     -3.75,
+     -3.75
+    ]
+   }
+  ]
+ },
+ {
+  "id": "position-moved-within-tolerance",
+  "kind": "good",
+  "base": "cage-skylight",
+  "score": 1,
+  "ops": [
+   {
+    "op": "add",
+    "path": "measurements.irregular.tightest[0].at_m[0]",
+    "by": 3e-12
+   }
+  ],
+  "why": "scale 6 m, so the position tolerance is 6e-12 m"
+ },
+ {
+  "id": "four-approach-radii",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "del",
+    "path": "measurements.irregular.tightest[1].radius_m[4]"
+   }
+  ]
+ },
+ {
+  "id": "flat-radius-as-text",
+  "kind": "bad",
+  "base": "cage-torus",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.max_radius_m",
+    "value": "flat"
+   }
+  ]
+ },
+ {
+  "id": "trend-wrong",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.irregular.tightest[0].trend",
+    "value": "tightening"
+   }
+  ]
+ },
+ {
+  "id": "three-of-four-listed",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "del",
+    "path": "measurements.irregular.tightest[3]"
+   }
+  ]
+ },
+ {
+  "id": "max-radius-where-the-torus-is-flat",
+  "kind": "bad",
+  "base": "cage-torus",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.max_radius_m",
+    "value": 50
+   }
+  ]
+ },
+ {
+  "id": "huge-radius-stands-for-flat",
+  "kind": "good",
+  "base": "cage-torus",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.max_radius_m",
+    "value": 1000000000000
+   }
+  ]
+ },
+ {
+  "id": "min-radius-3-percent-out",
+  "kind": "graded",
+  "base": "cage-torus",
+  "min": 0.6,
+  "max": 0.9,
+  "score": 0.7778,
+  "tol": 0.0002,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "measurements.min_radius_m",
+    "by": 1.03
+   }
+  ],
+  "why": "ramp from 1 % (1) to 10 % (0): (0.10 - 0.03) / 0.09 = 0.7778"
+ },
+ {
+  "id": "read-out-missing",
+  "kind": "bad",
+  "base": "cage-torus",
+  "score": 0,
+  "ops": [
+   {
+    "op": "del",
+    "path": "measurements.irregular"
+   }
+  ]
+ }
+]

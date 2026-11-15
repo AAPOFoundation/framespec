@@ -59,6 +59,7 @@ import { judge10Audit } from './fixtures/judge10-audit.mjs';
 import { judge11Audit } from './fixtures/judge11-audit.mjs';
 import { judge15Audit } from './fixtures/judge15-audit.mjs';
 import { judge16Audit } from './fixtures/judge16-audit.mjs';
+import { judge19Audit } from './fixtures/judge19-audit.mjs';
 import { CAGE_MEASURES } from './lib/cage.mjs';
 import { regularBicubic } from './checks/stage/cage-regular-bicubic.mjs';
 import { limitMask } from './checks/stage/cage-limit-mask.mjs';
@@ -216,6 +217,7 @@ export async function selftest({ fast = false } = {}) {
   for (const r of await judge11Audit()) sentinel(`judge11:${r.name}`, r.ok);
   for (const r of await judge15Audit()) sentinel(`judge15:${r.name}`, r.ok);
   for (const r of await judge16Audit()) sentinel(`judge16:${r.name}`, r.ok);
+  for (const r of await judge19Audit()) sentinel(`judge19:${r.name}`, r.ok);
   // 2. oracles
   const oracles = verifyOracles({ withNumeric: !fast });
   // 3. fixtures, per design check
@@ -364,8 +366,14 @@ export async function selftest({ fast = false } = {}) {
       { check: `invariant:${id}`, case: 'good-stub', kind: 'good', score: 1, ok: ig.rows.find(r => r.id === id).pass });
     stage('stage:taste', 'good-stub', 'good', (await runTaste({ table: join(JUDGE, 'stub', 'table.mjs') })).score, { min: 0.85 });
     stage('stage:taste', 'bad-stub', 'bad', (await runTaste({ table: join(JUDGE, 'stub', 'table-bad.mjs') })).score, {});
-    stage('stage:tests', 'good-tree', 'good', testsScore([join(JUDGE, 'fixtures', 'tests', 'good')], 8).score, {});
-    stage('stage:tests', 'bad-tree', 'bad', testsScore([join(JUDGE, 'fixtures', 'tests', 'bad')], 8).score, {});
+    // fs-judge19: one process and one timeout per file (3 s here, 120 s in thresholds.json); a hung suite scores 0 alone, and
+    // beside the good tree costs its own tests only: 8 passing of 9 counted (the quick test it reported, as failed) = 0.8889
+    const tree = name => join(JUDGE, 'fixtures', 'tests', name), [tGood, tBad, tHung, tMixed, tNone] = await Promise.all([[tree('good')], [tree('bad')], [tree('hung')], [tree('good'), tree('hung')], [tree('absent')]].map(p => testsScore(p, 8, { timeout: 3000 })));
+    stage('stage:tests', 'good-tree', 'good', tGood.score, { score: 1 });
+    stage('stage:tests', 'bad-tree', 'bad', tBad.score, { score: 0.25 });
+    stage('stage:tests', 'hung-suite', 'bad', tHung.late.length === 1 ? tHung.score : null, { score: 0 });
+    stage('stage:tests', 'hung-file-beside-a-good-tree', 'graded', tMixed.late.length === 1 && tMixed.pass === 8 ? tMixed.score : null, { score: 0.8889, tol: 1e-4 });
+    stage('stage:tests', 'no-test-file', 'bad', tNone.score, { score: 0 });
     const task = readJson(join(JUDGE, 'ab', 'tasks.json')).tasks[0], good = readJson(join(JUDGE, 'fixtures', 'design', 'base', 'vault-good.json')), hand = applyOps(good, readJson(join(JUDGE, 'ab', 'synthetic-a', 'vault.ops.json')).ops);
     stage('stage:ab-scorer', 'connector-document', 'good', (await scoreRun(good, task, { data })).score, {});
     stage('stage:ab-scorer', 'hand-written-document', 'bad', (await scoreRun(hand, task, { data })).score, { max: 0.7 });

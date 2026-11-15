@@ -209,5 +209,28 @@
     ]
    }
   ]
+ },
+ {
+  "id": "cage-surface-only",
+  "kind": "graded",
+  "base": "cage-torus",
+  "min": 0.3,
+  "max": 0.45,
+  "score": 0.375,
+  "why": "fs-judge19: a cage document from fs-cage-core holds the surface and its measurements only; version, units and the surface read (3 of 8 parts) and the frame and panel parts are absent until fs-cage-skin"
+ },
+ {
+  "id": "cage-with-no-faces",
+  "kind": "bad",
+  "base": "cage-torus",
+  "score": 0.25,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.cage.faces",
+    "value": []
+   }
+  ],
+  "why": "the recorded cage cannot be read: version and units only (2 of 8)"
  }
 ]

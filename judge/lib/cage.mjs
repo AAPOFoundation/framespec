@@ -23,6 +23,16 @@ const unit = a => mul(a, 1 / len(a)), mean = list => mul(list.reduce((s, p) => a
 export const angle = (a, b) => Math.atan2(len(cross(a, b)), dot(a, b));
 const refuse = (k, what, fix) => { throw Error(`design_new.surface.${k}: ${what}; ${fix}`); };
 const LIMITS = { face_limit: 400, size_m: [0.5, 200], divisions: [1, 12], torus_divisions: [3, 12], extrude: [1, 16], by_m: 50, scale: 4 };
+// Names the contract left open, settled by fs-judge19 (judge/CAGE-CONTRACT-NOTES.md); the product uses these strings exactly.
+//   VERTEX_CLASSES   cage.vertex `class` (contract section 3)
+//   IRREGULAR_KINDS  `class` of an entry in measurements.irregular.tightest, by the number k of sharp edges at the vertex:
+//                    smooth (0, an extraordinary vertex: the contract's own example), dart (1), crease (2), corner (3 or more)
+//   faceLimitKey     the refusal key of the 400-face limit: `extrude` when the input extrudes, otherwise `divisions`
+export const VERTEX_CLASSES = Object.freeze(['smooth-regular', 'sharp-regular', 'irregular']);
+export const IRREGULAR_KINDS = Object.freeze(['smooth', 'dart', 'crease', 'corner']);
+export const irregularKind = k => IRREGULAR_KINDS[Math.min(k, 3)];
+export const faceLimitKey = surface => (surface?.extrude !== undefined ? 'extrude' : 'divisions');
+export const CAGE_LIMITS = Object.freeze({ ...LIMITS });
 
 // ---------- replay (sections 1 and 2)
 const selectorRe = sel => new RegExp('^' + String(sel).replace(/\*$/, '').replace(/[.*+?^${}()|[\]\\-]/g, '\\$&') + (String(sel).endsWith('*') ? '[^.]*' : '') + '$');
@@ -111,7 +121,7 @@ export function buildCage(surface) {
     for (const f of cage.faces) f.v.forEach((a, c) => { const k = key(a, f.v[(c + 1) % 4]); if (!owner.has(k)) owner.set(k, []); owner.get(k).push(G.has(f.id)); });
     for (const [k, inG] of owner) if (inG.length === 2 && inG[0] !== inG[1]) sharp.add(k);
   }
-  if (cage.faces.length > LIMITS.face_limit) refuse(s.extrude ? 'extrude' : 'divisions', `the cage would hold ${cage.faces.length} faces`, 'keep it to 400 faces');
+  if (cage.faces.length > LIMITS.face_limit) refuse(faceLimitKey(s), `the cage would hold ${cage.faces.length} faces`, 'keep it to 400 faces');
   return { vertices: cage.vertices, faces: cage.faces, sharp: [...sharp].map(ends).sort((a, b) => a[0] - b[0] || a[1] - b[1]) };
 }
 function extrude(cage, e, n) {
@@ -443,9 +453,105 @@ export const CAGE_MEASURES = {
   cageCurvature: (name, face, s, t) => { const r = refOf(name), f = r.cage.faces.findIndex(x => x.id === face), k = principal(evaluate(r.mesh, f, s, t));
     const fd = fdCurvature((u, v) => evaluate(r.mesh, f, u, v).p, s, t), kmax = Math.max(Math.abs(k.k1_per_m), Math.abs(k.k2_per_m));
     return { gauss: Math.abs(k.gauss_per_m2 - fd.gauss_per_m2) <= 1e-4 * Math.abs(fd.gauss_per_m2), kmax: Math.abs(kmax - fd.k_max_per_m) <= 1e-4 * fd.k_max_per_m, k1_negative: k.k1_per_m < 0, k2_negative: k.k2_per_m < 0, gauss_negative: k.gauss_per_m2 < 0 }; },
+  // fs-judge19: the document measurements (cageMeasure) by second routes that share no code with it.
+  // A field of the measurements of a reference cage, for hand-worked figures (torus bounds from the 4 x 4 mask by hand).
+  cageMeasureField: (name, path) => path.split('.').reduce((o, k) => o?.[k], cageMeasure(REFERENCE_CAGES[name])),
+  // Area: quads of limit points (masks) of the whole-cage refinement at levels k and k + 1, extrapolated at the ratio 1/4,
+  // against the Gauss figure; returns the relative difference.
+  cageAreaByMesh: (name, k) => { const r = refOf(name), L = levelsOf(r, k + 1), A = m => { const a2 = adjacency(m), q = new Map(); const at = v => { if (!q.has(v)) q.set(v, maskPoint(m, v, a2)); return q.get(v); };
+      return m.F.reduce((s, [a, b, c, d]) => s + 0.5 * (len(cross(sub(at(c), at(a)), sub(at(b), at(a)))) + len(cross(sub(at(d), at(a)), sub(at(c), at(a))))), 0); };
+    const x = (4 * A(L[k + 1]) - A(L[k])) / 3; return Math.abs(x / cageMeasure(r.surface).area_m2 - 1); },
+  // Bounds: the box of the limit points of every vertex at level k; it must lie inside the measured box, and where each
+  // extreme sits on a lattice point by symmetry (the cube, the closed box) the two agree to rounding.
+  cageBoundsByMesh: (name, k) => { const r = refOf(name), m = levelsOf(r, k)[k], a = adjacency(m), pts = [...a.vf.keys()].map(v => maskPoint(m, v, a)), B = cageMeasure(r.surface).bounds_m;
+    const lo = [0, 1, 2].map(i => Math.min(...pts.map(p => p[i]))), hi = [0, 1, 2].map(i => Math.max(...pts.map(p => p[i])));
+    return { inside: lo.every((x, i) => x >= B[0][i] - 1e-12) && hi.every((x, i) => x <= B[1][i] + 1e-12), gap: Math.max(...lo.map((x, i) => x - B[0][i]), ...hi.map((x, i) => B[1][i] - x)) }; },
+  // Radii by central differences of evaluated points (lib/patch.mjs fdCurvature): min_radius_m at its recorded place, and the
+  // approach radii of the tightest irregular vertex; returns the largest relative difference.
+  cageRadiusFd: name => { const r = refOf(name), M = cageMeasure(r.surface), f = r.cage.faces.findIndex(x => x.id === M.min_radius_at.face), S = (u, v) => evaluate(r.mesh, f, u, v).p;
+    let d = Math.abs(1 / fdCurvature(S, ...M.min_radius_at.at, 1e-4).k_max_per_m / M.min_radius_m - 1);
+    const e = M.irregular.tightest[0]; if (e) { const I = vertexInfo(r.mesh, r.adj, e.vertex);
+      STEPS.forEach((m, n) => { const h = 2 ** -m, rad = Math.min(...I.around.map(({ f: g, c }) => 1 / fdCurvature((u, v) => evaluate(r.mesh, g, u, v).p, ...corner01(c, h), h / 64).k_max_per_m)); d = Math.max(d, Math.abs(rad / e.radius_m[n] - 1)); }); }
+    return d; },
   // Exact on a cage whose faces are all regular (a torus): Gauss 5 x 5 per face of S . (S_s x S_t) / 3.
   cageVolumeCheck: name => { const r = refOf(name); let V = 0;
     r.mesh.F.forEach((_, f) => { const W = windowOf(r.mesh, r.adj, f); if (!W) throw Error('cageVolumeCheck: a face is not regular');
       for (const [x, wx] of G5) for (const [y, wy] of G5) { const d = bspline(W, (x + 1) / 2, (y + 1) / 2); V += wx * wy / 4 * dot(d.p, cross(d.su, d.sv)) / 3; } });
     const e = volumeOf(r.cage); return { within: Math.abs(e.extrapolated - V) <= 1e-5 * V, ratios: e.ratios.every(q => q > 0.15 && q <= 0.3) }; },
 };
+
+// ---------- the judge's own document measurements (contract section 5), read by the design rows cage-honest and
+// cage-curvature-flagged (fs-judge19). Every figure comes from the judge's replay and refinement; nothing is read from the
+// document. Level 2 of the whole-cage refinement carries the lattice (i/4, j/4) of every original face as its vertices, and
+// every level-2 face that touches no original irregular vertex is regular, so most of the work is read through windows.
+//   area_m2     5 x 5 Gauss on every level-2 face of |S_u x S_v| (the area does not depend on the parameters)
+//   bounds_m    5 x 5 samples of every level-2 face, then the three best faces for each of the six extremes searched by a
+//               shrinking pattern in the face's own parameters, to steps of 1e-9
+//   radii       principal curvatures at every level-2 vertex that is not an original irregular vertex, read at a corner of
+//               an incident level-2 face (a regular one where there is one); `flat` means a magnitude at most flat_per_m
+//   irregular   every live irregular vertex (VERTEX_CLASSES[2]) with its edge count; for each, the radius 1 / max |k| at
+//               2^-m along the diagonal of every incident face, m = 2 to 6, the smallest over the faces at each step
+export const CAGE_FLAT_PER_M = 1e-9;
+const STEPS = [2, 3, 4, 5, 6], TREND = { tightening: 0.5, flattening: 2 };
+const corner01 = (c, h) => CORNERS[c].map(x => (x ? 1 - h : h));
+const kmax = k => Math.max(Math.abs(k.k1_per_m), Math.abs(k.k2_per_m)), kmin = k => Math.min(Math.abs(k.k1_per_m), Math.abs(k.k2_per_m));
+// The evaluator of one face of a refined mesh: its window where it is regular, else local refinement on its own neighbourhood.
+function faceEval(m, adj, f) {
+  const reg = faceRegular(m, adj, f), W = reg && windowOf(m, adj, f, reg); if (W) return (u, v) => bspline(W, u, v);
+  const local = around(m, m.F[f]), lf = local.faceOf(f); return (u, v) => evaluate(local.mesh, lf, u, v);
+}
+export function trendOf(radii) {
+  const a = radii[0], b = radii.at(-1); if (!(a > 0) || !(b > 0)) return 'steady';
+  return b < TREND.tightening * a ? 'tightening' : b > TREND.flattening * a ? 'flattening' : 'steady';
+}
+export const cageInputs = s => Object.fromEntries(['kind', 'box_m', 'torus_m', 'divisions', 'extrude', 'remove', 'crease'].filter(k => s?.[k] !== undefined).map(k => [k, s[k]]));
+const measureMemo = new Map();
+const measured = surface => { const key = JSON.stringify(cageInputs(surface)); let out = measureMemo.get(key);
+  if (!out) { if (measureMemo.size >= 16) measureMemo.clear(); out = measureNow(cageInputs(surface)); measureMemo.set(key, out); } return out; };
+// The measurements as a document records them, and every irregular vertex in the form of a `tightest` entry (in vertex order).
+export const cageMeasure = surface => structuredClone(measured(surface).doc);
+export const cageIrregular = surface => structuredClone(measured(surface).all);
+export const tightnessOf = e => Math.min(...e.radius_m.map(r => r ?? Infinity));
+function measureNow(surface) {
+  const cage = buildCage(surface), mesh = meshOf(cage), adj = adjacency(mesh), topo = topology(cage), live = [...adj.vf.keys()].sort((a, b) => a - b);
+  const box = pts => [0, 1, 2].map(i => Math.min(...pts.map(p => p[i]))).concat([0, 1, 2].map(i => Math.max(...pts.map(p => p[i])))), pair = b => [b.slice(0, 3), b.slice(3)];
+  const levels = refineTo(mesh, 2), m2 = levels[2], a2 = adjacency(m2), evals = m2.F.map((_, f) => faceEval(m2, a2, f));
+  let area = 0;
+  evals.forEach(ev => { for (const [x, wx] of G5) for (const [y, wy] of G5) { const d = ev((x + 1) / 2, (y + 1) / 2); area += wx * wy / 4 * len(cross(d.su, d.sv)); } });
+  // bounds: six objectives (axis, sign); per objective the three best faces by their 5 x 5 samples, then the pattern search
+  const lim = [];
+  for (let ax = 0; ax < 3; ax++) for (const sg of [-1, 1]) {
+    const best = evals.map((ev, f) => { let b = { v: -Infinity, f, u: 0, w: 0 }; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) { const v = sg * ev(i / 4, j / 4).p[ax]; if (v > b.v) b = { v, f, u: i / 4, w: j / 4 }; } return b; })
+      .sort((a, b) => b.v - a.v || a.f - b.f).slice(0, 3);
+    let top = -Infinity;
+    for (const c of best) { const ev = evals[c.f], at = (u, w) => sg * ev(u, w).p[ax]; let { u, w, v } = c, h = 0.125, n = 0;
+      while (h > 1e-9 && n++ < 400) { let moved = false;
+        for (const [du, dw] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const uu = Math.min(1, Math.max(0, u + du * h)), ww = Math.min(1, Math.max(0, w + dw * h)), x = at(uu, ww); if (x > v) { v = x; u = uu; w = ww; moved = true; } }
+        if (!moved) h /= 2; }
+      top = Math.max(top, v); }
+    lim[sg < 0 ? ax : ax + 3] = sg * top;
+  }
+  // radii over the (i/4, j/4) lattice, leaving out the original irregular vertices
+  const info = new Map(live.map(v => [v, vertexInfo(mesh, adj, v)])), irregular = live.filter(v => info.get(v).cls === 'irregular');
+  const skip = new Set(irregular.map(v => levels[2].vp.get(levels[1].vp.get(v)))), at2 = new Map();
+  m2.F.forEach((cyc, f) => cyc.forEach((v, c) => { const o = at2.get(v), reg = !!faceRegular(m2, a2, f); if (!o || (reg && !o.reg)) at2.set(v, { f, c, reg }); }));
+  let big = 0, small = Infinity, flat = 0, bigAt = null;
+  for (const [v, { f, c }] of [...at2].sort((a, b) => a[0] - b[0])) { if (skip.has(v)) continue;
+    const k = principal(evals[f](...CORNERS[c])), hi = kmax(k), lo = kmin(k);
+    if (hi > big) { big = hi; const o = m2.origin[f]; bigAt = { face: cage.faces[o.face].id, at: o.corners[c] }; }
+    small = Math.min(small, lo); if (lo <= CAGE_FLAT_PER_M) flat++; }
+  // irregular vertices: approach radii and the four tightest
+  const listed = irregular.map(v => { const I = info.get(v);
+    const radius_m = STEPS.map(m => { const h = 2 ** -m; let r = Infinity; for (const { f, c } of I.around) { const k = principal(evaluate(mesh, f, ...corner01(c, h))); r = Math.min(r, kmax(k) > CAGE_FLAT_PER_M ? 1 / kmax(k) : Infinity); } return Number.isFinite(r) ? r : null; });
+    return { vertex: v, edges: I.n, class: irregularKind(I.k), at_m: maskPoint(mesh, v, adj), faces: [...new Set(I.around.map(x => x.f))].sort((a, b) => a - b).map(f => cage.faces[f].id), radius_m, trend: trendOf(radius_m) }; });
+  const by_edges = {};
+  for (const e of listed) by_edges[e.edges] = (by_edges[e.edges] ?? 0) + 1;
+  const groups = {}; if (surface.box_m) { const [nx, ny, nz] = surface.divisions; Object.assign(groups, { bottom: `${nx}x${ny}`, top: `${nx}x${ny}`, x0: `${ny}x${nz}`, x1: `${ny}x${nz}`, y0: `${nx}x${nz}`, y1: `${nx}x${nz}` }); }
+  else groups.ring = `${surface.divisions[0]}x${surface.divisions[1]}`;
+  const made = buildCage({ ...surface, remove: undefined }).faces.length;
+  return { all: listed, doc: { bounds_m: pair(lim), cage_bounds_m: pair(box(live.map(v => cage.vertices[v]))), area_m2: area, volume_m3: topo.closed ? volumeOf(cage, cage.faces.length > 100 ? 4 : 5).extrapolated : null,
+    closed: topo.closed, openings: topo.openings, handles: topo.handles,
+    faces: { count: cage.faces.length, groups, added: cage.faces.filter(f => f.id.includes('.')).map(f => f.id).slice(0, 24), removed: made - cage.faces.length },
+    min_radius_m: big > CAGE_FLAT_PER_M ? 1 / big : null, min_radius_at: bigAt, max_radius_m: flat ? null : 1 / small, flat_samples: flat,
+    irregular: { count: listed.length, by_edges, tightest: [...listed].sort((a, b) => tightnessOf(a) - tightnessOf(b) || a.vertex - b.vertex).slice(0, 4) } } };
+}

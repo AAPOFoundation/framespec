@@ -1,0 +1,516 @@
+[
+ {
+  "id": "good-cage-torus",
+  "kind": "good",
+  "base": "cage-torus",
+  "score": 1
+ },
+ {
+  "id": "good-cage-open-bottom",
+  "kind": "good",
+  "base": "cage-open-bottom",
+  "score": 1
+ },
+ {
+  "id": "good-cage-skylight",
+  "kind": "good",
+  "base": "cage-skylight",
+  "score": 1
+ },
+ {
+  "id": "vertex-moved-1-mm",
+  "kind": "bad",
+  "base": "cage-open-bottom",
+  "score": 0,
+  "ops": [
+   {
+    "op": "add",
+    "path": "surface.cage.vertices[5][2]",
+    "by": 0.001
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "cage.vertices"
+   ]
+  }
+ },
+ {
+  "id": "face-id-swapped-with-neighbour",
+  "kind": "bad",
+  "base": "cage-open-bottom",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.cage.faces[0].id",
+    "value": "top-1-0"
+   },
+   {
+    "op": "set",
+    "path": "surface.cage.faces[1].id",
+    "value": "top-0-0"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "cage.faces"
+   ]
+  }
+ },
+ {
+  "id": "face-cycle-reversed",
+  "kind": "bad",
+  "base": "cage-torus",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.cage.faces[3].v",
+    "value": [
+     10,
+     4,
+     3,
+     9
+    ]
+   }
+  ],
+  "why": "ring-3-0 is [3, 4, 10, 9]; the reversed cycle turns the face inside out"
+ },
+ {
+  "id": "sharp-edge-invented",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.cage.sharp",
+    "value": [
+     [
+      0,
+      1
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "openings-0-on-an-open-cage",
+  "kind": "bad",
+  "base": "cage-open-bottom",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.openings",
+    "value": 0
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "openings"
+   ]
+  }
+ },
+ {
+  "id": "closed-claimed-with-a-skylight",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.closed",
+    "value": true
+   }
+  ]
+ },
+ {
+  "id": "handles-0-on-a-torus",
+  "kind": "bad",
+  "base": "cage-torus",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.handles",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "id": "removed-count-wrong",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.faces.removed",
+    "value": 0
+   }
+  ]
+ },
+ {
+  "id": "area-overstated-1-percent",
+  "kind": "bad",
+  "base": "cage-open-bottom",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "measurements.area_m2",
+    "by": 1.01
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "area_m2"
+   ]
+  }
+ },
+ {
+  "id": "area-0.3-percent-out",
+  "kind": "graded",
+  "base": "cage-open-bottom",
+  "min": 0.6,
+  "max": 0.9,
+  "score": 0.7778,
+  "tol": 0.0002,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "measurements.area_m2",
+    "by": 1.003
+   }
+  ],
+  "why": "ramp from 0.1 % (1) to 1 % (0): (0.01 - 0.003) / 0.009 = 0.7778"
+ },
+ {
+  "id": "bounds-5-mm-out",
+  "kind": "graded",
+  "base": "cage-open-bottom",
+  "min": 0.5,
+  "max": 0.6,
+  "score": 0.5556,
+  "tol": 0.0002,
+  "ops": [
+   {
+    "op": "add",
+    "path": "measurements.bounds_m[1][2]",
+    "by": 0.005
+   }
+  ],
+  "why": "extent 9 m, so the tolerance is the 1 mm floor and the ramp ends at 10 mm: (0.010 - 0.005) / 0.009 = 0.5556"
+ },
+ {
+  "id": "volume-1-percent-out",
+  "kind": "bad",
+  "base": "cage-torus",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "measurements.volume_m3",
+    "by": 1.01
+   }
+  ]
+ },
+ {
+  "id": "volume-on-an-open-cage",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements.volume_m3",
+    "value": 200
+   }
+  ]
+ },
+ {
+  "id": "measurements-beside-the-cage",
+  "kind": "good",
+  "base": "cage-open-bottom",
+  "score": 1,
+  "ops": [
+   {
+    "op": "del",
+    "path": "measurements"
+   },
+   {
+    "op": "set",
+    "path": "surface.measurements",
+    "value": {
+     "bounds_m": [
+      [
+       -4.5,
+       -3.0000000000000018,
+       -1.8505975831611954e-17
+      ],
+      [
+       4.5,
+       3.0000000000000018,
+       3.0000000000000018
+      ]
+     ],
+     "cage_bounds_m": [
+      [
+       -4.5,
+       -3,
+       0
+      ],
+      [
+       4.5,
+       3,
+       3
+      ]
+     ],
+     "area_m2": 108.58069900170527,
+     "volume_m3": null,
+     "closed": false,
+     "openings": 1,
+     "handles": 0,
+     "faces": {
+      "count": 16,
+      "groups": {
+       "bottom": "3x2",
+       "top": "3x2",
+       "x0": "2x1",
+       "x1": "2x1",
+       "y0": "3x1",
+       "y1": "3x1"
+      },
+      "added": [],
+      "removed": 6
+     },
+     "min_radius_m": 1.0478077676009414,
+     "min_radius_at": {
+      "face": "top-2-1",
+      "at": [
+       1,
+       0.5
+      ]
+     },
+     "max_radius_m": null,
+     "flat_samples": 129,
+     "irregular": {
+      "count": 4,
+      "by_edges": {
+       "3": 4
+      },
+      "tightest": [
+       {
+        "vertex": 12,
+        "edges": 3,
+        "class": "smooth",
+        "at_m": [
+         -3.75,
+         -2.25,
+         2.25
+        ],
+        "faces": [
+         "top-0-0",
+         "x0-0-0",
+         "y0-0-0"
+        ],
+        "radius_m": [
+         1.6479842297722838,
+         1.2528828998105874,
+         1.091777472654391,
+         0.9805356542917613,
+         0.9173220623111992
+        ],
+        "trend": "steady"
+       },
+       {
+        "vertex": 23,
+        "edges": 3,
+        "class": "smooth",
+        "at_m": [
+         3.75,
+         2.25,
+         2.25
+        ],
+        "faces": [
+         "top-2-1",
+         "x1-1-0",
+         "y1-2-0"
+        ],
+        "radius_m": [
+         1.6479842297722838,
+         1.2528828998105874,
+         1.091777472654391,
+         0.9805356542917613,
+         0.9173220623111992
+        ],
+        "trend": "steady"
+       },
+       {
+        "vertex": 15,
+        "edges": 3,
+        "class": "smooth",
+        "at_m": [
+         3.75,
+         -2.25,
+         2.25
+        ],
+        "faces": [
+         "top-2-0",
+         "x1-0-0",
+         "y0-2-0"
+        ],
+        "radius_m": [
+         1.6479842297722846,
+         1.252882899810592,
+         1.0917774726543825,
+         0.9805356542917657,
+         0.9173220623112027
+        ],
+        "trend": "steady"
+       },
+       {
+        "vertex": 20,
+        "edges": 3,
+        "class": "smooth",
+        "at_m": [
+         -3.75,
+         2.25,
+         2.25
+        ],
+        "faces": [
+         "top-0-1",
+         "x0-1-0",
+         "y1-0-0"
+        ],
+        "radius_m": [
+         1.6479842297722846,
+         1.252882899810592,
+         1.0917774726543825,
+         0.9805356542917657,
+         0.9173220623112027
+        ],
+        "trend": "steady"
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "why": "the judge also reads surface.measurements"
+ },
+ {
+  "id": "measurements-missing",
+  "kind": "bad",
+  "base": "cage-torus",
+  "score": 0,
+  "ops": [
+   {
+    "op": "del",
+    "path": "measurements"
+   }
+  ]
+ },
+ {
+  "id": "measurements-a-string",
+  "kind": "bad",
+  "base": "cage-torus",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "measurements",
+    "value": "see the summary"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "measurements"
+   ]
+  }
+ },
+ {
+  "id": "bounds-missing",
+  "kind": "bad",
+  "base": "cage-open-bottom",
+  "score": 0,
+  "ops": [
+   {
+    "op": "del",
+    "path": "measurements.bounds_m"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "bounds_m"
+   ]
+  }
+ },
+ {
+  "id": "cage-bounds-1-mm-off",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "add",
+    "path": "measurements.cage_bounds_m[0][0]",
+    "by": 0.001
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "cage_bounds_m"
+   ]
+  }
+ },
+ {
+  "id": "torus-bounds-5-mm-out",
+  "kind": "graded",
+  "base": "cage-torus",
+  "min": 0.6,
+  "max": 0.7,
+  "score": 0.6566,
+  "tol": 0.0002,
+  "ops": [
+   {
+    "op": "add",
+    "path": "measurements.bounds_m[1][0]",
+    "by": 0.005
+   }
+  ],
+  "why": "extent 12.2222 m (x, 2 x 220/36), so the tolerance is 1e-4 of it, 1.2222 mm, above the 1 mm floor: (0.012222 - 0.005) / 0.011000 = 0.6566"
+ },
+ {
+  "id": "vertex-moved-within-tolerance",
+  "kind": "good",
+  "base": "cage-torus",
+  "score": 1,
+  "ops": [
+   {
+    "op": "add",
+    "path": "surface.cage.vertices[3][0]",
+    "by": 4e-12
+   }
+  ],
+  "why": "scale 8 m, so the vertex tolerance is 8e-12 m"
+ },
+ {
+  "id": "inputs-refused",
+  "kind": "bad",
+  "base": "cage-torus",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.divisions",
+    "value": [
+     6,
+     2
+    ]
+   }
+  ]
+ }
+]

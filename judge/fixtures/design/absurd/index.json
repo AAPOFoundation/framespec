@@ -27,7 +27,8 @@
     {"id":"formfind-flat","low":{"formfind-net":0,"formfind-rise":0},"why":"A zero-height plane records a three-metre equilibrium shell; no fitted node can reach its crown."},
     {"id":"formfind-no-support","low":{"formfind-inputs":0,"formfind-net":0,"formfind-honest":0},"why":"No node is supported, so the claimed equilibrium has no positive-definite supported system."},
     {"id":"r1-one-flat-mould","low":{"mould-reuse":0.4,"surface-deviation":0.4},"why":"Every double panel of the free job claims one flat 2 m square mould laid on its own tangent plane: each stands tens of millimetres off it against a 3 mm mould tolerance and a 5 mm surface tolerance, so every panel scores 0 on both critical rows."},
-    {"id":"r2-moulds-missing","low":{"mould-reuse":0,"surface-deviation":0},"why":"The greedy-moulded free job with panels.moulds emptied: every panel claims a mould and a pose that place nothing, so every panel scores 0 on both critical rows."}
+    {"id":"r2-moulds-missing","low":{"mould-reuse":0,"surface-deviation":0},"why":"The greedy-moulded free job with panels.moulds emptied: every panel claims a mould and a pose that place nothing, so every panel scores 0 on both critical rows."},
+    {"id":"cage-no-faces","low":{"cage-inputs":0,"cage-honest":0,"cage-curvature-flagged":0},"why":"fs-judge19: an open-bottomed box recorded with remove [\"*\"] and an empty face list. design_new refuses every-face removal, so the inputs cannot be replayed and the cage rows read 0; the document has no surface to build on."}
   ],
   "sound": [
     { "id": "vault-base", "profile": "conventional-2026", "min": 0.95, "why": "the vault reference job as the product built it" },
