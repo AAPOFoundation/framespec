@@ -106,7 +106,7 @@ export function faults(own, greedy, picks) {
       const nw = [0, 1, 2].map(r => dot(F2.R[r], nm)), ns = surfaceNormal(surface, u0 + (u1 - u0) * a, v0 + (v1 - v0) * b); worst = Math.max(worst, Math.acos(Math.min(1, Math.abs(dot(nw, ns)))) * 180 / Math.PI); }
     return { worst, net }; };
   const mi = own.panels.moulds.findIndex(m => m.id === 'M-P15');
-  for (const [key, target] of [['kink', 4], ['kink34', 3.4]]) {
+  for (const [key, target] of [['kink', 4], ['kink34', 3.1]]) {   // kink34: 3.1 at these five points per border is about 3.4 bounded between them (fs-judge14)
     let lo = 0, hi = 0.2; for (let it = 0; it < 80; it++) { const m = (lo + hi) / 2; if (kinkAt(m).worst < target) lo = m; else hi = m; }
     const kink = kinkAt((lo + hi) / 2);
     out[key] = { id: 'P15', delta_mm: +(((lo + hi) / 2) * 1000).toFixed(3), kink_deg: +kink.worst.toFixed(6),

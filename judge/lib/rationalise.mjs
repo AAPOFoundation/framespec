@@ -118,8 +118,14 @@ export const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 // A rigid motion keeps distances, so two points each moved within tol change their distance by at most 2 tol. Every orientation
 // maps corner diagonals to diagonals and border chords to border chords, so if the sorted lists differ by more than 2 tol
 // anywhere, no placement is within tol and gridFit need not be asked. (Sorted matching is the best matching of two lists.)
+// fs-judge14 (review s10 finding 7): the signature also carries an interior chord, the distance from the grid's centre (its
+// middle node, or the mean of its four middle nodes on an even grid) to the corners' centroid. Every orientation maps the
+// centre to the centre and the corners to the corners, the centroid of four points each moved within tol moves within tol, so
+// this distance too changes by at most 2 tol. (The distance to the corners' best-fit plane was not taken: the plane can tilt by
+// more than tol / size when the corners move, so it has no 2 tol bound.)
+const centreOf = g => { const n = g.length - 1, a = Math.floor(n / 2), b = Math.ceil(n / 2); return mul(add(add(g[a][a], g[a][b]), add(g[b][a], g[b][b])), 0.25); };
 export const chordSignature = g => { const n = g.length - 1, c = [g[0][0], g[n][0], g[n][n], g[0][n]], d = (a, b) => len(sub(a, b));
-  return [[d(c[0], c[2]), d(c[1], c[3])].sort((a, b) => a - b), [d(c[0], c[1]), d(c[1], c[2]), d(c[2], c[3]), d(c[3], c[0])].sort((a, b) => a - b)].flat(); };
+  return [[d(c[0], c[2]), d(c[1], c[3])].sort((a, b) => a - b), [d(c[0], c[1]), d(c[1], c[2]), d(c[2], c[3]), d(c[3], c[0])].sort((a, b) => a - b), d(centreOf(g), mul(c.reduce(add, [0, 0, 0]), 0.25))].flat(); };
 export const mayFit = (a, b, tol) => a.every((x, k) => Math.abs(x - b[k]) <= 2 * tol);
 // The same cover, found faster (fs-judge11; the cover is identical, proved on every fixture by .agent-work/greedy-equal.mjs
 // and pinned by the judge11 audit against the eager form kept in fixtures/judge11-audit.mjs).
@@ -175,6 +181,25 @@ export function gridGauss(g) {
     worst = Math.max(worst, Math.abs((4 * s[0] * s[2] - s[1] * s[1]) / (1 + s[3] * s[3] + s[4] * s[4]) ** 2));
   }
   return worst;
+}
+// Both principal curvatures from the same quadric fit (fs-judge14, review s10 finding 2): with gradient (d, e), E = 1 + d^2,
+// F = d e, G = 1 + e^2, W = sqrt(1 + d^2 + e^2), L = 2a / W, M = b / W, N = 2c / W; K = (LN - M^2) / (EG - F^2) (= gridGauss's)
+// and H = (EN - 2FM + GL) / (2 (EG - F^2)), so the principal curvatures are H +- sqrt(H^2 - K). Returns the largest |K| and the
+// largest |kappa| = |H| + sqrt(max(0, H^2 - K)) over the interior grid points.
+export function gridCurvature(g) {
+  let K = 0, kmax = 0;
+  for (let i = 1; i < g.length - 1; i++) for (let j = 1; j < g.length - 1; j++) {
+    const c = g[i][j], n = unit(cross(sub(g[i + 1][j], g[i - 1][j]), sub(g[i][j + 1], g[i][j - 1]))), du = sub(g[i + 1][j], g[i - 1][j]);
+    const e1 = unit(sub(du, mul(n, dot(du, n)))), e2 = cross(n, e1), M = Array.from({ length: 5 }, () => new Array(5).fill(0)), b = new Array(5).fill(0);
+    for (const [di, dj] of [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]]) {
+      const q = sub(g[i + di][j + dj], c), x = dot(q, e1), y = dot(q, e2), z = dot(q, n), row = [x * x, x * y, y * y, x, y];
+      for (let r = 0; r < 5; r++) { b[r] += row[r] * z; for (let k = 0; k < 5; k++) M[r][k] += row[r] * row[k]; } }
+    const s = solve(M, b); if (!s) return { K: Infinity, kmax: Infinity };
+    const [qa, qb, qc, qd, qe] = s, E = 1 + qd * qd, F = qd * qe, G = 1 + qe * qe, W = Math.sqrt(1 + qd * qd + qe * qe), Lf = 2 * qa / W, Mf = qb / W, Nf = 2 * qc / W, det = E * G - F * F;
+    const k = (Lf * Nf - Mf * Mf) / det, H = (E * Nf - 2 * F * Mf + G * Lf) / (2 * det);
+    K = Math.max(K, Math.abs((4 * qa * qc - qb * qb) / (1 + qd * qd + qe * qe) ** 2)); kmax = Math.max(kmax, Math.abs(H) + Math.sqrt(Math.max(0, H * H - k)));
+  }
+  return { K, kmax };
 }
 // Membrane strain a flat sheet needs to take this shape: |K| r^2 / 6 with r the half of the longer corner diagonal
 // (Bertrand-Diguet-Puiseux: a geodesic circle of radius r has circumference 2 pi r (1 - K r^2 / 6 + ...)).
@@ -240,6 +265,8 @@ export function mouldTable(d) {
 // blended with the same bilinear weights and made unit: continuous across cells, and at a node exactly that node's normal.
 // A stretch point that is a node of the grid therefore projects to the node with the node's normal, as before, so every
 // border shared whole (whose stretch points are shared nodes) keeps its gap and kink. Returns { p, n, d, cell: [i, j, u, v] }.
+// fs-judge14: the seam rows no longer read this n; they take the normal by normalMode and sampleOn (the design surface's at the
+// projected parameter for a grid on the surface, else the cell's own).
 export function ownGridProjector(g) {
   const n = g.length, cells = [], N = g.map((row, i) => row.map((_, j) => gridNormal(g, i, j)));
   for (let i = 0; i < n - 1; i++) for (let j = 0; j < n - 1; j++) {
@@ -263,17 +290,21 @@ export function ownGridProjector(g) {
 export function fabricated(d, p, moulds = mouldTable(d)) {
   if (!square(p.grid)) return onMould(p) ? { error: 'panel has no square grid' } : { own: true, nogrid: true };
   if (!onMould(p)) {
-    return { own: true, grid: p.grid, project: ownGridProjector(p.grid) };
+    return { own: true, grid: p.grid, project: ownGridProjector(p.grid), lattice: latticeOf(d, p) };
   }
   if (p.mould === undefined || p.mould === null) return { error: 'moulded panel names no mould' };
   const m = moulds.get(p.mould); if (!m) return { error: 'mould is not in panels.moulds' }; if (m.bad) return { error: 'mould ' + m.bad };
   if (m.shape.control.some(r => r.some(q => q.length > 3 && q[3] !== 1))) return { error: 'mould is rational; the contract takes [x, y, z] control points' };
   const pose = poseOf(p.pose); if (!pose) return { error: 'pose is not a rigid 3 x 4 transform' };
-  const project = x => { const q = unplace(pose, x), r = closestPatch(m.shape, q); return { p: place(pose, patchPoint(m.shape, r.u, r.v)), n: turn(pose, patchNormal(m.shape, r.u, r.v)), uv: [r.u, r.v], d: r.d }; };
+  const at = (r) => ({ p: place(pose, patchPoint(m.shape, r.u, r.v)), n: turn(pose, patchNormal(m.shape, r.u, r.v)), uv: [r.u, r.v], d: r.d });
+  const project = x => at(closestPatch(m.shape, unplace(pose, x)));
+  // The closest point by the local search alone from mould parameters `hint` (fs-judge14: a stretch point refined between two
+  // samples, started from the middle of their parameters).
+  const projectNear = (x, hint) => at(closestPatch(m.shape, unplace(pose, x), hint, Infinity));
   const cut = p.grid.map(row => row.map(project));
   // The fabricated panel sampled on the cut: mould points at the pulled-back outline and grid (mould frame, rigid-invariant).
   const local = cut.map(row => row.map(c => patchPoint(m.shape, ...c.uv)));
-  return { own: false, mould: p.mould, tol: m.tol, pose, shape: m.shape, project, cut, grid: local };
+  return { own: false, mould: p.mould, tol: m.tol, pose, shape: m.shape, project, projectNear, cut, grid: local };
 }
 // Fabricated points between the cut samples: the mould at parameters halfway between neighbouring pulled-back points (9 x 9 on 5 x 5).
 export function finerSamples(f) {
@@ -318,10 +349,10 @@ export function gridOffSurface(d, p, segments) {
 // property of its derivative patches: S_uu is a spline of degree (1, 3) whose control points are the second differences
 // 6 (P[i+2] - 2 P[i+1] + P[i]) scaled by its knot spans (in general R_i = 2 (Q[i+1] - Q[i]) / (t[i+4] - t[i+2]) with
 // Q_i = 3 (P[i+1] - P[i]) / (t[i+4] - t[i+1])), so |S_uu| on the box is at most the largest |R_ij| whose basis support meets
-// the box; S_vv likewise, and S_uv from the mixed differences 9 dP / (spans). null for a rational patch.
+// the box; S_vv likewise, and S_uv from the mixed differences 9 dP / (spans). A rational patch takes derivBounds (fs-judge14).
 const knotVector = n => [0, 0, 0, 0, ...Array.from({ length: n - 4 }, (_, i) => (i + 1) / (n - 3)), 1, 1, 1, 1];
 export function secondBounds(shape, box = [0, 0, 1, 1]) {
-  const c = shape.control; if (c.some(r => r.some(q => q.length > 3 && q[3] !== 1))) return null;
+  const c = shape.control; if (c.some(r => r.some(q => q.length > 3 && q[3] !== 1))) { const r = derivBounds(shape, box); return r && { uu: r.uu, vv: r.vv, uv: r.uv }; }
   const n = c.length, m = c[0].length, K = knotVector(n), L = knotVector(m), meets = (a, b, lo, hi) => a <= hi && b >= lo;
   const P = (i, j) => c[i][j].slice(0, 3);
   const first = (k, i) => 3 / (k[i + 4] - k[i + 1]);
@@ -333,6 +364,71 @@ export function secondBounds(shape, box = [0, 0, 1, 1]) {
   for (let i = 0; i + 1 < n; i++) for (let j = 0; j + 1 < m; j++) { if (!meets(K[i + 1], K[i + 4], box[0], box[2]) || !meets(L[j + 1], L[j + 4], box[1], box[3])) continue;
     uv = Math.max(uv, len(mul(add(sub(P(i + 1, j + 1), P(i + 1, j)), sub(P(i, j), P(i, j + 1))), first(K, i) * first(L, j)))); }
   return { uu, vv, uv };
+}
+// The same convex-hull bounds for control points of any dimension (fs-judge14): the largest norm of the value's, the first
+// derivatives' and the second derivatives' control points whose basis support meets the box. Value controls P_ij have support
+// [K[i], K[i+4]] x [L[j], L[j+4]]; S_u's controls 3 (P[i+1] - P[i]) / (K[i+4] - K[i+1]) have u-support [K[i+1], K[i+4]];
+// S_uu's as in secondBounds, [K[i+2], K[i+4]]; S_uv's [K[i+1], K[i+4]] x [L[j+1], L[j+4]].
+const norm = a => Math.hypot(...a), dif = (a, b, s) => a.map((x, k) => (x - b[k]) * s);
+export function hullBounds(c, box) {
+  const n = c.length, m = c[0].length, K = knotVector(n), L = knotVector(m), meets = (a, b, lo, hi) => a <= hi && b >= lo, first = (k, i) => 3 / (k[i + 4] - k[i + 1]);
+  const inU = (i, d) => meets(K[i + d], K[i + 4], box[0], box[2]), inV = (j, d) => meets(L[j + d], L[j + 4], box[1], box[3]);
+  let v0 = 0, u = 0, v = 0, uu = 0, vv = 0, uv = 0;
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+    if (inU(i, 0) && inV(j, 0)) v0 = Math.max(v0, norm(c[i][j]));
+    if (i + 1 < n && inU(i, 1) && inV(j, 0)) u = Math.max(u, norm(dif(c[i + 1][j], c[i][j], first(K, i))));
+    if (j + 1 < m && inU(i, 0) && inV(j, 1)) v = Math.max(v, norm(dif(c[i][j + 1], c[i][j], first(L, j))));
+    if (i + 2 < n && inU(i, 2) && inV(j, 0)) { const q0 = dif(c[i + 1][j], c[i][j], first(K, i)), q1 = dif(c[i + 2][j], c[i + 1][j], first(K, i + 1)); uu = Math.max(uu, norm(dif(q1, q0, 2 / (K[i + 4] - K[i + 2])))); }
+    if (j + 2 < m && inU(i, 0) && inV(j, 2)) { const q0 = dif(c[i][j + 1], c[i][j], first(L, j)), q1 = dif(c[i][j + 2], c[i][j + 1], first(L, j + 1)); vv = Math.max(vv, norm(dif(q1, q0, 2 / (L[j + 4] - L[j + 2])))); }
+    if (i + 1 < n && j + 1 < m && inU(i, 1) && inV(j, 1)) uv = Math.max(uv, norm(c[i + 1][j + 1].map((x, k) => (x - c[i + 1][j][k] - c[i][j + 1][k] + c[i][j][k]) * first(K, i) * first(L, j)))); }
+  return { v0, u, v, uu, vv, uv };
+}
+// First and second derivative bounds of a patch over a parameter box, rational or not (fs-judge14, review s10 finding 6). The
+// box is cut at the knots into pieces
+// each inside one knot span; on a piece [a, b] x [c, e] the surface is one rational Bezier patch whose homogeneous control
+// points are the blossoms of that span's polynomial at (a, a, a), (a, a, b), (a, b, b), (b, b, b) in u (and c, e in v), found
+// by de Boor's algorithm with one parameter per level. In the piece's own parameters (s, r) = ((u - a) / (b - a), (v - c) /
+// (e - c)), S = A / w with A = sum w_ij P_ij B_ij and w = sum w_ij B_ij, every weight positive. Shift by c0 (the middle of the
+// piece's control points' box), so S - c0 = N / w with N's controls w_ij (P_ij - c0). Then |S - c0| <= s0 = max |P_ij - c0|
+// (a convex combination), w >= wmin, the least weight, and from N = (S - c0) w differentiated once and twice (the quotient rule)
+//   |S_s| <= (|N_s| + s0 |w_s|) / wmin,   |S_ss| <= (|N_ss| + 2 |S_s| |w_s| + s0 |w_ss|) / wmin,
+//   |S_sr| <= (|N_sr| + |S_s| |w_r| + |S_r| |w_s| + s0 |w_sr|) / wmin,
+// each |N_..| and |w_..| the hull bound of its own Bezier control points; d/du = d/ds / (b - a). The largest over the pieces is
+// returned (a non-rational patch is the case of every weight 1, where the w terms vanish and wmin = 1). The pieces' hulls are
+// those of the surface over the box itself, not over the four knot spans each control point's support covers, so they close
+// on the true derivatives as the box shrinks. null when a weight is not positive.
+function blossomAt(P, K, s, ts) {   // de Boor with parameter ts[r - 1] at level r: the blossom of span s's polynomial
+  const d = [0, 1, 2, 3].map(i => [...P[s - 3 + i]]);
+  for (let r = 1; r <= 3; r++) for (let i = 3; i >= r; i--) { const I = s - 3 + i, a = (ts[r - 1] - K[I]) / (K[I + 4 - r] - K[I]); d[i] = d[i].map((x, k) => (1 - a) * d[i - 1][k] + a * x); }
+  return d[3];
+}
+const spanOf = (K, n, x) => { let s = 3; while (s < n - 1 && K[s + 1] <= x) s++; return s; };
+const cutsOf = (K, lo, hi) => [lo, ...[...new Set(K)].filter(k => k > lo && k < hi), hi];
+function rationalPiece(H, K, L, [a, c, b, e]) {
+  const n = H.length, m = H[0].length, su = spanOf(K, n, (a + b) / 2), sv = spanOf(L, m, (c + e) / 2), T = (x, y) => [[x, x, x], [x, x, y], [x, y, y], [y, y, y]];
+  const rows = [0, 1, 2, 3].map(i => T(c, e).map(ts => blossomAt(H[su - 3 + i], L, sv, ts)));
+  const col = l => { const P = []; rows.forEach((r, i) => { P[su - 3 + i] = r[l]; }); return P; };
+  return T(a, b).map(ts => [0, 1, 2, 3].map(l => blossomAt(col(l), K, su, ts)));
+}
+export function derivBounds(shape, box = [0, 0, 1, 1]) {
+  const c = shape.control;
+  if (c.some(r => r.some(q => !((q[3] ?? 1) > 0)))) return null;
+  // A piece narrower than 1e-3 is widened to 1e-3 inside its knot span (a bound over a larger box still holds): on a piece of
+  // width h the controls' differences are of order h^2 |S''|, and below about 1e-3 the blossoms' round-off would swamp them.
+  const grow = (lo, hi, k0, k1) => { const w = Math.min(1e-3, k1 - k0); if (hi - lo >= w) return [lo, hi]; const c0 = Math.min(Math.max((lo + hi) / 2, k0 + w / 2), k1 - w / 2); return [c0 - w / 2, c0 + w / 2]; };
+  const spanEnds = (Kn, len, x0, x1) => { const s = spanOf(Kn, len, (x0 + x1) / 2); return [Kn[s], Kn[s + 1]]; };
+  const n = c.length, m = c[0].length, K = knotVector(n), L = knotVector(m), H = c.map(r => r.map(q => { const w = q[3] ?? 1; return [q[0] * w, q[1] * w, q[2] * w, w]; }));
+  const out = { u: 0, v: 0, uu: 0, vv: 0, uv: 0 }, us = cutsOf(K, box[0], box[2]), vs = cutsOf(L, box[1], box[3]);
+  for (let x = 0; x + 1 < us.length; x++) for (let y = 0; y + 1 < vs.length; y++) {
+    const [a, b] = grow(us[x], us[x + 1], ...spanEnds(K, n, us[x], us[x + 1])), [cc, e] = grow(vs[y], vs[y + 1], ...spanEnds(L, m, vs[y], vs[y + 1])), net = rationalPiece(H, K, L, [a, cc, b, e]), pts = net.flat().map(h => [h[0] / h[3], h[1] / h[3], h[2] / h[3]]);
+    const mid = [0, 1, 2].map(k => (Math.min(...pts.map(q => q[k])) + Math.max(...pts.map(q => q[k]))) / 2), s0 = Math.max(...pts.map(q => norm(sub(q, mid)))), wmin = Math.min(...net.flat().map(h => h[3]));
+    if (!(wmin > 0)) return null;
+    const N = hullBounds(net.map(r => r.map(h => [h[0] - mid[0] * h[3], h[1] - mid[1] * h[3], h[2] - mid[2] * h[3]])), [0, 0, 1, 1]), W = hullBounds(net.map(r => r.map(h => [h[3]])), [0, 0, 1, 1]);
+    const su = (N.u + s0 * W.u) / wmin, sv = (N.v + s0 * W.v) / wmin, du = Math.max(b - a, 1e-300), dv = Math.max(e - cc, 1e-300);
+    out.u = Math.max(out.u, su / du); out.v = Math.max(out.v, sv / dv);
+    out.uu = Math.max(out.uu, (N.uu + 2 * su * W.u + s0 * W.uu) / wmin / (du * du)); out.vv = Math.max(out.vv, (N.vv + 2 * sv * W.v + s0 * W.vv) / wmin / (dv * dv));
+    out.uv = Math.max(out.uv, (N.uv + su * W.v + sv * W.u + s0 * W.uv) / wmin / (du * dv)); }
+  return out;
 }
 // The fabricated panel's largest distance from the design surface, bounded between samples (fs-judge11; the review's 45 mm
 // bump between the old 9 x 9 samples). The cut's parameter box on the mould, [a0, a1] x [b0, b1], is sampled on a c x c lattice
@@ -348,8 +444,9 @@ export function secondBounds(shape, box = [0, 0, 1, 1]) {
 // G_tt likewise. The derivative bounds are secondBounds (convex hull), the mould's over the cut box and the surface's over the
 // box of the q_k. The lattice starts at max(8, 2 per knot span of the box) cells a side and doubles to at most 128 until each
 // term is within bound_share x t / 2. The bound is returned with the largest sampled distance; it is exact arithmetic up to
-// round-off and the closest-point search's own 1e-7 m. On a surface other than a patch, or a rational one, E_S is not
-// available and `bounded` is false: the samples and E_M are reported, and the row scores the sampled figure plus E_M.
+// round-off and the closest-point search's own 1e-7 m. On a rational patch S2 is derivBounds' quotient-rule bound (fs-judge14).
+// On a surface other than a patch E_S is not available and `bounded` is false: the samples and E_M are reported, and the row
+// scores the sampled figure plus E_M.
 export function deviationBound(f, surface, segments, t, share = 0.1) {
   const uvs = f.cut.flat().map(c => c.uv), a0 = Math.min(...uvs.map(q => q[0])), a1 = Math.max(...uvs.map(q => q[0])), b0 = Math.min(...uvs.map(q => q[1])), b1 = Math.max(...uvs.map(q => q[1]));
   const box = [a0, b0, Math.max(a1, a0 + 1e-9), Math.max(b1, b0 + 1e-9)], M2 = secondBounds(f.shape, box), eps = share * t / 2, patch = surface?.kind === 'patch';
@@ -419,7 +516,7 @@ export function surfaceEdges(d, panels) {
     A.cover.push([s0, s1]); B.cover.push([s0, s1]);
     A.L ??= length(A, A.from, A.to); const l = s0 === A.from && s1 === A.to ? A.L : length(A, s0, s1), m = Math.max(1, Math.ceil((A.n - 1) * l / A.L - 1e-9)) + 1;
     const points = Array.from({ length: m }, (_, i) => at(A, s0 + (s1 - s0) * i / (m - 1)));
-    pairs.push({ a: panels[A.k], b: panels[B.k], points, length_m: l, interval: [s0, s1] }); }
+    pairs.push({ a: panels[A.k], b: panels[B.k], points, length_m: l, interval: [s0, s1], line: { axis: A.axis, at: A.at } }); }
   const open = [];
   for (const e of edges) { if (e.at <= eps || e.at >= 1 - eps) continue;
     let s = e.from; for (const [c0, c1] of e.cover.sort((x, y) => x[0] - y[0])) { if (c0 - s > eps) open.push({ panel: panels[e.k], axis: e.axis, at: e.at, interval: [s, c0], length_m: length(e, s, c0) }); s = Math.max(s, c1); }
@@ -432,6 +529,146 @@ export function seam(fa, fb, points) {
   let gap = 0, kink = 0;
   for (const x of points) { const a = fa.project(x), b = fb.project(x); gap = Math.max(gap, len(sub(a.p, b.p))); kink = Math.max(kink, Math.acos(Math.min(1, Math.abs(dot(a.n, b.n)))) * 180 / Math.PI); }
   return { gap, kink };
+}
+
+// --- seams bounded between samples (fs-judge14, review s10 finding 1) and own-grid normals (finding 3) ----------------------
+// An own-grid panel lies on the design surface when every node (i, j) of its n x n grid is within `onLimit` (the record limit
+// grid_share x t, 0.5 mm) of S at the matching point of its region's lattice, S(u0 + (u1 - u0) i / (n - 1), v0 + ...). Then its
+// normal at a projected point (cell i, j at u, v) is S's normal at the lattice parameter of grid coordinate (i + u, j + v): the
+// panel is the surface sampled at those parameters, so that is the normal of what the grid records. Otherwise its normal is the
+// cell's own (the bilinear face's), and the kink at that seam is judged against kink_deg plus half the chord angle of each
+// such panel's cell (the largest angle between S's normals at the cell's four lattice corners, 0 without a region): an honest
+// faceted panel's cell normal stands up to about that far from the surface it chords.
+export function latticeOf(d, p) {
+  const S = d.surface; if (S?.kind !== 'patch' || !square(p.grid)) return null;
+  const r = panelRegion(d, p); if (!r) return null;
+  const n = p.grid.length, at = (I, J) => [r[0] + (r[2] - r[0]) * I / (n - 1), r[1] + (r[3] - r[1]) * J / (n - 1)];
+  let off = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) off = Math.max(off, len(sub(p.grid[i][j], patchPoint(S, ...at(i, j)))));
+  return { region: r, off, at, surface: S };
+}
+// The tangent cross product S_u x S_v of a patch (central differences, h inside [0, 1]).
+function crossAt(shape, u, v, h = 1e-6) {
+  const cu = Math.min(Math.max(u, h), 1 - h), cv = Math.min(Math.max(v, h), 1 - h), P = (a, b) => patchPoint(shape, a, b);
+  return cross(mul(sub(P(cu + h, cv), P(cu - h, cv)), 1 / (2 * h)), mul(sub(P(cu, cv + h), P(cu, cv - h)), 1 / (2 * h)));
+}
+const angleDeg = (a, b) => Math.acos(Math.min(1, Math.abs(dot(a, b)))) * 180 / Math.PI;
+const cellCorners = (g, i, j) => [g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]];
+// The bilinear face c0 + u a + v b + u v w of a cell: its tangents at (u, v) and their cross product.
+const faceParts = c => ({ a: sub(c[1], c[0]), b: sub(c[3], c[0]), w: add(sub(c[2], c[1]), sub(c[0], c[3])) });
+const faceCross = (F, u, v) => cross(add(F.a, mul(F.w, v)), add(F.b, mul(F.w, u)));
+// A sample on one panel: point, unit normal, and what the between-sample terms need (mould parameters, or grid coordinates).
+export function sampleOn(f, x, mode, L, R) {
+  const r = L && R && !f.own ? f.projectNear(x, [0, 1].map(k => (L.uv[k] + R.uv[k]) / 2)) : f.project(x);
+  if (!f.own) return { p: r.p, n: r.n, uv: r.uv };
+  const [i, j, u, v] = r.cell, G = [i + u, j + v];
+  if (mode.on) { const L = f.lattice, h = L.at(...G), c = closestPatch(L.surface, r.p, h, Infinity), q = [c.u, c.v]; return { p: r.p, n: unit(crossAt(L.surface, ...q)), G, q }; }
+  return { p: r.p, n: unit(faceCross(faceParts(cellCorners(f.grid, i, j)), u, v)), G, cell: [i, j] };
+}
+// The normal's turning along a curve t -> X(a + t da, b + t db), t in [0, 1], on a patch with derivative bounds D over the
+// curve's box: N = X_a x X_b, |N'| <= (|X_aa||da| + |X_ab||db|) |X_b| + |X_a| (|X_ab||da| + |X_bb||db|), and |N| >= the
+// smaller end's |N| less |N'| / 2 (every t is within 1/2 of an end). The unit normal turns by at most |N'| / min |N| radians.
+function turning(shape, D, q0, q1) {
+  const da = Math.abs(q1[0] - q0[0]), db = Math.abs(q1[1] - q0[1]), dN = (D.uu * da + D.uv * db) * D.v + D.u * (D.uv * da + D.vv * db);
+  const nmin = Math.min(len(crossAt(shape, ...q0)), len(crossAt(shape, ...q1))) - dN / 2;
+  return nmin > 0 ? dN / nmin : Infinity;
+}
+const boxOf = (q0, q1) => [Math.min(q0[0], q1[0]), Math.min(q0[1], q1[1]), Math.max(q0[0], q1[0], Math.min(q0[0], q1[0]) + 1e-9), Math.max(q0[1], q1[1], Math.min(q0[1], q1[1]) + 1e-9)];
+// One panel's terms between two neighbouring samples A and B. Between them the panel's border is its p-curve: on a mould, the
+// mould at parameters linear between the samples' pulled-back parameters; on an own grid, the cells at grid coordinates linear
+// between the samples' (i + u, j + v). Returns e, a bound on the curve's departure from the chord of its two end points, and
+// T (radians), a bound on its normal's turning, split into s (smooth) and j (an own grid's cell-to-cell normal jumps).
+//   Mould: f(t) = M(q(t)) with q linear, f'' = da^2 M_aa + 2 da db M_ab + db^2 M_bb, so |f - chord| <= max|f''| / 8 (linear
+//   interpolation error), with the hulls of derivBounds over the box of q0, q1; the turning as above.
+//   Own grid: f is continuous and piecewise quadratic (f'' = 2 dI dJ w inside a cell) with kinks where it crosses a cell edge;
+//   f - chord = -int G(t, s) df'(s) with Green's function G <= t (1 - t) <= 1/4, so |f - chord| <= TV(f') / 4, TV(f') the sum
+//   of |2 dI dJ w| over each piece's length and of the jumps |f'+ - f'-| at the crossings. On the surface, the normal is S's at
+//   the lattice parameters, linear in t too, so its turning is that of S over their box; otherwise each piece's cell normal turns
+//   by at most |N'| / min |N| times the piece's length (N = X_u x X_v of the face, |N'| <= |w| (|dJ| max|X_v| + |dI| max|X_u|),
+//   X_u and X_v linear in t so their largest norms are at the piece's ends), plus the angle between the two cells' normals at
+//   each crossing (j).
+export function pcurveTerms(f, A, B, mode) {
+  if (!f.own) { const D = derivBounds(f.shape, boxOf(A.uv, B.uv)), da = Math.abs(B.uv[0] - A.uv[0]), db = Math.abs(B.uv[1] - A.uv[1]);
+    return { e: (da * da * D.uu + 2 * da * db * D.uv + db * db * D.vv) / 8, s: turning(f.shape, D, A.uv, B.uv), j: 0 }; }
+  const g = f.grid, n = g.length - 1, dI = B.G[0] - A.G[0], dJ = B.G[1] - A.G[1], cuts = [0, 1];
+  for (const [k, d] of [[0, dI], [1, dJ]]) if (d) { const lo = Math.min(A.G[k], B.G[k]), hi = Math.max(A.G[k], B.G[k]);
+    for (let c = Math.floor(lo) + 1; c < hi; c++) cuts.push((c - A.G[k]) / d); }
+  cuts.sort((x, y) => x - y);
+  const at = t => [A.G[0] + dI * t, A.G[1] + dJ * t], cellOf = G => G.map(x => Math.min(n - 1, Math.max(0, Math.floor(x))));
+  const deriv = (F, ij, G) => { const u = G[0] - ij[0], v = G[1] - ij[1]; return add(mul(add(F.a, mul(F.w, v)), dI), mul(add(F.b, mul(F.w, u)), dJ)); };
+  let tv = 0, s = 0, j = 0, prev = null;
+  for (let k = 0; k + 1 < cuts.length; k++) { const t0 = cuts[k], t1 = cuts[k + 1]; if (!(t1 - t0 > 1e-12)) continue;
+    const ij = cellOf(at((t0 + t1) / 2)), F = faceParts(cellCorners(g, ...ij)), G0 = at(t0), G1 = at(t1);
+    tv += len(mul(F.w, 2 * dI * dJ)) * (t1 - t0);
+    if (prev) { tv += len(sub(deriv(F, ij, G0), deriv(prev.F, prev.ij, G0)));
+      if (!mode.on) { const na = faceCross(prev.F, G0[0] - prev.ij[0], G0[1] - prev.ij[1]), nb = faceCross(F, G0[0] - ij[0], G0[1] - ij[1]); j += Math.acos(Math.min(1, Math.max(-1, dot(unit(na), unit(nb))))); } }
+    if (!mode.on) { const loc = G => [G[0] - ij[0], G[1] - ij[1]], [u0, v0] = loc(G0), [u1, v1] = loc(G1), Xu = (u, v) => len(add(F.a, mul(F.w, v))), Xv = (u, v) => len(add(F.b, mul(F.w, u)));
+      const dN = len(F.w) * (Math.abs(dJ) * Math.max(Xv(u0, v0), Xv(u1, v1)) + Math.abs(dI) * Math.max(Xu(u0, v0), Xu(u1, v1))) * (t1 - t0);
+      const nmin = Math.min(len(faceCross(F, u0, v0)), len(faceCross(F, u1, v1))) - dN / 2; s += nmin > 0 ? dN / nmin : Infinity; }
+    prev = { F, ij }; }
+  if (mode.on) { const S = f.lattice.surface, D = derivBounds(S, boxOf(A.q, B.q)); s = D ? turning(S, D, A.q, B.q) : Infinity; }
+  return { e: tv / 4, s, j };
+}
+// Two own grids on the same design surface S: both normals are S's, at q_A(t) and q_B(t), each linear in t, so the kink at t is
+// at most the normal's turning along the segment from q_A(t) to q_B(t). Its step d(t) = q_B(t) - q_A(t) is linear too, so
+// |d_u(t)| <= max of the ends' |d_u| (and d_v likewise); along it |N'| <= (|S_uu||d_u| + |S_uv||d_v|) |S_v| + |S_u| (|S_uv||d_u| +
+// |S_vv||d_v|) with the hulls over the box of the four end parameters, and |N| >= the least |N| at those four less the steepest
+// |N| change across the box's diagonal (the same bound per unit step, times the diagonal). Returns the kink bound in radians.
+export function sameSurface(S, L, R) {
+  const qs = [L.A.q, L.B.q, R.A.q, R.B.q], box = [Math.min(...qs.map(q => q[0])), Math.min(...qs.map(q => q[1])), 0, 0]; box[2] = Math.max(box[0] + 1e-9, ...qs.map(q => q[0])); box[3] = Math.max(box[1] + 1e-9, ...qs.map(q => q[1]));
+  const D = derivBounds(S, box); if (!D) return Infinity;
+  const du = Math.max(Math.abs(L.B.q[0] - L.A.q[0]), Math.abs(R.B.q[0] - R.A.q[0])), dv = Math.max(Math.abs(L.B.q[1] - L.A.q[1]), Math.abs(R.B.q[1] - R.A.q[1]));
+  const rate = (a, b) => (D.uu * a + D.uv * b) * D.v + D.u * (D.uv * a + D.vv * b), diag = Math.hypot(box[2] - box[0], box[3] - box[1]);
+  const nmin = Math.min(...qs.map(q => len(crossAt(S, ...q)))) - rate(1, 1) * diag;
+  return nmin > 0 ? rate(du, dv) / nmin : Infinity;
+}
+// How a panel's normal is read at a seam: { on } for an own grid on the surface; chord(cell) the allowance for one off it.
+export function normalMode(f, onLimit) {
+  if (!f.own) return { on: false, chord: () => 0 };
+  const L = f.lattice, on = !!L && L.off <= onLimit;
+  if (on || !L) return { on, chord: () => 0 };
+  const memo = new Map();
+  return { on, chord: ([i, j]) => { const k = i + ',' + j; if (!memo.has(k)) { const ns = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => unit(crossAt(L.surface, ...L.at(a, b)))); let c = 0;
+    for (let x = 0; x < 4; x++) for (let y = x + 1; y < 4; y++) c = Math.max(c, angleDeg(ns[x], ns[y])); memo.set(k, c); } return memo.get(k); } };
+}
+// Gap and kink along one stretch, bounded between its samples. at(s), s in [0, 1], is the stretch (the design surface along
+// the shared parameter line, or the recorded outline's polyline); the samples are the stretch's points, at s_k = k / (m - 1),
+// as before. For two
+// neighbouring samples with gaps g0, g1, kinks k0, k1 and the two panels' terms, for every t between them
+//   gap(t) <= |chord of A(t) - B(t)| + e_A + e_B <= max(g0, g1) + e_A + e_B
+//   kink(t) <= min(k0 + T_A[0, t] + T_B[0, t], k1 + T_A[t, 1] + T_B[t, 1]) <= (k0 + k1 + T_A + T_B) / 2
+// (the angle between lines is a metric, and T[0, t] + T[t, 1] = T). The interval is halved, with the new middle sample taken
+// as the stretch point at its middle and projected as every sample is, while e_A + e_B exceeds share x divergence_m or the
+// smooth turning s_A + s_B exceeds share x kink_deg, at most `depth` times (64 pieces of each interval). The bound holds at any
+// control-net size, since every hull is a bound over its box; the depth cap only leaves it coarser, so no net size is refused.
+// Returns the largest sampled gap and kink (over every sample taken), their bounds, and the kink allowance (chord angles).
+export function seamBound(fa, fb, points, at, { onLimit = 0.0005, gapEps = 0.0006, kinkEps = 0.3, gapLimit = 0.006, kinkLimit = 3, share = 0.1, depth = 6 } = {}) {
+  const m = points.length;
+  const ma = normalMode(fa, onLimit), mb = normalMode(fb, onLimit), deg = 180 / Math.PI, both = ma.on && mb.on && fa.lattice.surface === fb.lattice.surface;
+  let gap = 0, kink = 0, gapBound = 0, kinkBound = 0, allow = 0;
+  const sample = (s, x = at(s), L, R) => { const A = sampleOn(fa, x, ma, L?.A, R?.A), B = sampleOn(fb, x, mb, L?.B, R?.B), r = { s, A, B, gap: len(sub(A.p, B.p)), kink: angleDeg(A.n, B.n) };
+    gap = Math.max(gap, r.gap); kink = Math.max(kink, r.kink); allow = Math.max(allow, (A.cell ? ma.chord(A.cell) : 0) / 2 + (B.cell ? mb.chord(B.cell) : 0) / 2); return r; };
+  const refine = (L, R, left) => {
+    const ta = pcurveTerms(fa, L.A, R.A, ma), tb = pcurveTerms(fb, L.B, R.B, mb), e = ta.e + tb.e, s = (ta.s + tb.s) * deg;
+    const g = Math.max(L.gap, R.gap) + e, k = Math.max(L.kink, R.kink, Math.min((L.kink + R.kink + s + (ta.j + tb.j) * deg) / 2, both ? sameSurface(fa.lattice.surface, L, R) * deg : Infinity));
+    if (((e > gapEps && g > (1 - share) * gapLimit) || (s > kinkEps && k > (1 - share) * kinkLimit)) && left > 0) { const M = sample((L.s + R.s) / 2, undefined, L, R); refine(L, M, left - 1); refine(M, R, left - 1); return; }
+    gapBound = Math.max(gapBound, g); kinkBound = Math.max(kinkBound, k); };
+  const pts = points.map((x, k) => sample(m > 1 ? k / (m - 1) : 0, x));
+  if (m === 1) { gapBound = pts[0].gap; kinkBound = pts[0].kink; }
+  for (let k = 0; k + 1 < m; k++) refine(pts[k], pts[k + 1], depth);
+  return { gap, kink, gapBound, kinkBound, allow };
+}
+// The bounded seam of one stretch (the k-th pair of surfaceEdges, which is deterministic), computed once per document and
+// options and shared by kink-angle and divergence.
+const seamMemo = new WeakMap();
+export function seamOf(d, k, e, fa, fb, opts) {
+  let byDoc = seamMemo.get(d); if (!byDoc) seamMemo.set(d, byDoc = new Map());
+  const key = JSON.stringify(opts) + '|' + k + '|' + e.a.id + '|' + e.b.id; if (!byDoc.has(key)) byDoc.set(key, seamBound(fa, fb, e.points, stretchOf(d, e), opts));
+  return byDoc.get(key);
+}
+// The stretch as a function of s in [0, 1]: the design surface along a pair's parameter line, else the outline polyline.
+export function stretchOf(d, e) {
+  if (e.line) { const { axis, at: c } = e.line, [s0, s1] = e.interval, S = d.surface; return s => (axis === 0 ? patchPoint(S, c, s0 + (s1 - s0) * s) : patchPoint(S, s0 + (s1 - s0) * s, c)); }
+  const P = e.points, m = P.length; return s => { const x = s * (m - 1), k = Math.min(m - 2, Math.floor(x)); return m < 2 ? P[0] : add(P[k], mul(sub(P[k + 1], P[k]), x - k)); };
 }
 // Every rationalised panel's fabrication, built once per document and kept by the document object (weakly).
 const memo = new WeakMap();

@@ -3,6 +3,7 @@
 // largest distance is bounded between samples (lib/rationalise.mjs deviationBound, fs-judge11): the mould over the cut's
 // parameter box on a lattice fine enough that the mould's and the surface's interpolation terms are each within
 // bound_share x t / 2, plus those terms; the row scores that bound, and the evidence gives the largest sampled distance too.
+// On a rational patch the surface term comes from the quotient rule (fs-judge14, lib/rationalise.mjs derivBounds).
 // A panel whose mould, pose or grid cannot be read scores 0. Panels not on a mould are their own panel, with or without a grid,
 // which panel-surface-deviation measures.
 import { blend, label, ramp } from '../../lib/api.mjs';
