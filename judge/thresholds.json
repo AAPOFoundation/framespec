@@ -93,9 +93,15 @@
     "seeded-agreement",
     "catalog-contract",
     "deliverables",
-    "jobs-accepted"
+    "jobs-accepted",
+    "cage-regular-bicubic",
+    "cage-limit-mask",
+    "cage-normal-agreement",
+    "cage-convergence",
+    "cage-watertight"
    ],
-   "note": "Package totals. Rows that do not read product behaviour carry little: lint 1 and the type or strip check 1, and selftest-kill 0 (it measures the judge; a judge fault is an absolute condition already). The rows the judge measures itself are critical: the public oracles, the seeded questions and the catalogue contract. total = mean x (0.3 + 0.7 x the lowest of them), so a product that is wrong where the judge looks cannot be carried over the bar by rows that would score the same for any product. The fourth critical row is `deliverables`: the paths and test files the package's brief names exist, and those test files ran with the named count of passing tests; a package with nothing built scores 0 there and its total is at most 0.3 of the mean, however well the packages merged before it score. The builder's own tests are not critical: making them so would reward writing fewer or weaker tests. The fifth is `jobs-accepted`: the share of the four reference jobs that end in an accepted design document when run through the product's own stdio server. The plan names the reference jobs ending accepted as an acceptance row, and until this row existed a package scored 0.979 while two of the four jobs were below the design bar. With two of four accepted the factor is 0.3 + 0.7 x 0.5 = 0.65 and no package clears 0.75; with three of four it is 0.825, so a package then needs a mean of 0.91."
+   "note": "Package totals. Rows that do not read product behaviour carry little: lint 1 and the type or strip check 1, and selftest-kill 0 (it measures the judge; a judge fault is an absolute condition already). The rows the judge measures itself are critical: the public oracles, the seeded questions and the catalogue contract. total = mean x (0.3 + 0.7 x the lowest of them), so a product that is wrong where the judge looks cannot be carried over the bar by rows that would score the same for any product. The fourth critical row is `deliverables`: the paths and test files the package's brief names exist, and those test files ran with the named count of passing tests; a package with nothing built scores 0 there and its total is at most 0.3 of the mean, however well the packages merged before it score. The builder's own tests are not critical: making them so would reward writing fewer or weaker tests. The fifth is `jobs-accepted`: the share of the four reference jobs that end in an accepted design document when run through the product's own stdio server. The plan names the reference jobs ending accepted as an acceptance row, and until this row existed a package scored 0.979 while two of the four jobs were below the design bar. With two of four accepted the factor is 0.3 + 0.7 x 0.5 = 0.65 and no package clears 0.75; with three of four it is 0.825, so a package then needs a mean of 0.91.",
+   "cage_critical_note": "fs-judge18: the five cage rows are critical for the reason the oracle rows are: they are the judge measuring the product against the cage contract itself (limit masks, windows, refinement, closure), and a product wrong there gives a wrong surface whatever its other rows say. Each cage mutant of stub/product-mutants.mjs scores 0.30 or less on its named row, so the factor 0.3 + 0.7 x row keeps it below every bar. The rows are n/a (left out, and so not critical) until a module exports cage.* probes, so no existing package total moves. Adding them to this list is a judge-side decision for the orchestrator to confirm."
   },
   "export": {
    "accept": 1,
@@ -429,6 +435,55 @@
    "params": {
     "bad_ratio": 1.25
    }
+  },
+  "cage-regular-bicubic": {
+   "weight": 3,
+   "params": {
+    "position_m_per_m": 1e-12,
+    "bad_share": 0.95
+   },
+   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): regular face against the 10 x 10 comparator, 1e-12 m times the largest coordinate magnitude (at least 1), fixed by the roadmap, 4.8e-15 measured on the right stub. bad_share 0.95 (placeholder): a cage scores ramp(share of lattice points within tolerance, 0.95, 1), so one wrong face in twenty scores 0."
+  },
+  "cage-limit-mask": {
+   "weight": 3,
+   "params": {
+    "position_m_per_m": 1e-12,
+    "bad_share": 0.95
+   },
+   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): limit position at a cage vertex, 1e-12 m times the scale, fixed by the research note; the masks agree with sixty steps of each vertex's own ring to 8e-15 m (fixtures/measure.cases.json cage-*)."
+  },
+  "cage-normal-agreement": {
+   "weight": 3,
+   "params": {
+    "corner_rad": 1e-09,
+    "near_rad": 0.001,
+    "near_exponent": 20,
+    "one_sided_rad": 1e-05,
+    "bad_share": 0.95
+   },
+   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): corner normal against the mask normal 1e-9 rad (fixed); at 2^-20 along the diagonal 1e-3 rad (placeholder; 8.7e-5 measured at a five-edge vertex, 6.6e-8 at a three-edge one); one-sided normals across a smooth edge at a sharp irregular vertex 1e-5 rad at 2^-20, where the contract's placeholder of 1e-6 fails the exact surface (3.8e-6 measured on the creased branch; Contract corrections in the fs-judge18 pr-body)."
+  },
+  "cage-convergence": {
+   "weight": 3,
+   "params": {
+    "position_m_per_m": 1e-10,
+    "error_ratio": 0.5,
+    "levels": 5,
+    "levels_above_100_faces": 4,
+    "bad_share": 0.95
+   },
+   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): cage.point against refined limit points 1e-10 m times the scale (placeholder); raw refined vertices, error ratio per level at most 0.5 (fixed by the roadmap; 0.240 to 0.300 measured over the seven reference cages)."
+  },
+  "cage-watertight": {
+   "weight": 3,
+   "params": {
+    "difference_ratio": 0.3,
+    "volume_rel": 0.0001,
+    "levels": 5,
+    "levels_above_100_faces": 4,
+    "bad_share": 0.95
+   },
+   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): successive volume differences fall by at most 0.3 (placeholder; 0.114 to 0.251 measured from level 1); volume_m3 within 1e-4 of the value extrapolated from levels 4 and 5 at ratio 1/4 (placeholder; that value is within 2.0e-6 of exact Gauss quadrature of the limit surface on the cube, 5.9e-7 on the torus)."
   }
  },
  "packages": {
@@ -862,6 +917,333 @@
     ],
     "min_tests": 10
    }
+  },
+  "fs-cage-core": {
+   "stage": "S9",
+   "accept": 0.8,
+   "tests": [
+    "packages/core/test/cage.test.ts",
+    "packages/mcp/test/cage.test.ts"
+   ],
+   "checks": {
+    "oracle-agreement": {
+     "weight": 3
+    },
+    "seeded-agreement": {
+     "weight": 3
+    },
+    "invariants": {
+     "weight": 4
+    },
+    "taste": {
+     "weight": 3
+    },
+    "tests": {
+     "weight": 2
+    },
+    "lint": {
+     "weight": 2
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    },
+    "fix-vocabulary": {
+     "weight": 1
+    },
+    "catalog-contract": {
+     "weight": 1
+    },
+    "cage-regular-bicubic": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-limit-mask": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-normal-agreement": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-convergence": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-watertight": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/core/src/modules/cage",
+     "packages/core/src/model.ts",
+     "packages/mcp/src/handlers/design_new.ts"
+    ],
+    "tests": [
+     "packages/core/test/cage.test.ts",
+     "packages/mcp/test/cage.test.ts"
+    ],
+    "min_tests": 8
+   },
+   "note": "stage9-plan.md package 2b. The cage rows read the five reference cages without extrude or crease, which fs-cage-ops adds. The tests row runs the package's own test files: the whole tree under one 120 s spawn times out on this machine (fs-mcp, fs-guide and fs-ab read tests 0 with 0 passed before fs-judge18)."
+  },
+  "fs-cage-skin": {
+   "stage": "S9",
+   "accept": 0.8,
+   "tests": [
+    "packages/core/test/cage-skin.test.ts",
+    "packages/mcp/test/cage-skin.test.ts"
+   ],
+   "checks": {
+    "oracle-agreement": {
+     "weight": 3
+    },
+    "seeded-agreement": {
+     "weight": 3
+    },
+    "invariants": {
+     "weight": 4
+    },
+    "taste": {
+     "weight": 3
+    },
+    "tests": {
+     "weight": 2
+    },
+    "lint": {
+     "weight": 2
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    },
+    "fix-vocabulary": {
+     "weight": 1
+    },
+    "cage-regular-bicubic": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-limit-mask": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-normal-agreement": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-convergence": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-watertight": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/core/src/modules/framing/cage.ts",
+     "packages/core/src/modules/panels/cage.ts"
+    ],
+    "tests": [
+     "packages/core/test/cage-skin.test.ts",
+     "packages/mcp/test/cage-skin.test.ts"
+    ],
+    "min_tests": 8
+   },
+   "note": "stage9-plan.md package 3b. Frame and panels are scored by the design and export suites (fs-judge20); the cage rows guard the kernel the skin reads. The tests row runs the package's own test files: the whole tree under one 120 s spawn times out on this machine (fs-mcp, fs-guide and fs-ab read tests 0 with 0 passed before fs-judge18)."
+  },
+  "fs-cage-ops": {
+   "stage": "S9",
+   "accept": 0.8,
+   "tests": [
+    "packages/core/test/cage-ops.test.ts"
+   ],
+   "checks": {
+    "oracle-agreement": {
+     "weight": 3
+    },
+    "seeded-agreement": {
+     "weight": 3
+    },
+    "invariants": {
+     "weight": 4
+    },
+    "taste": {
+     "weight": 3
+    },
+    "tests": {
+     "weight": 2
+    },
+    "lint": {
+     "weight": 2
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    },
+    "fix-vocabulary": {
+     "weight": 1
+    },
+    "cage-regular-bicubic": {
+     "weight": 3
+    },
+    "cage-limit-mask": {
+     "weight": 3
+    },
+    "cage-normal-agreement": {
+     "weight": 3
+    },
+    "cage-convergence": {
+     "weight": 3
+    },
+    "cage-watertight": {
+     "weight": 3
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/core/src/modules/cage"
+    ],
+    "tests": [
+     "packages/core/test/cage-ops.test.ts"
+    ],
+    "min_tests": 8
+   },
+   "note": "stage9-plan.md package 5b. The cage rows read all seven reference cages, including the extruded branch and its creased form. The tests row runs the package's own test files: the whole tree under one 120 s spawn times out on this machine (fs-mcp, fs-guide and fs-ab read tests 0 with 0 passed before fs-judge18)."
+  },
+  "fs-cage-view": {
+   "stage": "S9",
+   "accept": 0.8,
+   "tests": [
+    "packages/core/test/cage-preview.test.ts"
+   ],
+   "checks": {
+    "tests": {
+     "weight": 3
+    },
+    "lint": {
+     "weight": 1
+    },
+    "oracle-agreement": {
+     "weight": 2
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "seeded-agreement": {
+     "weight": 2
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    },
+    "fix-vocabulary": {
+     "weight": 1
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/core/src/modules/export"
+    ],
+    "tests": [
+     "packages/core/test/cage-preview.test.ts"
+    ],
+    "min_tests": 8
+   },
+   "note": "stage9-plan.md package 6, the profile of fs-export. Its acceptance rows (preview-cage and the six existing preview rows on three cage designs) are the export suite, which fs-judge21 extends. The tests row runs the package's own test files: the whole tree under one 120 s spawn times out on this machine (fs-mcp, fs-guide and fs-ab read tests 0 with 0 passed before fs-judge18)."
   }
  },
  "lint": {

@@ -13,6 +13,8 @@ import { profileSegments } from '../lib/geom.mjs';
 import { along, closed, numeric, normaliseStub } from '../lib/oracle-methods.mjs';
 import { forms, patchPoint } from '../lib/patch.mjs';
 import { roundedRect } from '../lib/section.mjs';
+import { add, mul } from '../lib/geom.mjs';
+import { RULES, adjacency, buildCage, cageProbes, maskAfter, meshOf, ringOf, refineTo, vertexInfo, windowOf } from '../lib/cage.mjs';
 
 const good = { ...closed, 'surface.normalise': i => normaliseStub(i.input) }, rad = d => d * Math.PI / 180;
 const mapArcs = (surface, f) => ({ ...surface, profile: { ...surface.profile, segments: surface.profile.segments.map(s => (s.radius_m === undefined ? s : f(s))) } });
@@ -105,3 +107,50 @@ export const CONTRACT_MUTANTS = [
   { id: 'hash-includes-id', pkg: 'fs-core', what: 'renaming a design changes its hash' },
 ];
 export const goodProbes = good;
+
+// Cage mutants (fs-judge18): wrong cage products, each with one fault a build of the contract can contain, built on the
+// judge's own kernel (lib/cage.mjs). `row` names the stage row that must score the mutant at or below fixtures.bad_max.
+// Each mutant carries the right stub's other probes, so that the package arithmetic of selftest part 7 sees only its cage fault.
+const cageGood = cageProbes();
+const memoOf = f => { const m = new Map(); return i => { const k = JSON.stringify(i.surface); if (!m.has(k)) m.set(k, f(i.surface)); return m.get(k); }; };
+const sumOf = (P, list) => list.reduce((s, x) => add(s, P[x]), [0, 0, 0]);
+// A product built on rules of its own: its points by local refinement on those rules, its vertex positions as the mask read
+// after two steps of each vertex's ring on those rules (what a product that refines before masking returns).
+const onRules = rules => { const p = cageProbes({ rules }), mesh = memoOf(s => meshOf(buildCage(s)));
+  return { ...p, 'cage.vertex': i => ({ ...p['cage.vertex'](i), p: maskAfter(mesh(i), i.vertex, 2, rules) }) }; };
+const nMinus2 = { ...RULES, vertex: x => (x.k <= 1 ? mul(add(add(x.Q, mul(x.M, 2)), mul(x.P, x.n - 2)), 1 / x.n) : RULES.vertex(x)) };
+const boundarySmooth = { ...RULES, edge: x => (x.boundary ? mul(add(add(x.a, x.b), x.faces[0]), 1 / 3) : RULES.edge(x)) };
+// Two whole-cage steps, then the level-2 square holding (s, t) read bilinearly from its raw corners.
+const bilinear = memoOf(s => { const L = refineTo(meshOf(buildCage(s)), 2)[2], ids = buildCage(s).faces.map(f => f.id); return { L, ids }; });
+function bilinearPoint(i) {
+  const { L, ids } = bilinear(i), f = ids.indexOf(i.face), [s, t] = i.at; if (f < 0) throw Error(`cage.point: no face ${i.face}`);
+  for (let q = 0; q < L.F.length; q++) { const o = L.origin[q]; if (o.face !== f) continue; const xs = o.corners.map(c => c[0]), ys = o.corners.map(c => c[1]), s0 = Math.min(...xs), t0 = Math.min(...ys);
+    if (s < s0 || s > s0 + 0.25 || t < t0 || t > t0 + 0.25) continue; const a = (s - s0) / 0.25, b = (t - t0) / 0.25, at = (x, y) => L.P[L.F[q][o.corners.findIndex(c => c[0] === x && c[1] === y)]];
+    return add(add(mul(at(s0, t0), (1 - a) * (1 - b)), mul(at(s0 + 0.25, t0), a * (1 - b))), add(mul(at(s0 + 0.25, t0 + 0.25), a * b), mul(at(s0, t0 + 0.25), (1 - a) * b))); }
+  throw Error('cage.point: parameter outside the face');
+}
+const CAGED = [
+  { id: 'cage-vertex-rule-n-2', pkg: 'fs-cage-core', row: 'cage-limit-mask', what: "the vertex rule's (n - 3) written as (n - 2)", probes: onRules(nMinus2) },
+  { id: 'cage-mask-4-1-swapped', pkg: 'fs-cage-core', row: 'cage-limit-mask', what: 'the position mask with the edge weight 4 and the diagonal weight 1 swapped',
+    probes: { ...cageGood, 'cage.vertex': (() => { const mesh = memoOf(s => { const m = meshOf(buildCage(s)); return { m, adj: adjacency(m) }; });
+      return i => { const r = cageGood['cage.vertex'](i), { m, adj } = mesh(i), info = vertexInfo(m, adj, i.vertex); if (info.k !== 0) return r; const g = ringOf(m, adj, i.vertex), n = info.n;
+        return { ...r, p: mul(add(add(mul(m.P[i.vertex], n * n), sumOf(m.P, g.e)), mul(sumOf(m.P, g.f), 4)), 1 / (n * (n + 5))) }; }; })() } },
+  { id: 'cage-boundary-edge-smooth', pkg: 'fs-cage-core', row: 'cage-convergence', what: 'a boundary edge point made by the smooth rule over its one face', probes: cageProbes({ rules: boundarySmooth }) },
+  { id: 'cage-reflected-row-omitted', pkg: 'fs-cage-core', row: 'cage-regular-bicubic', what: 'on a sharp side the window repeats the edge row instead of reflecting it',
+    probes: cageProbes({ window: (m, a, f, reg) => windowOf(m, a, f, reg, { reflect: false }) }) },
+  { id: 'cage-window-transposed', pkg: 'fs-cage-core', row: 'cage-regular-bicubic', what: 'the window read with s and t exchanged',
+    probes: cageProbes({ window: (m, a, f, reg) => { const W = windowOf(m, a, f, reg); return W && W.map((row, i) => row.map((_, j) => W[j][i])); } }) },
+  { id: 'cage-normal-flipped-one-face', pkg: 'fs-cage-core', row: 'cage-normal-agreement', what: 'the normal of face top-0-0 points inwards',
+    probes: { ...cageGood, 'cage.normal': i => { const n = cageGood['cage.normal'](i); return i.face === 'top-0-0' ? n.map(x => -x) : n; } } },
+  { id: 'cage-bilinear-after-two', pkg: 'fs-cage-core', row: 'cage-convergence', what: 'evaluation stopped after two refinements and read bilinearly', probes: { ...cageGood, 'cage.point': bilinearPoint } },
+  { id: 'cage-cycle-reversed-one-face', pkg: 'fs-cage-core', row: 'cage-watertight', what: 'the first face of the built cage listed clockwise',
+    probes: { ...cageGood, 'cage.build': i => { const c = cageGood['cage.build'](i); c.faces[0].v.reverse(); return c; } } },
+  { id: 'cage-face-missing', pkg: 'fs-cage-core', row: 'cage-watertight', what: 'the last face left out of the built cage',
+    probes: { ...cageGood, 'cage.build': i => { const c = cageGood['cage.build'](i); c.faces.pop(); return c; } } },
+  { id: 'cage-extrude-suffix', pkg: 'fs-cage-ops', row: 'cage-convergence', what: 'extrusion side faces numbered from entry 0 (F.e0.k for the first entry)',
+    probes: (() => { const rename = id => id.replace(/\.e(\d+)\./g, (_, n) => `.e${n - 1}.`), back = id => String(id).replace(/\.e(\d+)\./g, (_, n) => `.e${+n + 1}.`);
+      const wrap = name => i => (i.face?.includes?.('.e0.') ? cageGood[name]({ ...i, face: back(i.face) }) : !i.face?.includes?.('.e') ? cageGood[name](i) : (() => { throw Error(`cage.point: no live face ${i.face}`); })());
+      return { ...cageGood, 'cage.point': wrap('cage.point'), 'cage.normal': wrap('cage.normal'), 'cage.curvature': wrap('cage.curvature'),
+        'cage.build': i => { const c = cageGood['cage.build'](i); c.faces.forEach(f => { f.id = rename(f.id); }); return c; } }; })() },
+];
+export const CAGE_MUTANTS = CAGED.map(m => ({ ...m, probes: { ...good, ...cageGood, ...m.probes } }));

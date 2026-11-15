@@ -59,6 +59,14 @@ import { judge10Audit } from './fixtures/judge10-audit.mjs';
 import { judge11Audit } from './fixtures/judge11-audit.mjs';
 import { judge15Audit } from './fixtures/judge15-audit.mjs';
 import { judge16Audit } from './fixtures/judge16-audit.mjs';
+import { CAGE_MEASURES } from './lib/cage.mjs';
+import { regularBicubic } from './checks/stage/cage-regular-bicubic.mjs';
+import { limitMask } from './checks/stage/cage-limit-mask.mjs';
+import { normalAgreement } from './checks/stage/cage-normal-agreement.mjs';
+import { convergence } from './checks/stage/cage-convergence.mjs';
+import { watertight } from './checks/stage/cage-watertight.mjs';
+// The cage stage rows (fs-judge18) by id, for part 5c and for the package arithmetic of part 7.
+const CAGE_ROWS = { 'cage-regular-bicubic': regularBicubic, 'cage-limit-mask': limitMask, 'cage-normal-agreement': normalAgreement, 'cage-convergence': convergence, 'cage-watertight': watertight };
 
 const near = (a, b) => Math.abs(a - b) < 1e-9, data = join(JUDGE, 'fixtures', 'data');
 const ctxOf = (profile, fixtureData) => loadContext({ data: fixtureData ? join(JUDGE, 'fixtures', fixtureData) : data, profile: profile ?? 'conventional-2026' });
@@ -107,7 +115,7 @@ const MEASURES = { arc3, member: memberGeom, pointSegDist, profile: profileSegme
   roofLoad: doc => roofLoad(doc, ctxOf()), beams: doc => beams(doc, ctxOf()).map(b => [b.id, b.kind, b.length, b.width, b.w]).sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1)), arches: doc => arches(doc, ctxOf()).map(a => [a.id, a.kind, a.span, a.depth]),
   fdmChain: chainOracle, fdmNet: netOracle, faceClosest, ownGrid: (g, x) => ownGridProjector(g)(x),
   fdm: solveFdm, forceGraph: solveForceGraph, formFixtures: formFixtureErrors, pointPatchDistance, patchHeight,
-  section: sectionProps, median, round, blend: list => blend(list), profileIds: () => profileIds(data) };
+  section: sectionProps, median, round, blend: list => blend(list), profileIds: () => profileIds(data), ...CAGE_MEASURES };
 function measure(c, tol) {
   let out; try { out = MEASURES[c.fn](...c.args); } catch (error) { return c.expect?.throws !== undefined && new RegExp(c.expect.throws).test(error.message); }
   return c.expect?.throws === undefined && matches(out, c.expect, c.tol ?? tol);
@@ -128,6 +136,7 @@ export function packageTotal(pkgId, { probes, contract, deliverables = 1 }, thre
     else if (id === 'seeded-agreement') score = seededAgreement(probes, { seed, prefixes: cfg.probes ?? pkg.checks['oracle-agreement']?.probes, ...thresholds.checks['seeded-agreement'].params, mix: thresholds.aggregation }).score ?? 1;
     else if (id === 'catalog-contract') score = contract ? contractScore(contract, thresholds.aggregation).score : 1;
     else if (id === 'deliverables') score = deliverables;
+    else if (CAGE_ROWS[id]) score = CAGE_ROWS[id](probes, { cages: cfg.cages, params: thresholds.checks[id].params, mix: thresholds.aggregation })?.score ?? 1;
     rows.push({ id, weight: cfg.weight ?? thresholds.checks[id]?.weight ?? 0, status: 'ok', score }); }
   return aggregate(rows, { ...thresholds.suites.stage, accept: pkg.accept });
 }
@@ -260,6 +269,26 @@ export async function selftest({ fast = false } = {}) {
   // 6. measures: direct calls with hand-worked answers; each row counts with the known-good cases
   const mc = readJson(join(JUDGE, 'fixtures', 'measure.cases.json'));
   for (const c of mc.cases) rows.push({ check: 'measure:' + c.fn, case: c.id, kind: 'good', score: null, ok: measure(c, mc.tolerance) });
+  // 5c. cage rows (fs-judge18): the right stub (the judge's own local refinement through windows) scores 1 on each row over the
+  // seven reference cages; each cage mutant scores at or below bad_max on the row named for it, over its package's cages; every row
+  // is n/a on a tree with no product; and the replay's id case notices extrusion side faces numbered from entry 0.
+  const cageStub = (await import('./stub/probe.mjs')).probes, { CAGE_MUTANTS } = await import('./stub/product-mutants.mjs'), cageArgs = id => ({ params: thresholds.checks[id].params, mix: thresholds.aggregation });
+  for (const [id, f] of Object.entries(CAGE_ROWS)) stage(`stage:${id}`, 'right-stub-on-seven-cages', 'good', f(cageStub, cageArgs(id))?.score ?? null, { score: 1 });
+  for (const m of CAGE_MUTANTS) stage(`stage:${m.row}`, m.id, 'bad', CAGE_ROWS[m.row](m.probes, { ...cageArgs(m.row), cages: thresholds.packages[m.pkg].checks[m.row].cages })?.score ?? null, {});
+  // Tolerance edges: a probe off by 0.4e-12 m is inside every position tolerance (each at least 1e-12 m), one off by 2e-9 m is
+  // outside every one; and cage.build answers the watertight row must refuse to read rather than refine.
+  const nudge = (d, key) => ({ ...cageStub, [key]: key === 'cage.point' ? i => cageStub[key](i).map(x => x + d) : i => { const v = cageStub[key](i); return { ...v, p: v.p.map(x => x + d) }; } });
+  for (const [id, key] of [['cage-regular-bicubic', 'cage.point'], ['cage-limit-mask', 'cage.vertex'], ['cage-convergence', 'cage.point']]) {
+    stage(`stage:${id}`, 'points-off-by-0.4e-12-m', 'good', CAGE_ROWS[id](nudge(0.4e-12 / Math.sqrt(3), key), cageArgs(id))?.score ?? null, { score: 1 });
+    stage(`stage:${id}`, 'points-off-by-2e-9-m', 'bad', CAGE_ROWS[id](nudge(2e-9 / Math.sqrt(3), key), cageArgs(id))?.score ?? null, {}); }
+  const builtAs = f => ({ ...cageStub, 'cage.build': i => { const c = cageStub['cage.build'](i); f(c); return c; } });
+  for (const [name, f] of [['index-out-of-range', c => { c.faces[0].v[0] = c.vertices.length; }], ['vertex-not-finite', c => { c.vertices[c.faces[0].v[0]] = [NaN, 0, 0]; }],
+    ['three-corner-face', c => { c.faces[0].v = c.faces[0].v.slice(0, 3); }], ['sharp-pair-out-of-range', c => { c.sharp = [[0, c.vertices.length]]; }], ['face-on-one-vertex', c => { c.faces[0].v = [0, 0, 0, 0]; }]])
+    stage('stage:cage-watertight', `build-${name}`, 'bad', CAGE_ROWS['cage-watertight'](builtAs(f), cageArgs('cage-watertight'))?.score ?? null, {});
+  const empty = join(JUDGE, 'fixtures', 'lint', 'empty'), cageChecks = await Promise.all(Object.keys(CAGE_ROWS).map(async id => (await import(`./checks/stage/${id}.mjs`)).default));
+  sentinel('cage-rows-not-applicable', (await Promise.all(cageChecks.map(c => c.run({ root: empty }, { ...ctx, params: thresholds.checks[c.id].params, thresholds })))).every(r => r === null));
+  const sideIds = mc.cases.find(c => c.id === 'cage-extrude-side-ids'), renamed = sideIds && CAGE_MEASURES.cageFaces(...sideIds.args).map(f => ({ ...f, id: f.id.replace('.e1.', '.e0.') }));
+  sentinel('cage-replay-id-case', !!sideIds && measure(sideIds, mc.tolerance) && !matches(renamed, sideIds.expect, 1e-9));
   sentinel('measure-machinery', !measure({ fn: 'sagitta', args: [5, 6], expect: 1.001 }, 1e-9) && !measure({ fn: 'sagitta', args: [5, 6], expect: { throws: '.' } }, 1e-9) && !measure({ fn: 'section', args: [{ family: 'TEE' }], expect: 1 }, 1e-9) && !measure({ fn: 'section', args: [{ family: 'TEE' }], expect: { throws: 'no such text' } }, 1e-9));
   // 5. the other stage tools
   let mutants = { rejected: 0, of: 0 };
@@ -272,7 +301,7 @@ export async function selftest({ fast = false } = {}) {
     let unsound = 0; for (const probe of Object.keys(GENERATORS)) if (numeric[probe] && !GENERATORS[probe].answer) for (const i of questions(probe, seed, 12)) { let d = Infinity; try { d = difference(byNumbers(probe, i), closed[probe](i), Math.max(GENERATORS[probe].scale ?? 0, 1e-2)); } catch { /* counted */ } if (!(d <= 0.05)) unsound++; }
     sentinel('seeded-questions', unsound === 0);
     // 7. product mutants
-    const { MUTANTS, CONTRACT_MUTANTS, contractStub } = await import('./stub/product-mutants.mjs'), packages = [...new Set(MUTANTS.map(m => m.pkg))];
+    const { MUTANTS: PLAIN, CAGE_MUTANTS: CAGED, CONTRACT_MUTANTS, contractStub } = await import('./stub/product-mutants.mjs'), MUTANTS = [...PLAIN, ...CAGED], packages = [...new Set(MUTANTS.map(m => m.pkg))];
     for (const pkg of packages) { const t = packageTotal(pkg, { probes: goodProbes, contract: contractStub() }, thresholds, seed); rows.push({ check: `product:${pkg}`, case: 'right-stub', kind: 'good', score: t.total, ok: t.accepted && t.total === 1 }); }
     for (const m of [...MUTANTS, ...CONTRACT_MUTANTS]) { const t = packageTotal(m.pkg, { probes: m.probes ?? goodProbes, contract: contractStub(m.probes ? undefined : m.id) }, thresholds, seed);
       rows.push({ check: `product:${m.pkg}`, case: `mutant ${m.id}`, kind: 'bad', score: t.total, ok: !t.accepted }); mutants.of++; if (!t.accepted) mutants.rejected++; }
