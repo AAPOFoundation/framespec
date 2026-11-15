@@ -24,8 +24,8 @@
   "why": "every double panel on its own mould, cut from the surface by Bezier subdivision: exact, 36 moulds, which robotic-forming does not limit"
  },
  {
-  "id": "good-corners-cold-bent",
-  "kind": "good",
+  "id": "bad-s11-corners-cold-bent-outer-fibre",
+  "kind": "bad",
   "base": "rationalise-greedy",
   "profile": "conventional-2026",
   "ops": [
@@ -86,14 +86,15 @@
     "path": "panels.items[35].pose"
    }
   ],
-  "score": 1,
-  "why": "the four corner panels cold-bent: strain 0.00164 under the 0.002 cold-bend placeholder (ratio 0.819)",
+  "why": "fs-judge15 (review s11 findings 1 and 2): the four corner panels cold-bent. Until fs-judge14 this was a known-good at membrane 0.00164 (the quadric fit at interior nodes, ratio 0.819). The outer fibre carries membrane plus bending: on the interior fit alone 0.00164 + 0.00048 = 0.00212; over the whole panel the design surface's Gaussian curvature at the patch corner gives membrane 0.00261 and bending 0.00051, 0.00312 against 0.002 (ratio 1.558), past the 1.25 ramp end; 0.4 x 32/36 = 0.3556 (.agent-work/blocked.md)",
+  "score": 0.3556,
   "evidence": {
    "panels": 36,
-   "not_formable": 0,
+   "not_formable": 4,
    "process": "cold-bent",
-   "ratio": 0.819
-  }
+   "ratio": 1.5582
+  },
+  "fix": "^P\\d+ \\(cold-bent\\): outer-fibre strain 0\\.0031 \\(membrane 0\\.0026 \\+ bending 0\\.0005"
  },
  {
   "id": "good-all-robotic",
@@ -161,16 +162,16 @@
     "path": "panels.items[20].pose"
    }
   ],
-  "why": "P21, the most strained panel, declared cold-bent: strain 0.00716 against 0.002, past the 1.25 ramp end; 0.4 x 35/36 = 0.3889",
+  "why": "P21, the most strained panel, declared cold-bent: outer-fibre strain 0.00781 (membrane 0.00738 over the whole panel + bending 0.00044; fs-judge14 read membrane 0.00716 at the interior nodes) against 0.002, past the 1.25 ramp end; 0.4 x 35/36 = 0.3889",
   "score": 0.3889,
   "evidence": {
    "panels": 36,
    "not_formable": 1,
    "worst": "P21",
    "process": "cold-bent",
-   "ratio": 3.5817
+   "ratio": 3.907
   },
-  "fix": "^P21 \\(cold-bent\\): strain 0\\.0072 against 0\\.002"
+  "fix": "^P21 \\(cold-bent\\): outer-fibre strain 0\\.0078 \\(membrane 0\\.0074 \\+ bending 0\\.0004"
  },
  {
   "id": "bad-robotic-under-conventional",
@@ -368,14 +369,124 @@
   "base": "rationalise-s10-tightcyl-rob",
   "profile": "robotic-forming",
   "ops": [],
-  "why": "review s10 finding 2: 14 of 28 double panels recorded cold-bent bend 3 mm sheet to R 0.643 m (quadric fit), bending strain 0.0023 against 0.002, which the membrane strain alone never saw",
+  "why": "review s10 finding 2: 14 of 28 double panels recorded cold-bent bend 3 mm sheet to R 0.643 m (quadric fit), bending strain 0.0023 against 0.002, which the membrane strain alone never saw; fs-judge15 reads the design surface over each whole panel and sums membrane and bending: P15 at R 0.629 m, 0.0005 + 0.0024 = 0.0029 (ratio 1.4383)",
   "max": 0.6,
   "evidence": {
    "not_formable": 14,
-   "worst": "P21",
+   "worst": "P15",
    "process": "cold-bent",
-   "ratio": 1.1659
+   "ratio": 1.4383
   },
-  "fix": "^P\\d+ \\(cold-bent\\): bending strain 0\\.0023 at radius 0\\.6"
+  "fix": "^P\\d+ \\(cold-bent\\): outer-fibre strain 0\\.0029 \\(membrane 0\\.0005 \\+ bending 0\\.0024 at radius 0\\.6"
+ },
+ {
+  "id": "bad-s11-border-bend",
+  "kind": "bad",
+  "base": "rationalise-s11-tc-rob-p04",
+  "profile": "robotic-forming",
+  "ops": [],
+  "why": "review s11 finding 1: tc-rob-p0.4, the tight cylinder under robotic-forming with purlins at 0.4 m, accepted at 0.977 by fs-judge14. Fourteen cold-bent panels have a border on the ridge: the interior fit reads R 0.815 m, the design surface over the panel 0.687 m, bending 0.003 / (2 x 0.687) = 0.00218, outer fibre 0.00255 with membrane",
+  "max": 0.6,
+  "evidence": {
+   "not_formable": 14,
+   "process": "cold-bent"
+  },
+  "fix": "^P\\d+ \\(cold-bent\\): outer-fibre strain 0\\.00\\d+ \\(membrane 0\\.000\\d \\+ bending 0\\.0022 at radius 0\\.687 m\\)"
+ },
+ {
+  "id": "good-s11-border-panels-robotic",
+  "kind": "good",
+  "base": "rationalise-s11-tc-rob-p04",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[3].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[5].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[12].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[14].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[21].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[23].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[30].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[32].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[39].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[41].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[48].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[50].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[57].process",
+    "value": "robotic"
+   },
+   {
+    "op": "set",
+    "path": "panels.items[59].process",
+    "value": "robotic"
+   }
+  ],
+  "score": 1,
+  "why": "the same design with the fourteen ridge panels recorded robotic: the other fourteen cold-bent panels bend to R 1.55 m over the whole panel, outer fibre 0.00103 to 0.00110 against 0.002",
+  "evidence": {
+   "not_formable": 0
+  }
+ },
+ {
+  "id": "bad-s11-pavilion-corners",
+  "kind": "bad",
+  "base": "rationalise-s10-pav-rob-03",
+  "profile": "robotic-forming",
+  "ops": [],
+  "why": "review s11 finding 1: the pavilion's patch-corner panels (P68, P215, P282) read R 0.78 to 0.82 m at their interior nodes and bend to R 0.323 m over the panel, bending 0.0046 plus membrane 0.0046; 30 cold-bent panels exceed 0.002 at the outer fibre, scored 1 by fs-judge14",
+  "max": 0.6,
+  "evidence": {
+   "not_formable": 30,
+   "process": "cold-bent"
+  }
  }
 ]
