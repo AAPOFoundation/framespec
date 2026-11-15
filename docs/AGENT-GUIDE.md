@@ -36,7 +36,7 @@ Totals: 0.3938, 0.5597, 0.9785, 0.9785, 0.9785.
 [["design_new",{"name":"edge-cables","profile":"robotic-forming","surface":{"kind":"formfind","plan":{"size_m":[6,6]},"grid":[8,8],"supports":{"edges":["u0","u1"],"corners":[]},"q_ratio":[1,1],"edge_q_ratio":4,"rise_m":1,"load_kpa":1}}],["frame_set",{"rib_section":"CHS88.9x4.0","rib_spacing_m":1.2,"purlin_section":"CHS88.9x4.0","purlin_spacing_m":1.2}],["panels_set",{"sheet":"AL5005-3.0-1500x3000"}],["design_score",{}],["design_export",{"format":"json"}]]
 ```
 Totals: 0.3938, 0.5533, 0.9683, 0.9683, 0.9683.
-Both accepted; formfind checks 1; conventional-2026 rejects spline ribs.
+Both accepted; conventional-2026 rejects spline ribs.
 ## Fabrication profiles
 Profiles/limits: `catalog_find`; unverified.
 |Profile|Shapes/panels|Radius/depth min (ratio)|Other|
@@ -49,7 +49,7 @@ Free profiles (robotic build):
 {"profiles":{"conventional-2026":{"total":0.5242,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9776,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
 ```
 ## Cladding processes
-panels_set records a process on every panel: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent, robotic or moulded (shared moulds by greedy cover; conventional-2026 needs 2). Bays split independently; T-junctions are measured piecewise. Block rationalised: counts, worst fit/kink/divergence, unformable.
+panels_set records a process on every panel: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent (membrane and bending strain s kappa/2), robotic or moulded (shared moulds by greedy cover; conventional-2026 needs 2). T-junctions are measured piecewise. Block rationalised: counts, worst fit, unformable, judge kink/divergence.
 ## Read the scorecard
 Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest critical).
 | Check id | Weight | Lowered by; fix |
@@ -100,7 +100,7 @@ Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest cr
 | panel-envelope | 3 C | Exceeds machine; split panel |
 Preliminary: beams/cantilevers; arches span/depth. No buckling/thrust/wind/combinations.
 ## Rationalise a free form
-Copy free's `spec`; replace `surface` below; `design_new` with new `name`; `frame_set`: both CHS88.9x4.0, ribs 3 m, purlins 1.2 m.
+Copy free's `spec`; replace `surface`; `design_new` with new `name`; `frame_set`: both CHS88.9x4.0, ribs 3 m, purlins 1.2 m.
 ```json
 {"kind":"extrude","arch":{"span_m":6,"rise_m":2.4},"length_m":6}
 ```
@@ -126,9 +126,9 @@ Form: tool.arg: what; fix. judge/jobs.json cases:
 `design_export`: `format`, `out` (latest); workspace/designs/<id>/exports/<out>/; bytes/SHA-256.
 | Format | Contents |
 |---|---|
-| json | design.json: geometry/rules/loads/spec; regenerable |
-| schedule | members/panels/types/moulds.csv: quantities/dimensions, process/mould, notice/identity |
-| dxf | patterns.dxf: mm cuts; forming.csv: double sizes/radius; grids in json |
-| svg | plan/elevation.svg; large drawings thin type labels |
-| preview | preview.html: 3D; colours type/problems; open after edits |
-Crown minimum 0.1 m (unverified). Equal bays; panel_support counts seams lacking two carried edges. Oversize caps: shallower ring/profile. No DXF nesting/connections
+|json|design.json: geometry/rules/loads/spec; regenerable|
+|schedule|members/panels/types/moulds.csv: quantities/dimensions (mould length: longer x/y span), process/mould, notice/identity|
+|dxf|patterns.dxf: mm cuts; forming.csv: double sizes/radius; grids in json|
+|svg|plan/elevation.svg; large drawings thin type labels|
+|preview|preview.html: 3D; colours type/problems; open after edits|
+Crown minimum 0.1 m (unverified). panel_support counts seams lacking two carried edges. Oversize caps: shallower ring/profile. No DXF nesting/connections

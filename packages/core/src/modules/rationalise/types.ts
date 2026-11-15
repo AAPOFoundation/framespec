@@ -13,7 +13,7 @@ export type Unformable = { panel: string; process: Process; figure: string; reme
 export type Report = {
   /** Panels carrying a process, and how many of them are double panels. */
   panels: number; double_panels: number; moulds: number; processes: Partial<Record<Process, number>>;
-  worst_fit_mm: number | null; worst_kink_deg: number | null; worst_divergence_mm: number | null; unformable: Unformable[];
+  worst_fit_mm: number | null; unformable: Unformable[];
 };
 export type SurfaceApi = { normalise(input: unknown): { kind: string }; point(s: unknown, u: number, v: number): Point3 };
 export type CatalogApi = { limit(path: string, p: unknown): number; sheet(name: string): { thickness_mm?: number } | undefined };

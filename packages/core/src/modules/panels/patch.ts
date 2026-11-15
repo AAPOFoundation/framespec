@@ -1,5 +1,5 @@
 import type { Bays, Corners, Dependencies, Fit, Piece, Point3, Surface, UV } from './types.ts';
-import { checkCount, fitCell, intervals } from './divide.ts';
+import { checkCount, fitCell, intervals, JointConsumed } from './divide.ts';
 import { along, distance, flatPattern, gridPattern } from './geometry.ts';
 import { developed } from './ruled.ts';
 
@@ -40,6 +40,16 @@ function cylinder(corners: Corners, mid: Point3, grid: Point3[][], uv: UV, fit: 
     developed: developed({ width_m, length_m, area_m2: width_m * length_m }, fit.joint_m), area_m2: width_m * length_m }, error_m };
 }
 
+/**
+ * A patch cell that splitting cannot bring within the surface tolerance. A double-curved cell is halved along u, so a residual that comes
+ * from the cell's extent along v never shrinks: the strips narrow until the joint consumes them or twelve splits are spent. `what` names
+ * the cell and gives the figures; module.ts adds a remedy it has re-run.
+ */
+export class TolerancePanel extends Error {
+  what: string;
+  constructor(what: string) { super(`panels.max_width_m: ${what}`); this.what = what; }
+}
+const mm = (m: number, digits = 1) => Number((m * 1000).toFixed(digits)), figure = (m: number) => Number((m * 1000).toPrecision(6));
 export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, fit: Fit, deps: Dependencies, tolerance_m: number): Piece[] {
   const api = deps.surface, at = (u: number, v: number) => api.point(s, u, v);
   const upath = api.isoLine(s, 'u', 0.5, 1025), vpath = api.isoLine(s, 'v', 0.5, 1025);
@@ -55,7 +65,9 @@ export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, 
       m === 1 ? [uv[1], uv[3]] : deps.curve.equalCuts(path(1), m).map(t => uv[1] + t * (uv[3] - uv[1]))];
   };
   // One candidate panel over a parameter rectangle. `state` records what the cell learns: a split it needs, and the direction its width runs.
-  type State = { split?: 'u' | 'v'; widthAlongU: boolean };
+  type State = { split?: 'u' | 'v'; widthAlongU: boolean; error_m?: number; limit_m?: number; prior?: { error_m: number; limit_m: number } };
+  // The candidate nearest to failing its test: the largest error against the limit it is held to.
+  const note = (state: State, error_m: number, limit_m: number) => { if (state.error_m === undefined || error_m / limit_m > state.error_m / state.limit_m!) { state.error_m = error_m; state.limit_m = limit_m; } };
   const make = (uv: UV, state: State): Piece => {
     const [a, b, c, d] = uv, corners: Corners = [at(a, b), at(c, b), at(c, d), at(a, d)];
     const classes = [0, 0.5, 1].flatMap(i => [0, 0.5, 1].map(j => api.curvature(s, a + (c - a) * i, b + (d - b) * j).class));
@@ -69,6 +81,7 @@ export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, 
       const acrossV = cylinder([corners[0], corners[3], corners[2], corners[1]], grid[0]![2]!, grid, uv, fit);
       const fitted = acrossU && (!acrossV || acrossU.error_m <= acrossV.error_m) ? acrossU : acrossV;
       if (fitted && fitted.error_m <= tolerance_m / 2) { state.widthAlongU = fitted === acrossU; return fitted.piece; }
+      if (fitted) note(state, fitted.error_m, tolerance_m / 2);
       state.split = fitted === acrossV ? 'v' : 'u';
       // A temporary size bound is used only to select subdivision; it is never returned.
     } else {
@@ -89,26 +102,41 @@ export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, 
           error_m = Math.max(error_m, Math.abs(dot(sub(sample, at(u, v)), api.normal(s, u, v))));
         }
       }
+      note(state, error_m, tolerance_m);
       if (error_m > tolerance_m) state.split = 'u';
     }
     const p = gridPattern(grid);
     return { kind: 'double', grid, uv, developed: developed(p, fit.joint_m), area_m2: p.area_m2 };
   };
   const pieces: Piece[] = [];
-  function cell(uv: UV, depth = 0): void {
-    const [u0, v0, u1, v1] = uv, state: State = { widthAlongU: true };
-    const fitted = fitCell(uv, fit, uv => make(uv, state), () => state.widthAlongU, cuts), split = state.split;
+  type Bay = { iu: number; nu: number; iv: number; nv: number; uv: UV };
+  const refuse = (uv: UV, depth: number, state: State, bay: Bay): never => {
+    const size = (r: UV) => [distance(at(r[0], r[1]), at(r[2], r[1])), distance(at(r[0], r[1]), at(r[0], r[3]))] as const;
+    // The figure that forced the split: the worse, against its own limit, of this cell's candidates and the cell it was halved from.
+    const own = state.error_m === undefined ? undefined : { error_m: state.error_m, limit_m: state.limit_m! }, prior = state.prior;
+    const worst = own && (!prior || own.error_m / own.limit_m >= prior.error_m / prior.limit_m) ? own : prior ?? { error_m: 0, limit_m: tolerance_m };
+    const [bu, bv] = size(bay.uv), narrow = Math.min(...size(uv));
+    throw new TolerancePanel(`cell u ${bay.iu + 1} of ${bay.nu}, v ${bay.iv + 1} of ${bay.nv} (${Number(bu.toFixed(2))} x ${Number(bv.toFixed(2))} m): halving it along u ${depth} times leaves ` +
+      `${figure(worst.error_m)} mm off the surface against ${figure(worst.limit_m)} mm; its strip is ${mm(narrow)} mm wide against the ${mm(fit.joint_m)} mm joint`);
+  };
+  function cell(uv: UV, bay: Bay, depth = 0, prior?: State['prior']): void {
+    const [u0, v0, u1, v1] = uv, state: State = { widthAlongU: true, prior };
+    let fitted: Piece[];
+    try { fitted = fitCell(uv, fit, uv => make(uv, state), () => state.widthAlongU, cuts); }
+    catch (error) { if (error instanceof JointConsumed && (depth > 0 || state.split)) refuse(uv, depth, state, bay); throw error; }
+    const split = state.split;
     if (split) {
-      if (depth >= 12) throw new Error('panels.surface: patch has no panel fit within tolerance; use a ruled surface or smaller panel bounds');
-      const stations = cuts(uv, split !== 'v' ? 2 : 1, split !== 'u' ? 2 : 1);
-      if (split === 'u') { cell([u0, v0, stations[0][1]!, v1], depth + 1); cell([stations[0][1]!, v0, u1, v1], depth + 1); }
-      else { cell([u0, v0, u1, stations[1][1]!], depth + 1); cell([u0, stations[1][1]!, u1, v1], depth + 1); }
+      if (depth >= 12) refuse(uv, depth, state, bay);
+      const stations = cuts(uv, split !== 'v' ? 2 : 1, split !== 'u' ? 2 : 1), next = { error_m: state.error_m ?? 0, limit_m: state.limit_m ?? tolerance_m };
+      if (split === 'u') { cell([u0, v0, stations[0][1]!, v1], bay, depth + 1, next); cell([stations[0][1]!, v0, u1, v1], bay, depth + 1, next); }
+      else { cell([u0, v0, u1, stations[1][1]!], bay, depth + 1, next); cell([u0, stations[1][1]!, u1, v1], bay, depth + 1, next); }
       return;
     }
     checkCount(pieces.length + fitted.length); pieces.push(...fitted);
   }
   // Each cell is laid on its own, with one strip count per cell. A neighbouring cell with a different count leaves a T-junction, which the judge
   // measures stretch by stretch; every cell edge is a shared bay station, so no interior border length faces no neighbour.
-  for (const [u0, u1] of intervals(uc)) for (const [v0, v1] of intervals(vc)) cell([u0, v0, u1, v1]);
+  const us = intervals(uc), vs = intervals(vc);
+  us.forEach(([u0, u1], iu) => vs.forEach(([v0, v1], iv) => cell([u0, v0, u1, v1], { iu, nu: us.length, iv, nv: vs.length, uv: [u0, v0, u1, v1] })));
   return pieces;
 }

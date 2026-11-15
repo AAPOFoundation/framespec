@@ -281,7 +281,7 @@ test('invalid dimensions, spacings, joints and impractically dense grids fail ex
     assert.throws(() => panelise(plane, { sheet }, { rib_spacing_m: 1, purlin_spacing_m: value }, conventional), /purlin_spacing_m/);
   }
   for (const joint_m of [-1, Infinity, NaN]) assert.throws(() => panelise(plane, { sheet, joint_m }, null, conventional), /joint_m/);
-  assert.throws(() => panelise(plane, { sheet, joint_m: 10 }, null, conventional), /joint consumes/);
+  assert.throws(() => panelise(plane, { sheet, joint_m: 10 }, null, conventional), /joint consumes a panel: its narrowest side is [\d.]+ mm against the 10000 mm joint; use a joint_m under [\d.]+ mm or larger bays/);
   assert.throws(() => panelise(plane, { sheet, max_width_m: 1e-9 }, null, conventional), /panels.max_width_m: (panel count .* limit 50000|estimated call time (?:at least )?\d+ s exceeds the 20 s budget)|joint consumes a panel/);
 });
 

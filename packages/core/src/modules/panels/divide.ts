@@ -37,6 +37,20 @@ export function intervals(cuts: number[]): [number, number][] {
   return cuts.slice(1).map((end, i) => [cuts[i]!, end]);
 }
 
+const mm = (m: number) => Number((m * 1000).toFixed(1));
+/**
+ * A candidate panel whose cut size is nothing once the joint is taken off (the joint comes off each dimension once). `narrow_m` is the
+ * narrowest side of the worst such panel before the joint. A patch cell that was being split to meet the surface tolerance reports the
+ * split instead (patch.ts), since the sliver is then the effect and not the cause.
+ */
+export class JointConsumed extends Error {
+  narrow_m: number;
+  constructor(narrow_m: number, fit: Fit) {
+    super(`panels.joint_m: joint consumes a panel: its narrowest side is ${mm(narrow_m)} mm against the ${mm(fit.joint_m)} mm joint; ` +
+      (fit.joint_given ? `use a joint_m under ${mm(narrow_m)} mm or larger bays` : 'use larger bays (frame_set spacing) or set joint_m below that side'));
+    this.narrow_m = narrow_m;
+  }
+}
 /** Keep equal divisions within each original cell, measuring every candidate rather than just its centre. */
 export function fitCell(uv: UV, fit: Fit, make: (uv: UV) => Piece, widthAlongU: boolean | (() => boolean) = true,
   cuts?: (uv: UV, nu: number, nv: number) => [number[], number[]]): Piece[] {
@@ -59,9 +73,8 @@ export function fitCell(uv: UV, fit: Fit, make: (uv: UV) => Piece, widthAlongU: 
       pieces.push(piece);
     }
     if (widthRatio <= 1 + 1e-9 && lengthRatio <= 1 + 1e-9) {
-      for (const p of pieces) if (!(p.developed.width_m > 0 && p.developed.length_m > 0 && p.area_m2 > 0)) {
-        throw new Error('panels.joint_m: joint consumes a panel; reduce joint_m or use larger bays');
-      }
+      const consumed = pieces.filter(p => !(p.developed.width_m > 0 && p.developed.length_m > 0 && p.area_m2 > 0));
+      if (consumed.length) throw new JointConsumed(Math.min(...consumed.map(p => Math.min(p.developed.width_m, p.developed.length_m) + fit.joint_m)), fit);
       return pieces;
     }
     const across = widthRatio <= 1 + 1e-9 ? 1 : Math.ceil(widthRatio - 1e-9);

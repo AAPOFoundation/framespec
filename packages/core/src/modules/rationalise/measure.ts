@@ -11,11 +11,13 @@ export function gridNormal(g: Grid, i: number, j: number): Point3 {
   return unit(cross(d(i, true), d(j, false)));
 }
 /**
- * Largest |Gaussian curvature| at the interior grid points: in the tangent frame at each point fit z = a x^2 + b x y + c y^2 + d x + e y
- * to its eight neighbours by least squares, then K = (4ac - b^2) / (1 + d^2 + e^2)^2. Infinity when a fit is singular.
+ * Largest |Gaussian curvature| K and largest |principal curvature| kappa at the interior grid points: in the tangent frame at each point fit
+ * z = a x^2 + b x y + c y^2 + d x + e y to its eight neighbours by least squares, then K = (4ac - b^2) / (1 + d^2 + e^2)^2 and kappa are the
+ * eigenvalues of I^-1 II (I the first fundamental form of the fit at the point, II its second, [[2a, b], [b, 2c]] / sqrt(1 + d^2 + e^2)).
+ * Both are Infinity when a fit is singular.
  */
-export function gridGauss(g: Grid): number {
-  let worst = 0;
+export function gridCurvature(g: Grid): { gauss: number; kappa: number } {
+  let gauss = 0, kappa = 0;
   for (let i = 1; i < g.length - 1; i++) for (let j = 1; j < g.length - 1; j++) {
     const c = g[i]![j]!, n = unit(cross(sub(g[i + 1]![j]!, g[i - 1]![j]!), sub(g[i]![j + 1]!, g[i]![j - 1]!))), du = sub(g[i + 1]![j]!, g[i - 1]![j]!);
     const e1 = unit(sub(du, mul(n, dot(du, n)))), e2 = cross(n, e1), M = Array.from({ length: 5 }, () => new Array<number>(5).fill(0)), b = new Array<number>(5).fill(0);
@@ -24,11 +26,21 @@ export function gridGauss(g: Grid): number {
       for (let r = 0; r < 5; r++) { b[r]! += row[r]! * z; for (let k = 0; k < 5; k++) M[r]![k]! += row[r]! * row[k]!; }
     }
     const s = solve(M, b);
-    if (!s) return Infinity;
-    worst = Math.max(worst, Math.abs((4 * s[0]! * s[2]! - s[1]! ** 2) / (1 + s[3]! ** 2 + s[4]! ** 2) ** 2));
+    if (!s) return { gauss: Infinity, kappa: Infinity };
+    const [a, bb, cc, d, e] = s as [number, number, number, number, number], w = Math.sqrt(1 + d * d + e * e), E = 1 + d * d, F = d * e, G = 1 + e * e, detI = E * G - F * F;
+    const L = 2 * a / w, Mm = bb / w, N = 2 * cc / w, mean = (G * L - 2 * F * Mm + E * N) / detI / 2, K = (L * N - Mm * Mm) / detI;
+    gauss = Math.max(gauss, Math.abs((4 * a * cc - bb ** 2) / (1 + d ** 2 + e ** 2) ** 2));
+    kappa = Math.max(kappa, Math.abs(mean) + Math.sqrt(Math.max(0, mean * mean - K)));
   }
-  return worst;
+  return { gauss, kappa };
 }
+export const gridGauss = (g: Grid): number => gridCurvature(g).gauss;
+/**
+ * Bending strain a sheet of thickness s (m) takes where the surface bends with principal curvature kappa: s kappa / 2, the strain of its
+ * faces (the cylinder's s / 2R at kappa = 1 / R). A cold-bent double panel takes this on top of its membrane strain, and the larger of
+ * the two is held to the cold-bent limit.
+ */
+export const gridBendStrain = (g: Grid, thickness_m: number): number => thickness_m * gridCurvature(g).kappa / 2;
 /** Membrane strain a flat sheet needs to take this shape: |K| r^2 / 6, r half the longer corner diagonal (Bertrand-Diguet-Puiseux). */
 export function strainOf(g: Grid): number {
   const n = g.length - 1, r = Math.max(len(sub(g[n]![n]!, g[0]![0]!)), len(sub(g[n]![0]!, g[0]![n]!))) / 2;
