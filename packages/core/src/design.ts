@@ -1,7 +1,9 @@
 import { loadModules } from './registry.ts';
 import type { Registry } from './registry.ts';
 import { canonical, NOTICE, specHash } from './model.ts';
-import { checkWork } from './budget.ts';
+import { BudgetBlocked, checkWork, ToleranceRemedy, workMessage, workOf, WorkRefusal } from './budget.ts';
+import { remedyText } from './remedy.ts';
+import type { Change, Trial } from './remedy.ts';
 import type { DesignDoc, Spec } from './model.ts';
 
 let loaded: Promise<Registry> | undefined;
@@ -83,8 +85,21 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
   // Double panels get a process, and the moulded ones a mould and pose, by judge/RATIONALISE-CONTRACT.md (modules/rationalise).
   // The call budget (src/budget.ts) is checked once the moulds are known, and a remedy panelise names is run through the same check first.
   const rationalise = reg.get('rationalise').api!, affordable = (schedule: any) => checkWork(surface, rationalise.rationalise(surface, schedule, profile));
-  const panels = spec.panels ? (() => { const built = rationalise.rationalise(surface, reg.get('panels').api!.panelise(surface, spec.panels, bays, profile, affordable), profile); checkWork(surface, built); return built; })()
-    : { sheet: '', joint_m: 0.01, items: [] };
+  const panels = spec.panels ? (() => {
+    try { const built = rationalise.rationalise(surface, reg.get('panels').api!.panelise(surface, spec.panels, bays, profile, affordable), profile); checkWork(surface, built); return built; } catch (error) {
+      // A refusal for the call budget names a remedy only after the same estimate has been re-run on it (remedy.ts).
+      if (error instanceof WorkRefusal) {
+        const remedy = remedyText(error, levers({ surface, spec, bays, profile, reg, blocked: false })), w = error;
+        throw new WorkRefusal(workMessage(w.seconds, w.panels, w.moulds, w.net, remedy), w.seconds, w.panels, w.moulds, w.net, remedy);
+      }
+      if (error instanceof BudgetBlocked) {
+        const first = error.tried[0], remedy = first ? remedyText({ ...first, at: `${error.bays ? 'bays' : 'panel bounds'} of ${first.m} m` }, levers({ surface, spec, bays, profile, reg, blocked: true })) : '';
+        // The remedy is the refusal's last clause, which the interface keeps whole (validate.ts refuse): only the first clause of the fault goes before it.
+        throw new Error(remedy ? `panels.max_width_m: ${error.what.split('; ')[0]}; ${remedy}` : error.message);
+      }
+      throw error;
+    }
+  })() : { sheet: '', joint_m: 0.01, items: [] };
   const loads = { preliminary: true as const, roof_live_kpa: catalog.limit('prelim.roof_live_kpa', profile),
     cladding_dead_kpa: Number((catalog.limit('cladding.density_kg_m3', profile) * 9.81 * (sheet?.thickness_mm ?? 0) / 1e6).toFixed(6)) };
   const purlins: object[] = [], checks = new Map<string, any>();
@@ -107,4 +122,37 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
   // Bounded retention: at most eight raw/normalised keys, with no files or global state persisted.
   while (cache.size > 8) cache.delete(cache.keys().next().value!);
   return doc;
+}
+
+/**
+ * The levers remedy.ts may try on a refused build, each run through the same panelling, rationalising and estimate. A blocked build (no bay
+ * meets the surface tolerance inside the budget) is not helped by a wider panel or larger bay, so only the profile and the weights are offered,
+ * and a remedy that needs a finer bay carries it.
+ */
+function levers(c: { surface: any; spec: Spec; bays: any; profile: any; reg: Registry; blocked: boolean }) {
+  const { surface, spec, bays, profile, reg } = c, panels = reg.get('panels').api!, rationalise = reg.get('rationalise').api!, catalog = reg.get('catalog').api!, profiles = reg.get('profiles').api!;
+  const sheet = catalog.sheet(spec.panels!.sheet)!, usable = sheet.width_m - 2 * catalog.limit('cladding.edge_allowance_m', profile);
+  const net = workOf(surface, { items: [] }).net, rows = Array.isArray(surface.control) && net.spread > 1;
+  const reweight = (spread: number) => ({ ...surface, control: surface.control.map((row: number[][]) => row.map((p: number[]) => p.length > 3 ?
+    [p[0], p[1], p[2], p[3]! ** (Math.log(spread) / Math.log(net.spread))] : p)) });
+  const run = (change: Change, follow = true): Trial | null => {
+    try {
+      const prof = change.profile ? profiles.get(change.profile) : profile, surf = change.spread ? reweight(change.spread) : surface;
+      const rules = change.max_width_m ? { ...spec.panels!, max_width_m: change.max_width_m } : spec.panels!;
+      const b = change.bay_m && bays ? { rib_spacing_m: change.bay_m, purlin_spacing_m: change.bay_m } : bays;
+      const built = rationalise.rationalise(surf, panels.panelise(surf, rules, b, prof, (schedule: any) => checkWork(surf, rationalise.rationalise(surf, schedule, prof))), prof);
+      const w = workOf(surf, built);
+      return { panels: w.panels, moulds: w.moulds, seconds: w.seconds, unformable: rationalise.report(built)?.unformable.length ?? 0 };
+    } catch (error) {
+      // The changed design needs a finer bay to meet the surface tolerance: its trial is that bay (profile and weight levers only).
+      if (follow && (change.profile || change.spread) && error instanceof ToleranceRemedy) {
+        const t = run({ ...change, ...(error.bays ? { bay_m: error.m } : { max_width_m: error.m }) }, false);
+        return t && { ...t, at: error.bays ? ` with frame_set bays of ${error.m} m` : ` with max_width_m ${error.m}` };
+      }
+      return null;
+    }
+  };
+  const other = profile.id !== 'robotic-forming' && profiles.list().includes('robotic-forming') ? 'robotic-forming' : undefined;
+  return { usable_width_m: usable, max_width_m: c.blocked ? undefined : spec.panels!.max_width_m, bay_m: c.blocked || !bays ? null : Math.max(bays.rib_spacing_m, bays.purlin_spacing_m),
+    net, other_profile: other, weights: rows, run };
 }

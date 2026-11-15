@@ -1,7 +1,7 @@
 import type { Bays, CatalogApi, CurveApi, Dependencies, Profile, Rules, Sag, Schedule, Piece, Surface, SurfaceApi } from './types.ts';
 import { coneDevelopment, cylinderGrid, nonnegative, positive } from './geometry.ts';
 import { checkCount, withPanelCap } from './divide.ts';
-import { CALL_LIMIT_S, SAMPLE_LIMIT, sampleMessage } from '../../budget.ts';
+import { BudgetBlocked, CALL_LIMIT_S, SAMPLE_LIMIT, sampleMessage, tenths, ToleranceRemedy, WorkRefusal } from '../../budget.ts';
 import { developed, ruledPanels } from './ruled.ts';
 import { patchPanels, TolerancePanel } from './patch.ts';
 export type { Bays, Panel, Profile, Rules, Schedule, Surface } from './types.ts';
@@ -18,16 +18,20 @@ function panelise(surface: Surface, rules: Rules, bays: Bays, profile: Profile, 
   try { return build(surface, rules, bays, profile); } catch (error) {
     if (!(error instanceof TolerancePanel)) throw error;
     const spacing = bays ? Math.min(bays.rib_spacing_m, bays.purlin_spacing_m) : Math.min(rules.max_width_m ?? Infinity, rules.max_length_m ?? Infinity);
-    const tried = STEPS_M.filter(m => m < spacing - 1e-9), over: string[] = [];
+    const tried = STEPS_M.filter(m => m < spacing - 1e-9), over: { m: number; panels: number; moulds: number; seconds: number }[] = [];
     for (const m of tried) {
       let schedule: Schedule | undefined;
       try { schedule = bays ? build(surface, rules, { rib_spacing_m: m, purlin_spacing_m: m }, profile) : build(surface, { ...rules, max_width_m: m, max_length_m: m }, null, profile); } catch { /* not a remedy */ }
       if (!schedule) continue;
-      try { afford?.(schedule); } catch (budget) { over.push(`${m} m: ${schedule.items.length} panels, ${(/estimated call time (\d+) s/.exec((budget as Error).message) ?? [])[1] ?? 'over'} s`); continue; }
-      throw new Error(`panels.max_width_m: ${error.what}; ${bays ? 'frame_set rib_spacing_m and purlin_spacing_m' : 'set max_width_m and max_length_m'} to ${m} (re-run: ${schedule.items.length} panels)`);
+      try { afford?.(schedule); } catch (budget) {
+        if (!(budget instanceof WorkRefusal)) throw budget;
+        over.push({ m, panels: schedule.items.length, moulds: budget.moulds, seconds: budget.seconds }); continue;
+      }
+      throw new ToleranceRemedy(`panels.max_width_m: ${error.what}; ${bays ? 'frame_set rib_spacing_m and purlin_spacing_m' : 'set max_width_m and max_length_m'} to ${m} (re-run: ${schedule.items.length} panels)`,
+        error.what, m, schedule.items.length, !!bays);
     }
-    throw new Error(`panels.max_width_m: ${error.what}; ` + (over.length ? `no smaller ${bays ? 'bay' : 'panel bound'} fits the ${CALL_LIMIT_S} s budget (${over[0]})`
-      : tried.length ? `none of ${bays ? 'the bay sizes' : 'the panel bounds'} ${tried.join(', ')} m builds it either` : 'no smaller bay size is available'));
+    throw new BudgetBlocked(`panels.max_width_m: ${error.what}; ` + (over.length ? `no smaller ${bays ? 'bay' : 'panel bound'} fits the ${CALL_LIMIT_S} s budget (${over[0]!.m} m: ${over[0]!.panels} panels, ${tenths(over[0]!.seconds)} s)`
+      : tried.length ? `none of ${bays ? 'the bay sizes' : 'the panel bounds'} ${tried.join(', ')} m builds it either` : 'no smaller bay size is available'), error.what, !!bays, over);
   }
 }
 const STEPS_M = [1, 0.75, 0.5, 0.35];

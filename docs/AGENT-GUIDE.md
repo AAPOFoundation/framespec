@@ -42,14 +42,14 @@ Profiles/limits: `catalog_find`; unverified.
 |---|---|---|---|
 |conventional-2026|Straight/arcs; flat/single; double: cold-bent or moulded|SHS/RHS 10, CHS 8, I 20|Catalogue only; no printed nodes|
 |robotic-forming|Also splines; double: robotic|All families 3|Custom sections/printed nodes; radius 0.3 m|
-Stock 12 m; edge 0.02 m/side; surface/support tolerance 0.005/0.05 m.
+Stock 12 m; edge 0.02 m/side; surface/support tol. 0.005/0.05 m.
 Free profiles (robotic build):
 ```json
 {"profiles":{"conventional-2026":{"total":0.518,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9776,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
 ```
 ## Cladding processes
-panels_set records a process on every panel: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent (outer-fibre strain, membrane |K|r^2/6 + bending s kappa/2 over the panel, max 0.002), robotic or moulded (greedy shared moulds; conventional-2026 needs 2). Block rationalised: counts, worst fit, unformable, kink/divergence sampled and as the bounds scored (worst_*_bound_*).
-Call time: 2.5 s + 0.046/panel + 0.1-1.5 s/mould; over 20 s refused.
+panels_set records a process on every panel: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent (outer-fibre strain, membrane |K|min(r^2/6,strip) + bending s kappa/2 over the panel, max 0.002), robotic or moulded (greedy shared moulds; conventional-2026 needs 2). Block rationalised: counts, fit, unformable, kink/divergence sampled and bounded (worst_*_bound_*).
+Call time: 2 s + 0.05/panel + 0.05-1.4 s/mould (±20%); over 20 s refused, fix re-run.
 ## Read the scorecard
 Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest critical).
 | Check id | Weight | Lowered by; fix |
