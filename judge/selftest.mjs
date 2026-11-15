@@ -58,6 +58,7 @@ import { judge9Audit } from './fixtures/judge9-audit.mjs';
 import { judge10Audit } from './fixtures/judge10-audit.mjs';
 import { judge11Audit } from './fixtures/judge11-audit.mjs';
 import { judge15Audit } from './fixtures/judge15-audit.mjs';
+import { judge16Audit } from './fixtures/judge16-audit.mjs';
 
 const near = (a, b) => Math.abs(a - b) < 1e-9, data = join(JUDGE, 'fixtures', 'data');
 const ctxOf = (profile, fixtureData) => loadContext({ data: fixtureData ? join(JUDGE, 'fixtures', fixtureData) : data, profile: profile ?? 'conventional-2026' });
@@ -205,6 +206,7 @@ export async function selftest({ fast = false } = {}) {
   for (const r of await judge10Audit()) sentinel(`judge10:${r.name}`, r.ok);
   for (const r of await judge11Audit()) sentinel(`judge11:${r.name}`, r.ok);
   for (const r of await judge15Audit()) sentinel(`judge15:${r.name}`, r.ok);
+  for (const r of await judge16Audit()) sentinel(`judge16:${r.name}`, r.ok);
   // 2. oracles
   const oracles = verifyOracles({ withNumeric: !fast });
   // 3. fixtures, per design check
