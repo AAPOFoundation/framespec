@@ -4,7 +4,7 @@ export const number = (minimum: number, maximum: number) => ({ type: 'number', m
 export const name = { type: 'string', pattern: '^[a-z][a-z0-9-]{0,39}$' };
 const text = { type: 'string' };
 const array = (items: object, minItems: number, maxItems?: number) =>
-  ({ type: 'array', items, minItems, ...(maxItems === undefined ? {} : { maxItems }) });
+  ({ type: 'array', items, ...(minItems ? { minItems } : {}), ...(maxItems === undefined ? {} : { maxItems }) });
 const positive = { type: 'number', exclusiveMinimum: 0 };
 const point = array(number(-1e6, 1e6), 2, 2);
 const curve = object({ start: point, segments: array(object({ to: point,
@@ -38,7 +38,9 @@ export const surface = { oneOf: [
 ] };
 export const designSchema = {
   ...object({ name, replace: { type: 'boolean', default: false }, profile: { ...text, default: 'conventional-2026' },
-    surface: { $ref: '#/$defs/surface' }, spec: object({ id: name, profile: text,
-      surface: { $ref: '#/$defs/surface' }, frame: { $ref: '#/$defs/frame' }, panels: { $ref: '#/$defs/panels' } }, ['surface']) }),
+    surface: { $ref: '#/$defs/surface', description: 'Omit if spec given.' },
+    spec: { ...object({ id: name, profile: text,
+      surface: { $ref: '#/$defs/surface' }, frame: { $ref: '#/$defs/frame' }, panels: { $ref: '#/$defs/panels' } }, ['surface']),
+      description: 'Instead of surface: holds surface, frame?, panels?' } }),
   $defs: { surface, frame, panels, curve },
 };

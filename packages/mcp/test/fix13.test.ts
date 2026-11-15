@@ -163,9 +163,9 @@ test('a conventional pavilion over the budget is refused at once with the terms 
   await call(ws, 'frame_set', cases[3]!.frame);
   const wide = { sheet: 'AL5005-3.0-1200x2400', joint_m: 0.01, max_length_m: 2.4 };
   const message = await refusal(call(ws, 'panels_set', { ...wide, max_width_m: 0.25 }));
-  assert.match(message, /^panels_set\.max_width_m: estimated call time (2\d\.\d) s exceeds the 20 s budget \(3\d\d panels, \d+ moulds at 0\.\d\d s, fit within 20 %\); set max_width_m to (0\.\d+): \d+ panels \(from 3\d\d\), \d+ moulds( \(from \d+\))?, (1\d\.\d) s$/);
+  assert.match(message, /^panels_set\.max_width_m: estimated call time (2\d\.\d) s exceeds the 20 s budget \(3\d\d panels, \d+ moulds at 0\.\d\d s, fit within 20 %\); set max_width_m to (0\.\d+): \d+ panels \(from 3\d\d\), \d+ moulds( \(from \d+\))?, (1\d\.\d) s( \(search stopped at its 3 s limit\))?$/);
   assert.ok(Buffer.byteLength(message) <= 300, message); assert.ok(Number(/call time ([\d.]+) s/.exec(message)![1]) > CALL_LIMIT_S);
-  const named = Number(/set max_width_m to ([\d.]+)/.exec(message)![1]), says = /: (\d+) panels \(from \d+\), (\d+) moulds(?: \(from \d+\))?, ([\d.]+) s$/.exec(message)!;
+  const named = Number(/set max_width_m to ([\d.]+)/.exec(message)![1]), says = /: (\d+) panels \(from \d+\), (\d+) moulds(?: \(from \d+\))?, ([\d.]+) s(?: \(search stopped at its 3 s limit\))?$/.exec(message)!;
   const result = await call(ws, 'panels_set', { ...wide, max_width_m: named });
   assert.equal(result.status, 'frame and panels present');
   // The figures named were run, not scaled: the call builds exactly those panels and moulds, and its estimate is the one the message gives, inside the budget.

@@ -36,6 +36,16 @@ export const SCORE_PER_PANEL_S = { patch: 0.05, ruled: 0.002 }; // ruled: about 
  */
 export const SCORE_PER_MOULD_S = { base: 0.05, per_control: 0.002, per_weight_spread: 0.11 };
 export type Net = { controls: number; spread: number };
+/**
+ * The remedy search of a refusal (fs-fix16, review s13 finding 2: a refusal took 12.9 s). Each candidate bay, width, profile or weight spread is built, rationalised and
+ * estimated, which costs core time of its own, and a refusal that searches freely costs more than the call it refuses. The search may build REMEDY_LIMIT_S / REMEDY_S_PER_PANEL
+ * panels in all and then stops, naming what it has found so far. Two refusals of conventional-2026 pavilions (258 and 268 panels) ran 5 and 6 candidates of 1,000 to 1,166
+ * panels in all, 4.9 and 6.4 s in `rationalise` and about 3 s more in panelling: 0.006 s a panel, load-normalised, so the search is held to about 3 s on top of the build
+ * that was refused and the first estimate (about 7 s of load-normalised cpu in all for these two refusals, which spent 5.7 s on candidates; review s13 timed 12.9 s at a load of 10 to 16).
+ */
+export const REMEDY_LIMIT_S = 3;
+export const REMEDY_S_PER_PANEL = 0.006;
+export const REMEDY_PANELS = Math.round(REMEDY_LIMIT_S / REMEDY_S_PER_PANEL);
 /** The control net of a patch or form-found design surface (a form-found net is a fitted patch): its point count and weight spread (maximum weight over minimum; 1 for a surface with no weights). */
 export function netOf(surface: unknown): Net {
   const control = (surface as { control?: unknown } | undefined)?.control;
@@ -44,12 +54,26 @@ export function netOf(surface: unknown): Net {
   for (const row of control as number[][][]) for (const c of row) { controls++; const w = c.length > 3 ? c[3]! : 1; if (w > 0) { lo = Math.min(lo, w); hi = Math.max(hi, w); } }
   return { controls, spread: hi > 0 && lo > 0 ? hi / lo : 1 };
 }
-export const mouldSeconds = (net: Net): number => SCORE_PER_MOULD_S.base + SCORE_PER_MOULD_S.per_control * net.controls + SCORE_PER_MOULD_S.per_weight_spread * (net.spread - 1);
+/**
+ * Nets above 8 x 8 (fs-fix16, after fs-fix15 refined form-found nets to 10, 12, 16 ... controls a side). The per-panel and per-mould constants above were
+ * measured on 8 x 8 nets (and 4 x 4: the same per-panel time, since a small net's cost is the closest-point search itself); on larger nets each panel's
+ * curvature, deviation and seam reads also walk the interior knot lines (fs-judge16), so both grow with the control count beyond NET_REF_CONTROLS. The
+ * per-panel time grows as (controls / 64)^0.5 and the per-mould net term as (controls / 64)^0.8, fitted to 13 panels_set calls on 8 x 8, 10 x 10, 12 x 12 and
+ * 16 x 16 form-found nets (robotic-forming and conventional-2026, 102 to 313 panels, 0 to 16 moulds), each divided by the load of its moment (a fixed
+ * 8 x 8 design timed first in the same process); the estimate is 0.88 to 1.13 times each. Nets of 64 controls or fewer cost what they did.
+ */
+export const NET_REF_CONTROLS = 64;
+export const PANEL_NET_EXPONENT = 0.5;
+export const MOULD_NET_EXPONENT = 0.8;
+const netScale = (net: Net | undefined, exponent: number): number => net ? Math.max(1, net.controls / NET_REF_CONTROLS) ** exponent : 1;
+export const panelSeconds = (cls: 'patch' | 'ruled', net?: Net): number => SCORE_PER_PANEL_S[cls] * (cls === 'patch' ? netScale(net, PANEL_NET_EXPONENT) : 1);
+export const mouldSeconds = (net: Net): number => (SCORE_PER_MOULD_S.base + SCORE_PER_MOULD_S.per_control * net.controls) * netScale(net, MOULD_NET_EXPONENT) +
+  SCORE_PER_MOULD_S.per_weight_spread * (net.spread - 1);
 
-/** Most panels a call may produce within the call limit (before any moulds are known: the least cost a panel can have). */
-export const panelCap = (cls: 'patch' | 'ruled'): number => Math.floor((CALL_LIMIT_S - SCORE_OVERHEAD_S) / SCORE_PER_PANEL_S[cls]);
+/** Most panels a call may produce within the call limit (before the net or any moulds are known: the least cost a panel can have). */
+export const panelCap = (cls: 'patch' | 'ruled'): number => Math.floor((CALL_LIMIT_S - SCORE_OVERHEAD_S) / panelSeconds(cls));
 export const callSeconds = (cls: 'patch' | 'ruled', panels: number, moulds = 0, net?: Net): number =>
-  SCORE_OVERHEAD_S + panels * SCORE_PER_PANEL_S[cls] + (net && moulds ? moulds * mouldSeconds(net) : 0);
+  SCORE_OVERHEAD_S + panels * panelSeconds(cls, net) + (net && moulds ? moulds * mouldSeconds(net) : 0);
 /** Seconds to one decimal: a refusal never prints the limit as the figure that exceeds it. */
 export const tenths = (seconds: number): string => (Math.round(seconds * 10) / 10).toFixed(1);
 /** A call is over the budget only when its estimate, to one decimal, is over the limit (so "20.0 s exceeds the 20 s budget" cannot be printed). */
@@ -81,7 +105,8 @@ export class ToleranceRemedy extends Error {
  * decimal and its stated margin, then `remedy`, which remedy.ts has built by re-running the estimate on the changed design.
  */
 export function workMessage(seconds: number, panels: number, moulds: number, net: Net, remedy?: string): string {
-  return `panels.max_width_m: estimated call time ${tenths(seconds)} s exceeds the ${CALL_LIMIT_S} s budget (${panels} panels, ${moulds} moulds at ${mouldSeconds(net).toFixed(2)} s, fit within ${Math.round(ESTIMATE_MARGIN * 100)} %)` +
+  const terms = moulds ? `${panels} panels, ${moulds} moulds at ${mouldSeconds(net).toFixed(2)} s` : `${panels} panels at about ${Number(panelSeconds('patch', net).toFixed(3))} s`;
+  return `panels.max_width_m: estimated call time ${tenths(seconds)} s exceeds the ${CALL_LIMIT_S} s budget (${terms}, fit within ${Math.round(ESTIMATE_MARGIN * 100)} %)` +
     (remedy ? `; ${remedy}` : '; shrink the surface');
 }
 /** The estimate of a built schedule: its seconds and the terms. */
@@ -92,7 +117,7 @@ export function workOf(surface: unknown, schedule: { items: unknown[]; moulds?: 
 /** Throws a WorkRefusal when the panels and moulds of a built schedule are estimated over the call limit. */
 export function checkWork(surface: unknown, schedule: { items: unknown[]; moulds?: unknown[] }): void {
   const w = workOf(surface, schedule);
-  if (w.moulds && overBudget(w.seconds)) throw new WorkRefusal(workMessage(w.seconds, w.panels, w.moulds, w.net), w.seconds, w.panels, w.moulds, w.net);
+  if ((w.moulds || w.net.controls) && overBudget(w.seconds)) throw new WorkRefusal(workMessage(w.seconds, w.panels, w.moulds, w.net), w.seconds, w.panels, w.moulds, w.net);
 }
 
 /** The refusal for a panel count over the cap: the estimate, then the parameters that bring it under. */
@@ -106,29 +131,30 @@ export const sampleMessage = (field: string, hint: string): string =>
   `${field}: needs more than ${CORE_LIMIT_S} s of core time (${SAMPLE_LIMIT} weighted samples at ${CORE_SAMPLES_PER_S} per second); ${hint}`;
 
 /**
- * Scoring a form-found net (fs-fix9, review s8 finding 3). The judge's form-finding checks cost time that grows with the grid, not
- * with the panel count: a 61 x 61 grid took 36.2 s in design_new and 35.3 s in the first frame_set, 56 x 56 26.1 s, 50 x 50 18.0 s,
- * 48 x 48 14.9 s, 40 x 40 8.3 s, 32 x 32 4.0 s, 24 x 24 1.8 s, 8 x 8 0.3 s (Node 25.9, load about 5, a fresh server per grid; the table
- * is in .agent-work/pr-body.md). Non-square grids: 61 x 40 17.8 s, 61 x 20 8.3 s, 61 x 12 4.4 s, 12 x 61 4.3 s, 40 x 24 3.7 s, 24 x 40 3.8 s.
- * The time follows the cell count N = nu x nv to about the power 1.75, and a long thin grid costs more than N alone predicts, so the
- * estimate is FORMFIND_BASE_S + FORMFIND_GRID_S x N^1.75 x (long side / short side)^0.3. The constant is the smallest that keeps the
- * estimate at or above every measured point from 576 cells up (the estimate then reads 1.0 to 1.4 times the measure). The grid term is paid
- * by the first scoring of a net without a frame (design_new) and by the first with one (frame_set), and the judge then caches it for later
- * calls on that net (the second frame_set at 40 x 40 took 2.2 s and panels_set 2.5 s), so the estimate describes the first call.
+ * Scoring a form-found net (fs-fix9, review s8 finding 3; refitted in fs-fix16). The judge's form-finding checks cost time that grows with the grid, not with the
+ * panel count, and since fs-fix15 refines the net to the fewest controls that fit (8, 10, 12, 16 ... a side), also with the net's controls: each node of the grid is
+ * measured against the fitted patch. fs-fix9 timed an 8 x 8 net on every grid (61 x 61 36 s, 56 x 56 26 s, 50 x 50 18 s, 40 x 40 8.3 s, 30 x 30 3.4 s, at a load of about 5); a grid now brings
+ * its own net (a 30 x 30 grid 12 x 12 controls on two supported edges, 16 x 16 on one; a 40 x 40 grid 12, 16 or 20; a 48 x 48 16 or 24). The two terms are fitted together on
+ * those 14 calls and 28 more timed in fs-fix16 (design_new and frame_set cpu seconds, 8 x 8 to 24 x 24 controls, 12 x 12 to 56 x 56 grids, each divided by the load of its
+ * moment, a fixed 8 x 8 design timed first; .agent-work/fix16/): seconds = FORMFIND_BASE_S + FORMFIND_GRID_S x N^1.4 x (controls / 64)^0.7 with N the cell count. The
+ * estimate reads 0.59 to 1.65 times the measure, 0.75 to 1.25 for 32 of 42; a frame_set costs the same plus about a second. The form finding itself (`buildDoc`) takes 0.1 to 4 s
+ * of it, so a net whose scoring is over the call limit is refused after it is built and before it is scored (mcp common.ts commit), the one point where its controls are
+ * known; design_new refuses on the grid alone (the least net, 64 controls) only a grid that no net could score inside the limit.
  */
-export const FORMFIND_BASE_S = 1; // frame_set at 8 x 8 took 1.0 s, design_new 0.3 s
-export const FORMFIND_GRID_S = 2.1e-5;
-export const FORMFIND_GRID_EXPONENT = 1.75;
-export const FORMFIND_ASPECT_EXPONENT = 0.3;
-const gridTerm = (nu: number, nv: number): number => (nu * nv) ** FORMFIND_GRID_EXPONENT * (Math.max(nu, nv) / Math.min(nu, nv)) ** FORMFIND_ASPECT_EXPONENT;
-export const formfindSeconds = (nu: number, nv: number): number => FORMFIND_BASE_S + FORMFIND_GRID_S * gridTerm(nu, nv);
+export const FORMFIND_BASE_S = 0.5;
+export const FORMFIND_GRID_S = 0.000272;
+export const FORMFIND_GRID_EXPONENT = 1.4;
+export const FORMFIND_NET_EXPONENT = 0.7;
+export const formfindSeconds = (nu: number, nv: number, controls = NET_REF_CONTROLS): number =>
+  FORMFIND_BASE_S + FORMFIND_GRID_S * (nu * nv) ** FORMFIND_GRID_EXPONENT * (Math.max(controls, NET_REF_CONTROLS) / NET_REF_CONTROLS) ** FORMFIND_NET_EXPONENT;
 
-/** The refusal for a form-found grid whose scoring is estimated above the call limit: the estimate, then the largest grid of the same shape that fits. */
-export function gridMessage(nu: number, nv: number): string {
-  // Scaling both sides by s multiplies the grid term by s^(2 x 1.75).
-  const scale = ((CALL_LIMIT_S - FORMFIND_BASE_S) / (FORMFIND_GRID_S * gridTerm(nu, nv))) ** (1 / (2 * FORMFIND_GRID_EXPONENT));
+/** The refusal for a form-found grid whose scoring is estimated above the call limit: the estimate, then the largest grid of the same shape that fits the same net. */
+export function gridMessage(nu: number, nv: number, controls = NET_REF_CONTROLS): string {
+  // Scaling both sides by s multiplies the cell term by s^(2 x 1.4).
+  const scale = ((CALL_LIMIT_S - FORMFIND_BASE_S) / (formfindSeconds(nu, nv, controls) - FORMFIND_BASE_S)) ** (1 / (2 * FORMFIND_GRID_EXPONENT));
   let fit: [number, number] = [Math.max(2, Math.floor(nu * scale)), Math.max(2, Math.floor(nv * scale))];
-  while (formfindSeconds(...fit) > CALL_LIMIT_S && Math.max(...fit) > 2) fit = fit.map(n => Math.max(2, n - 1)) as [number, number];
-  return `estimated call time ${Math.round(formfindSeconds(nu, nv))} s exceeds the ${CALL_LIMIT_S} s budget (scoring a ${nu} x ${nv} form-found net, ` +
-    `${nu * nv} cells); use a coarser grid such as [${fit[0]}, ${fit[1]}] (about ${Math.round(formfindSeconds(...fit))} s)`;
+  while (formfindSeconds(...fit, controls) > CALL_LIMIT_S && Math.max(...fit) > 2) fit = fit.map(n => Math.max(2, n - 1)) as [number, number];
+  const side = Math.round(Math.sqrt(Math.max(controls, NET_REF_CONTROLS)));
+  return `estimated call time ${Math.round(formfindSeconds(nu, nv, controls))} s exceeds the ${CALL_LIMIT_S} s budget (scoring a ${nu} x ${nv} form-found net, ` +
+    `${nu * nv} cells${controls > NET_REF_CONTROLS ? ` fitted as ${side} x ${side} controls` : ''}); use a coarser grid such as [${fit[0]}, ${fit[1]}] (about ${Math.round(formfindSeconds(...fit, controls))} s)`;
 }

@@ -89,7 +89,8 @@ const strip = (y: number, g: number): number => (g * y < 1 ? y * y * (0.5 + g * 
  * (fs-fix13, review s11 finding 1): `curvature` is the surface's own analytic curvature, read on a lattice of `steps` + 1 points a side,
  * equally spaced in parameter, corners and edges among them (4 (n - 1) steps for an n x n grid: 16). The grid fit above reads only the
  * interior nodes and so missed a bend that is tightest on the border. The Gaussian curvature is also read on every interior knot line of
- * the surface that crosses the panel (fs-fix14, review s12 finding 4): `knots` gives the knot parameters of each direction, strictly
+ * the surface that crosses the panel (fs-fix14, review s12 finding 4; the principal curvature too from fs-fix16, review s13: a ridge on a knot line
+ * read 13 % low on the lattice alone): `knots` gives the knot parameters of each direction, strictly
  * inside (0, 1), and the points read are the product of the lattice's parameters and those knots in that direction. A bicubic's curvature
  * peaks on a knot line, which a lattice can straddle. Null when no sampled point has a finite curvature.
  */
@@ -98,12 +99,12 @@ export function surfaceCurvature(curvature: (u: number, v: number) => { gauss_pe
   let gauss = 0, kappa = 0, any = false;
   const axis = (a: number, b: number, extra: number[]) => [...Array.from({ length: steps + 1 }, (_, i) => a + (b - a) * i / steps), ...extra.filter(k => k > a + 1e-9 && k < b - 1e-9)];
   const us = axis(uv[0], uv[2], knots.u), vs = axis(uv[1], uv[3], knots.v);
-  us.forEach((u, i) => vs.forEach((v, j) => {
+  us.forEach(u => vs.forEach(v => {
     let c: { gauss_per_m2: number; k_max_per_m: number };
     try { c = curvature(u, v); } catch { return; }
     if (!Number.isFinite(c.gauss_per_m2) || !Number.isFinite(c.k_max_per_m)) return;
     any = true; gauss = Math.max(gauss, Math.abs(c.gauss_per_m2));
-    if (i <= steps && j <= steps) kappa = Math.max(kappa, c.k_max_per_m);
+    kappa = Math.max(kappa, c.k_max_per_m);
   }));
   return any ? { gauss, kappa } : null;
 }

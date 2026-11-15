@@ -77,7 +77,7 @@ test('design_new refuses both or neither input alternatives without writes, then
     const before = tree(ws), response: any = await receive(request(1, 'tools/call', { name: 'design_new', arguments: args }));
     assert.equal(response.result.isError, true);
     assert.match(response.result.content[0].text, args.spec ?
-      /design_new\.surface: surface and spec both given; pass either surface alone, or spec with its surface inside, not both/ :
+      /design_new\.surface: surface and spec both given; resend \{"spec":\{"surface":…\}\} \(spec carries its own surface\), or pass surface alone/ :
       /design_new\.surface: neither surface nor spec given; pass either surface alone, or spec with its surface inside, not both/);
     assert.deepEqual(tree(ws), before);
   }

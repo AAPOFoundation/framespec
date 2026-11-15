@@ -67,29 +67,45 @@ test('a bowl and a funnel closed on the axis at the bottom are refused at design
   await call(ws, 'design_new', { name: 'funnel-open', surface: revolve({ start: [0.4, 0], segments: [{ to: [5, 3] }] }) });
 });
 
-test('a form-found grid whose scoring is estimated over the call budget is refused at design_new at once, naming the grid', async () => {
-  for (const [grid, fit] of [[[61, 61], '[50, 50]'], [[61, 40], '[59, 39]']] as const) {
+test('a form-found grid whose scoring is estimated over the call budget is refused at design_new, naming the grid', async () => {
+  // 61 x 61: over the budget on any net, refused before any solving. 61 x 40 on two supported edges fits a 16 x 16 net: its estimate needs the net's controls (a grid brings
+  // its own net since fs-fix15), so it is refused after the fit (0.1 to 4 s) and before the scoring (up to 50 s), with the controls in the message (fs-fix16).
+  const pavilion = (grid: number[]) => ({ kind: 'formfind', plan: { size_m: [12, 8] }, grid, supports: { edges: ['v0', 'v1'], corners: [] }, q_ratio: [1, 1.5], rise_m: 2.5, load_kpa: 0.5 });
+  for (const [grid, surface, controls] of [[[61, 61], formfind([61, 61]), false], [[61, 40], pavilion([61, 40]), true]] as const) {
     for (const wrap of [(surface: object) => ({ surface }), (surface: object) => ({ spec: { surface } })]) {
-      const started = performance.now(), message = await refusal(call(workspace(), 'design_new', wrap(formfind([...grid]))));
-      assert.ok(performance.now() - started < 2000, 'refused before any solving or scoring');
-      assert.match(message, new RegExp(`^design_new\\.(spec\\.)?surface\\.grid: estimated call time (21|38) s exceeds the 20 s budget \\(scoring a ${grid[0]} x ${grid[1]} form-found net, ${grid[0]! * grid[1]!} cells\\); use a coarser grid such as ${fit.replace(/[[\]]/g, '\\$&')}`));
+      const started = performance.now(), message = await refusal(call(workspace(), 'design_new', wrap(surface)));
+      assert.ok(performance.now() - started < (controls ? CALL_LIMIT_S * 1000 : 2000), controls ? 'refused after the fit, not after scoring' : 'refused before any solving or scoring');
+      const says = message.match(new RegExp(`^design_new\\.(spec\\.)?surface\\.grid: estimated call time (\\d+) s exceeds the 20 s budget \\(scoring a ${grid[0]} x ${grid[1]} form-found net, ` +
+        `${grid[0]! * grid[1]!} cells${controls ? ' fitted as (\\d+) x \\3 controls' : '()()'}\\); use a coarser grid such as \\[(\\d+), (\\d+)\\] \\(about (\\d+) s\\)$`));
+      assert.ok(says, message);
+      // The grid it names is inside the budget by the same estimate, for the same net.
+      assert.ok(formfindSeconds(Number(says![4]), Number(says![5]), controls ? Number(says![3]) ** 2 : undefined) <= CALL_LIMIT_S, message);
       assert.ok(Buffer.byteLength(message) <= 300);
     }
   }
-  // The grid it names is inside the budget by the same estimate.
-  assert.ok(formfindSeconds(50, 50) <= CALL_LIMIT_S && formfindSeconds(51, 51) > CALL_LIMIT_S);
+  assert.ok(formfindSeconds(50, 50) <= CALL_LIMIT_S && formfindSeconds(61, 61) > CALL_LIMIT_S);
   assert.match(gridMessage(61, 61), /about 20 s\)$/);
 });
 
-test('the form-found estimate is at or above every measured call from 576 cells up, and within 1.5 times at 1,024 cells and more', () => {
-  // design_new wall seconds, fresh server per grid, Node 25.9 at a load of about 5 (fs-fix9; table in .agent-work/pr-body.md).
-  const measured: [number, number, number][] = [[24, 24, 1.82], [30, 30, 3.38], [32, 32, 3.98], [40, 40, 8.33], [48, 48, 14.9], [50, 50, 18.0],
-    [56, 56, 26.1], [61, 61, 36.2], [40, 24, 3.68], [24, 40, 3.78], [61, 12, 4.4], [12, 61, 4.29], [61, 20, 8.3], [61, 40, 17.8]];
-  for (const [nu, nv, seconds] of measured) {
-    const estimate = formfindSeconds(nu, nv);
-    assert.ok(estimate >= seconds, `${nu} x ${nv}: estimate ${estimate.toFixed(1)} s below the measured ${seconds} s`);
-    if (nu * nv >= 1024) assert.ok(estimate <= 1.5 * seconds, `${nu} x ${nv}: estimate ${estimate.toFixed(1)} s over 1.5 times ${seconds} s`);
+test('the form-found estimate reads each call timed within the spread it states, from 8 x 8 to 24 x 24 controls', () => {
+  // design_new and frame_set seconds: 14 from fs-fix9 (8 x 8 nets, wall, load about 5; table in .agent-work/pr-body.md) and 28 from fs-fix16 (cpu, each divided by the load of its
+  // moment, a fixed 8 x 8 design timed first in the same process). [nu, nv, controls, seconds].
+  const measured: [number, number, number, number][] = [[24, 24, 64, 1.82], [30, 30, 64, 3.38], [32, 32, 64, 3.98], [40, 40, 64, 8.33], [48, 48, 64, 14.9], [50, 50, 64, 18.0],
+    [56, 56, 64, 26.1], [61, 61, 64, 36.2], [40, 24, 64, 3.68], [24, 40, 64, 3.78], [61, 12, 64, 4.4], [12, 61, 64, 4.29], [61, 20, 64, 8.3], [61, 40, 64, 17.8],
+    [8, 8, 64, 0.6], [16, 16, 100, 1.9], [20, 20, 100, 2.8], [20, 20, 144, 4.2], [30, 30, 144, 6.8], [30, 30, 256, 13.6], [40, 40, 144, 16.8],
+    [40, 40, 256, 20.9], [40, 40, 400, 52.2], [48, 48, 256, 31.4], [48, 48, 576, 76.6], [24, 40, 256, 7.5], [61, 20, 256, 17.7], [56, 56, 256, 56.3], [12, 12, 64, 0.8], [16, 16, 100, 1.5],
+    [16, 16, 100, 1.5], [30, 30, 144, 6.0], [30, 30, 144, 6.0], [40, 40, 256, 13.7], [12, 12, 64, 0.8], [16, 16, 100, 1.5], [16, 16, 100, 1.5], [30, 30, 144, 5.9], [30, 30, 144, 5.5],
+    [12, 12, 64, 0.7], [12, 12, 64, 0.7], [40, 40, 256, 15.9]];
+  let within = 0;
+  for (const [nu, nv, controls, seconds] of measured) {
+    const estimate = formfindSeconds(nu, nv, controls), ratio = estimate / seconds;
+    assert.ok(ratio > 0.55 && ratio < 1.7, `${nu} x ${nv} on ${controls} controls: estimate ${estimate.toFixed(1)} s against ${seconds} s`);
+    if (ratio >= 0.75 && ratio <= 1.25) within++;
+    // A call that finished well inside the budget is admitted and one that ran well past it is refused.
+    if (seconds <= CALL_LIMIT_S / 1.7) assert.ok(estimate <= CALL_LIMIT_S, `${nu} x ${nv} on ${controls} controls admitted`);
+    if (seconds > CALL_LIMIT_S * 1.7) assert.ok(estimate > CALL_LIMIT_S, `${nu} x ${nv} on ${controls} controls refused`);
   }
+  assert.ok(within >= 30, `${within} of ${measured.length} within 0.75 to 1.25`);
 });
 
 test('the supports parameter says in the contract and the guide that it applies only to patch and form-found surfaces', () => {

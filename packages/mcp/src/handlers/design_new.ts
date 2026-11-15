@@ -6,9 +6,15 @@ import { refuse } from '../validate.ts';
 
 export default handler('design_new', async (args, env) => {
   if ((args.surface !== undefined) === (args.spec !== undefined)) {
-    // Both pilot agents passed a surface and a full spec together. Name which one to keep.
-    refuse(env.tool, 'surface', args.spec !== undefined ? 'surface and spec both given' : 'neither surface nor spec given',
-      'pass either surface alone, or spec with its surface inside, not both');
+    // Pilot agents passed a surface and a full spec together (five of seven runs): spec already carries its own surface, so the refusal
+    // shows the corrected call, the same keys with the top-level surface dropped and each value as an ellipsis.
+    if (args.spec !== undefined) {
+      const same = JSON.stringify(args.spec.surface) === JSON.stringify(args.surface);
+      const call = '{' + [...Object.keys(args).filter(k => k !== 'surface' && k !== 'spec').map(k => `"${k}":${k === 'name' && typeof args.name === 'string' ? JSON.stringify(args.name.slice(0, 40)) : '…'}`),
+        `"spec":{${Object.keys(args.spec).map(k => `"${k}":…`).join(',')}}`].join(',') + '}';
+      refuse(env.tool, 'surface', `surface and spec both given${same ? '' : ' (they differ)'}`, `resend ${call} (spec carries its own surface), or pass surface alone`);
+    }
+    refuse(env.tool, 'surface', 'neither surface nor spec given', 'pass either surface alone, or spec with its surface inside, not both');
   }
   const reg = await registry(), all = designs(env.workspace, env.tool);
   let index = 1;
