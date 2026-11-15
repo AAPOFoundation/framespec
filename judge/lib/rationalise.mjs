@@ -152,7 +152,14 @@ export const mayFit = (a, b, tol) => a.every((x, k) => Math.abs(x - b[k]) <= 2 *
 //   with n, so c(n) >= c(ub): a candidate whose c(ub) is not strictly below the best so far (scanned in id order) cannot win,
 //   exactly as in the eager scan, where only a strictly lower cost replaces the best. Only the others are fitted, against
 //   the panels still open (those covered later are a subset), and each result is kept. A negative mould_cost scans eagerly.
-export function greedyMoulds(panels, tol, { mould_cost = 1, panel_cost = 0.1 } = {}) {
+// The cost is bounded (fs-judge16, review s12 finding 5): exact[i] is computed at most once per candidate and fits only its
+// neighbours, so at most N (N - 1) gridFit calls (8 Horn fits of n^2 points each) are made, whatever the panels; review s12's
+// equal-spreads adversary, where every pair passes the signature, reaches exactly that (144,020 calls at the 380-panel cap,
+// 4.9 s at load average 7). No sound signature entry separates those panels: they differ by about 2.3 mould_fit_m at the
+// best placement, inside the 2 tol slack every rigid invariant needs (the sorted distances from the centroid, review s12's
+// proposal, move by z^2 / 2 rho, micrometres, and passed all 19,900 pairs of 200 such panels). `stats.fits`, when given,
+// counts the gridFit calls.
+export function greedyMoulds(panels, tol, { mould_cost = 1, panel_cost = 0.1 } = {}, stats = null) {
   const list = panels.filter(p => square(p.grid)).sort(byId), N = list.length, sig = list.map(p => chordSignature(p.grid)), w = 2 * tol;
   const cost = n => (mould_cost + n * panel_cost) / n, cellOf = s => [Math.floor(s[0] / w), Math.floor(s[1] / w)], buckets = new Map();
   list.forEach((_, i) => { const [a, b] = cellOf(sig[i]), k = a + ',' + b; if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(i); });
@@ -165,7 +172,7 @@ export function greedyMoulds(panels, tol, { mould_cost = 1, panel_cost = 0.1 } =
     let best = null;
     for (let i = 0; i < N; i++) {
       if (!ub[i] || (lazy && best && !(cost(ub[i]) < best.cost))) continue;
-      exact[i] ??= [i, ...nbr[i].filter(j => open[j] && gridFit(list[i].grid, list[j].grid).max <= tol)].sort((x, y) => x - y);
+      exact[i] ??= [i, ...nbr[i].filter(j => open[j] && (stats && stats.fits++, gridFit(list[i].grid, list[j].grid).max <= tol))].sort((x, y) => x - y);
       const fresh = exact[i].filter(j => open[j]), n = fresh.length; if (!n) continue;
       const c = cost(n); if (!best || c < best.cost) best = { cost: c, i, fresh };
     }
@@ -216,8 +223,9 @@ export function gridCurvature(g) {
   }
   return { K, kmax };
 }
-// Membrane strain a flat sheet needs to take this shape: |K| r^2 / 6 with r the half of the longer corner diagonal
-// (Bertrand-Diguet-Puiseux: a geodesic circle of radius r has circumference 2 pi r (1 - K r^2 / 6 + ...)).
+// The fs-judge9 disc figure |K| r^2 / 6 at the interior nodes, r half the longer corner diagonal (Bertrand-Diguet-Puiseux: a
+// geodesic circle of radius r has circumference 2 pi r (1 - K r^2 / 6 + ...)). Kept for the fixture builder, which picks its
+// most strained panel by it; the rows read panelStrain (fs-judge16: the panel's width, its centre radius and its middle lines).
 export const halfDiagonal = g => { const n = g.length - 1; return Math.max(len(sub(g[n][n], g[0][0])), len(sub(g[n][0], g[0][n]))) / 2; };
 export function strainOf(g) { const r = halfDiagonal(g); return gridGauss(g) * r * r / 6; }
 // The same quadric fit at every node of the grid, border included (fs-judge15, review s11 finding 1): node (i, j) is fitted
@@ -254,31 +262,107 @@ export function gridCurvatureAll(g) {
 const finite = new WeakMap();
 const pointFn = S => { let ok = finite.get(S); if (ok === undefined) { ok = patchOk(S) && S.control.every(r => r.every(p => (p[3] ?? 1) > 0 && Number.isFinite(p[3] ?? 1))); finite.set(S, ok); }
   return ok ? (a, b) => patchPointFinite(S, a, b) : (a, b) => patchPoint(S, a, b); };
+// fs-judge16 (review s12 finding 4): a clamped bicubic B-spline is C2 and its second derivatives are linear within a knot span,
+// so a curvature ridge from a raised control row peaks on a knot line; review s12 placed that line midway between two lattice
+// lines and the 17 x 17 lattice under-read kappa_max by up to 13 %. On a spline reading the lattice now also takes every
+// interior knot line of the shape that crosses the panel: on the design surface the lattice's u values are the L uniform
+// values plus the u knots strictly inside (u0, u1), likewise v, and every (u, v) of the two lists is read; on a mould every
+// lattice line (fixed a, or fixed b) is cut, cell by cell, where its parameter (linear along the line inside a cell, the cut
+// being bilinear) crosses a u or v knot, and that point is read too. Interior knots of an n-row clamped uniform spline are
+// k / (n - 3), k = 1 .. n - 4 (lib/patch.mjs knotsOf).
+export const interiorKnots = n => Array.from({ length: Math.max(0, n - 4) }, (_, k) => (k + 1) / (n - 3));
+const knotsInside = (n, lo, hi) => interiorKnots(n).filter(k => k > lo && k < hi);
+const cutUv = (c, x, y) => { const n = c.length, i = Math.min(n - 2, Math.floor(x)), j = Math.min(n - 2, Math.floor(y)), s = x - i, t = y - j;
+  return [0, 1].map(k => (1 - s) * (1 - t) * c[i][j].uv[k] + s * (1 - t) * c[i + 1][j].uv[k] + s * t * c[i + 1][j + 1].uv[k] + (1 - s) * t * c[i][j + 1].uv[k]); };
 export function panelCurvature(f, onLimit = 0.0005) {
   const g = f.grid, n = g.length, L = 4 * (n - 1) + 1; let K = 0, kmax = 0;
   const read = (S, u, v) => { const c = fdCurvature(S, u, v); if (!Number.isFinite(c.gauss_per_m2) || !Number.isFinite(c.k_max_per_m)) { K = Infinity; kmax = Infinity; return; } K = Math.max(K, Math.abs(c.gauss_per_m2)); kmax = Math.max(kmax, c.k_max_per_m); };
-  if (!f.own) { const P = pointFn(f.shape), c = f.cut;
-    for (let a = 0; a < L; a++) for (let b = 0; b < L; b++) { const x = a / 4, y = b / 4, i = Math.min(n - 2, Math.floor(x)), j = Math.min(n - 2, Math.floor(y)), s = x - i, t = y - j;
-      const uv = [0, 1].map(k => (1 - s) * (1 - t) * c[i][j].uv[k] + s * (1 - t) * c[i + 1][j].uv[k] + s * t * c[i + 1][j + 1].uv[k] + (1 - s) * t * c[i][j + 1].uv[k]); read(P, ...uv); }
+  if (!f.own) { const P = pointFn(f.shape), c = f.cut, kn = [interiorKnots(f.shape.control.length), interiorKnots(f.shape.control[0].length)];
+    for (let a = 0; a < L; a++) for (let b = 0; b < L; b++) read(P, ...cutUv(c, a / 4, b / 4));
+    // knot crossings along every lattice line: along x at y = b / 4 (dir 0), along y at x = a / 4 (dir 1), cell by cell
+    for (let dir = 0; dir < 2; dir++) for (let l = 0; l < L; l++) for (let i = 0; i < n - 1; i++) {
+      const at = s => (dir === 0 ? cutUv(c, i + s, l / 4) : cutUv(c, l / 4, i + s)), A = at(0), B = at(1);
+      for (let k = 0; k < 2; k++) { const lo = Math.min(A[k], B[k]), hi = Math.max(A[k], B[k]);
+        for (const kv of kn[k]) if (kv > lo && kv < hi) { const s = (kv - A[k]) / (B[k] - A[k]); read(P, A[0] + s * (B[0] - A[0]), A[1] + s * (B[1] - A[1])); } } }
     return { K, kmax, over: 'mould' }; }
   const lat = f.lattice;
-  if (lat && lat.off <= onLimit) { const P = pointFn(lat.surface), r = lat.region;
-    for (let a = 0; a < L; a++) for (let b = 0; b < L; b++) read(P, r[0] + (r[2] - r[0]) * a / (L - 1), r[1] + (r[3] - r[1]) * b / (L - 1));
+  if (lat && lat.off <= onLimit) { const P = pointFn(lat.surface), r = lat.region, S = lat.surface;
+    const us = [...Array.from({ length: L }, (_, a) => r[0] + (r[2] - r[0]) * a / (L - 1)), ...knotsInside(S.control.length, r[0], r[2])];
+    const vs = [...Array.from({ length: L }, (_, b) => r[1] + (r[3] - r[1]) * b / (L - 1)), ...knotsInside(S.control[0].length, r[1], r[3])];
+    for (const u of us) for (const v of vs) read(P, u, v);
     return { K, kmax, over: 'surface' }; }
   return { ...gridCurvatureAll(g), over: 'grid' };
 }
+// The panel's surface on the uniform L x L lattice, L = 4 (n - 1) + 1, read as panelCurvature reads it (fs-judge16): on a mould
+// the mould at the cut's bilinear parameters (mould frame: a rigid pose keeps every length), an own grid on the design surface
+// S over its region, any other own grid its bilinear cells at grid coordinates (a / 4, b / 4).
+export function panelLattice(f, onLimit = 0.0005) {
+  const g = f.grid, n = g.length, L = 4 * (n - 1) + 1, idx = Array.from({ length: L }, (_, a) => a);
+  if (!f.own) { const P = pointFn(f.shape); return idx.map(a => idx.map(b => P(...cutUv(f.cut, a / 4, b / 4)))); }
+  const lat = f.lattice;
+  if (lat && lat.off <= onLimit) { const P = pointFn(lat.surface), r = lat.region; return idx.map(a => idx.map(b => P(r[0] + (r[2] - r[0]) * a / (L - 1), r[1] + (r[3] - r[1]) * b / (L - 1)))); }
+  return idx.map(a => idx.map(b => { const x = a / 4, y = b / 4, i = Math.min(n - 2, Math.floor(x)), j = Math.min(n - 2, Math.floor(y)), s = x - i, t = y - j;
+    return [0, 1, 2].map(k => (1 - s) * (1 - t) * g[i][j][k] + s * (1 - t) * g[i + 1][j][k] + s * t * g[i + 1][j + 1][k] + (1 - s) * t * g[i][j + 1][k]); }));
+}
+// The lengths of the membrane rule (fs-judge16, review s12 finding 1), on the lattice X (L x L, c = (L - 1) / 2):
+//   r       the largest distance from the centre point X[c][c] to any lattice point;
+//   y1, y2  the half widths about the two middle lattice lines: y1 the longest polyline from the line a = c to either border
+//           along the lattice lines of fixed b (the larger of sum_{a<c} |X[a+1][b] - X[a][b]| and sum_{a>=c}, the largest
+//           over b), y2 the same with a and b exchanged;
+//   g1, g2  the largest geodesic curvature of those middle lines (X[c][b] over b, X[a][c] over a): at each lattice point b
+//           with 4 <= b <= L - 5, p0, p1, p2 = X[c][b - 4], X[c][b], X[c][b + 4] (one grid spacing apart), the curvature
+//           vector k = 2 ((p2 - p1) / l2 - (p1 - p0) / l1) / (l1 + l2), l1 = |p1 - p0|, l2 = |p2 - p1|, the tangent
+//           T = (p2 - p0) / |p2 - p0| and the normal N = unit((X[c+1][b] - X[c-1][b]) x (X[c][b+1] - X[c][b-1])), so
+//           kappa_g = |k . (N x T)|; 0 on a grid smaller than 3 x 3 spacings. g2 likewise along X[a][c].
+export function membraneLengths(X) {
+  const L = X.length, c = (L - 1) / 2, d = (p, q) => len(sub(p, q)); let r = 0;
+  for (let a = 0; a < L; a++) for (let b = 0; b < L; b++) r = Math.max(r, d(X[a][b], X[c][c]));
+  const at = (dir, m, k) => (dir === 0 ? X[m][k] : X[k][m]);   // dir 0: the middle line is X[c][.], transverse lines X[.][b]
+  const half = dir => { let y = 0;
+    for (let l = 0; l < L; l++) { let s1 = 0, s2 = 0; for (let k = 0; k < L - 1; k++) { const e = d(at(dir, k + 1, l), at(dir, k, l)); if (k < c) s1 += e; else s2 += e; } y = Math.max(y, s1, s2); }
+    return y; };
+  const bend = dir => { let g = 0;
+    for (let b = 4; b <= L - 5; b++) { const p0 = at(dir, c, b - 4), p1 = at(dir, c, b), p2 = at(dir, c, b + 4), l1 = d(p1, p0), l2 = d(p2, p1);
+      const k = mul(sub(mul(sub(p2, p1), 1 / l2), mul(sub(p1, p0), 1 / l1)), 2 / (l1 + l2)), T = unit(sub(p2, p0));
+      const N = unit(cross(sub(at(dir, c + 1, b), at(dir, c - 1, b)), sub(at(dir, c, b + 1), at(dir, c, b - 1))));
+      g = Math.max(g, Math.abs(dot(k, cross(N, T)))); }
+    return g; };
+  return { r, y1: half(0), y2: half(1), g1: bend(0), g2: bend(1) };
+}
+// The strip factor of the Fermi map about a middle line of geodesic curvature at most g, to the distance y:
+// |K| y^2 (1 / 2 + g y / 6) / (1 - g y), Infinity when g y >= 1 (the flat image of the transverse lines would cross).
+export const stripArea = (y, g) => (g * y < 1 ? y * y * (0.5 + g * y / 6) / (1 - g * y) : Infinity);
 // The strains a panel's forming must hold (fs-judge15, review s11 finding 2). A sheet of thickness s whose mid-surface is
 // stretched by the membrane strain e_m and bent to curvature kappa strains at height z from the mid-surface by
 // e(z) = e_m + z kappa (Kirchhoff: plane sections stay plane and normal), so its outer face, z = +-s / 2, carries
 // e_m + s kappa / 2 where the two are of one sign. The judge does not know the membrane strain's direction or sign at the
 // point where kappa is largest, so the bound for every face and direction is the triangle inequality on the strain tensor,
-// |e| <= |e_m| + s |kappa|max / 2: membrane = |K| r^2 / 6 over the whole panel, bending = s kappa_max / 2, and the outer fibre
-// their sum. Exact for a developable panel (K = 0: bending alone, the cylinder's s / 2R) and for a panel without bending
-// stiffness to speak of (s -> 0: membrane alone). Until fs-judge15 the larger of the two was held, which under-reads by up to
-// a factor of 2 where they are equal.
+// |e| <= |e_m| + s |kappa|max / 2, and the outer fibre is their sum. Exact for a developable panel (K = 0: bending alone, the
+// cylinder's s / 2R). Until fs-judge15 the larger of the two was held, which under-reads by up to a factor of 2.
+// The membrane strain (fs-judge16, review s12 finding 1) is |K|max min(r^2 / 6, y1^2 (1/2 + g1 y1 / 6) / (1 - g1 y1),
+// y2^2 (1/2 + g2 y2 / 6) / (1 - g2 y2)), the lengths from membraneLengths. Each term is the leading-order strain in |K| of one
+// explicit flat-to-shape map with one principal strain 0, so the sheet needs at most the smallest:
+//   the geodesic polar map about X[c][c]: the circle of geodesic radius rho has J(rho) with J'' = -K J, J(0) = 0, J'(0) = 1
+//     (Jacobi), mapped to the flat circle of radius rho, circumferential strain J / rho - 1, |.| <= |K|max rho^2 / 6
+//     (Bertrand-Diguet-Puiseux), rho at most r (the chord for the geodesic distance);
+//   the Fermi map about a middle lattice line of geodesic curvature kappa_g, |kappa_g| <= g: a point at geodesic distance t
+//     has J(t) with J'' = -K J, J(0) = 1, J'(0) = -kappa_g along the line, mapped to the flat curve of the same geodesic
+//     curvature, J_flat = 1 - kappa_g t; with delta = J - J_flat, delta'' = -K J and |J| <= 1 + g |t| give
+//     |delta| <= |K|max (t^2 / 2 + g |t|^3 / 6), and the strain delta / J_flat is at most |K|max t^2 (1/2 + g t / 6) / (1 - g t),
+//     increasing in t, with t at most the arc along a transverse lattice line, at most y.
+// Until fs-judge16 the disc alone was read with r half the longer corner diagonal, so a 0.25 x 2.4 m strip read as a 1.2 m
+// disc: 16 to 424 times the strain of a least-squares flat blank of the product's own strips. A strip curved within the
+// surface needs the kappa_g factor: on a horseshoe strip around a dome's crown (kappa_g y = 0.4) the plain y^2 / 2 read 0.70
+// of the blank. The rule is a bound to leading order in |K| y^2; the neglected relative terms are O(|K| y^2) (K's variation
+// along t: cosh(sqrt|K| t) - 1 against |K| t^2 / 2), the chord-for-geodesic and polyline-for-arc substitutions
+// (O(kappa^2 r^2)), the discrete kappa_g, and the surface outside the panel that a polar geodesic crosses on a panel that is
+// not star-shaped about its centre, or the middle line's extension past its ends for a corner that lies beyond them.
+// fixtures/judge16-audit.mjs checks it against a converged least-squares flat blank on squares, strips (aligned, skewed and
+// curved within the surface), triangle-like cells, saddles and domes and on the review's panels, where it never reads below.
 export function panelStrain(f, thickness_m, onLimit) {
-  const c = panelCurvature(f, onLimit), r = halfDiagonal(f.grid), membrane = c.K * r * r / 6, bending = thickness_m > 0 ? thickness_m * c.kmax / 2 : 0;
-  return { membrane, bending, outer: membrane + bending, kmax: c.kmax, K: c.K, over: c.over };
+  const c = panelCurvature(f, onLimit), m = membraneLengths(panelLattice(f, onLimit)), disc = m.r * m.r / 6, s1 = stripArea(m.y1, m.g1), s2 = stripArea(m.y2, m.g2), area = Math.min(disc, s1, s2);
+  const membrane = c.K === 0 ? 0 : Number.isFinite(area) ? c.K * area : Infinity, bending = thickness_m > 0 ? thickness_m * c.kmax / 2 : 0;
+  return { membrane, bending, outer: membrane + bending, kmax: c.kmax, K: c.K, over: c.over, r: m.r, y: s1 <= s2 ? m.y1 : m.y2, g: s1 <= s2 ? m.g1 : m.g2, by: area === disc ? 'disc' : 'strip' };
 }
 // Off-plane departure and the largest angle between a local normal and the best-fit plane's normal (degrees).
 export function flatness(g) {

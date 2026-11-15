@@ -5,7 +5,7 @@
 import { join } from 'node:path';
 import { JUDGE, dataDirOf, loadContext, readJson, runCheck } from '../lib/api.mjs';
 import formable from '../checks/design/panel-formable.mjs';
-import { chordSignature, fabricationOf, panelCurvature, gridCurvature, gridCurvatureAll, gridFit, greedyMoulds, byId, mayFit, panelStrain, seamBound, stretchOf, surfaceEdges } from '../lib/rationalise.mjs';
+import { chordSignature, fabricationOf, halfDiagonal, panelCurvature, gridCurvature, gridCurvatureAll, gridFit, greedyMoulds, byId, mayFit, panelStrain, seamBound, stretchOf, surfaceEdges } from '../lib/rationalise.mjs';
 const doc = n => readJson(join(JUDGE, 'fixtures/design/base', n + '.json')), near = (a, b, tol) => Math.abs(a - b) <= tol;
 const grid = (f, n = 5) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => f(i / (n - 1), j / (n - 1))));
 // A deterministic generator for the signature trials (mulberry32).
@@ -27,7 +27,9 @@ export async function judge15Audit() {
   // measured 0.305 m one step nearer the corner), bending 0.0046 and membrane 0.0046 against 0.002.
   await test('whole-panel-pavilion-corners', () => { const d0 = doc('rationalise-s10-pav-rob-03'), d = { ...d0, surface: { kind: 'patch', control: d0.surface.control } }, fab = fabricationOf(d);
     return ['P68', 'P215', 'P282'].every(id => { const p = d.panels.items.find(q => q.id === id), e = panelStrain(fab.get(p), 0.003, 0.0005);
-      return e.over === 'surface' && 1 / e.kmax < 0.33 && 1 / gridCurvature(p.grid).kmax > 0.77 && e.bending > 0.0045 && e.membrane > 0.0045; }); });
+      // fs-judge16: the membrane on these 0.17 m wide strips is now |K| y^2 / 2, about 0.0002 (blocked.md); the whole-panel K is
+      // pinned by the fs-judge15 disc figure |K| d^2 / 6 > 0.0045, and the outer fibre still fails cold-bent on bending alone.
+      return e.over === 'surface' && 1 / e.kmax < 0.33 && 1 / gridCurvature(p.grid).kmax > 0.77 && e.bending > 0.0045 && e.K * halfDiagonal(p.grid) ** 2 / 6 > 0.0045 && e.membrane < 0.001 && e.outer > 0.002; }); });
   // (1) Seeded fault on the design surface: review s11's tight cylinder at purlin spacing 0.4 m (tc-rob-p0.4), P31 cold-bent:
   // the interior fit reads R 0.815 m, the design surface over the panel 0.687 m, bending 0.003 / (2 x 0.687) = 0.00218.
   await test('whole-panel-tc-rob-p04', () => { const d = doc('rationalise-s11-tc-rob-p04'), fab = fabricationOf(d), p = d.panels.items.find(q => q.id === 'P31'), f = fab.get(p), e = panelStrain(f, 0.003, 0.0005);
