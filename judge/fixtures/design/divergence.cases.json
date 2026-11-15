@@ -124,7 +124,7 @@
   "why": "P15 placed 8 mm along its own normal off the mould it claims",
   "evidence": {
    "over": 4,
-   "worst": "P14|P15"
+   "worst": "P15|P16"
   }
  },
  {
@@ -1844,16 +1844,16 @@
     }
    }
   ],
-  "why": "the T-junction with P15a on its exact mould and the two inner control points of its v0 border row lifted 12 mm: that border moves 3 t (1 - t) x 12 mm, 9 mm at its middle, and only the P14 | P15a stretch opens; at the 4 points P14's density gives that stretch (t = 1/3, 2/3) the judge sees 3 x 2/9 x 12 = 8 mm, past 1.25 x 6 mm; 0.4 x 62/63 = 0.3937",
+  "why": "the T-junction with P15a on its exact mould and the two inner control points of its v0 border row lifted 12 mm: that border moves 3 t (1 - t) x 12 mm, 9 mm at its middle, and only the P14 | P15a stretch opens; at the 4 points P14's density gives that stretch (t = 1/3, 2/3) the old samples saw 3 x 2/9 x 12 = 8 mm; the between-sample bound (fs-judge14) halves the stretch and samples its middle, 9.00 mm as the builder states, past 1.25 x 6 mm; 0.4 x 62/63 = 0.3937",
   "score": 0.3937,
   "evidence": {
    "borders": 63,
    "over": 1,
    "unpaired": 0,
    "worst": "P14|P15a",
-   "gap_mm": 7.99
+   "gap_mm": 9
   },
-  "fix": "^P14\\|P15a open 8\\.0 mm apart"
+  "fix": "^P14\\|P15a open 9\\.0 mm apart"
  },
  {
   "id": "bad-hole",
@@ -2219,8 +2219,8 @@
    "over": 0,
    "unpaired": 0,
    "uncovered_m": 0,
-   "worst": "P15a|P16",
-   "gap_mm": 2.24
+   "gap_mm": 1.46,
+   "bound_mm": 2.9
   }
  },
  {
@@ -2562,15 +2562,28 @@
     }
    }
   ],
-  "why": "the own-grid T-junction with the three inner nodes of P15a's border row with P14 lifted 10 mm along their grid normals: P15a's border there is the chord of the lifted nodes, and at the inner stretch points the two panels part by 10 mm and P14's chord sag, 11.38 mm measured, past 1.25 x 6 mm; P15a's other borders keep their nodes and stay closed, so 0.4 x 62/63 = 0.3937",
+  "why": "the own-grid T-junction with the three inner nodes of P15a's border row with P14 lifted 10 mm along their grid normals: P15a's border there is the chord of the lifted nodes, and at the inner stretch points the two panels part by 10 mm and P14's chord sag, 11.38 mm at the stretch points and 12.02 mm between them (fs-judge14), past 1.25 x 6 mm; P15a's other borders keep their nodes and stay closed, so 0.4 x 62/63 = 0.3937",
   "score": 0.3937,
   "evidence": {
    "borders": 63,
    "over": 1,
    "unpaired": 0,
    "worst": "P14|P15a",
-   "gap_mm": 11.38
+   "gap_mm": 12.02
   },
-  "fix": "^P14\\|P15a open 11\\.4 mm apart"
+  "fix": "^P14\\|P15a open 12\\.0 mm apart"
+ },
+ {
+  "id": "bad-s10-seam-between",
+  "kind": "bad",
+  "base": "rationalise-s10-seam-between",
+  "profile": "robotic-forming",
+  "ops": [],
+  "why": "review s10 finding 1: P15 and P16 open 7.2 mm between their stretch samples, where the old five samples read 0.00 mm; the between-sample bound halves the stretch where a mould's hull says the p-curves can bend, and the new samples find the seam",
+  "score": 0.4854,
+  "evidence": {
+   "worst": "P15|P16",
+   "gap_mm": 7.16
+  }
  }
 ]

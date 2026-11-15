@@ -18823,5 +18823,16 @@
    "over": 1,
    "worst": "P15"
   }
+ },
+ {
+  "id": "good-s10-rational-surface-bounded",
+  "kind": "good",
+  "base": "rationalise-s10-rational-conv",
+  "profile": "conventional-2026",
+  "score": 1,
+  "why": "review s10 finding 6: on a rational patch (weights 4 in the middle) the surface term comes from the quotient rule over Bezier pieces, so the deviation is a bound (0.35 mm) where it was the samples plus the mould term",
+  "evidence": {
+   "over": 0
+  }
  }
 ]
