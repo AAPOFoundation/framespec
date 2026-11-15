@@ -1,6 +1,6 @@
 import type { CatalogApi, Grid, Item, Mould, Point3, Pose, Process, Report, Rigid, SurfaceApi, Unformable } from './types.ts';
 import { cross, dot, mul, sub, unit, unplace, gridFit, isSquare } from './linalg.ts';
-import { bendStrain, envelopeRatio, flatness, gridBendStrain, plainPiece, strainOf, surfaceCurvature } from './measure.ts';
+import { bendStrain, envelopeRatio, flatness, gridBendStrain, gridLattice, plainPiece, strainOf, surfaceCurvature, surfaceLattice } from './measure.ts';
 import type { Curvatures } from './measure.ts';
 import { greedyCover } from './cover.ts';
 import { limitsOf } from './limits.ts';
@@ -65,10 +65,15 @@ export function rationalise(deps: Deps, input: { surface: unknown; schedule: Sch
   const choose = (id: string, all: Choice[]) => { const ok = all.find(c => c.ratio <= 1); chosen.set(id, ok ?? all.reduce((a, b) => (b.ratio <= a.ratio ? b : a))); if (ok) formable.add(id); };
   for (const p of schedule.items) {
     if (doubles.includes(p)) {
-      // Curvature over the whole panel, border included, from the design surface at the panel's uv; the grid fit (interior nodes only) serves
-      // a panel that has no uv on a patch.
-      const g = p.grid!, fl = flatness(g), over: Curvatures | null = onPatch && isUV(p.uv) ? surfaceCurvature((u, v) => deps.surface.curvature(surface, u, v), p.uv) : null;
-      const figures = { off: fl.off, wall: fl.wall, membrane: strainOf(g, over), bend: gridBendStrain(g, thickness_m, over) };
+      // Curvature over the whole panel, border included, from the design surface at the panel's uv, with the surface's interior knot lines; the
+      // membrane rule reads its reach off the surface's L x L lattice there. The grid fit (interior nodes only) and the grid's own cells serve a
+      // panel that has no uv on a patch.
+      const g = p.grid!, fl = flatness(g), on = onPatch && isUV(p.uv), steps = 4 * (g.length - 1);
+      const knots = (count: number) => Array.from({ length: Math.max(0, count - 4) }, (_, k) => (k + 1) / (count - 3));
+      const control = (surface as { control?: unknown[][] }).control;
+      const over: Curvatures | null = on ? surfaceCurvature((u, v) => deps.surface.curvature(surface, u, v), p.uv as UV, steps,
+        control ? { u: knots(control.length), v: knots(control[0]!.length) } : undefined) : null;
+      const figures = { off: fl.off, wall: fl.wall, membrane: strainOf(g, over, on ? surfaceLattice(at, p.uv as UV, g.length) : gridLattice(g)), bend: gridBendStrain(g, thickness_m, over) };
       membrane.set(p.id, figures.membrane);
       choose(p.id, order.map(process => ratioOf(process, figures, g, L, tol_m, thickness_m)));
     } else if (Array.isArray(p.corners) && p.corners.length === 4) {

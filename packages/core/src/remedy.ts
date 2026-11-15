@@ -1,0 +1,92 @@
+import { CALL_LIMIT_S, mouldSeconds, overBudget, SCORE_PER_MOULD_S, tenths } from './budget.ts';
+import type { Net } from './budget.ts';
+
+/**
+ * Remedies for a call the budget refuses (fs-fix14, review s12 findings 2 and 3). A remedy is named only after the same estimate has been run on
+ * it: `run` builds the changed design (panelling and rationalising, about 0.5 s) and returns its panel and mould counts and estimated seconds.
+ * Moulds do not fall with the panel count (review s12: 40 moulds at 366 panels, 24 at 196), so a panel count never stands for a remedy.
+ */
+export type Trial = { panels: number; moulds: number; seconds: number; unformable: number; at?: string };
+export type Change = { max_width_m?: number; bay_m?: number; profile?: string; spread?: number };
+export type Levers = {
+  /** The sheet's usable width: a max_width_m above it changes nothing. */
+  usable_width_m: number;
+  /** The max_width_m in force (undefined: the sheet's usable width) and the frame's bays (null: none). */
+  max_width_m: number | undefined; bay_m: number | null;
+  net: Net;
+  /** Another profile that forms the surface without moulds, when the profile in force uses them. */
+  other_profile: string | undefined;
+  /** Weights are a lever on a patch whose net carries them. */
+  weights: boolean;
+  run(change: Change): Trial | null;
+};
+const WIDTHS_M = [0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.75, 0.9, 1, 1.2, 1.5, 2];
+const BAYS_M = [0.5, 0.75, 1, 1.2, 1.5, 2, 2.5, 3];
+const SPREADS = [8, 4, 2, 1.5];
+const builds = (t: Trial | null): t is Trial => t !== null && !overBudget(t.seconds) && t.unformable === 0;
+type Found = { value: number; trial: Trial | null; ok: boolean; why?: string };
+
+/**
+ * The finest value of a list ordered from dearest to cheapest (ascending widths or bays; descending weight spreads) whose estimate is inside the budget, by bisection (a wider panel or larger bay is
+ * cheaper). That value is the best the lever can do, since wider panels also form worse: it builds when nothing is left unformable, and otherwise the
+ * lever is reported with the figures of that value. Undefined when the list is empty.
+ */
+function finest(values: number[], trial: (v: number) => Trial | null): Found | undefined {
+  if (!values.length) return undefined;
+  const within = (t: Trial | null): t is Trial => t !== null && !overBudget(t.seconds);
+  const coarsest = trial(values.at(-1)!);
+  if (!within(coarsest)) return { value: values.at(-1)!, trial: coarsest, ok: false, why: 'budget' };
+  let lo = 0, hi = values.length - 1, best = { value: values[hi]!, trial: coarsest };
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1, t = trial(values[mid]!);
+    if (within(t)) { best = { value: values[mid]!, trial: t }; hi = mid; } else lo = mid + 1;
+  }
+  return builds(best.trial) ? { ...best, ok: true } : { ...best, ok: false, why: 'formable' };
+}
+const counts = (t: { panels: number; moulds: number }, from: { panels: number; moulds: number }) =>
+  `${t.panels} panels${t.panels === from.panels ? '' : ` (from ${from.panels})`}, ${t.moulds} moulds${t.moulds === from.moulds ? '' : ` (from ${from.moulds})`}`;
+const change = (what: string, from: { panels: number; moulds: number }, t: Trial) =>
+  `${what}: ${counts(t, from)}, ${tenths(t.seconds)} s`;
+
+/**
+ * What to change, with the estimate re-run on it. `from` is the refused build. Levers are tried in this order and the first that builds is named
+ * alone: a wider max_width_m, larger bays, the profile that needs no moulds, lower weights. A lever that does not build is reported with the
+ * figures of the coarsest value tried, so the refusal says that the moulds did not fall with the panels. The text is the refusal's last clauses
+ * (the interface keeps the first and last, 300 bytes in all): lever statements that failed come first, then the lever that builds, led by the
+ * weights' cost when the net has weights.
+ */
+export function remedyText(from: { panels: number; moulds: number; seconds: number; at?: string }, levers: Levers): string {
+  const failed: string[] = [], { net } = levers, w0 = levers.max_width_m ?? levers.usable_width_m;
+  const cost = mouldSeconds(net), weight = SCORE_PER_MOULD_S.per_weight_spread * (net.spread - 1);
+  const heavy = net.spread > 1 && weight >= 0.2;
+  // A blocked build (no bay meets the tolerance inside the budget) is described by the finer bay that did: its figures, with the weights' share of each mould.
+  const lead = from.at ? `${from.at} take ${tenths(from.seconds)} s on ${from.moulds} moulds${heavy ? ` (weights ${Number(net.spread.toFixed(1))}:1: ${weight.toFixed(1)} s of each)` : ''}: `
+    : heavy ? `weights ${Number(net.spread.toFixed(1))}:1 cost ${weight.toFixed(1)} s of each ${cost.toFixed(1)} s mould: ` : '';
+  let named: string | undefined, tried = false;
+  const lever = (found: Found | undefined, say: (v: number) => string, notBuilt: (v: number) => string) => {
+    if (!found || named) return;
+    tried = true;
+    if (!found.ok) {
+      if (found.trial) failed.push(found.why === 'budget' ? `${notBuilt(found.value)} still takes ${tenths(found.trial.seconds)} s: ${counts(found.trial, from)}`
+        : `${notBuilt(found.value)} is inside the budget (${tenths(found.trial.seconds)} s) but leaves ${found.trial.unformable} panels unformable: ${counts(found.trial, from)}`);
+      return;
+    }
+    named = change(say(found.value), from, found.trial!);
+  };
+  const widths = WIDTHS_M.filter(w => w > w0 + 1e-9 && w <= levers.usable_width_m + 1e-9);
+  if (levers.max_width_m !== undefined && !widths.includes(levers.usable_width_m) && levers.usable_width_m > w0 + 1e-9) widths.push(levers.usable_width_m);
+  lever(finest(widths, w => levers.run({ max_width_m: w })), v => `set max_width_m to ${v}`, v => `max_width_m ${v}`);
+  if (levers.bay_m !== null) {
+    lever(finest(BAYS_M.filter(b => b > levers.bay_m! + 1e-9), b => levers.run({ bay_m: b })), v => `frame_set rib_spacing_m and purlin_spacing_m ${v} build it`, v => `bays of ${v} m`);
+  }
+  if (!named && levers.other_profile) {
+    const t = levers.run({ profile: levers.other_profile });
+    if (builds(t)) named = from.at ? `${levers.other_profile} forms ${t.panels} panels on ${t.moulds} moulds in ${tenths(t.seconds)} s` : `${levers.other_profile}${t.at ?? ''} forms ${counts(t, from)}, ${tenths(t.seconds)} s`;
+  }
+  if (!named && levers.weights && net.spread > 1) {
+    const found = finest(SPREADS.filter(s => s < net.spread - 1e-9).sort((a, b) => b - a), s => levers.run({ spread: s }));
+    if (found?.ok) named = change(`weights of ${found.value}:1${found.trial!.at ?? ''} build it`, from, found.trial!);
+  }
+  if (!named && !tried && !lead && !levers.other_profile) return '';
+  return [...failed, `${lead}${named ?? `no change tried builds it inside the ${CALL_LIMIT_S} s budget`}`].join('; ');
+}

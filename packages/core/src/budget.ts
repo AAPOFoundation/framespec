@@ -1,6 +1,6 @@
 /**
- * Work budget for one server call, derived from measured cost (fs-fix8; 15 Nov 2026, Node 25.9, 10-core Mac under a load
- * of about 6; the constants are the slowest measured values rounded, so an idle machine finishes sooner).
+ * Work budget for one server call, derived from measured cost (fs-fix8, recalibrated in fs-fix14; 15 Nov 2026, Node 25.9, 10-core Mac under a
+ * load of about 5; the scoring constants are a fit to measured times, tabled below).
  *
  * A call is allowed when both limits hold, and refused otherwise with the estimate and the parameter that brings it under:
  *  - core time: panelling or framing may spend CORE_LIMIT_S seconds of core time, counted in weighted surface samples
@@ -15,29 +15,26 @@ export const CORE_LIMIT_S = 5;
 export const CORE_SAMPLES_PER_S = 1_000_000; // measured 0.74e6 to 4.4e6 on panelling, 1.5e6 or more on framing
 export const SAMPLE_LIMIT = CORE_LIMIT_S * CORE_SAMPLES_PER_S;
 export const CALL_LIMIT_S = 20;
-export const SCORE_OVERHEAD_S = 2.5; // scoring a surface with a frame and no panels: 2.2 s measured
-// Patch: 0.046 s, recalibrated in fs-fix9 (review s8 finding 3) from 0.04 s, where a 408-panel form-found panels_set took 20.0 s against an 18.8 s
-// estimate. Measured on the 12 x 8 m pavilion (grid 25 x 17, 44 members): 204 panels 11.8 s, 376 panels 17.8 s, 408 panels 19.1 s (review: 20.0 s);
-// fs-fix8: 282 panels 11.5 s, 828 panels 34 s, 1063 panels 50 s. 2.5 s + 0.046 s per panel is at or above every one of those points (11.8, 19.8,
-// 21.3, 15.5, 40.6, 51.4 s). Ruled: about 0.001 s measured, 0.002 s kept. Under robotic-forming (no moulds) fs-fix13 measured 176 to 366
-// panels of the same pavilion at 10.1 to 16.3 s and rational 4 x 4 patches of 81 to 129 panels at 4.0 to 7.2 s: all under this line.
-export const SCORE_PER_PANEL_S = { patch: 0.046, ruled: 0.002 };
-
+/**
+ * Calibrated in fs-fix14 (review s12 finding 2) as an unbiased fit, not an upper bound. Review s12 timed the refused calls with the check off:
+ * the estimate read 1.25 to 1.38 times real time and refused calls that finished in 15.4 s and 16.4 s. The fit below is least squares on relative error
+ * over 18 stdio panels_set calls on one 10-core Mac at a load of about 5 (15 Nov 2026, Node 25.9; .agent-work/fix14/v/cal-before.json): conventional-2026
+ * pavilions of 176 to 332 panels (23 to 41 moulds) 14.6 to 27.2 s, robotic pavilions of 176 to 366 panels 10.7 to 20.5 s, and rational 4 x 4 patches of
+ * weights 2 to 12 (52 to 129 panels, 12 to 23 moulds) 7.8 to 36.9 s. Each estimate is within ESTIMATE_MARGIN of its measured time (ratios 0.86 to 1.16, 16 of 18
+ * within 10 %): the pavilion's 196-panel call, refused at 20.5 s before, is estimated 16.1 s and took 15.0 s; the 282-panel one, 21.8 s against 22.2 s.
+ * A machine under heavier load is slower than this and an idle one faster; a call is refused only when its estimate, to one decimal, is over the limit.
+ */
+export const ESTIMATE_MARGIN = 0.2;
+export const SCORE_OVERHEAD_S = 2; // scoring a surface with a frame and no panels: 2.2 s measured
+export const SCORE_PER_PANEL_S = { patch: 0.05, ruled: 0.002 }; // ruled: about 0.001 s measured, 0.002 s kept
 /**
  * Moulds (fs-fix13, review s11 finding 3). Where panels are formed on moulds the judge also checks each mould against the design surface
  * (surface-deviation: a lattice of closest-point searches, bounded between samples) and projects every moulded panel onto its mould along
- * every border (kink-angle, divergence), and that costs far more than the panels themselves: a conventional-2026 pavilion of 332 panels on
- * 41 moulds took 28.7 s where the same 332 panels under robotic-forming (no moulds) took 15.1 s, and the 12-weight rational patch of
- * 129 panels on 18 moulds took 33.1 s where its robotic build took 7.2 s. The time per mould grows with the design surface's control net
- * (a form-found net, fitted as an 8 x 8 patch: 0.35 s; a 4 x 4 net: 0.1 s) and, on a rational surface, with its weight spread (maximum over minimum weight,
- * which loosens the bounds the closest-point search prunes with): per mould about 0.1 s at spread 1, 0.3 s at 2, 0.55 s at 4, 0.8 s at 8, 1.4 s at 12.
- * Measured by stdio panels_set on Node 25.9 at a load of about 6 (15 Nov 2026; .agent-work/pr-body.md tables), 34 designs: 10 conventional and
- * robotic pavilions of 176 to 366 panels and 24 rational 4 x 4 patches of weights 1 to 12. A least-squares fit of
- *   time = 0.8 + 0.044 panels + (0.05 + 0.0045 controls + 0.115 (spread - 1)) moulds
- * is within 15 % of 26 of the 34, within 30 % of 33 and within 34 % of all (the few-second ones are the worst); the constants below are that fit raised about 10 % and the 2.5 s overhead, which
- * puts the estimate at or above all 34 measured calls: 1.1 to 1.3 times those that took over 15 s, up to 2 times the few-second ones.
+ * every border (kink-angle, divergence), which costs more than the panels themselves. The time per mould grows with the design surface's
+ * control net (a form-found net, fitted as an 8 x 8 patch: 0.18 s; a 4 x 4 net: 0.08 s) and, on a rational surface, with its weight spread
+ * (maximum over minimum weight, which loosens the bounds the closest-point search prunes with): 0.11 s for each unit above 1, 1.3 s at 12.
  */
-export const SCORE_PER_MOULD_S = { base: 0.055, per_control: 0.005, per_weight_spread: 0.125 };
+export const SCORE_PER_MOULD_S = { base: 0.05, per_control: 0.002, per_weight_spread: 0.11 };
 export type Net = { controls: number; spread: number };
 /** The control net of a patch or form-found design surface (a form-found net is a fitted patch): its point count and weight spread (maximum weight over minimum; 1 for a surface with no weights). */
 export function netOf(surface: unknown): Net {
@@ -53,26 +50,55 @@ export const mouldSeconds = (net: Net): number => SCORE_PER_MOULD_S.base + SCORE
 export const panelCap = (cls: 'patch' | 'ruled'): number => Math.floor((CALL_LIMIT_S - SCORE_OVERHEAD_S) / SCORE_PER_PANEL_S[cls]);
 export const callSeconds = (cls: 'patch' | 'ruled', panels: number, moulds = 0, net?: Net): number =>
   SCORE_OVERHEAD_S + panels * SCORE_PER_PANEL_S[cls] + (net && moulds ? moulds * mouldSeconds(net) : 0);
+/** Seconds to one decimal: a refusal never prints the limit as the figure that exceeds it. */
+export const tenths = (seconds: number): string => (Math.round(seconds * 10) / 10).toFixed(1);
+/** A call is over the budget only when its estimate, to one decimal, is over the limit (so "20.0 s exceeds the 20 s budget" cannot be printed). */
+export const overBudget = (seconds: number): boolean => Math.round(seconds * 10) / 10 > CALL_LIMIT_S;
+
+/** A rationalised schedule whose estimate is over the call limit: the estimate and its terms, for the caller that can run remedies. */
+export class WorkRefusal extends Error {
+  seconds: number; panels: number; moulds: number; net: Net; remedy: string | undefined;
+  constructor(message: string, seconds: number, panels: number, moulds: number, net: Net, remedy?: string) {
+    super(message); this.seconds = seconds; this.panels = panels; this.moulds = moulds; this.net = net; this.remedy = remedy;
+  }
+}
+/**
+ * A tolerance remedy that exists but is over the call budget: panelise found no bay that meets the surface tolerance inside it. `tried` are the
+ * bays it ran (coarse to fine) with their panel counts and estimates; the caller re-runs the build on other levers before it refuses.
+ */
+export class BudgetBlocked extends Error {
+  what: string; bays: boolean; tried: { m: number; panels: number; moulds: number; seconds: number }[];
+  constructor(message: string, what: string, bays: boolean, tried: { m: number; panels: number; moulds: number; seconds: number }[]) { super(message); this.what = what; this.bays = bays; this.tried = tried; }
+}
+/** A bay (or panel bound) that meets the surface tolerance and the budget, found when the one asked for does not meet the tolerance. */
+export class ToleranceRemedy extends Error {
+  what: string; m: number; panels: number; bays: boolean;
+  constructor(message: string, what: string, m: number, panels: number, bays: boolean) { super(message); this.what = what; this.m = m; this.panels = panels; this.bays = bays; }
+}
 
 /**
- * The refusal for a rationalised schedule whose panels and moulds are estimated over the call limit: the estimate with its terms, then the panel
- * count at which the same design would fit (moulds taken as proportional to panels, so it is a figure, not a promise).
+ * The refusal for a rationalised schedule whose panels and moulds are estimated over the call limit: the estimate with its terms to one
+ * decimal and its stated margin, then `remedy`, which remedy.ts has built by re-running the estimate on the changed design.
  */
-export function workMessage(panels: number, moulds: number, net: Net): string {
-  const seconds = callSeconds('patch', panels, moulds, net), fit = Math.max(1, Math.floor(panels * (CALL_LIMIT_S - SCORE_OVERHEAD_S) / (seconds - SCORE_OVERHEAD_S)));
-  return `panels.max_width_m: estimated call time ${Math.round(seconds)} s exceeds the ${CALL_LIMIT_S} s budget (${panels} panels at ${SCORE_PER_PANEL_S.patch} s and ${moulds} moulds at ` +
-    `${mouldSeconds(net).toFixed(2)} s on this surface); raise max_width_m or max_length_m for about ${fit} panels (${(panels / fit).toFixed(1)}x the panel area), or shrink the surface`;
+export function workMessage(seconds: number, panels: number, moulds: number, net: Net, remedy?: string): string {
+  return `panels.max_width_m: estimated call time ${tenths(seconds)} s exceeds the ${CALL_LIMIT_S} s budget (${panels} panels, ${moulds} moulds at ${mouldSeconds(net).toFixed(2)} s, fit within ${Math.round(ESTIMATE_MARGIN * 100)} %)` +
+    (remedy ? `; ${remedy}` : '; shrink the surface');
 }
-/** Throws workMessage when the panels and moulds of a built schedule are estimated over the call limit. */
+/** The estimate of a built schedule: its seconds and the terms. */
+export function workOf(surface: unknown, schedule: { items: unknown[]; moulds?: unknown[] }): { seconds: number; panels: number; moulds: number; net: Net } {
+  const net = netOf(surface), moulds = schedule.moulds?.length ?? 0, panels = schedule.items.length;
+  return { seconds: callSeconds('patch', panels, moulds, net), panels, moulds, net };
+}
+/** Throws a WorkRefusal when the panels and moulds of a built schedule are estimated over the call limit. */
 export function checkWork(surface: unknown, schedule: { items: unknown[]; moulds?: unknown[] }): void {
-  const net = netOf(surface), moulds = schedule.moulds?.length ?? 0;
-  if (moulds && callSeconds('patch', schedule.items.length, moulds, net) > CALL_LIMIT_S) throw new Error(workMessage(schedule.items.length, moulds, net));
+  const w = workOf(surface, schedule);
+  if (w.moulds && overBudget(w.seconds)) throw new WorkRefusal(workMessage(w.seconds, w.panels, w.moulds, w.net), w.seconds, w.panels, w.moulds, w.net);
 }
 
 /** The refusal for a panel count over the cap: the estimate, then the parameters that bring it under. */
 export function panelCountMessage(cls: 'patch' | 'ruled', panels: number, atLeast = false): string {
   const cap = panelCap(cls), times = Math.ceil(panels / cap * 10) / 10, some = atLeast ? 'at least ' : '';
-  return `panels.max_width_m: estimated call time ${some}${Math.round(callSeconds(cls, panels))} s exceeds the ${CALL_LIMIT_S} s budget ` +
+  return `panels.max_width_m: estimated call time ${some}${tenths(callSeconds(cls, panels))} s exceeds the ${CALL_LIMIT_S} s budget ` +
     `(${some}${panels} panels at about ${SCORE_PER_PANEL_S[cls]} s each when scored); raise max_width_m or max_length_m ` +
     `for at most ${cap} panels (${atLeast ? 'over' : 'about'} ${times}x the panel area), or shrink the surface`;
 }

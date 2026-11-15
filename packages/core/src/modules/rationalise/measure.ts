@@ -35,29 +35,90 @@ export function gridCurvature(g: Grid): { gauss: number; kappa: number } {
   return { gauss, kappa };
 }
 export type Curvatures = { gauss: number; kappa: number };
-/** Half the longer corner diagonal of a grid: the r of the membrane strain |K| r^2 / 6. */
-const halfDiagonal = (g: Grid): number => { const n = g.length - 1; return Math.max(len(sub(g[n]![n]!, g[0]![0]!)), len(sub(g[n]![0]!, g[0]![n]!))) / 2; };
+const interp = (a: Point3, b: Point3, t: number): Point3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+/** The panel's surface sampled on the L x L lattice, L = 4 (n - 1) + 1, of a panel on the design surface: S over the parameter rectangle. */
+export const surfaceLattice = (at: (u: number, v: number) => Point3, uv: [number, number, number, number], n: number): Grid => {
+  const L = 4 * (n - 1) + 1;
+  return Array.from({ length: L }, (_, a) => Array.from({ length: L }, (_, b) => at(uv[0] + (uv[2] - uv[0]) * a / (L - 1), uv[1] + (uv[3] - uv[1]) * b / (L - 1))));
+};
+/** The same lattice of a grid read as bilinear cells: lattice (a, b) at grid coordinate (a / 4, b / 4), the cell its floor, clamped to n - 2. */
+export const gridLattice = (g: Grid): Grid => {
+  const n = g.length, L = 4 * (n - 1) + 1, cell = (t: number) => Math.min(Math.floor(t / 4 + 1e-12), n - 2);
+  return Array.from({ length: L }, (_, a) => Array.from({ length: L }, (_, b) => {
+    const i = cell(a), j = cell(b), s = a / 4 - i, t = b / 4 - j;
+    return interp(interp(g[i]![j]!, g[i + 1]![j]!, s), interp(g[i]![j + 1]!, g[i + 1]![j + 1]!, s), t);
+  }));
+};
+/**
+ * The lengths the membrane rule reads off a panel's lattice X (fs-judge16 revision 2, review s12 finding 1): r the greatest straight distance from the
+ * centre point X[c][c] (c the middle index), border included; y1 the longest polyline from the middle line a = c to either border along lines of fixed b,
+ * greatest over b, and y2 the same with a and b exchanged; g1 the largest geodesic curvature of the middle line X[c][.] (g2 of X[.][c]), read at every
+ * b from 4 to L - 5 on the points four lattice steps either side: k = 2 ((p2 - p1) / l2 - (p1 - p0) / l1) / (l1 + l2), its component along N x T, N the
+ * lattice's normal there and T the chord's direction.
+ */
+export function reach(X: Grid): { r: number; y1: number; y2: number; g1: number; g2: number } {
+  const L = X.length, c = (L - 1) / 2, centre = X[c]![c]!;
+  let r = 0, y1 = 0, y2 = 0, g1 = 0, g2 = 0;
+  for (let a = 0; a < L; a++) for (let b = 0; b < L; b++) r = Math.max(r, len(sub(X[a]![b]!, centre)));
+  const run = (get: (k: number) => Point3): number => {
+    let lo = 0, hi = 0;
+    for (let k = 0; k < c; k++) lo += len(sub(get(k + 1), get(k)));
+    for (let k = c; k < L - 1; k++) hi += len(sub(get(k + 1), get(k)));
+    return Math.max(lo, hi);
+  };
+  for (let m = 0; m < L; m++) { y1 = Math.max(y1, run(k => X[k]![m]!)); y2 = Math.max(y2, run(k => X[m]![k]!)); }
+  // Geodesic curvature along the line `at(b)` (a lattice point of the middle line) with the surface normal `normal(b)`.
+  const geodesic = (at: (b: number) => Point3, normal: (b: number) => Point3): number => {
+    let g = 0;
+    for (let b = 4; b <= L - 5; b++) {
+      const p0 = at(b - 4), p1 = at(b), p2 = at(b + 4), l1 = len(sub(p1, p0)), l2 = len(sub(p2, p1));
+      if (l1 < 1e-12 || l2 < 1e-12) continue;
+      const k = mul(sub(mul(sub(p2, p1), 1 / l2), mul(sub(p1, p0), 1 / l1)), 2 / (l1 + l2)), T = unit(sub(p2, p0)), N = normal(b);
+      g = Math.max(g, Math.abs(dot(k, cross(N, T))));
+    }
+    return g;
+  };
+  g1 = geodesic(b => X[c]![b]!, b => unit(cross(sub(X[c + 1]![b]!, X[c - 1]![b]!), sub(X[c]![b + 1]!, X[c]![b - 1]!))));
+  g2 = geodesic(b => X[b]![c]!, b => unit(cross(sub(X[b]![c + 1]!, X[b]![c - 1]!), sub(X[b + 1]![c]!, X[b - 1]![c]!))));
+  return { r, y1, y2, g1, g2 };
+}
+/** The strip bound A(y, g) = y^2 (1/2 + g y / 6) / (1 - g y), a Fermi map about a line of geodesic curvature g (Infinity when g y reaches 1). */
+const strip = (y: number, g: number): number => (g * y < 1 ? y * y * (0.5 + g * y / 6) / (1 - g * y) : Infinity);
 /**
  * Largest |Gaussian curvature| and largest |principal curvature| of the design surface over a panel's parameter rectangle, border included
- * (fs-fix13, review s11 finding 1): `curvature` is the surface's own analytic curvature, read on a 17 x 17 lattice (steps 16), equally
- * spaced in parameter, corners and edges among them. The grid fit above reads only the interior nodes and so missed a bend that is tightest
- * on the border (R 0.69 m on a panel whose interior fit gave R 0.81 m). Null when no sampled point has a finite curvature.
+ * (fs-fix13, review s11 finding 1): `curvature` is the surface's own analytic curvature, read on a lattice of `steps` + 1 points a side,
+ * equally spaced in parameter, corners and edges among them (4 (n - 1) steps for an n x n grid: 16). The grid fit above reads only the
+ * interior nodes and so missed a bend that is tightest on the border. The Gaussian curvature is also read on every interior knot line of
+ * the surface that crosses the panel (fs-fix14, review s12 finding 4): `knots` gives the knot parameters of each direction, strictly
+ * inside (0, 1), and the points read are the product of the lattice's parameters and those knots in that direction. A bicubic's curvature
+ * peaks on a knot line, which a lattice can straddle. Null when no sampled point has a finite curvature.
  */
-export function surfaceCurvature(curvature: (u: number, v: number) => { gauss_per_m2: number; k_max_per_m: number }, uv: [number, number, number, number], steps = 16): Curvatures | null {
+export function surfaceCurvature(curvature: (u: number, v: number) => { gauss_per_m2: number; k_max_per_m: number }, uv: [number, number, number, number], steps = 16,
+  knots: { u: number[]; v: number[] } = { u: [], v: [] }): Curvatures | null {
   let gauss = 0, kappa = 0, any = false;
-  for (let i = 0; i <= steps; i++) for (let j = 0; j <= steps; j++) {
+  const axis = (a: number, b: number, extra: number[]) => [...Array.from({ length: steps + 1 }, (_, i) => a + (b - a) * i / steps), ...extra.filter(k => k > a + 1e-9 && k < b - 1e-9)];
+  const us = axis(uv[0], uv[2], knots.u), vs = axis(uv[1], uv[3], knots.v);
+  us.forEach((u, i) => vs.forEach((v, j) => {
     let c: { gauss_per_m2: number; k_max_per_m: number };
-    try { c = curvature(uv[0] + (uv[2] - uv[0]) * i / steps, uv[1] + (uv[3] - uv[1]) * j / steps); } catch { continue; }
-    if (!Number.isFinite(c.gauss_per_m2) || !Number.isFinite(c.k_max_per_m)) continue;
-    any = true; gauss = Math.max(gauss, Math.abs(c.gauss_per_m2)); kappa = Math.max(kappa, c.k_max_per_m);
-  }
+    try { c = curvature(u, v); } catch { return; }
+    if (!Number.isFinite(c.gauss_per_m2) || !Number.isFinite(c.k_max_per_m)) return;
+    any = true; gauss = Math.max(gauss, Math.abs(c.gauss_per_m2));
+    if (i <= steps && j <= steps) kappa = Math.max(kappa, c.k_max_per_m);
+  }));
   return any ? { gauss, kappa } : null;
 }
 /**
- * Membrane strain a flat sheet needs to take this shape: |K| r^2 / 6, r half the longer corner diagonal (Bertrand-Diguet-Puiseux). K is the
- * largest Gaussian curvature over the panel when `over` gives it, else the grid fit's.
+ * Membrane strain a flat sheet needs to take this shape: |K|max min(r^2 / 6, A(y1, g1), A(y2, g2)) (fs-judge16 revision 2, review s12 finding 1), 0 where
+ * |K|max is 0. The geodesic disc of radius r gives r^2 / 6 (Bertrand-Diguet-Puiseux); a strip within y of a middle line of geodesic curvature g is held
+ * by A(y, g), which does not grow with the strip's length. K is the largest Gaussian curvature over the panel when `over` gives it, else the grid fit's;
+ * X is the panel's lattice (the grid's bilinear cells when none is given).
  */
-export const strainOf = (g: Grid, over?: Curvatures | null): number => (over ?? gridCurvature(g)).gauss * halfDiagonal(g) ** 2 / 6;
+export const strainOf = (g: Grid, over?: Curvatures | null, X?: Grid): number => {
+  const K = (over ?? gridCurvature(g)).gauss;
+  if (!(K > 0)) return 0;
+  const m = reach(X ?? gridLattice(g));
+  return K * Math.min(m.r * m.r / 6, strip(m.y1, m.g1), strip(m.y2, m.g2));
+};
 /**
  * Bending strain a sheet of thickness s (m) takes where the surface bends with principal curvature kappa: s kappa / 2, the strain of its
  * faces (the cylinder's s / 2R at kappa = 1 / R). The outer face of a cold-bent double panel carries this plus its membrane strain.

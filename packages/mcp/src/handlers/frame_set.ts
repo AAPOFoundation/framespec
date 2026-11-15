@@ -1,7 +1,7 @@
 import { drivers } from '../../../../judge/lib/score.mjs';
 import { buildDoc } from '../../../core/src/design.ts';
 import { structureNote, state, commit, context, handler, opened, round } from '../common.ts';
-import { CALL_LIMIT_S, CORE_LIMIT_S } from '../../../core/src/budget.ts';
+import { CALL_LIMIT_S, CORE_LIMIT_S, tenths, WorkRefusal } from '../../../core/src/budget.ts';
 import { refuse } from '../validate.ts';
 
 export default handler('frame_set', async (args, env) => {
@@ -17,12 +17,12 @@ export default handler('frame_set', async (args, env) => {
     const sheets = catalog.sheets(), largest = sheets.reduce((a: any, b: any) => b.width_m * b.length_m > a.width_m * a.length_m ? b : a);
     try { buildDoc({ ...spec, frame, panels: { joint_m: 0.01, sheet: largest.name } }, reg); } catch (error) {
       const message = (error as Error).message;
-      if (/^panels\.max_width_m: (needs more than|estimated call time|work budget|panel count)/.test(message)) {
-        // An estimate that counts moulds (budget.ts workMessage) gives its figures here too, so the refusal says what the frame would cost.
-        const work = /estimated call time (\d+) s exceeds the \d+ s budget \((\d+) panels at [\d.]+ s and (\d+) moulds/.exec(message);
-        refuse(env.tool, 'design', work ? `panelling this surface at these bays is estimated at ${work[1]} s (${work[2]} panels on ${work[3]} moulds) against the ${CALL_LIMIT_S} s call budget on every sheet`
-          : `panelling this surface exceeds the call budget on every sheet (${CORE_LIMIT_S} s of core time, ${CALL_LIMIT_S} s estimated call)`,
-          'shrink the surface before framing (form-found: smaller plan, lower rise_m or coarser grid), or use a patch with fewer control rows');
+      // An estimate that counts moulds (budget.ts) gives its figures here too, with the remedy remedy.ts has re-run, so the refusal says what the frame would cost.
+      if (error instanceof WorkRefusal) refuse(env.tool, 'design', `panelling this surface at these bays is estimated at ${tenths(error.seconds)} s (${error.panels} panels on ${error.moulds} moulds) ` +
+        `against the ${CALL_LIMIT_S} s call budget on every sheet`, error.remedy ?? 'shrink the surface before framing');
+      if (/^panels\.max_width_m: (needs more than|estimated|work budget|panel count)/.test(message)) {
+        refuse(env.tool, 'design', `panelling this surface exceeds the call budget on every sheet (${CORE_LIMIT_S} s of core time, ${CALL_LIMIT_S} s estimated call)`,
+          'shrink the surface before framing (form-found: smaller plan, lower rise_m or coarser grid)');
       }
     }
   }
