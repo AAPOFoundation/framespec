@@ -70,10 +70,12 @@ async function refusal(panels: object): Promise<string> {
   throw new Error('panels_set was expected to refuse the steep patch');
 }
 test('a steep patch is refused with one message that names the cell, its figures and a remedy that builds', async () => {
-  const shape = /^panels_set\.max_width_m: cell u \d+ of \d+, v \d+ of \d+ \([\d.]+ x [\d.]+ m\): halving it along u \d+ times leaves [\d.]+ mm off the surface against 5 mm; its strip is [\d.]+ mm wide against the [\d.]+ mm joint; /;
+  // fs-fix13 (review s11 finding 6): the message states the splits the cell was given (a double-curved cell is halved along u only), and names the
+  // joint only where the joint consumed the strip.
+  const shape = /^panels_set\.max_width_m: cell u \d+ of \d+, v \d+ of \d+ \([\d.]+ x [\d.]+ m\): halved \d+ times along u, never along v, it leaves [\d.]+ mm off the surface against 5 mm; the [\d.]+ mm strip is (under the [\d.]+ mm joint|where the 12 halvings allowed end); /;
   const byDefault = await refusal({}), noJoint = await refusal({ joint_m: 0 }), narrow = await refusal({ max_width_m: 0.8, max_length_m: 0.8 });
   for (const text of [byDefault, noJoint, narrow]) { assert.match(text, shape); assert.doesNotMatch(text, /reduce joint_m|ruled surface/); assert.ok(Buffer.byteLength(text) <= 300, text); }
-  assert.match(byDefault, /against the 10 mm joint/); assert.match(noJoint, /against the 0 mm joint/);
+  assert.match(byDefault, /under the 10 mm joint/); assert.doesNotMatch(noJoint, /mm joint/); assert.match(noJoint, /12 halvings allowed end/);
   for (const [text, args] of [[byDefault, {}], [noJoint, { joint_m: 0 }], [narrow, { max_width_m: 0.8, max_length_m: 0.8 }]] as [string, object][]) {
     // The remedy was run before it was named: laying the frame at that spacing and calling panels_set again builds the panel count it states.
     const found = /frame_set rib_spacing_m and purlin_spacing_m to ([\d.]+) \(re-run: (\d+) panels\)/.exec(text);

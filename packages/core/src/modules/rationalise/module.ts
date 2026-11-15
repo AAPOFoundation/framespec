@@ -17,6 +17,8 @@ export const api = { rationalise: run, report: (schedule: object): Report | null
 export default { id: 'rationalise', kind: 'rationalise', version: 1, requires: ['catalog', 'surface'],
   init(get: (id: string) => { api?: unknown }) {
     const surface = get('surface').api as SurfaceApi, catalog = get('catalog').api as CatalogApi;
-    if (typeof surface?.point !== 'function' || typeof surface?.normalise !== 'function' || typeof catalog?.limit !== 'function' || typeof catalog?.sheet !== 'function') throw new Error('rationalise.init: surface and catalog are required');
+    const ok = typeof surface?.point === 'function' && typeof surface?.curvature === 'function' && typeof surface?.normalise === 'function' &&
+      typeof catalog?.limit === 'function' && typeof catalog?.sheet === 'function';
+    if (!ok) throw new Error('rationalise.init: surface and catalog are required');
     deps = { surface, catalog };
   }, api };

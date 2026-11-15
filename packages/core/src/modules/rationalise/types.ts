@@ -15,5 +15,5 @@ export type Report = {
   panels: number; double_panels: number; moulds: number; processes: Partial<Record<Process, number>>;
   worst_fit_mm: number | null; unformable: Unformable[];
 };
-export type SurfaceApi = { normalise(input: unknown): { kind: string }; point(s: unknown, u: number, v: number): Point3 };
+export type SurfaceApi = { normalise(input: unknown): { kind: string }; point(s: unknown, u: number, v: number): Point3; curvature(s: unknown, u: number, v: number): { gauss_per_m2: number; k_max_per_m: number } };
 export type CatalogApi = { limit(path: string, p: unknown): number; sheet(name: string): { thickness_mm?: number } | undefined };

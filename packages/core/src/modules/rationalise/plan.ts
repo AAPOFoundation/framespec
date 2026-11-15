@@ -1,6 +1,7 @@
 import type { CatalogApi, Grid, Item, Mould, Point3, Pose, Process, Report, Rigid, SurfaceApi, Unformable } from './types.ts';
 import { cross, dot, mul, sub, unit, unplace, gridFit, isSquare } from './linalg.ts';
-import { bendStrain, envelopeRatio, flatness, gridBendStrain, plainPiece, strainOf } from './measure.ts';
+import { bendStrain, envelopeRatio, flatness, gridBendStrain, plainPiece, strainOf, surfaceCurvature } from './measure.ts';
+import type { Curvatures } from './measure.ts';
 import { greedyCover } from './cover.ts';
 import { limitsOf } from './limits.ts';
 import type { Envelope, Limits } from './limits.ts';
@@ -8,17 +9,20 @@ import { mouldShape, project } from './mould.ts';
 
 const MARGIN = 0.1, round9 = (x: number) => Number(x.toFixed(9));
 export type Schedule = { sheet: string; joint_m: number; items: Item[]; moulds?: Mould[] } & Record<string, unknown>;
-type Figures = { off: number; wall: number; strain: number; bend: number };
+type Figures = { off: number; wall: number; membrane: number; bend: number };
 type Choice = { process: Process; ratio: number; why: string };
 const radius = (strain: number, thickness_m: number) => (strain > 0 ? thickness_m / (2 * strain) : Infinity);
 /** How far a panel is from being formable by one process (1 or less forms it), and the figure that governs. */
 function ratioOf(process: Process, f: Figures, g: Grid, L: Limits, tol_m: number, thickness_m: number): Choice {
   const env = L.envelope[process] as Envelope, box = envelopeRatio(g, env), boxWhy = `box ${box.toFixed(2)} times the ${process} envelope`;
   const parts: [number, string][] = process === 'flat' ? [[f.off / tol_m, `${(f.off * 1000).toFixed(1)} mm off flat against ${tol_m * 1000} mm`]]
-    : [[f.strain / L.strain[process]!, `strain ${f.strain.toFixed(4)} against ${L.strain[process]}`],
-      // A cold bend also takes the sheet's bending strain s kappa / 2 at the panel's tightest principal curvature, held to the same limit.
-      ...(process === 'cold-bent' ? [[f.bend / L.strain[process]!, `bending strain ${f.bend.toFixed(4)} (radius ${radius(f.bend, thickness_m).toFixed(2)} m) against ${L.strain[process]}`] as [number, string]] : []),
-      ...(process === 'robotic' ? [[f.wall / L.wall_angle_deg, `wall angle ${f.wall.toFixed(1)} against ${L.wall_angle_deg} degrees`] as [number, string]] : [])];
+    : process === 'cold-bent'
+      // The outer face of a cold-bent sheet carries the strain it is stretched by (membrane, |K| r^2 / 6) plus the strain it is bent by
+      // (s kappa_max / 2), both read over the whole panel, border included. Their sum is held to the limit.
+      ? [[(f.membrane + f.bend) / L.strain[process]!, `outer-fibre strain ${(f.membrane + f.bend).toFixed(4)} (membrane ${f.membrane.toFixed(4)} + bending ${f.bend.toFixed(4)} ` +
+        `at radius ${radius(f.bend, thickness_m).toFixed(2)} m) against ${L.strain[process]}`]]
+      : [[f.membrane / L.strain[process]!, `strain ${f.membrane.toFixed(4)} against ${L.strain[process]}`],
+        ...(process === 'robotic' ? [[f.wall / L.wall_angle_deg, `wall angle ${f.wall.toFixed(1)} against ${L.wall_angle_deg} degrees`] as [number, string]] : [])];
   parts.push([box, boxWhy]);
   const [ratio, why] = parts.reduce((a, b) => (b[0] > a[0] ? b : a));
   return { process, ratio, why };
@@ -57,11 +61,15 @@ export function rationalise(deps: Deps, input: { surface: unknown; schedule: Sch
   const doubles = schedule.items.filter(p => p.kind === 'double' && isSquare(p.grid));
   const order = (['flat', 'cold-bent', ...(L.processes.includes('robotic') ? ['robotic'] : []), 'moulded'] as Process[]).filter(p => L.processes.includes(p));
   // 1. The first offered process that forms the panel; otherwise the closest one, so the record states what would be made.
-  const chosen = new Map<string, Choice>(), formable = new Set<string>();
+  const chosen = new Map<string, Choice>(), formable = new Set<string>(), membrane = new Map<string, number>();
   const choose = (id: string, all: Choice[]) => { const ok = all.find(c => c.ratio <= 1); chosen.set(id, ok ?? all.reduce((a, b) => (b.ratio <= a.ratio ? b : a))); if (ok) formable.add(id); };
   for (const p of schedule.items) {
     if (doubles.includes(p)) {
-      const g = p.grid!, fl = flatness(g), figures = { off: fl.off, wall: fl.wall, strain: strainOf(g), bend: gridBendStrain(g, thickness_m) };
+      // Curvature over the whole panel, border included, from the design surface at the panel's uv; the grid fit (interior nodes only) serves
+      // a panel that has no uv on a patch.
+      const g = p.grid!, fl = flatness(g), over: Curvatures | null = onPatch && isUV(p.uv) ? surfaceCurvature((u, v) => deps.surface.curvature(surface, u, v), p.uv) : null;
+      const figures = { off: fl.off, wall: fl.wall, membrane: strainOf(g, over), bend: gridBendStrain(g, thickness_m, over) };
+      membrane.set(p.id, figures.membrane);
       choose(p.id, order.map(process => ratioOf(process, figures, g, L, tol_m, thickness_m)));
     } else if (Array.isArray(p.corners) && p.corners.length === 4) {
       const process: Process | undefined = p.kind === 'flat' && L.processes.includes('flat') ? 'flat' : (p.kind === 'cylinder' || p.kind === 'cone') && L.processes.includes('cold-bent') ? 'cold-bent' : undefined;
@@ -113,7 +121,7 @@ export function rationalise(deps: Deps, input: { surface: unknown; schedule: Sch
     if (!doubles.includes(p)) { unformable.push({ panel: p.id, process: c.process, figure: c.why, remedy: remedyPlain(c.process) }); continue; }
     const others = onMould.filter(q => q.id !== p.id).map(q => gridFit(p.grid!, q.grid!).max), nearest = others.length ? Math.min(...others) : Infinity;
     const nearTxt = Number.isFinite(nearest) ? `${(nearest * 1000).toFixed(1)} mm` : 'no other moulded panel';
-    const figure = lacksFamily ? `${formable.has(p.id) ? `strain ${strainOf(p.grid!).toFixed(4)} is within the moulded limit` : c.why}, but its mould forms ${size} panel and ${profile.id} needs a family of ${L.min_family}; ` +
+    const figure = lacksFamily ? `${formable.has(p.id) ? `strain ${membrane.get(p.id)!.toFixed(4)} is within the moulded limit` : c.why}, but its mould forms ${size} panel and ${profile.id} needs a family of ${L.min_family}; ` +
       `the nearest other panel fits at ${nearTxt} against ${L.mould_fit_m * 1000} mm` : c.why;
     unformable.push({ panel: p.id, process: c.process, figure, remedy: remedyOf(L) });
   }

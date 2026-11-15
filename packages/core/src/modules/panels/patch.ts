@@ -41,15 +41,16 @@ function cylinder(corners: Corners, mid: Point3, grid: Point3[][], uv: UV, fit: 
 }
 
 /**
- * A patch cell that splitting cannot bring within the surface tolerance. A double-curved cell is halved along u, so a residual that comes
- * from the cell's extent along v never shrinks: the strips narrow until the joint consumes them or twelve splits are spent. `what` names
- * the cell and gives the figures; module.ts adds a remedy it has re-run.
+ * A patch cell that splitting cannot bring within the surface tolerance. A double-curved cell is halved along u only, so a residual that comes
+ * from the cell's extent along v never shrinks: the strips narrow until the joint consumes them or twelve splits are spent. A cell that is not
+ * double-curved is halved along whichever direction its best cylinder fit calls for, u or v. `what` names the cell, the splits it was given
+ * along each direction and the figures; module.ts adds a remedy it has re-run.
  */
 export class TolerancePanel extends Error {
   what: string;
   constructor(what: string) { super(`panels.max_width_m: ${what}`); this.what = what; }
 }
-const mm = (m: number, digits = 1) => Number((m * 1000).toFixed(digits)), figure = (m: number) => Number((m * 1000).toPrecision(6));
+const depthLimit = 12, mm = (m: number, digits = 1) => Number((m * 1000).toFixed(digits)), figure = (m: number) => Number((m * 1000).toPrecision(6));
 export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, fit: Fit, deps: Dependencies, tolerance_m: number): Piece[] {
   const api = deps.surface, at = (u: number, v: number) => api.point(s, u, v);
   const upath = api.isoLine(s, 'u', 0.5, 1025), vpath = api.isoLine(s, 'v', 0.5, 1025);
@@ -110,26 +111,32 @@ export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, 
   };
   const pieces: Piece[] = [];
   type Bay = { iu: number; nu: number; iv: number; nv: number; uv: UV };
-  const refuse = (uv: UV, depth: number, state: State, bay: Bay): never => {
+  type Along = { u: number; v: number };
+  /** `cause` is what stopped the splitting: the joint consuming the strip, or the twelve splits allowed being spent. */
+  const refuse = (uv: UV, along: Along, state: State, bay: Bay, cause: 'joint' | 'splits'): never => {
     const size = (r: UV) => [distance(at(r[0], r[1]), at(r[2], r[1])), distance(at(r[0], r[1]), at(r[0], r[3]))] as const;
     // The figure that forced the split: the worse, against its own limit, of this cell's candidates and the cell it was halved from.
     const own = state.error_m === undefined ? undefined : { error_m: state.error_m, limit_m: state.limit_m! }, prior = state.prior;
     const worst = own && (!prior || own.error_m / own.limit_m >= prior.error_m / prior.limit_m) ? own : prior ?? { error_m: 0, limit_m: tolerance_m };
     const [bu, bv] = size(bay.uv), narrow = Math.min(...size(uv));
-    throw new TolerancePanel(`cell u ${bay.iu + 1} of ${bay.nu}, v ${bay.iv + 1} of ${bay.nv} (${Number(bu.toFixed(2))} x ${Number(bv.toFixed(2))} m): halving it along u ${depth} times leaves ` +
-      `${figure(worst.error_m)} mm off the surface against ${figure(worst.limit_m)} mm; its strip is ${mm(narrow)} mm wide against the ${mm(fit.joint_m)} mm joint`);
+    // The splits the cell was actually given, along each direction (a double-curved cell is split along u alone, so its v extent stays whole).
+    const halved = along.u && along.v ? `${along.u} times along u and ${along.v} along v` : along.v ? `${along.v} times along v, never along u` : `${along.u} times along u, never along v`;
+    // A joint figure only where the joint is what consumed the strip; otherwise the splits ran out first.
+    const why = cause === 'joint' && fit.joint_m > 0 ? `the ${mm(narrow)} mm strip is under the ${mm(fit.joint_m)} mm joint` : `the ${mm(narrow)} mm strip is where the ${depthLimit} halvings allowed end`;
+    throw new TolerancePanel(`cell u ${bay.iu + 1} of ${bay.nu}, v ${bay.iv + 1} of ${bay.nv} (${Number(bu.toFixed(2))} x ${Number(bv.toFixed(2))} m): halved ${halved}, it leaves ` +
+      `${figure(worst.error_m)} mm off the surface against ${figure(worst.limit_m)} mm; ${why}`);
   };
-  function cell(uv: UV, bay: Bay, depth = 0, prior?: State['prior']): void {
-    const [u0, v0, u1, v1] = uv, state: State = { widthAlongU: true, prior };
+  function cell(uv: UV, bay: Bay, along: Along = { u: 0, v: 0 }, prior?: State['prior']): void {
+    const [u0, v0, u1, v1] = uv, state: State = { widthAlongU: true, prior }, depth = along.u + along.v;
     let fitted: Piece[];
     try { fitted = fitCell(uv, fit, uv => make(uv, state), () => state.widthAlongU, cuts); }
-    catch (error) { if (error instanceof JointConsumed && (depth > 0 || state.split)) refuse(uv, depth, state, bay); throw error; }
+    catch (error) { if (error instanceof JointConsumed && (depth > 0 || state.split)) refuse(uv, along, state, bay, 'joint'); throw error; }
     const split = state.split;
     if (split) {
-      if (depth >= 12) refuse(uv, depth, state, bay);
+      if (depth >= depthLimit) refuse(uv, along, state, bay, 'splits');
       const stations = cuts(uv, split !== 'v' ? 2 : 1, split !== 'u' ? 2 : 1), next = { error_m: state.error_m ?? 0, limit_m: state.limit_m ?? tolerance_m };
-      if (split === 'u') { cell([u0, v0, stations[0][1]!, v1], bay, depth + 1, next); cell([stations[0][1]!, v0, u1, v1], bay, depth + 1, next); }
-      else { cell([u0, v0, u1, stations[1][1]!], bay, depth + 1, next); cell([u0, stations[1][1]!, u1, v1], bay, depth + 1, next); }
+      if (split === 'u') { const a = { u: along.u + 1, v: along.v }; cell([u0, v0, stations[0][1]!, v1], bay, a, next); cell([stations[0][1]!, v0, u1, v1], bay, a, next); }
+      else { const a = { u: along.u, v: along.v + 1 }; cell([u0, v0, u1, stations[1][1]!], bay, a, next); cell([u0, stations[1][1]!, u1, v1], bay, a, next); }
       return;
     }
     checkCount(pieces.length + fitted.length); pieces.push(...fitted);

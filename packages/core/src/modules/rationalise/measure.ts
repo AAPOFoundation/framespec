@@ -34,18 +34,35 @@ export function gridCurvature(g: Grid): { gauss: number; kappa: number } {
   }
   return { gauss, kappa };
 }
-export const gridGauss = (g: Grid): number => gridCurvature(g).gauss;
+export type Curvatures = { gauss: number; kappa: number };
+/** Half the longer corner diagonal of a grid: the r of the membrane strain |K| r^2 / 6. */
+const halfDiagonal = (g: Grid): number => { const n = g.length - 1; return Math.max(len(sub(g[n]![n]!, g[0]![0]!)), len(sub(g[n]![0]!, g[0]![n]!))) / 2; };
+/**
+ * Largest |Gaussian curvature| and largest |principal curvature| of the design surface over a panel's parameter rectangle, border included
+ * (fs-fix13, review s11 finding 1): `curvature` is the surface's own analytic curvature, read on a 17 x 17 lattice (steps 16), equally
+ * spaced in parameter, corners and edges among them. The grid fit above reads only the interior nodes and so missed a bend that is tightest
+ * on the border (R 0.69 m on a panel whose interior fit gave R 0.81 m). Null when no sampled point has a finite curvature.
+ */
+export function surfaceCurvature(curvature: (u: number, v: number) => { gauss_per_m2: number; k_max_per_m: number }, uv: [number, number, number, number], steps = 16): Curvatures | null {
+  let gauss = 0, kappa = 0, any = false;
+  for (let i = 0; i <= steps; i++) for (let j = 0; j <= steps; j++) {
+    let c: { gauss_per_m2: number; k_max_per_m: number };
+    try { c = curvature(uv[0] + (uv[2] - uv[0]) * i / steps, uv[1] + (uv[3] - uv[1]) * j / steps); } catch { continue; }
+    if (!Number.isFinite(c.gauss_per_m2) || !Number.isFinite(c.k_max_per_m)) continue;
+    any = true; gauss = Math.max(gauss, Math.abs(c.gauss_per_m2)); kappa = Math.max(kappa, c.k_max_per_m);
+  }
+  return any ? { gauss, kappa } : null;
+}
+/**
+ * Membrane strain a flat sheet needs to take this shape: |K| r^2 / 6, r half the longer corner diagonal (Bertrand-Diguet-Puiseux). K is the
+ * largest Gaussian curvature over the panel when `over` gives it, else the grid fit's.
+ */
+export const strainOf = (g: Grid, over?: Curvatures | null): number => (over ?? gridCurvature(g)).gauss * halfDiagonal(g) ** 2 / 6;
 /**
  * Bending strain a sheet of thickness s (m) takes where the surface bends with principal curvature kappa: s kappa / 2, the strain of its
- * faces (the cylinder's s / 2R at kappa = 1 / R). A cold-bent double panel takes this on top of its membrane strain, and the larger of
- * the two is held to the cold-bent limit.
+ * faces (the cylinder's s / 2R at kappa = 1 / R). The outer face of a cold-bent double panel carries this plus its membrane strain.
  */
-export const gridBendStrain = (g: Grid, thickness_m: number): number => thickness_m * gridCurvature(g).kappa / 2;
-/** Membrane strain a flat sheet needs to take this shape: |K| r^2 / 6, r half the longer corner diagonal (Bertrand-Diguet-Puiseux). */
-export function strainOf(g: Grid): number {
-  const n = g.length - 1, r = Math.max(len(sub(g[n]![n]!, g[0]![0]!)), len(sub(g[n]![0]!, g[0]![n]!))) / 2;
-  return gridGauss(g) * r * r / 6;
-}
+export const gridBendStrain = (g: Grid, thickness_m: number, over?: Curvatures | null): number => thickness_m * (over ?? gridCurvature(g)).kappa / 2;
 /** Largest departure from the best-fit plane, and the largest angle between a local normal and that plane's normal (degrees). */
 export function flatness(g: Grid): { off: number; wall: number } {
   const pts = g.flat(), pl = planeOf(pts);
