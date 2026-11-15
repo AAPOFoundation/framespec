@@ -46,6 +46,11 @@ export type Net = { controls: number; spread: number };
 export const REMEDY_LIMIT_S = 3;
 export const REMEDY_S_PER_PANEL = 0.006;
 export const REMEDY_PANELS = Math.round(REMEDY_LIMIT_S / REMEDY_S_PER_PANEL);
+/**
+ * A remedy trial that passes the panel cap is stopped by it after 576 to 738 panels of panelling and no scoring (fs-fix17, 0.29 to 0.39 s of CPU on the 6 x 6 m patch at 0.3, 0.2 and 0.15 m,
+ * against 0.8 s for 336 panels built and rationalised at 0.4 m): it counts 0.4 s of the search's allowance, so a search that keeps meeting the cap is bounded as one that builds.
+ */
+export const CAP_TRIAL_PANELS = Math.round(0.4 / REMEDY_S_PER_PANEL);
 /** The control net of a patch or form-found design surface (a form-found net is a fitted patch): its point count and weight spread (maximum weight over minimum; 1 for a surface with no weights). */
 export function netOf(surface: unknown): Net {
   const control = (surface as { control?: unknown } | undefined)?.control;
@@ -120,12 +125,22 @@ export function checkWork(surface: unknown, schedule: { items: unknown[]; moulds
   if ((w.moulds || w.net.controls) && overBudget(w.seconds)) throw new WorkRefusal(workMessage(w.seconds, w.panels, w.moulds, w.net), w.seconds, w.panels, w.moulds, w.net);
 }
 
-/** The refusal for a panel count over the cap: the estimate, then the parameters that bring it under. */
-export function panelCountMessage(cls: 'patch' | 'ruled', panels: number, atLeast = false): string {
-  const cap = panelCap(cls), times = Math.ceil(panels / cap * 10) / 10, some = atLeast ? 'at least ' : '';
+/**
+ * The refusal for a panel count over the cap: the estimate, then what brings it under. `remedy` is a change design.ts has re-run (a max_width_m or bay whose build and
+ * estimate were run, remedy.ts); without one (a ruled surface, or a caller outside design.ts) it names the lever and the cap, never a ratio that was not run (review s13 finding 4).
+ */
+export function panelCountMessage(cls: 'patch' | 'ruled', panels: number, atLeast = false, remedy?: string): string {
+  const some = atLeast ? 'at least ' : '';
   return `panels.max_width_m: estimated call time ${some}${tenths(callSeconds(cls, panels))} s exceeds the ${CALL_LIMIT_S} s budget ` +
-    `(${some}${panels} panels at about ${SCORE_PER_PANEL_S[cls]} s each when scored); raise max_width_m or max_length_m ` +
-    `for at most ${cap} panels (${atLeast ? 'over' : 'about'} ${times}x the panel area), or shrink the surface`;
+    `(${some}${panels} panels at about ${SCORE_PER_PANEL_S[cls]} s each when scored); ` +
+    (remedy ? remedy : `raise max_width_m or max_length_m until at most ${panelCap(cls)} panels result, or shrink the surface`);
+}
+/** Thrown by the caller's `afford` for a second layout (panels/module.ts `layout`) in which a retried panel cannot be formed: the refusal that layout would replace stands. */
+export class RetryRejected extends Error {}
+/** A panel count over the cap (divide.ts), carrying what design.ts needs to re-run the lever. */
+export class PanelCap extends Error {
+  cls: 'patch' | 'ruled'; panels: number; atLeast: boolean;
+  constructor(cls: 'patch' | 'ruled', panels: number, atLeast = false) { super(panelCountMessage(cls, panels, atLeast)); this.cls = cls; this.panels = panels; this.atLeast = atLeast; }
 }
 export const sampleMessage = (field: string, hint: string): string =>
   `${field}: needs more than ${CORE_LIMIT_S} s of core time (${SAMPLE_LIMIT} weighted samples at ${CORE_SAMPLES_PER_S} per second); ${hint}`;

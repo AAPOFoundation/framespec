@@ -60,7 +60,9 @@ test('pilot 1: panelling that truly exceeds the call limit is refused at once, w
   const started = process.cpuUsage(), message = await refusal(call(ws, 'panels_set', { design: 'pavilion-shell', sheet, joint_m: 0.01, max_width_m: 0.2, max_length_m: 1 }));
   const used = process.cpuUsage(started);
   assert.ok((used.user + used.system) / 1e6 < CORE_LIMIT_S + 1, 'the refusal costs core time only');
-  assert.match(message, /^panels_set\.max_width_m: estimated call time (?:at least )?[\d.]+ s exceeds the 20 s budget \((?:at least )?[78]\d\d panels at about 0\.05 s each when scored\); raise max_width_m or max_length_m for at most 360 panels \((?:about|over) \d\.\d+x the panel area\)/);
+  // fs-fix17 (review s13 finding 4): the refusal names a width that was re-run (fix17.test.ts builds it), never a ratio of panel areas.
+  assert.match(message, /^panels_set\.max_width_m: estimated call time (?:at least )?[\d.]+ s exceeds the 20 s budget \((?:at least )?[78]\d\d panels at about 0\.05 s each when scored\); set max_width_m to [\d.]+: \d+ panels \(from (?:at least )?[78]\d\d\), 0 moulds, [\d.]+ s/);
+  assert.doesNotMatch(message, /the panel area/);
   assert.ok(Buffer.byteLength(message) <= 300);
 });
 
@@ -98,6 +100,7 @@ test('pilot 2: the 1063-panel call at 0.42 x 0.84 m, which scoring would take ab
   await call(ws, 'design_new', { name: 'garden-shell', profile: 'robotic-forming', surface: shell([12, 12]) });
   await call(ws, 'frame_set', { design: 'garden-shell', ...shellFrame, rib_section: 'CHS114.3x4.5', rib_spacing_m: 0.5, purlin_spacing_m: 0.5 });
   const message = await refusal(call(ws, 'panels_set', { design: 'garden-shell', sheet: 'AL5005-3.0-1500x3000', joint_m: 0.01, max_width_m: 0.42, max_length_m: 0.84 }));
-  assert.match(message, /^panels_set\.max_width_m: estimated call time at least [\d.]+ s exceeds the 20 s budget \(at least \d+ panels at about 0\.05 s each when scored\); raise max_width_m or max_length_m for at most 360 panels \(over [\d.]+x the panel area\)/);
+  assert.match(message, /^panels_set\.max_width_m: estimated call time at least [\d.]+ s exceeds the 20 s budget \(at least \d+ panels at about 0\.05 s each when scored\); set max_width_m to [\d.]+: \d+ panels \(from at least \d+\), 0 moulds, [\d.]+ s/);
+  assert.doesNotMatch(message, /the panel area/);
   assert.ok(Buffer.byteLength(message) <= 300);
 });

@@ -118,6 +118,8 @@ test('the largest form-found grid builds in core within the 10 s call budget, an
     panels: sheet } as Spec & { surface: { plan: { size_m: number[] }; rise_m: number } };
   big.surface.plan.size_m = [60, 60]; big.surface.rise_m = 10;
   const begun = performance.now(), message = refusal(big)!;
-  assert.match(message, /^panels\.max_width_m: estimated call time (?:at least )?[\d.]+ s exceeds the 20 s budget \((?:at least )?\d+ panels at about 0\.05 s each when scored\); raise max_width_m or max_length_m for at most 360 panels \((?:about|over) [\d.]+x the panel area\), or shrink the surface/);
+  // fs-fix17 (review s13 finding 4): no width builds this surface in the budget, and the refusal says so; it never names a ratio of panel areas.
+  assert.match(message, /^panels\.max_width_m: estimated call time (?:at least )?[\d.]+ s exceeds the 20 s budget \((?:at least )?\d+ panels at about 0\.05 s each when scored\); no change tried builds it inside the 20 s budget; shrink the surface$/);
+  assert.doesNotMatch(message, /the panel area/);
   assert.ok(performance.now() - begun < 10_000);
 });

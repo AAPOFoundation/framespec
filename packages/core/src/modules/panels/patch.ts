@@ -51,7 +51,17 @@ export class TolerancePanel extends Error {
   constructor(what: string) { super(`panels.max_width_m: ${what}`); this.what = what; }
 }
 const depthLimit = 12, mm = (m: number, digits = 1) => Number((m * 1000).toFixed(digits)), figure = (m: number) => Number((m * 1000).toPrecision(6));
-export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, fit: Fit, deps: Dependencies, tolerance_m: number): Piece[] {
+/** A bay laid again along v whose panels have a corner off every frame line: no retried layout is returned, the refusal it would replace stands (module.ts layout). */
+export class Unsupported extends Error {}
+/** What a call that may lay a bay again along v hands patchPanels: it records the refusal that bay first ended in, and the index of each panel of a bay laid again. */
+export type Retry = { refusal?: TolerancePanel; retried: number[] };
+/**
+ * `retry` (fs-fix17, owner delegation of 16 Nov 2026): when given, a bay cell that today ends the call in a refusal is laid again with its double-curved cells halved along their
+ * longer side, v as well as u. The refusal the first bay ended in (the one a call without `retry` throws) is kept in `retry.refusal`, and the index of each panel of a bay laid again
+ * is pushed to `retry.retried`. The second layout is kept only when every panel of such a bay is carried: all four corners on a rib station or a purlin station of the bays (the
+ * judge's `panel-support` reads the same), else this throws `Unsupported`. A bay that builds with the halving along u alone is laid exactly as before, so no layout that builds today changes.
+ */
+export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, fit: Fit, deps: Dependencies, tolerance_m: number, retry?: Retry): Piece[] {
   const api = deps.surface, at = (u: number, v: number) => api.point(s, u, v);
   const upath = api.isoLine(s, 'u', 0.5, 1025), vpath = api.isoLine(s, 'v', 0.5, 1025);
   const nu = bays?.u_bays ?? Math.max(1, Math.ceil(along(upath) / (bays?.rib_spacing_m ?? fit.width_m + fit.joint_m) - 1e-9));
@@ -69,6 +79,8 @@ export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, 
   type State = { split?: 'u' | 'v'; widthAlongU: boolean; error_m?: number; limit_m?: number; prior?: { error_m: number; limit_m: number } };
   // The candidate nearest to failing its test: the largest error against the limit it is held to.
   const note = (state: State, error_m: number, limit_m: number) => { if (state.error_m === undefined || error_m / limit_m > state.error_m / state.limit_m!) { state.error_m = error_m; state.limit_m = limit_m; } };
+  // True while one bay is being laid again with the halving along v allowed (`retry`): a double-curved cell then splits along its longer side.
+  let alongV = false;
   const make = (uv: UV, state: State): Piece => {
     const [a, b, c, d] = uv, corners: Corners = [at(a, b), at(c, b), at(c, d), at(a, d)];
     const classes = [0, 0.5, 1].flatMap(i => [0, 0.5, 1].map(j => api.curvature(s, a + (c - a) * i, b + (d - b) * j).class));
@@ -96,6 +108,11 @@ export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, 
           [0.5, 0.5, a0.map((v, k) => (v + c0[k]!) / 2)],
           [2 / 3, 1 / 3, a0.map((v, k) => (v + b0[k]! + c0[k]!) / 3)],
           [1 / 3, 2 / 3, a0.map((v, k) => (v + c0[k]! + d0[k]!) / 3)],
+          // A bay laid again along v (fs-fix17) is also held to its cell edges' midpoints, which the centroids above average away (a cell whose edges sag in opposite senses passes
+          // them). The departure is the normal component at the parameter midpoint, as above, so it still reads below the judge's closest-point distance where the parameters are very
+          // uneven (.agent-work/blocked.md). Layouts that build along u alone are not tested this way and come out as before.
+          ...(alongV ? [[0.5, 0, a0.map((v, k) => (v + b0[k]!) / 2)], [1, 0.5, b0.map((v, k) => (v + c0[k]!) / 2)],
+            [0.5, 1, d0.map((v, k) => (v + c0[k]!) / 2)], [0, 0.5, a0.map((v, k) => (v + d0[k]!) / 2)]] as [number, number, Point3][] : []),
         ] as [number, number, Point3][]) {
           const u = a + (c - a) * (i + x) / 4, v = b + (d - b) * (j + y) / 4;
           // Normal departure measures the skin approximation; tangential motion
@@ -104,12 +121,17 @@ export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, 
         }
       }
       note(state, error_m, tolerance_m);
-      if (error_m > tolerance_m) state.split = 'u';
+      const p = gridPattern(grid);
+      if (error_m > tolerance_m) state.split = alongV && p.length_m > p.width_m ? 'v' : 'u';
+      return { kind: 'double', grid, uv, developed: developed(p, fit.joint_m), area_m2: p.area_m2 };
     }
     const p = gridPattern(grid);
     return { kind: 'double', grid, uv, developed: developed(p, fit.joint_m), area_m2: p.area_m2 };
   };
   const pieces: Piece[] = [];
+  // A panel is carried when each of its four corners lies on a rib station (its u) or a purlin station (its v); a corner inside the bay lies on neither.
+  const on = (x: number, stations: number[]) => stations.some(t => Math.abs(t - x) < 1e-9);
+  const carried = (p: Piece) => { const uv = (p as { uv?: UV }).uv; return !!uv && [[uv[0], uv[1]], [uv[2], uv[1]], [uv[2], uv[3]], [uv[0], uv[3]]].every(([x, y]) => on(x!, uc) || on(y!, vc)); };
   type Bay = { iu: number; nu: number; iv: number; nv: number; uv: UV };
   type Along = { u: number; v: number };
   /** `cause` is what stopped the splitting: the joint consuming the strip, or the twelve splits allowed being spent. */
@@ -139,11 +161,23 @@ export function patchPanels(s: Extract<Surface, { kind: 'patch' }>, bays: Bays, 
       else { const a = { u: along.u, v: along.v + 1 }; cell([u0, v0, u1, stations[1][1]!], bay, a, next); cell([u0, stations[1][1]!, u1, v1], bay, a, next); }
       return;
     }
+    // A bay laid again along v stops at its first panel that is not carried: its layout is refused whatever the rest of the bay holds (module.ts layout).
+    if (alongV && !fitted.every(carried)) throw new Unsupported('a retried panel has a corner off the frame lines');
     checkCount(pieces.length + fitted.length); pieces.push(...fitted);
   }
   // Each cell is laid on its own, with one strip count per cell. A neighbouring cell with a different count leaves a T-junction, which the judge
   // measures stretch by stretch; every cell edge is a shared bay station, so no interior border length faces no neighbour.
   const us = intervals(uc), vs = intervals(vc);
-  us.forEach(([u0, u1], iu) => vs.forEach(([v0, v1], iv) => cell([u0, v0, u1, v1], { iu, nu: us.length, iv, nv: vs.length, uv: [u0, v0, u1, v1] })));
+  us.forEach(([u0, u1], iu) => vs.forEach(([v0, v1], iv) => {
+    const bay: Bay = { iu, nu: us.length, iv, nv: vs.length, uv: [u0, v0, u1, v1] }, kept = pieces.length;
+    try { cell([u0, v0, u1, v1], bay); } catch (refusal) {
+      if (!retry || !(refusal instanceof TolerancePanel)) throw refusal;
+      // This bay ends the call in a refusal: lay it again, halving along v as well. Whatever that layout meets (module.ts layout) decides which refusal stands: the first, kept here.
+      retry.refusal ??= refusal;
+      pieces.length = kept; alongV = true;
+      try { cell([u0, v0, u1, v1], bay); } finally { alongV = false; }
+      for (let i = kept; i < pieces.length; i++) retry.retried.push(i);
+    }
+  }));
   return pieces;
 }

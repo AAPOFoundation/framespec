@@ -1,5 +1,5 @@
 import type { Fit, Piece, UV } from './types.ts';
-import { panelCap, panelCountMessage } from '../../budget.ts';
+import { panelCap, PanelCap } from '../../budget.ts';
 
 // A resource guard, not a fabrication limit. Reject impractically dense requests before allocating a grid.
 // The cap on panels is the call budget (src/budget.ts): the panels a call may return and still be scored in time.
@@ -14,7 +14,7 @@ export function withPanelCap(cls: 'patch' | 'ruled', body: () => Piece[]): Piece
   guard = { cls, cap: panelCap(cls) };
   try {
     const pieces = body();
-    if (pieces.length > guard.cap) throw new Error(panelCountMessage(cls, pieces.length));
+    if (pieces.length > guard.cap) throw new PanelCap(cls, pieces.length);
     return pieces;
   } finally { guard = undefined; }
 }
@@ -22,7 +22,7 @@ export function checkCount(count: number): number {
   if (!Number.isSafeInteger(count) || count < 1 || count > maxPieces) {
     throw new Error(`panels.max_width_m: panel count ${count} exceeds limit ${maxPieces}; increase max_width_m or max_length_m, or reduce the surface`);
   }
-  if (guard && count > 2 * guard.cap) throw new Error(panelCountMessage(guard.cls, count, true));
+  if (guard && count > 2 * guard.cap) throw new PanelCap(guard.cls, count, true);
   return count;
 }
 export function divisions(count: number): number[] {

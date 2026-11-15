@@ -95,7 +95,7 @@ Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest cr
 | mould-reuse | 3 C | Misfit/excess moulds; re-pose/reuse |
 | surface-deviation | 3 C | Off-surface; closer mould |
 | kink-angle | 2 | Kinked; re-pose/closer moulds |
-| divergence | 2 | Seam gap; re-pose/closer |
+| divergence | 2 C | Seam gap; re-pose/closer |
 | panel-formable | 3 C | Unformable; change process |
 | panel-envelope | 3 C | Exceeds machine; split panel |
 Preliminary: beams/cantilevers; arches span/depth. No buckling/thrust/wind/combinations.
