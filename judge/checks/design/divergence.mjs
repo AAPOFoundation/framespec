@@ -16,11 +16,13 @@
 // A stretch within the limit scores 1 as before, so no seam that keeps its bounded gap within 6 mm moves any total.
 // An own grid on the design surface is read there as the surface over its region (fs-judge17, lib/rationalise.mjs seamBound),
 // each such panel adding the 0.5 mm record limit to the bound, so its chord facets at a staggered joint are not a seam.
+// fs-judge20 (review s14 finding 1): only when the panel's own cells are within the surface tolerance by panel-surface-deviation's
+// reading (cellLimit); otherwise its bilinear cells, so the two rows read one model of the panel.
 import { blend, label } from '../../lib/api.mjs';
 import { fabricationOf, isRationalisedPanel, limitsOf, rationalised, seamOf, surfaceEdges } from '../../lib/rationalise.mjs';
 export default { id: 'divergence', applies: rationalised, run(d, ctx) {
   const L = limitsOf(ctx), fab = fabricationOf(d), rows = [], tol = ctx.lim('cladding.surface_tolerance_m');
-  const opts = { onLimit: L.grid_share * tol, gapEps: L.bound_share * L.divergence_m, kinkEps: L.bound_share * L.kink_deg, gapLimit: L.divergence_m, kinkLimit: L.kink_deg, share: L.bound_share }; let unmeasured = 0, covered = 0;
+  const opts = { onLimit: L.grid_share * tol, cellLimit: tol, gapEps: L.bound_share * L.divergence_m, kinkEps: L.bound_share * L.kink_deg, gapLimit: L.divergence_m, kinkLimit: L.kink_deg, share: L.bound_share }; let unmeasured = 0, covered = 0;
   const E = surfaceEdges(d, (d.panels?.items ?? []).filter(p => p && typeof p === 'object')), unpaired = E.open.filter(e => isRationalisedPanel(e.panel));
   for (const [k, e] of E.pairs.entries()) {
     if (!isRationalisedPanel(e.a) && !isRationalisedPanel(e.b)) continue;

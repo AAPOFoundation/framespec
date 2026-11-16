@@ -3896,8 +3896,8 @@
   }
  },
  {
-  "id": "good-own-grid-tee-coarse-on-surface",
-  "kind": "good",
+  "id": "bad-own-grid-tee-coarse-cells-off",
+  "kind": "bad",
   "base": "rationalise-own",
   "profile": "robotic-forming",
   "ops": [
@@ -4348,15 +4348,97 @@
     ]
    }
   ],
-  "score": 1,
-  "why": "the own-grid T-junction with P14 and P16 rebuilt on 3 x 3 grids of the surface: read as bilinear cells, P16's coarse chords stood off the surface it shares with P22's mould by their sag, 9.66 mm bounded at P16 | P22 (the facet reading behind pilot 2's 6.94 mm, here at a whole border against a mould); read as the surface over their regions, 0 mm sampled and 1.64 mm bounded (P16's record limit and the p-curves' chord terms against P22's mould)",
+  "why": "fs-judge17's coarse T-junction, P14 and P16 rebuilt on 3 x 3 grids whose nodes lie on the surface. fs-judge17 read them as the surface and scored the row 1 (1.64 mm bounded); their bilinear cells stand up to 18.1 mm off it (panel-surface-deviation), so by review s14 finding 1 (fs-judge20) the seam rows read those cells as panel-surface-deviation does: P16 | P15b 9.11 mm sampled, 10.18 mm bounded, ten stretches over 6 mm",
   "evidence": {
    "borders": 63,
+   "over": 10,
+   "worst": "P16|P15b",
+   "gap_mm": 9.11,
+   "bound_mm": 10.18
+  }
+ },
+ {
+  "id": "good-s14-gentle",
+  "kind": "good",
+  "base": "rationalise-s14-gentle",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "review s14: the gentle patch as built; its 5 x 5 own grids are within the surface tolerance (worst 4.9 mm), so their seams keep the surface reading, 1 mm bounded",
+  "evidence": {
    "over": 0,
-   "unpaired": 0,
-   "worst": "P16|P22",
-   "gap_mm": 0,
-   "bound_mm": 1.64
+   "bound_mm": 1
+  }
+ },
+ {
+  "id": "bad-s14-p8-on-3x3",
+  "kind": "bad",
+  "base": "rationalise-s14-gentle",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[7].grid",
+    "value": [
+     [
+      [
+       -4,
+       1.3781706042090096,
+       0.5220774942833009
+      ],
+      [
+       -4,
+       1.9390853021045051,
+       0.29879378293947356
+      ],
+      [
+       -4,
+       2.499999999995,
+       2.999933634836635e-12
+      ]
+     ],
+     [
+      [
+       -3.693153128390277,
+       1.3781706042090098,
+       0.690501550343777
+      ],
+      [
+       -3.6931531283902768,
+       1.9390853021045056,
+       0.44251058956093775
+      ],
+      [
+       -3.693153128390276,
+       2.499999999995,
+       0.11065406110932165
+      ]
+     ],
+     [
+      [
+       -3.386306256780552,
+       1.3781706042090092,
+       0.845490180423907
+      ],
+      [
+       -3.3863062567805535,
+       1.9390853021045058,
+       0.574762902554478
+      ],
+      [
+       -3.386306256780552,
+       2.4999999999950004,
+       0.21248109072030372
+      ]
+     ]
+    ]
+   }
+  ],
+  "why": "review s14 finding 1: fs-fix17's accepted 8 x 5 m patch (gentle, 48 panels) with P8 re-recorded on a 3 x 3 grid whose nodes lie on the surface at its uv lattice; its bilinear cells stand 10.5 mm off (panel-surface-deviation), and its seam with P9 reads 11.4 mm sampled, 12.1 mm bounded on those cells. Read as the surface (fs-judge17) the seam read 1 mm and the design was accepted at 0.871",
+  "evidence": {
+   "over": 1,
+   "worst": "P8|P9",
+   "gap_mm": 11.44,
+   "bound_mm": 12.12
   }
  }
 ]

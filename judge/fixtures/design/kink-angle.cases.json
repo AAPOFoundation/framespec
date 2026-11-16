@@ -1440,12 +1440,12 @@
   "base": "rationalise-s10-pav-rob-03",
   "profile": "robotic-forming",
   "score": 1,
-  "why": "review s10 finding 3: 282 narrow own-grid panels lying on the surface: their normals are the design surface's at the projected parameters, so the 3.2 degree reading of finite differences on P235 is gone (0.15 degrees sampled at the worst bounded stretch); fs-judge15: refined samples on the p-curve (shared chord) read 0.038 degrees, bound 0.34 (0.147 and 1.906 with closest-point refinement, whose projections onto two chord facets were the 1.9 degrees); fs-judge17: each panel is read at a seam as the design surface over its region, so both sides of every stretch are the same surface points: 0 degrees sampled and bounded",
+  "why": "review s10 finding 3: 282 narrow own-grid panels lying on the surface: their normals are the design surface's at the projected parameters, so the 3.2 degree reading of finite differences on P235 is gone (0.15 degrees sampled at the worst bounded stretch); fs-judge15: refined samples on the p-curve (shared chord) read 0.038 degrees, bound 0.34 (0.147 and 1.906 with closest-point refinement, whose projections onto two chord facets were the 1.9 degrees); fs-judge17: each panel is read at a seam as the design surface over its region, so both sides of every stretch are the same surface points: 0 degrees sampled and bounded; fs-judge20 (review s14 finding 1): the six panels whose cells stand over 5 mm off the surface (worst P243, 5.4 mm) keep their bilinear cells at their seams, 0.015 degrees sampled and 0.207 bounded",
   "evidence": {
    "borders": 703,
    "over": 0,
-   "kink_deg": 0,
-   "bound_deg": 0
+   "kink_deg": 0.015,
+   "bound_deg": 0.207
   }
  },
  {

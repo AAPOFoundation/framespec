@@ -119,6 +119,16 @@ const sumOf = (P, list) => list.reduce((s, x) => add(s, P[x]), [0, 0, 0]);
 const onRules = rules => { const p = cageProbes({ rules }), mesh = memoOf(s => meshOf(buildCage(s)));
   return { ...p, 'cage.vertex': i => ({ ...p['cage.vertex'](i), p: maskAfter(mesh(i), i.vertex, 2, rules) }) }; };
 const nMinus2 = { ...RULES, vertex: x => (x.k <= 1 ? mul(add(add(x.Q, mul(x.M, 2)), mul(x.P, x.n - 2)), 1 / x.n) : RULES.vertex(x)) };
+// fs-judge20 (review s14 finding 6): the corner rule (three or more sharp edges: P unchanged) replaced by the crease rule on the
+// first two sharp neighbours.
+const cornerAsCrease = { ...RULES, vertex: x => (x.k >= 3 ? mul(add(add(x.A, x.B), mul(x.P, 6)), 1 / 8) : RULES.vertex(x)) };
+// cage.point exact on the 1/8 lattice of each face and bilinear between its four nearest lattice values.
+function eighthsPoint(i) {
+  const [s, t] = i.at, at = (a, b) => cageGood['cage.point']({ ...i, at: [a / 8, b / 8] }); if (Number.isInteger(s * 8) && Number.isInteger(t * 8)) return cageGood['cage.point'](i);
+  const a = Math.min(7, Math.floor(s * 8)), b = Math.min(7, Math.floor(t * 8)), u = s * 8 - a, v = t * 8 - b;
+  return add(add(mul(at(a, b), (1 - u) * (1 - v)), mul(at(a + 1, b), u * (1 - v))), add(mul(at(a + 1, b + 1), u * v), mul(at(a, b + 1), (1 - u) * v)));
+}
+const nearCorner = at => Math.min(...[[0, 0], [1, 0], [1, 1], [0, 1]].map(c => Math.max(Math.abs(at[0] - c[0]), Math.abs(at[1] - c[1])))) < 1e-3;
 const boundarySmooth = { ...RULES, edge: x => (x.boundary ? mul(add(add(x.a, x.b), x.faces[0]), 1 / 3) : RULES.edge(x)) };
 // Two whole-cage steps, then the level-2 square holding (s, t) read bilinearly from its raw corners.
 const bilinear = memoOf(s => { const L = refineTo(meshOf(buildCage(s)), 2)[2], ids = buildCage(s).faces.map(f => f.id); return { L, ids }; });
@@ -147,6 +157,10 @@ const CAGED = [
     probes: { ...cageGood, 'cage.build': i => { const c = cageGood['cage.build'](i); c.faces[0].v.reverse(); return c; } } },
   { id: 'cage-face-missing', pkg: 'fs-cage-core', row: 'cage-watertight', what: 'the last face left out of the built cage',
     probes: { ...cageGood, 'cage.build': i => { const c = cageGood['cage.build'](i); c.faces.pop(); return c; } } },
+  { id: 'cage-corner-rule-as-crease', pkg: 'fs-cage-ops', row: 'cage-convergence', what: 'a vertex of three or more sharp edges moved by the crease rule instead of kept', probes: onRules(cornerAsCrease) },
+  { id: 'cage-point-bilinear-between-eighths', pkg: 'fs-cage-core', row: 'cage-regular-bicubic', what: 'cage.point exact on the 1/8 lattice and bilinear between it', probes: { ...cageGood, 'cage.point': eighthsPoint } },
+  { id: 'cage-normal-flipped-away-from-corners', pkg: 'fs-cage-core', row: 'cage-normal-agreement', what: 'the normal points inwards everywhere farther than 1e-3 from a face corner',
+    probes: { ...cageGood, 'cage.normal': i => { const n = cageGood['cage.normal'](i); return nearCorner(i.at) ? n : n.map(x => -x); } } },
   { id: 'cage-extrude-suffix', pkg: 'fs-cage-ops', row: 'cage-convergence', what: 'extrusion side faces numbered from entry 0 (F.e0.k for the first entry)',
     probes: (() => { const rename = id => id.replace(/\.e(\d+)\./g, (_, n) => `.e${n - 1}.`), back = id => String(id).replace(/\.e(\d+)\./g, (_, n) => `.e${+n + 1}.`);
       const wrap = name => i => (i.face?.includes?.('.e0.') ? cageGood[name]({ ...i, face: back(i.face) }) : !i.face?.includes?.('.e') ? cageGood[name](i) : (() => { throw Error(`cage.point: no live face ${i.face}`); })());

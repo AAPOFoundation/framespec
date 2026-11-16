@@ -385,5 +385,246 @@
   ],
   "fix": "^the frame hangs 2\\.40 m below its lowest support, at \\[[^\\]]*\\]: supports belong at the lowest points of the frame$",
   "why": "The inverted vault with one support also moved inside: the hang term (0) limits the row, below the edge term (0.35), so the fix is the hang text."
+ },
+ {
+  "id": "good-cage-skylight-framed",
+  "kind": "good",
+  "base": "cage-skylight-framed",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): low supports on the box's lowest 0.05 m: grounded on an open cage whose only opening is at the top"
+ },
+ {
+  "id": "good-cage-torus-framed",
+  "kind": "good",
+  "base": "cage-torus-framed",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): a closed body held at its lowest 0.05 m (contract section 6, the stated preliminary rule)"
+ },
+ {
+  "id": "bad-cage-support-at-skylight",
+  "kind": "bad",
+  "base": "cage-skylight-framed",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.supports",
+    "value": [
+     {
+      "at": [
+       -1,
+       -1,
+       6
+      ]
+     }
+    ]
+   }
+  ],
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): the only support at the skylight's edge, an opening that is never a support"
+ },
+ {
+  "id": "bad-cage-closed-held-at-top",
+  "kind": "bad",
+  "base": "cage-torus-framed",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.supports",
+    "value": [
+     {
+      "at": [
+       5,
+       0,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       2.5,
+       4.330127019,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       -2.5,
+       4.330127019,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       -5,
+       0,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       -2.5,
+       -4.330127019,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       2.5,
+       -4.330127019,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       4.8203125,
+       1.285506459,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       4.3125,
+       2.489823036,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       3.5234375,
+       3.53175985,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       4.8203125,
+       -1.285506459,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       4.3125,
+       -2.489823036,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       3.5234375,
+       -3.53175985,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       1.296875,
+       4.817266309,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       0,
+       4.979646072,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       -1.296875,
+       4.817266309,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       -3.5234375,
+       3.53175985,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       -4.3125,
+       2.489823036,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       -4.8203125,
+       1.285506459,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       -4.8203125,
+       -1.285506459,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       -4.3125,
+       -2.489823036,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       -3.5234375,
+       -3.53175985,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       -1.296875,
+       -4.817266309,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       0,
+       -4.979646072,
+       3.333333333
+      ]
+     },
+     {
+      "at": [
+       1.296875,
+       -4.817266309,
+       3.333333333
+      ]
+     }
+    ]
+   }
+  ],
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): the torus held by its highest nodes"
+ },
+ {
+  "id": "bad-cage-support-mid-side",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.supports.30",
+    "value": {
+     "at": [
+      -4.481481481,
+      0,
+      0.981481481
+     ]
+    }
+   }
+  ],
+  "why": "fs-judge20 (contract section 6): one support added half way up a side face, neither within 0.05 m of the lowest node nor on the lowest boundary loop; the other supports stay low, so the hang term reads 0 and only the cage rule can fail it"
  }
 ]

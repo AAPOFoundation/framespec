@@ -17,6 +17,7 @@
 // Every rule here is the contract's; where the contract was silent or wrong the choice is named beside the code.
 import { add, cross, dot, len, mul, sub } from './geom.mjs';
 import { fdCurvature, patchPoint } from './patch.mjs';
+import { boxIndex } from './spatial.mjs';
 
 const BIG = 2097152, key = (a, b) => (a < b ? a * BIG + b : b * BIG + a), ends = k => [Math.floor(k / BIG), k % BIG];
 const unit = a => mul(a, 1 / len(a)), mean = list => mul(list.reduce((s, p) => add(s, p), [0, 0, 0]), 1 / list.length);
@@ -311,6 +312,25 @@ export function evaluate(mesh0, f0, s, t, { rules = RULES, window = windowOf, cu
   throw Error('cage evaluation did not reach a regular face');
 }
 
+// fs-judge20 (review s14 finding 6): the exterior normal at 2^-m along the diagonal of face f from its corner c, by a route
+// that shares no evaluation with `evaluate`: refine the face's neighbourhood m times, keeping the child at that corner, and read
+// the tangent masks at the face point made at the last step, which is that parameter's limit point. That point is created inside
+// the face, so it is a smooth vertex of four edges and its masks are exact (A_4 = 4 is the bicubic stencil) whatever the corner is.
+// approachLimit returns the limit point and normal there; approachNormal the normal alone.
+export function approachLimit(mesh0, f0, c0, m) {
+  let local = around(mesh0, mesh0.F[f0]), mesh = local.mesh, f = local.faceOf(f0), c = c0;
+  for (let L = 1; L <= m; L++) {
+    const r = refine(mesh, new Set(mesh.F[f])), cf = r.child.get(f * 4 + c), next = { P: r.P, F: r.F, crease: r.crease };
+    if (L === m) { const v = r.F[cf][2], loc = around(next, [v]), w = loc.vert(v); return { p: maskPoint(loc.mesh, w), n: maskNormal(loc.mesh, w) }; }
+    local = around(next, r.F[cf]); mesh = local.mesh; f = local.faceOf(cf); c = 0;
+  }
+  return null;
+}
+export const approachNormal = (mesh, f, c, m) => approachLimit(mesh, f, c, m)?.n ?? null;
+// The subdominant eigenvalue of Catmull-Clark's subdivision matrix at a smooth vertex of n edges, (A_n + 4) / 16 with A_n of the
+// tangent mask: 1/2 at n = 4 (the roadmap's ratio), 0.41 at 3, 0.55 at 5, 0.635 at 12 (recalled from the eigen-analysis of the
+// scheme, not sourced; fixtures/measure.cases.json cage-raw-ratio-* measure the raw ratios under it).
+export const subdominant = n => (A_n(n) + 4) / 16;
 // ---------- whole-cage refinement, volume, topology
 export function refineTo(mesh, levels, rules = RULES) { const out = [mesh]; for (let i = 0; i < levels; i++) out.push({ ...refine(out.at(-1), null, rules) }); return out; }
 export function signedVolume(mesh) {
@@ -341,6 +361,8 @@ export function volumeOf(cage, levels = 5) {
 const memo = new Map();
 function cached(surface) { const k = JSON.stringify(surface); let c = memo.get(k); if (!c) { if (memo.size > 64) memo.clear(); const cage = buildCage(surface), mesh = meshOf(cage); c = { cage, mesh, adj: adjacency(mesh), ids: new Map(cage.faces.map((f, i) => [f.id, i])) }; memo.set(k, c); } return c; }
 const faceIndex = (c, id) => { const f = c.ids.get(id); if (f === undefined) throw Error(`cage.point: no live face ${String(id).slice(0, 40)}`); return f; };
+// The corner of the unit square nearest (s, t), as a cycle position: (0, 0) 0, (1, 0) 1, (1, 1) 2, (0, 1) 3.
+export const cornerOf = ([s, t]) => (s > 0.5 ? (t > 0.5 ? 2 : 1) : t > 0.5 ? 3 : 0);
 export function cageProbes(opts = {}) {
   const at = (i, extra) => { const c = cached(i.surface), f = faceIndex(c, i.face); return evaluate(c.mesh, f, i.at[0], i.at[1], { ...opts, ...extra }); };
   return {
@@ -348,7 +370,11 @@ export function cageProbes(opts = {}) {
     'cage.point': i => at(i).p,
     'cage.normal': i => { const e = at(i); if (e.n) return e.n; const c = cached(i.surface), f = faceIndex(c, i.face), h = 2 ** -30, [s, t] = i.at;   // one-sided at a sharp corner
       return evaluate(c.mesh, f, s + (s < 0.5 ? h : -h), t + (t < 0.5 ? h : -h), opts).n; },
-    'cage.curvature': i => { const e = at(i); return e.irregular ? { flag: 'irregular', vertex: e.at, edges: e.irregular.edges } : principal(e); },
+    // fs-judge20 (review s14 finding 5): the flagged vertex is the cage vertex at the face corner the evaluation approached,
+    // cage.faces[f].v[c] (an irregular vertex of any refinement descends from a cage vertex, which keeps its parameter); e.at
+    // indexes evaluate's renumbered local mesh and named the wrong vertex at 185 of the 208 flagged corners.
+    'cage.curvature': i => { const e = at(i); if (!e.irregular) return principal(e); const c = cached(i.surface), f = faceIndex(c, i.face);
+      return { flag: 'irregular', vertex: c.cage.faces[f].v[cornerOf(i.at)], edges: e.irregular.edges }; },
     'cage.vertex': i => { const c = cached(i.surface), info = vertexInfo(c.mesh, c.adj, i.vertex); return { p: maskPoint(c.mesh, i.vertex, c.adj), n: info.k === 0 ? maskNormal(c.mesh, i.vertex, c.adj) : null, class: info.cls, edges: info.n }; },
     'cage.measure': i => { const c = cached(i.surface), t = topology(c.cage); return { closed: t.closed, openings: t.openings, handles: t.handles, volume_m3: t.closed ? volumeOf(c.cage).extrapolated : null }; },
   };
@@ -364,6 +390,26 @@ export const REFERENCE_CAGES = {
   'box-3-3-2-skylight': { kind: 'cage', box_m: [9, 9, 6], divisions: [3, 3, 2], remove: ['top-1-1'] },
   'box-3-3-1-branch': BOX331,
   'box-3-3-1-branch-creased': { ...BOX331, crease: ['top-*'] },
+  // fs-judge20 (review s14 finding 6): the open box with its x0 side creased, so that the two bottom corners of that side have
+  // three sharp edges (two boundary edges and the x0 | y crease) and the corner rule (P unchanged) is read; no other reference
+  // cage has such a vertex, and a product using the crease rule there passed every row.
+  'box-3-2-1-open-x0-creased': { ...BOX321, remove: ['bottom-*'], crease: ['x0-*'] },
+};
+// fs-judge20 (review s14 finding 6): cages built from contract inputs outside the reference set, on which the right stub must
+// score 1 on every stage row (selftest part 5c): an L-shaped opening, a torus with one face removed and one cut through, vertices
+// of six, seven and twelve edges made by extrusion, an extrusion with a crease, chained extrusions, a checkerboard crease.
+// They are read only when named (referenceSet); no package profile names them.
+const BOX331P = { kind: 'cage', box_m: [9, 9, 3], divisions: [3, 3, 1] }, AROUND = [['top-0-0'], ['top-1-1'], ['top-1-0'], ['top-0-1']].map(faces => ({ faces, by_m: 1, scale: 0.8 }));
+export const CONTRACT_CAGES = {
+  'x-L-opening': { ...BOX331P, remove: ['top-1-1', 'top-2-1', 'top-1-2'] },
+  'x-torus-hole': { kind: 'cage', torus_m: [6, 2], divisions: [6, 4], remove: ['ring-0-0'] },
+  'x-torus-cut': { kind: 'cage', torus_m: [6, 2], divisions: [6, 4], remove: ['ring-0-*'] },
+  'x-n6': { ...BOX331P, extrude: [{ faces: ['top-0-0'], by_m: 2 }, { faces: ['top-1-1'], by_m: 2 }] },
+  'x-n7': { ...BOX331P, extrude: [{ faces: ['top-0-0'], by_m: 2 }, { faces: ['top-1-1'], by_m: 2 }, { faces: ['top-1-0'], by_m: 1 }] },
+  'x-n12': { ...BOX331P, extrude: [...AROUND, ...['top-0-0.e1.1', 'top-0-0.e1.2', 'top-1-1.e2.0', 'top-1-1.e2.3'].map(id => ({ faces: [id], by_m: 0.5, scale: 0.8 }))] },
+  'x-box-ext-crease': { kind: 'cage', box_m: [9, 6, 3], divisions: [3, 2, 1], extrude: [{ faces: ['y0-1-0'], by_m: 2, scale: 0.8 }], crease: ['y0-1-0'] },
+  'x-chained': { ...BOX331P, extrude: [{ faces: ['top-1-1'], by_m: 2, scale: 0.8 }, { faces: ['top-1-1'], by_m: 2, scale: 0.7 }], crease: ['top-1-1'] },
+  'x-checker': { ...BOX331P, crease: ['top-0-0', 'top-2-0', 'top-1-1', 'top-0-2', 'top-2-2'] },
 };
 export const CORE_CAGES = ['torus-6x4', 'box-3-2-1', 'cube-1-1-1', 'box-3-2-1-open-bottom', 'box-3-3-2-skylight'];
 
@@ -372,8 +418,8 @@ export const CORE_CAGES = ['torus-6x4', 'box-3-2-1', 'cube-1-1-1', 'box-3-2-1-op
 // to `levels`, and the scale of its tolerances (the largest coordinate magnitude, at least 1).
 const refMemo = new Map();
 export function referenceSet(names = Object.keys(REFERENCE_CAGES)) {
-  return names.map(name => { if (!REFERENCE_CAGES[name]) throw Error(`no reference cage ${name}`); let r = refMemo.get(name);
-    if (!r) { const surface = REFERENCE_CAGES[name], cage = buildCage(surface), mesh = meshOf(cage), adj = adjacency(mesh);
+  return names.map(name => { const surface0 = REFERENCE_CAGES[name] ?? CONTRACT_CAGES[name]; if (!surface0) throw Error(`no reference cage ${name}`); let r = refMemo.get(name);
+    if (!r) { const surface = surface0, cage = buildCage(surface), mesh = meshOf(cage), adj = adjacency(mesh);
       r = { name, surface, cage, mesh, adj, scale: Math.max(1, ...cage.vertices.flat().map(Math.abs)), topo: topology(cage) }; refMemo.set(name, r); }
     return r; });
 }
@@ -453,6 +499,29 @@ export const CAGE_MEASURES = {
   cageCurvature: (name, face, s, t) => { const r = refOf(name), f = r.cage.faces.findIndex(x => x.id === face), k = principal(evaluate(r.mesh, f, s, t));
     const fd = fdCurvature((u, v) => evaluate(r.mesh, f, u, v).p, s, t), kmax = Math.max(Math.abs(k.k1_per_m), Math.abs(k.k2_per_m));
     return { gauss: Math.abs(k.gauss_per_m2 - fd.gauss_per_m2) <= 1e-4 * Math.abs(fd.gauss_per_m2), kmax: Math.abs(kmax - fd.k_max_per_m) <= 1e-4 * fd.k_max_per_m, k1_negative: k.k1_per_m < 0, k2_negative: k.k2_per_m < 0, gauss_negative: k.gauss_per_m2 < 0 }; },
+  // fs-judge20 (review s14 finding 5): the stub's flagged vertex at one face corner, and over every irregular corner of every
+  // face of the reference cages the count flagged and the count naming another vertex than cage.faces[f].v[c].
+  cageFlagged: (name, face, at) => cageProbes()['cage.curvature']({ surface: REFERENCE_CAGES[name], face, at }),
+  cageFlagSweep: () => { const P = cageProbes(); let flagged = 0, wrong = 0;
+    for (const s of Object.values(REFERENCE_CAGES)) { const cage = buildCage(s), m = meshOf(cage), a = adjacency(m);
+      cage.faces.forEach(f => f.v.forEach((v, c) => { if (vertexInfo(m, a, v).cls !== 'irregular') return; const r = P['cage.curvature']({ surface: s, face: f.id, at: CORNERS[c] }); if (r.flag !== 'irregular') return; flagged++; if (r.vertex !== v) wrong++; })); }
+    return { flagged, wrong }; },
+  // fs-judge20 (review s14 finding 6): the reference of cage-normal-agreement and cage-convergence's approach points by second
+  // routes. Its point at 2^-3 against the mask of the whole-cage level-3 vertex at that parameter; its normal at 2^-m, m = 3 to 8,
+  // against the local-refinement evaluator's window normal there (the stub); over every irregular corner of every face.
+  cageApproachCheck: name => { const r = refOf(name), L3 = levelsOf(r, 3)[3], a3 = adjacency(L3), at3 = new Map(); let dp = 0, dn = 0, n = 0;
+    L3.F.forEach((cyc, f) => cyc.forEach((v, c) => at3.set(`${L3.origin[f].face}:${L3.origin[f].corners[c]}`, v)));
+    for (const v of [...r.adj.vf.keys()]) { const info = vertexInfo(r.mesh, r.adj, v); if (info.cls !== 'irregular') continue;
+      for (const { f, c } of info.around) { n++; const q = corner01(c, 1 / 8); dp = Math.max(dp, len(sub(approachLimit(r.mesh, f, c, 3).p, maskPoint(L3, at3.get(`${f}:${q}`), a3))));
+        for (const m of [3, 4, 5, 6, 7, 8]) dn = Math.max(dn, angle(approachNormal(r.mesh, f, c, m), evaluate(r.mesh, f, ...corner01(c, 2 ** -m)).n)); } }
+    return { corners: n, points: dp <= 1e-12 * r.scale, normals: dn <= 1e-10 }; },
+  // The raw error ratios of cage-convergence (b) on the right evaluator over the (i/4, j/4) lattice, levels 1 to `levels`: the
+  // largest ratio, and whether it lies under the subdominant eigenvalue at the cage's smooth vertex of most edges.
+  cageRawRatio: (surface, levels) => { const cage = buildCage(surface), mesh = meshOf(cage), adj = adjacency(mesh), ref = { mesh, adj, cage }, L = refineTo(mesh, levels), lat = latticeOf(ref), err = Array(levels + 1).fill(0);
+    let nmax = 0; for (const v of adj.vf.keys()) { const i = vertexInfo(mesh, adj, v); if (i.k === 0) nmax = Math.max(nmax, i.n); }
+    for (const x of lat) { const p = evaluate(mesh, x.f, x.i / 4, x.j / 4).p; let v = x.v2; for (let k = 1; k <= levels; k++) { if (k > 2) v = L[k].vp.get(v); if (k === 1 && x.v1 === null) continue; err[k] = Math.max(err[k], len(sub(L[k].P[k === 1 ? x.v1 : v], p))); } }
+    const ratio = Math.max(...err.slice(2).map((e, k) => e / err[k + 1])); return { nmax, over_half: ratio > 0.5, under_subdominant: ratio <= subdominant(nmax) }; },
+  cageSubdominant: n => subdominant(n),
   // fs-judge19: the document measurements (cageMeasure) by second routes that share no code with it.
   // A field of the measurements of a reference cage, for hand-worked figures (torus bounds from the 4 x 4 mask by hand).
   cageMeasureField: (name, path) => path.split('.').reduce((o, k) => o?.[k], cageMeasure(REFERENCE_CAGES[name])),
@@ -554,4 +623,107 @@ function measureNow(surface) {
     faces: { count: cage.faces.length, groups, added: cage.faces.filter(f => f.id.includes('.')).map(f => f.id).slice(0, 24), removed: made - cage.faces.length },
     min_radius_m: big > CAGE_FLAT_PER_M ? 1 / big : null, min_radius_at: bigAt, max_radius_m: flat ? null : 1 / small, flat_samples: flat,
     irregular: { count: listed.length, by_edges, tightest: [...listed].sort((a, b) => tightnessOf(a) - tightnessOf(b) || a.vertex - b.vertex).slice(0, 4) } } };
+}
+
+// ---------- the skin of a cage document (fs-judge20): what the existing design rows ask of a surface
+// The skin is the limit surface of the replayed inputs (cage-honest, critical, holds the recorded cage to that replay). A point
+// S_f(s, t) is read on the level-2 whole-cage refinement, as cageMeasure reads it: the level-2 face holding (s, t) through its
+// window where it is regular, else by local refinement on its own neighbourhood (only the sixteenth of a face at an original
+// irregular vertex). Closest points are a pattern search in one face's parameters, from a start, with steps halved to 1e-7
+// (`CLOSE_STEP`): the point found is within CLOSE_STEP x the largest tangent |S_s|, |S_t| of the face of a local minimum, which is
+// under 2e-5 m on faces of the 200 m limit and about 1e-6 m on the fixtures, a tenth of the 0.5 mm record limit and the 5 mm
+// and 0.2 m tolerances it serves many times over (contract section 6 asks for a tenth).
+export const CLOSE_STEP = 1e-7;
+const skinMemo = new Map();
+export function cageSkin(surface) {
+  const key = JSON.stringify(cageInputs(surface)); let K = skinMemo.get(key); if (K) return K;
+  if (skinMemo.size >= 8) skinMemo.clear();
+  const cage = buildCage(cageInputs(surface)), mesh = meshOf(cage), adj = adjacency(mesh), m2 = refineTo(mesh, 2)[2], a2 = adjacency(m2), sub2 = new Map(), evs = new Map();
+  m2.F.forEach((_, q) => { const o = m2.origin[q], C = o.corners, lo = [Math.min(...C.map(c => c[0])), Math.min(...C.map(c => c[1]))]; sub2.set(`${o.face}:${Math.round(lo[0] * 4)}:${Math.round(lo[1] * 4)}`, q); });
+  // a level-2 face at an original irregular vertex is read by local refinement, which is slow: its values are kept by parameter
+  const evalOf = q => { if (!evs.has(q)) { const reg = faceRegular(m2, a2, q), ev = faceEval(m2, a2, q), seen = new Map();
+      evs.set(q, reg ? ev : (u, v) => { const k = u + ',' + v; let r = seen.get(k); if (!r) { if (seen.size > 20000) seen.clear(); r = ev(u, v); seen.set(k, r); } return r; }); }
+    return evs.get(q); };
+  const point = (f, s, t) => { const i = Math.min(3, Math.max(0, Math.floor(s * 4))), j = Math.min(3, Math.max(0, Math.floor(t * 4))), q = sub2.get(`${f}:${i}:${j}`), C = m2.origin[q].corners;
+    const e1 = [C[1][0] - C[0][0], C[1][1] - C[0][1]], e3 = [C[3][0] - C[0][0], C[3][1] - C[0][1]], d = [s - C[0][0], t - C[0][1]];
+    const u = (d[0] * e1[0] + d[1] * e1[1]) * 16, v = (d[0] * e3[0] + d[1] * e3[1]) * 16, r = evalOf(q)(Math.min(1, Math.max(0, u)), Math.min(1, Math.max(0, v)));
+    // with derivatives in the face's own (s, t): u = 16 e1 . (s, t) + const, v = 16 e3 . (s, t) + const
+    if (withD && !r.su) return { p: r.p, ss: [0, 0, 0], st: [0, 0, 0] };   // at an irregular corner the masks give no derivatives: the pattern search takes over
+    return withD ? { p: r.p, ss: add(mul(r.su, 16 * e1[0]), mul(r.sv, 16 * e3[0])), st: add(mul(r.su, 16 * e1[1]), mul(r.sv, 16 * e3[1])) } : r.p; };
+  let withD = false; const pointD = (f, s, t) => { withD = true; try { return point(f, s, t); } finally { withD = false; } };
+  K = { cage, mesh, adj, ids: new Map(cage.faces.map((f, i) => [f.id, i])), point, pointD, samples: new Map() }; skinMemo.set(key, K); return K;
+}
+const clampRect = (r, s, t) => [Math.min(r[2], Math.max(r[0], s)), Math.min(r[3], Math.max(r[1], t))];
+// Gauss-Newton on |S - p|^2 in the face's parameters, clamped to the rectangle, from the start; then the pattern search below
+// from where it ends (with a step of ten times the last Newton step), which settles a clamped or slow case and gives the bound.
+function search(K, f, p, start, rect, step) {
+  let [s, t] = clampRect(rect, ...start), last = step;
+  for (let n = 0; n < 12; n++) { const r = K.pointD(f, s, t), e = sub(p, r.p), a = dot(r.ss, r.ss), b = dot(r.ss, r.st), c = dot(r.st, r.st), det = a * c - b * b; if (!(det > 0)) break;
+    const gs = dot(r.ss, e), gt = dot(r.st, e), ds = (c * gs - b * gt) / det, dt = (a * gt - b * gs) / det, [x, y] = clampRect(rect, s + ds, t + dt);
+    last = Math.max(Math.abs(x - s), Math.abs(y - t)); s = x; t = y; if (last < CLOSE_STEP) break; }
+  return pattern(K, f, p, [s, t], rect, Math.min(step, Math.max(10 * last, 8 * CLOSE_STEP)));
+}
+function pattern(K, f, p, start, rect, step) {
+  let [s, t] = clampRect(rect, ...start), d = len(sub(K.point(f, s, t), p)), h = step;
+  for (let n = 0; n < 2000 && h > CLOSE_STEP; n++) { let moved = false;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const [x, y] = clampRect(rect, s + a * h, t + b * h), e = len(sub(K.point(f, x, y), p)); if (e < d) { d = e; s = x; t = y; moved = true; } }
+    if (!moved) h /= 2; }
+  return { d, f, s, t };
+}
+// The closest point of the skin to p: within face `face` (an index) and its parameter rectangle `rect` [s0, t0, s1, t1] when
+// given, from `hint`; otherwise over every face, from the nearest of each face's 9 x 9 samples, the three nearest faces searched.
+export function cageClosest(surface, p, { face = null, rect = [0, 0, 1, 1], hint = null } = {}) {
+  const K = cageSkin(surface);
+  if (face !== null && hint) return search(K, face, p, hint, rect, Math.max(rect[2] - rect[0], rect[3] - rect[1]) / 8);
+  const faces = face === null ? K.cage.faces.map((_, i) => i) : [face], starts = [];
+  for (const f of faces) { if (!K.samples.has(f)) K.samples.set(f, Array.from({ length: 81 }, (_, q) => { const s = (q % 9) / 8, t = Math.floor(q / 9) / 8; return { s, t, p: K.point(f, s, t) }; }));
+    let b = null; for (const x of K.samples.get(f)) { if (x.s < rect[0] || x.s > rect[2] || x.t < rect[1] || x.t > rect[3]) continue; const d = len(sub(x.p, p)); if (!b || d < b.d) b = { d, f, s: x.s, t: x.t }; }
+    if (b) starts.push(b); else starts.push({ d: Infinity, f, s: (rect[0] + rect[2]) / 2, t: (rect[1] + rect[3]) / 2 }); }
+  starts.sort((a, b) => a.d - b.d);
+  return starts.slice(0, 3).map(b => search(K, b.f, p, [b.s, b.t], rect, 1 / 16)).reduce((a, b) => (b.d < a.d ? b : a));
+}
+// The skin's edges: every boundary edge of the cage as the polyline of its limit points (eight steps), grouped by boundary loop,
+// the loops ordered by their lowest point (the first holds the lowest boundary point, contract section 6 `perimeter`).
+export function cageEdgeLoops(surface) {
+  const K = cageSkin(surface), loops = new Map(), parent = new Map(), root = v => (parent.get(v) === v ? v : (parent.set(v, root(parent.get(v))), parent.get(v)));
+  const edges = [...K.adj.edges].filter(([, on]) => on.length === 1).map(([k, on]) => ({ ends: ends(k), f: on[0].f, e: on[0].k }));
+  for (const { ends: [a, b] } of edges) { for (const v of [a, b]) if (!parent.has(v)) parent.set(v, v); parent.set(root(a), root(b)); }
+  for (const x of edges) { const r = root(x.ends[0]), A = CORNERS[x.e], B = CORNERS[(x.e + 1) % 4];
+    const line = Array.from({ length: 9 }, (_, q) => K.point(x.f, A[0] + (B[0] - A[0]) * q / 8, A[1] + (B[1] - A[1]) * q / 8)); if (!loops.has(r)) loops.set(r, []); loops.get(r).push(line); }
+  return [...loops.values()].sort((a, b) => Math.min(...a.flat().map(p => p[2])) - Math.min(...b.flat().map(p => p[2])));
+}
+// The live face index of a panel's `face` and its checked `uv` rectangle, or a thrown reason.
+export function panelFace(surface, panel) {
+  const K = cageSkin(surface), f = K.ids.get(panel?.face); if (f === undefined) throw Error(`panel ${panel?.id}: on a cage a panel needs face, a live face id`);
+  const uv = panel.uv; if (!Array.isArray(uv) || uv.length !== 4 || !uv.every(Number.isFinite) || uv[0] < 0 || uv[1] < 0 || uv[2] > 1 || uv[3] > 1 || uv[0] >= uv[2] || uv[1] >= uv[3]) throw Error(`panel ${panel?.id}: invalid uv rectangle`);
+  return { K, f, uv };
+}
+
+// Self-crossing of the skin (contract section 8, surface-simple on a cage): the triangles of the level-3 limit mesh (each quad of
+// the whole-cage level-3 refinement at the limit points of its vertices, split on a diagonal) that share no mesh vertex must not
+// meet: an edge of one through the other, by Moller and Trumbore's test. Coplanar touching is not read; a body folded onto itself
+// with reversed winding is read from the recorded cage's own orientation instead (edgeCensus: an edge two faces traverse the
+// same way, or one on three or more faces), which is the contract's "a closed body is not itself a fold".
+function segTri(p, q, t) {
+  const e = sub(t[1], t[0]), f = sub(t[2], t[0]), d = sub(q, p), h = cross(d, f), det = dot(e, h); if (Math.abs(det) <= 1e-12 * len(e) * len(f) * len(d)) return false;
+  const s = sub(p, t[0]), u = dot(s, h) / det, k = cross(s, e), v = dot(d, k) / det, a = dot(f, k) / det;
+  return u >= 0 && v >= 0 && u + v <= 1 && a >= 0 && a <= 1;
+}
+export function cageCrossing(surface, level = 3) {
+  const K = cageSkin(surface), m = refineTo(K.mesh, level)[level], a = adjacency(m), L = new Map(), at = v => { if (!L.has(v)) L.set(v, maskPoint(m, v, a)); return L.get(v); };
+  const tris = []; for (const [p, q, r, w] of m.F) for (const ids of [[p, q, r], [p, r, w]]) { const t = ids.map(at); tris.push({ ids, t, lo: [0, 1, 2].map(k => Math.min(...t.map(x => x[k]))), hi: [0, 1, 2].map(k => Math.max(...t.map(x => x[k]))) }); }
+  const ext = Math.max(...tris.map(x => Math.max(x.hi[0] - x.lo[0], x.hi[1] - x.lo[1], x.hi[2] - x.lo[2])));
+  const index = boxIndex(tris, Math.max(ext, 1e-6)); let crossings = 0, where = null;
+  tris.forEach((A, i) => { for (const j of index(A)) { if (j <= i) continue; const B = tris[j]; if (A.ids.some(x => B.ids.includes(x))) continue;
+    if ([0, 1, 2].some(k => A.lo[k] > B.hi[k] || B.lo[k] > A.hi[k])) continue;
+    if ([[0, 1], [1, 2], [2, 0]].some(([x, y]) => segTri(A.t[x], A.t[y], B.t) || segTri(B.t[x], B.t[y], A.t))) { crossings++; where ??= A.t[0].map(x => +x.toFixed(3)); } } });
+  let folded = 0; try { const rec = surface.cage; if (rec?.faces?.length) folded = edgeCensus(meshOf(rec)).bad; } catch { folded = 1; }
+  return { crossings, net_crossings: folded, net_back: 0, at: where };
+}
+// Whether side k of a panel (0: t = t0, 1: s = s1, 2: t = t1, 3: s = s0, the sides between its corners k and k + 1) lies on a
+// boundary edge of the cage: the side is at the face's own edge k (uv at 0 or 1 there) and that edge of the face has one face.
+export function onBoundarySide(surface, panel, k) {
+  let pf; try { pf = panelFace(surface, panel); } catch { return false; }
+  const { K, f, uv } = pf, at = [uv[1] <= 1e-9, uv[2] >= 1 - 1e-9, uv[3] >= 1 - 1e-9, uv[0] <= 1e-9][k]; if (!at) return false;
+  const cyc = K.mesh.F[f]; return K.adj.edges.get(key(cyc[k], cyc[(k + 1) % 4]))?.length === 1;
 }

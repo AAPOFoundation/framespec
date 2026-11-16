@@ -82,5 +82,110 @@
   "kind": "good",
   "base": "dome-good",
   "score": 1
+ },
+ {
+  "id": "good-cage-open-bottom-framed",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "profile": "robotic-forming",
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): every member a spline through limit points, 0 m off the skin by the judge's closest-point search"
+ },
+ {
+  "id": "bad-cage-member-0p2m-off",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[37].path",
+    "value": [
+     [
+      -3.901241712,
+      -1.776048811,
+      2.601241712
+     ],
+     [
+      -3.779879052,
+      -1.779169961,
+      2.7041821070000003
+     ],
+     [
+      -3.640478935,
+      -1.787262485,
+      2.7899959670000003
+     ],
+     [
+      -3.483846308,
+      -1.798419996,
+      2.8603991630000003
+     ],
+     [
+      -3.310819193,
+      -1.810819193,
+      2.917054904
+     ],
+     [
+      -3.122367917,
+      -1.822969126,
+      2.961415771
+     ],
+     [
+      -2.919495885,
+      -1.833461934,
+      2.9948816870000003
+     ],
+     [
+      -2.70341197,
+      -1.841209538,
+      3.0188830070000003
+     ],
+     [
+      -2.476146929,
+      -1.846402987,
+      3.0349718030000004
+     ],
+     [
+      -2.239936986,
+      -1.849553112,
+      3.044730581
+     ],
+     [
+      -1.997018366,
+      -1.851170744,
+      3.0497418460000003
+     ],
+     [
+      -1.749627296,
+      -1.851766713,
+      3.051588101
+     ],
+     [
+      -1.5,
+      -1.851851852,
+      3.051851852
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[37].start",
+    "value": [
+     -3.901241712,
+     -1.776048811,
+     2.601241712
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[37].end",
+    "value": [
+     -1.5,
+     -1.851851852,
+     3.051851852
+    ]
+   }
+  ],
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): top-0-0:s1 raised 0.2 m off the top of the box"
  }
 ]
