@@ -1,4 +1,4 @@
-import type { Bays, CatalogApi, CurveApi, Dependencies, Profile, Rules, Sag, Schedule, Piece, Surface, SurfaceApi } from './types.ts';
+import type { Bays, CatalogApi, Fit, CurveApi, Dependencies, Profile, Rules, Sag, Schedule, Piece, Surface, SurfaceApi } from './types.ts';
 import { coneDevelopment, cylinderGrid, nonnegative, positive } from './geometry.ts';
 import { checkCount, withPanelCap } from './divide.ts';
 import { BudgetBlocked, CALL_LIMIT_S, RetryRejected, SAMPLE_LIMIT, sampleMessage, tenths, ToleranceRemedy, WorkRefusal } from '../../budget.ts';
@@ -6,9 +6,12 @@ import type { Tried } from '../../budget.ts';
 import { developed, ruledPanels } from './ruled.ts';
 import { patchPanels, TolerancePanel } from './patch.ts';
 import type { Retry } from './patch.ts';
+import { cageCheck, cagePieces } from './cage.ts';
 export type { Bays, Panel, Profile, Rules, Schedule, Surface } from './types.ts';
 
 let dependency: Dependencies | undefined;
+/** The cage of a surface object, read once (the cage module's `cage` copies it on every call). */
+const cages = new WeakMap<object, ReturnType<Dependencies['cage']['cage']>>();
 /** What the caller can say of a schedule: it throws for one the call budget refuses, and (given the ids of a retried layout's panels) `RetryRejected` for one of them that cannot be formed. */
 type Afford = (schedule: Schedule, retried?: string[]) => void;
 /**
@@ -77,6 +80,21 @@ function build(surface: Surface, rules: Rules, bays: Bays, profile: Profile, ret
   if (surface.kind === 'patch' && (surface.control.length > 64 || surface.control.some(row => row.length > 64))) {
     throw new Error(`panels.control: control net ${surface.control.length} x ${Math.max(...surface.control.map(r => r.length))} exceeds limit 64 x 64; reduce control rows and columns`);
   }
+  const labelled = (pieces: Piece[], minimum?: object) => {
+    checkCount(pieces.length);
+    const types = new Map<string, string>();
+    const items = pieces.map((p, i) => {
+      const key = typeKey(p);
+      if (!types.has(key)) types.set(key, `T${types.size + 1}`);
+      return { id: `P${i + 1}`, type: types.get(key)!, ...p };
+    });
+    return { sheet: rules.sheet, joint_m, items, ...(minimum ? { minimum_size: minimum } : {}) } as Schedule;
+  };
+  // A cage is cut into the cells of the frame's layout (cage.ts), each a panel on its own face; no cage panel is rationalised in stage 9.
+  if ((surface as { kind?: string }).kind === 'cage') {
+    if (!bays?.cage_cells) throw new Error('panels.sheet: a cage needs the frame layout of its cells; call frame_set or panels_set through design_new');
+    return labelled(cagePieces(surface, deps.cage, bays.cage_cells, fit));
+  }
   const s = deps.surface.normalise(surface);
   let samples = 0;
   const cost = s.kind === 'patch' ? Math.max(1, s.control.length * s.control[0]!.length / 16) : 1;
@@ -110,14 +128,7 @@ function build(surface: Surface, rules: Rules, bays: Bays, profile: Profile, ret
       throw new Error(`panels.max_width_m: crown panel is under minimum ${minimum.value} m; enlarge bays or crown via purlin_section, or reduce joint_m`);
     }
   }
-  checkCount(pieces.length);
-  const types = new Map<string, string>();
-  const items = pieces.map((p, i) => {
-    const key = typeKey(p);
-    if (!types.has(key)) types.set(key, `T${types.size + 1}`);
-    return { id: `P${i + 1}`, type: types.get(key)!, ...p };
-  });
-  return { sheet: rules.sheet, joint_m, items, ...(bays?.crowns?.length ? { minimum_size: { ...minimum, unit: 'm' } } : {}) };
+  return labelled(pieces, bays?.crowns?.length ? { ...minimum, unit: 'm' } : undefined);
 }
 export function typeKey(p: Piece): string {
   const sizes = [p.developed.width_m, p.developed.length_m].map(n => Math.round(n * 1000)).sort((a, b) => a - b);
@@ -126,12 +137,17 @@ export function typeKey(p: Piece): string {
     p.kind === 'flat' && p.disc ? ['disc', Math.round(p.disc.radius_m * 1000), Math.round(p.disc.sweep_deg * 1000)] : [];
   return [p.kind, ...sizes, ...shape].join(':');
 }
-export const api = { panelise };
+/** The cells of one cage face that miss the surface tolerance or the sheet at (na, nb): what the frame's layout refines until none is left (framing/cage.ts). */
+const cageFailures = (surface: unknown, f: number, na: number, nb: number, tolerance_m: number, fit?: Fit) => cageCheck(surface, dependency!.cage, f, na, nb, tolerance_m, fit);
+export const api = { panelise, cageCheck: cageFailures };
 export const probes = { 'panel.cylinder_grid': cylinderGrid, 'panel.cone_development': coneDevelopment };
-export default { id: 'panels', kind: 'panels', version: 1, requires: ['catalog', 'curve', 'surface'],
+export default { id: 'panels', kind: 'panels', version: 1, requires: ['catalog', 'curve', 'surface', 'cage'],
   init(get: (id: string) => { api?: unknown; probes?: unknown }) {
     const catalog = get('catalog').api as CatalogApi, curve = get('curve'), surface = get('surface').api as SurfaceApi;
     const sag = (curve.probes as Record<string, Sag> | undefined)?.['strip.sag'];
     if (!catalog?.sheet || !curve.api || !surface?.point || !sag) throw new Error('panels.init: catalog, curve, surface and strip.sag are required');
-    dependency = { catalog, curve: curve.api as CurveApi, surface, sag };
+    const cage = get('cage') as { api?: { cage(s: unknown): never }; probes?: Record<string, (i: unknown) => unknown> };
+    // The cage module's cage and its probes (modules never import one another).
+    dependency = { catalog, curve: curve.api as CurveApi, surface, sag, cage: { cage: s => cages.get(s as object) ?? (cages.set(s as object, cage.api!.cage(s)), cages.get(s as object)!),
+      point: (s, face, at) => cage.probes!['cage.point']!({ surface: s, face, at }) as never, normal: (s, face, at) => cage.probes!['cage.normal']!({ surface: s, face, at }) as never } };
   }, api, probes };

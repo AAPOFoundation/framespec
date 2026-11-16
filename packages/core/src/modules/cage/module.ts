@@ -29,11 +29,12 @@ const CORNERS = [[0, 0], [1, 0], [1, 1], [0, 1]];
 /** The cage of a surface's inputs: vertices, faces and creased edges (contract section 2). */
 const cage = (input: unknown): Cage => structuredClone(open(input).built.cage);
 const full = (input: unknown): Measurements => { const h = open(input); return (h.measured ??= measure(h.surface, h.built)); };
-const STATUS = 'cage only; frame_set and panels_set arrive with the cage-skin release';
+const STATUS = 'cage only; not yet scored as a building: run frame_set, then panels_set';
 export const api = { build: (input: unknown) => { const h = open(input); return { cage: structuredClone(h.built.cage), measurements: structuredClone(full(input)) }; },
   cage, measure: (input: unknown) => structuredClone(full(input)), short: (m: Measurements) => shortForm(m),
-  /** What a cage design adds to a tool result: its status line and its measurements, in full on design_new and the summary of design_describe, short elsewhere. */
-  view: (doc: { measurements?: Measurements }, fullForm: boolean) => ({ status: STATUS, measurements: fullForm ? doc.measurements : shortForm(doc.measurements!) }),
+  /** What a cage design adds to a tool result: its status line while it has neither frame nor panels (state() gives it otherwise) and its measurements, in full on design_new and the summary of design_describe, short elsewhere. */
+  view: (doc: { measurements?: Measurements; frame?: { members: unknown[] }; panels?: { items: unknown[] } }, fullForm: boolean) =>
+    ({ ...(doc.frame?.members.length || doc.panels?.items.length ? {} : { status: STATUS }), measurements: fullForm ? doc.measurements : shortForm(doc.measurements!) }),
   /** The inputs of a cage surface, without the cage itself. */
   inputs: (surface: Record<string, unknown>) => { const { cage: _cage, ...inputs } = surface; return inputs; } };
 

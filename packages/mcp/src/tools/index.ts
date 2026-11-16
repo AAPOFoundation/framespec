@@ -4,7 +4,7 @@ export const instructions = 'design_new → frame_set → panels_set; read score
   'design_score compares profiles; catalog_find lists names/unverified limits. m, sections mm; profiles [x, z], z up; revolve x = radius about vertical axis. ' +
   'Scores: fabrication, not strength. Structure preliminary, not certified; a licensed structural engineer must verify it before fabrication. ' +
   'Formfind: grid cells; q by u/x,v/y; free edges move in plan, no overhangs. Cage: box_m|torus_m [ring R, tube r], divisions, remove face ids; returns measurements.';
-export const capabilities = ['extrude', 'segmental', 'three_centred', 'revolve', 'patch', 'formfind', 'cage'];
+export const capabilities = ['extrude', 'segmental', 'three_centred', 'revolve', 'patch', 'formfind', 'cage', 'cage-skin'];
 export const definitions: { name: string; description: string; inputSchema: object }[] = [
   { name: 'design_new', description: 'Create one surface: surface or spec, never both. Cage: closed bodies, openings. Overhangs/re-entrant forms allowed; self-crossings penalised. ' +
       'Default name design-N. Returns status/id/hash/summary/units/catalogue/stage score/fixes.',

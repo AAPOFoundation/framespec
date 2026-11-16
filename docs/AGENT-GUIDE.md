@@ -1,11 +1,10 @@
 # Framespec agent guide
-Scope: one surface (extrude/revolve/patch/formfind). Closed bodies, joins and bottom-closing revolves are unsupported. Overhangs and re-entrant forms allowed except formfind; check penalises self-crossings.
+Scope: one surface (extrude/revolve/patch/formfind/cage). Closed bodies only as a cage; joins and bottom-closing revolves unsupported. Overhangs and re-entrant forms allowed except formfind; check penalises self-crossings.
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
 `design_new`>`frame_set`>`panels_set`>`design_export`: status/score/accepted yes/no/three worst fixes; incomplete: stage_score. Edit one rule; low scores export.
 `design_score`: checks/profiles; `design_describe`: rules/lists. Omit `design` if unique. New: `surface` or `spec` (surface, frame, panels inside; see DESIGN-DOC), never both; replace: `name`, `replace` true, `surface` or full `spec`; surface-only drops frame/panels.
-`catalog_find` by `kind`: sections/sheets/limits/profiles. m, z up; sections mm. Spacings: maxima. Patch/formfind ribs v, purlins u. `supports` (patch/formfind only): low default (ends ≤0.05 m above sampled perimeter min); perimeter: boundary ends.
-docs/DESIGN-DOC.md.
-First four: judge/jobs.json. New/frame below bar; panels/score/export ≥0.8, limited_by null.
+`catalog_find` by `kind`: sections/sheets/limits/profiles. m, z up; sections mm. Spacings: maxima. Patch/formfind ribs v, purlins u. `supports` (patch/formfind/cage only): low default (ends ≤0.05 m above sampled perimeter min); perimeter: boundary ends.
+docs/DESIGN-DOC.md. First four: judge/jobs.json. New/frame below bar; panels/score/export ≥0.8, limited_by null.
 ### Vault
 ```json
 [["design_new",{"name":"vault","surface":{"kind":"extrude","arch":{"span_m":6,"rise_m":2.4},"length_m":9}}],["frame_set",{"rib_section":"SHS100x100x5.0","rib_spacing_m":3,"purlin_section":"SHS75x75x4.0","purlin_spacing_m":1.2}],["panels_set",{"sheet":"AL5005-3.0-1500x3000"}],["design_score",{}],["design_export",{"format":"schedule"}]]
@@ -36,8 +35,12 @@ Totals: 0.3938, 0.5597, 0.9785, 0.9785, 0.9785.
 [["design_new",{"name":"edge-cables","profile":"robotic-forming","surface":{"kind":"formfind","plan":{"size_m":[6,6]},"grid":[8,8],"supports":{"edges":["u0","u1"],"corners":[]},"q_ratio":[1,1],"edge_q_ratio":4,"rise_m":1,"load_kpa":1}}],["frame_set",{"rib_section":"CHS88.9x4.0","rib_spacing_m":1.2,"purlin_section":"CHS88.9x4.0","purlin_spacing_m":1.2}],["panels_set",{"sheet":"AL5005-3.0-1500x3000"}],["design_score",{}],["design_export",{"format":"json"}]]
 ```
 Totals: 0.3938, 0.5533, 0.9683, 0.9683, 0.9683.
-## Fabrication profiles
-`catalog_find` profiles/limits; unverified.
+### Cage: Free's calls, ribs 3 m, purlins 1.5 m
+```json
+{"kind":"cage","box_m":[6,4,3],"divisions":[3,2,1],"remove":["bottom-*"]}
+```
+Totals: 0.5567, 0.978, 0.978, 0.978.
+## Profiles (unverified)
 |Profile|Shapes/panels|Radius/depth min (ratio)|Other|
 |-|-|-|-|
 |conventional-2026|Straight/arcs; flat/single; double: cold-bent/moulded|SHS/RHS 10, CHS 8, I 20|Catalogue only; no printed nodes|
@@ -47,35 +50,34 @@ Free profiles (robotic):
 ```json
 {"profiles":{"conventional-2026":{"total":0.518,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9776,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
 ```
-## Cladding processes
 panels_set records each panel's process: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent (outer-fibre strain, membrane |K|min(r^2/6,strip) + bending s kappa/2 over the panel, max 0.002), robotic or moulded (greedy shared moulds; conventional-2026 needs 2).
 Call: 2 s + 0.05/panel + 0.05-1.4 s/mould (±20%; larger nets more); over 20 s refused: fix, re-run.
-## Read the scorecard
+## Scorecard
 Weights: conventional-2026; C critical. Total = mean x (0.6+0.4 x weakest critical).
-|Check id|Weight|Lowered by; fix|
+|Check|Weight|Cause; fix|
 |-|-:|-|
 | formfind-net | 3 C | Formfind fit; refit |
 | formfind-honest | 3 C | False metrics; recompute |
 | formfind-rise | 2 | Rise error >1%; refit |
-| formfind-inputs | 2 | Invalid inputs/supports; refuse |
-| doc-wellformed | 2 C | Incomplete; finish frame/panels |
+| formfind-inputs | 2 | Bad inputs/supports; refuse |
+| doc-wellformed | 2 C | Incomplete; add frame/panels |
 | section-in-catalog | 3 C | Unknown steel; catalogue |
 | member-shape-allowed | 3 C | Spline; arcs/other `profile` |
-| member-roll-radius | 3 C | Tight bend; flatten/shallow section |
+| member-roll-radius | 3 C | Tight bend; flatten/shallower |
 | member-stock-length | 2 C | Long; cut spacing; ribs autosplit |
 | member-claims | 2 | Claims; rerun frame |
 | member-unique-types | 1 | Varied; repeat form/spacing |
-| panel-fits-sheet | 3 C | Oversize; cut smaller/larger sheet |
+| panel-fits-sheet | 3 C | Oversize; cut smaller/bigger sheet |
 | panel-bend-radius | 3 C | Tight bend; flatten/change sheet |
-| panel-surface-deviation | 3 C | Off-surface; lower panel bounds |
+| panel-surface-deviation | 3 C | Off-surface; lower bounds |
 | panel-coverage | 3 C | Coverage; rerun panels |
 | panel-claims | 2 | Claims; rerun panels/review |
 | panel-unique-types | 1 | Varied cuts; regularise bays |
 | panel-class-allowed | 3 C | Curvature; edit surface/profile |
-| developable-share | 1 | Double curvature; extrude/revolve |
+| developable-share | 1 | Double-curved; extrude/revolve |
 | steel-intensity | 1 | Heavy; widen/lighten; recheck |
 | load-path | 3 C | Disconnected; edit form/supports |
-| panel-support | 2 C | Unsupported seams; closer spacing |
+| panel-support | 2 C | Unsupported seams; closer |
 | connections-listed | 2 C | Joints; list contacts |
 | supports-grounded | 2 C | Supports; edit form/supports |
 | member-on-skin | 2 C | Off-skin; edit form/frame |
@@ -98,17 +100,17 @@ Weights: conventional-2026; C critical. Total = mean x (0.6+0.4 x weakest critic
 | divergence | 2 C | Seam gap; re-pose/closer |
 | panel-formable | 3 C | Unformable; change process |
 | panel-envelope | 3 C | Exceeds machine; split panel |
-| cage-honest | 3 C | Record what design_new makes |
+| cage-honest | 3 C | Record design_new output |
 | cage-inputs | 2 | Refused inputs; stay in limits, one body |
-| cage-curvature-flagged | 2 | Report measured radii/vertices |
-| cage-watertight | 3 | Gap or missing face; panel every face |
+| cage-curvature-flagged | 2 | Report radii/vertices |
+| cage-watertight | 3 | Missing face/gap; panel all |
 Preliminary: beams/cantilevers; arches span/depth. No buckling/thrust/wind/combinations.
-## Rationalise a free form
-Copy free's `spec`, replace `surface`, `design_new` with new `name`, `frame_set` both CHS88.9x4.0, ribs 3 m, purlins 1.2 m.
+## Rationalise
+Copy free's `spec`, replace `surface`, `design_new` as new `name`, `frame_set` both CHS88.9x4.0, ribs 3 m, purlins 1.2 m.
 ```json
 {"kind":"extrude","arch":{"span_m":6,"rise_m":2.4},"length_m":6}
 ```
-|Stage|Member types|Panel types|Developable share|Steel kg/m2|Score|
+|Stage|Members|Panels|Developable|kg/m2|Score|
 |-|-:|-:|-:|-:|-:|
 | Free recipe | 4 | 7 | 0 | 17.97 | 0.9776 |
 | Replace surface only | 2 | 1 | 1 | 16.45 | 0.9995 |

@@ -27,7 +27,6 @@ export default handler('design_new', async (args, env) => {
   // Check dimensions before form finding, meshing, or judge work. Patch bounds
   // are the positive-weight control hull; swept bounds include arc extrema.
   const source = spec.surface, prefix = args.spec ? 'spec.surface' : 'surface', cage = source.kind === 'cage';
-  for (const part of ['frame', 'panels']) if (cage && spec[part] !== undefined) refuse(env.tool, `spec.${part}`, `a cage takes no ${part} yet`, 'create the cage alone; frame_set and panels_set arrive with the cage-skin release');
   const range = (value: number, field: string, low: number, high: number, flat = false) => {
     if (!Number.isFinite(value) || (value < low && !(flat && Math.abs(value) < 1e-9)) || value > high) {
       refuse(env.tool, `${prefix}.${field}`, `${value} m outside dimension limits`,
@@ -73,6 +72,6 @@ export default handler('design_new', async (args, env) => {
     legend: { units: result.doc.units, limits: cage ? { box_m: [0.5, 200], torus_m: [0.25, 100], divisions: [1, 12], faces: 400 } : { span_m: [0.5, 60], rise_m: [0.1, 30], flat_rise_m: 0, length_m: [0.5, 200],
       rib_spacing_m: [0.3, 12], purlin_spacing_m: [0.3, 6], max_width_m: [0.2, 3], max_length_m: [0.2, 12], joint_m: [0, 0.05] },
       sections: catalog.sections().map((s: { name: string }) => s.name), sheets: catalog.sheets().map((s: { name: string }) => s.name),
-      profiles, data_verified: false }, score: cageApi ? { stage_score: cageApi.view(result.doc, true).status } : result.score, notes: result.doc.notes, structure_note: await structureNote(result.doc),
-    next: cage ? 'design_describe' : !spec.frame ? 'frame_set' : !spec.panels ? 'panels_set' : 'design_export' };
+      profiles, data_verified: false }, score: cageApi && !(spec.frame && spec.panels) ? { stage_score: state(result.doc).status } : result.score, notes: result.doc.notes, structure_note: await structureNote(result.doc),
+    next: !spec.frame ? 'frame_set' : !spec.panels ? 'panels_set' : 'design_export' };
 });

@@ -108,10 +108,10 @@ test('the form-found estimate reads each call timed within the spread it states,
   assert.ok(within >= 30, `${within} of ${measured.length} within 0.75 to 1.25`);
 });
 
-test('the supports parameter says in the contract and the guide that it applies only to patch and form-found surfaces', () => {
+test('the supports parameter says in the contract and the guide that it applies only to patch, form-found and cage surfaces', () => {
   const contract = JSON.stringify(definitions) + instructions;
   assert.ok(Buffer.byteLength(contract) <= 9000);
   const frame = definitions.find(d => d.name === 'frame_set')!.inputSchema as any;
-  assert.match(frame.properties.supports.description, /^Patch\/formfind only; refused on extrude\/revolve\./);
-  assert.match(readFileSync(join(root, 'docs/AGENT-GUIDE.md'), 'utf8'), /`supports` \(patch\/formfind only\): low default/);
+  assert.match(frame.properties.supports.description, /^Patch\/formfind\/cage only; refused on extrude\/revolve\./);
+  assert.match(readFileSync(join(root, 'docs/AGENT-GUIDE.md'), 'utf8'), /`supports` \(patch\/formfind\/cage only\): low default/);
 });

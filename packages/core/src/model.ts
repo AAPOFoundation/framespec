@@ -72,6 +72,10 @@ type MemberBase = {
   mass_kg: number;
   approval?: 'engineer';
   custom?: SectionDimensions & Provenance & { fy_mpa: number };
+  /** On a cage (contract section 6): a line on the cage edge [a, b] (a < b) is one member with `edge`; an interior line has its face id and `line`. */
+  edge?: [number, number];
+  face?: string;
+  line?: { dir: 's' | 't'; at: number };
 };
 export type Member = MemberBase & (
   | { shape: 'straight' }
@@ -83,6 +87,9 @@ type PanelBase = {
   type: string;
   developed: { width_m: number; length_m: number };
   area_m2: number;
+  /** On a cage: the face the panel lies on, and (flat panels too) its rectangle `uv` in that face's parameters. */
+  face?: string;
+  uv?: [number, number, number, number];
 };
 export type Panel = PanelBase & (
   | ({ kind: 'flat'; corners: Point3[] } & Pick<Forming, 'process'>)

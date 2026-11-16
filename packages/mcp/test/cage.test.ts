@@ -11,7 +11,7 @@ const fails = async (ws: string, tool: string, args: object) => { try { await ca
 
 test('design_new builds a cage, records it with its measurements, and returns the full measurements', async () => {
   const ws = workspace(), made = await call(ws, 'design_new', { surface: BOX, name: 'open-box' });
-  assert.equal(made.id, 'open-box'); assert.match(made.status, /^cage only/); assert.equal(made.next, 'design_describe');
+  assert.equal(made.id, 'open-box'); assert.match(made.status, /^cage only/); assert.equal(made.next, 'frame_set');
   assert.deepEqual(made.summary, BOX); assert.equal(made.measurements.faces.count, 16); assert.equal(made.measurements.openings, 1);
   assert.ok(made.measurements.irregular.tightest.length === 4 && typeof made.measurements.sampling === 'string');
   const state = JSON.parse(readFileSync(join(ws, 'designs/open-box/state.json'), 'utf8'));
@@ -59,14 +59,6 @@ test('each cage refusal reaches the agent as design_new.surface.<key> under 300 
     assert.ok(plain.startsWith(`design_new.${arg}: `), plain); assert.ok(spec.startsWith(`design_new.spec.${arg}: `), spec);
     assert.match(plain, pattern); assert.match(plain, /; /); assert.ok(Buffer.byteLength(plain) <= 300 && Buffer.byteLength(spec) <= 300);
   }
-});
-
-test('frame_set, panels_set and spec.frame or spec.panels refuse a cage with a teaching message until the cage-skin release', async () => {
-  const ws = workspace(); await call(ws, 'design_new', { surface: TORUS, name: 'ring' });
-  assert.match(await fails(ws, 'frame_set', FRAME), /^frame_set\.design: a cage cannot be framed yet; .*frame_set arrives with the cage-skin release$/);
-  assert.match(await fails(ws, 'panels_set', { sheet: 'AL5005-3.0-1500x3000' }), /^panels_set\.design: a cage cannot be panelled yet; .*panels_set arrives/);
-  assert.match(await fails(ws, 'design_new', { spec: { surface: TORUS, frame: FRAME } }), /^design_new\.spec\.frame: a cage takes no frame yet; create the cage alone/);
-  assert.match(await fails(ws, 'design_new', { spec: { surface: TORUS, panels: { sheet: 'AL5005-3.0-1500x3000' } } }), /^design_new\.spec\.panels: a cage takes no panels yet/);
 });
 
 // The four faults the inlined spec.frame and spec.panels schemas used to report arrive with the same words now that the two are published by reference.

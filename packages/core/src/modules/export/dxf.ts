@@ -32,7 +32,7 @@ function pattern(panel: Exclude<Panel, { kind: 'double' }>, joint_m: number): Po
 }
 
 export function dxf(doc: DesignDoc): File[] {
-  const types = panelTypes(doc), flat = [...types].filter(([, panels]) => panels[0]!.kind !== 'double');
+  const types = panelTypes(doc), flat = [...types].filter(([, panels]) => panels[0]!.kind !== 'double'), cage = doc.surface.kind === 'cage';   // a cage panel's mark and face go beside its type
   const forming = [...types].filter(([, panels]) => panels[0]!.kind === 'double');
   const lines: string[] = [], pair = (code: number, value: Cell) => { lines.push(String(code), String(value)); };
   const comment = (text: string) => {
@@ -75,9 +75,9 @@ export function dxf(doc: DesignDoc): File[] {
       const panel = panels[0] as Extract<Panel, { kind: 'double' }>;
       const radii = panels.map(p => gridRadius(p as Extract<Panel, { kind: 'double' }>)).filter(r => r !== null);
       return [type, panels.length, panel.grid.length, panel.grid[0]?.length ?? 0,
-        radii.length ? fixed(Math.min(...radii)) : '', panel.developed.width_m, panel.developed.length_m];
+        radii.length ? fixed(Math.min(...radii)) : '', panel.developed.width_m, panel.developed.length_m, ...(cage ? [panels.map(p => `${p.id}@${p.face ?? ''}`).join(' ')] : [])];
     });
-    files.push({ name: 'forming.csv', text: csv('type,count,grid_rows,grid_cols,min_radius_m,width_m,length_m', rows, doc.notice,
+    files.push({ name: 'forming.csv', text: csv('type,count,grid_rows,grid_cols,min_radius_m,width_m,length_m' + (cage ? ',panels' : ''), rows, doc.notice,
       [...identity(doc), 'preliminary: true', 'min_radius_m: sampled circumradius over grid rows, columns and diagonals; blank if no curved triple']) });
   }
   return files;
