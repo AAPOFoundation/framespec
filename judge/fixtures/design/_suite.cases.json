@@ -20398,7 +20398,186 @@
    }
   ],
   "max": 0.79,
-  "limited_by": "panel-surface-deviation",
-  "why": "fs-judge17: 3 x 3 grids on the surface at a T-junction fall below the bar through panel-surface-deviation, which reads their facets (0.739), not through the seam rows (0.681 limited by divergence on the first pass)"
+  "limited_by": "divergence",
+  "why": "fs-judge17: 3 x 3 grids on the surface at a T-junction fell below the bar through panel-surface-deviation, which reads their facets (0.739). fs-judge20 (review s14 finding 1): their cells stand up to 18.1 mm off the surface, so the seam rows read the same facets and the total is 0.681, limited by divergence, as on fs-judge17's first pass"
+ },
+ {
+  "id": "rationalise-s14-gentle-robotic",
+  "kind": "good",
+  "base": "rationalise-s14-gentle",
+  "profile": "robotic-forming",
+  "ops": [],
+  "why": "review s14: fs-fix17's gentle patch as built (48 panels, 5 x 5 own grids within the surface tolerance); fs-judge20's gate leaves its seams on the surface reading, 0.9644 before and after"
+ },
+ {
+  "id": "rationalise-s14-p8-3x3-robotic",
+  "kind": "bad",
+  "base": "rationalise-s14-gentle",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[7].grid",
+    "value": [
+     [
+      [
+       -4,
+       1.3781706042090096,
+       0.5220774942833009
+      ],
+      [
+       -4,
+       1.9390853021045051,
+       0.29879378293947356
+      ],
+      [
+       -4,
+       2.499999999995,
+       2.999933634836635e-12
+      ]
+     ],
+     [
+      [
+       -3.693153128390277,
+       1.3781706042090098,
+       0.690501550343777
+      ],
+      [
+       -3.6931531283902768,
+       1.9390853021045056,
+       0.44251058956093775
+      ],
+      [
+       -3.693153128390276,
+       2.499999999995,
+       0.11065406110932165
+      ]
+     ],
+     [
+      [
+       -3.386306256780552,
+       1.3781706042090092,
+       0.845490180423907
+      ],
+      [
+       -3.3863062567805535,
+       1.9390853021045058,
+       0.574762902554478
+      ],
+      [
+       -3.386306256780552,
+       2.4999999999950004,
+       0.21248109072030372
+      ]
+     ]
+    ]
+   }
+  ],
+  "limited_by": "divergence",
+  "why": "review s14 finding 1: fs-fix17's accepted 8 x 5 m patch (gentle, 48 panels) with P8 re-recorded on a 3 x 3 grid whose nodes lie on the surface at its uv lattice; its bilinear cells stand 10.5 mm off (panel-surface-deviation), and its seam with P9 reads 11.4 mm sampled, 12.1 mm bounded on those cells. Read as the surface (fs-judge17) the seam read 1 mm and the design was accepted at 0.871",
+  "max": 0.79
+ },
+ {
+  "id": "rationalise-s14-p19-4x4-robotic",
+  "kind": "good",
+  "base": "rationalise-s14-gentle",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[18].grid",
+    "value": [
+     [
+      [
+       -1.4111378595828103,
+       -1.3781706042090083,
+       1.5215608544695167
+      ],
+      [
+       -1.4111378595828103,
+       -1.1569755505918444,
+       1.6330396707120949
+      ],
+      [
+       -1.4111378595828106,
+       -0.9357804969746805,
+       1.7250651211680426
+      ],
+      [
+       -1.4111378595828103,
+       -0.7145854433575164,
+       1.797637205837361
+      ]
+     ],
+     [
+      [
+       -0.9407585730552084,
+       -1.378170604209009,
+       1.6004912769841055
+      ],
+      [
+       -0.9407585730552084,
+       -1.1569755505918446,
+       1.7154596263275232
+      ],
+      [
+       -0.9407585730552086,
+       -0.9357804969746802,
+       1.8103656765808984
+      ],
+      [
+       -0.9407585730552082,
+       -0.714585443357516,
+       1.8852094277442286
+      ]
+     ],
+     [
+      [
+       -0.4703792865276066,
+       -1.3781706042090085,
+       1.6478495304928589
+      ],
+      [
+       -0.47037928652760647,
+       -1.1569755505918449,
+       1.7649115996967806
+      ],
+      [
+       -0.47037928652760647,
+       -0.9357804969746804,
+       1.8615460098286107
+      ],
+      [
+       -0.4703792865276066,
+       -0.7145854433575163,
+       1.93775276088835
+      ]
+     ],
+     [
+      [
+       -4.691559640779275e-15,
+       -1.3781706042090085,
+       1.663635614995777
+      ],
+      [
+       -4.89018547877862e-15,
+       -1.1569755505918446,
+       1.7813955908198669
+      ],
+      [
+       -4.628242233906121e-15,
+       -0.9357804969746804,
+       1.8786061209111824
+      ],
+      [
+       -4.843347944927246e-15,
+       -0.7145854433575164,
+       1.9552672052697242
+      ]
+     ]
+    ]
+   }
+  ],
+  "why": "review s14: P19 re-recorded on 4 x 4 nodes on the surface, its cells 6.5 mm off: the seams read on its bilinear cells stay within 6 mm (4.9 mm bounded), and only panel-surface-deviation marks it; accepted at 0.938"
  }
 ]

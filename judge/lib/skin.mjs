@@ -5,6 +5,7 @@ import { cross, dist, dot, len, memberGeom, panelGeom, pointLineDist, profileSeg
 import { patchPoint } from './patch.mjs';
 import { segSeg } from './frame.mjs';
 import { netCrossings } from './intersections.mjs';
+import { cageClosest, cageCrossing, cageEdgeLoops, cageSkin } from './cage.mjs';
 const TAU = 2 * Math.PI, OFF = (3 - Math.sqrt(5)) / 2;
 // Points [x, z] along the profile, n chords to an arc; and the profile point at length s from its start.
 export function profilePoints(segments, n = 24) {
@@ -38,10 +39,11 @@ export function patchNearest(surface, p) {
     if (best === c) step /= 2; }
   return best;
 }
-export const skinDist = (surface, p, segments) => (surface.kind === 'patch' ? patchNearest(surface, p).d : surfaceDist(surface, p, segments).dist);
+export const skinDist = (surface, p, segments) => (surface.kind === 'patch' ? patchNearest(surface, p).d : surface.kind === 'cage' ? cageClosest(surface, p).d : surfaceDist(surface, p, segments).dist);
 // The edges of the skin as polylines: the two ends and the two eaves of an extrusion; the first and last parallels of a
 // roof of revolution (and its two end meridians when it does not close); the four sides of a patch.
 export function edgeLines(surface) {
+  if (surface.kind === 'cage') return cageEdgeLoops(surface).flat();   // fs-judge20: the boundary edges of the cage, as limit polylines
   if (surface.kind === 'patch') { const n = 48, side = f => Array.from({ length: n + 1 }, (_, k) => patchPoint(surface, ...f(k / n))); return [side(t => [0, t]), side(t => [1, t]), side(t => [t, 0]), side(t => [t, 1])]; }
   const segments = profileSegments(surface), pts = profilePoints(segments), a = pts[0], b = pts.at(-1);
   if (surface.kind === 'extrude') { const L = surface.length_m; return [pts.map(q => [q[0], 0, q[1]]), pts.map(q => [q[0], L, q[1]]), [[a[0], 0, a[1]], [a[0], L, a[1]]], [[b[0], 0, b[1]], [b[0], L, b[1]]]]; }
@@ -56,6 +58,7 @@ export const edgeDist = (surface, p, lines = edgeLines(surface)) => Math.min(...
 // backwards steps alone are not faults: a lip or curled edge rotates continuously without crossing itself.
 // net_back is retained as a descriptive measure for existing callers; it no longer controls the score.
 export function selfCrossing(surface) {
+  if (surface.kind === 'cage') return cageCrossing(surface);   // fs-judge20: the level-3 limit mesh, and the recorded cage's orientation
   if (surface.kind === 'patch') { const nu = Math.max(16, 8 * (surface.control.length - 3)), nv = Math.max(16, 8 * (surface.control[0].length - 3)), P = Array.from({ length: nu + 1 }, (_, i) => Array.from({ length: nv + 1 }, (_, j) => patchPoint(surface, i / nu, j / nv)));
     const { crossings, at } = netCrossings(P), net = netCrossings(surface.control);
     // the control net itself: a step along a row or column that runs against that row's or column's overall direction
@@ -71,6 +74,7 @@ export function selfCrossing(surface) {
 // A panel as a rectangle in the skin's parameters [a0, b0, a1, b1]: a is the length along the profile (u on a patch), b is y on
 // an extrusion, the angle about the axis on a roof of revolution (v on a patch). The angle runs the short way from c0 to c1.
 export function panelRect(surface, panel, segments) {
+  if (surface.kind === 'cage') { const uv = panel.uv; if (!Array.isArray(uv) || uv.length !== 4) throw Error(`panel ${panel.id}: on a cage a panel needs uv`); return [Math.min(uv[0], uv[2]), Math.min(uv[1], uv[3]), Math.max(uv[0], uv[2]), Math.max(uv[1], uv[3])]; }
   if (surface.kind === 'patch') { const uv = panel.uv; if (!Array.isArray(uv) || uv.length !== 4) throw Error(`panel ${panel.id}: on a patch a panel needs uv`); return [Math.min(uv[0], uv[2]), Math.min(uv[1], uv[3]), Math.max(uv[0], uv[2]), Math.max(uv[1], uv[3])]; }
   const c = panel.kind === 'double' && Array.isArray(panel.grid) ? [panel.grid[0][0], panel.grid.at(-1)[0], panel.grid.at(-1).at(-1), panel.grid[0].at(-1)] : panel.corners;
   if (surface.kind === 'extrude') { const s = c.map(p => profileParam([p[0], p[2]], segments).s), y = c.map(p => p[1]); return [Math.min(...s), Math.min(...y), Math.max(...s), Math.max(...y)]; }
@@ -84,6 +88,13 @@ export function panelRect(surface, panel, segments) {
 // through one, and a rectangle owns its lower sides and not its upper ones. A crown opening leaves out the rows whose profile
 // radius is below `opening` and, when `stations` [lo, hi] is given (crownOf), only those between the crown ring and the axis end.
 export function census(surface, panels, n = 97, opening = 0, stations = null) {
+  // fs-judge20: on a cage the census runs per live face over that face's parameter square, n x n cells per face, and a panel counts
+  // only on the face it names: equal uv on two faces is two places on the skin, not an overlap.
+  if (surface.kind === 'cage') { const K = cageSkin(surface), byFace = new Map(); for (const p of panels) { const r = panelRect(surface, p); if (!byFace.has(p.face)) byFace.set(p.face, []); byFace.get(p.face).push(r); }
+    let bare = 0, doubled = 0, cells = 0;
+    for (const face of K.cage.faces) { const rects = byFace.get(face.id) ?? []; for (let i = 0; i < n; i++) { const a = (i + OFF) / n; for (let j = 0; j < n; j++) { const b = (j + OFF) / n; let count = 0;
+      for (const r of rects) if (a >= r[0] && a < r[2] && b >= r[1] && b < r[3]) count++; cells++; if (count === 0) bare++; else if (count > 1) doubled++; } } }
+    return { cells, bare: cells ? bare / cells : 0, doubled: cells ? doubled / cells : 0 }; }
   const segments = surface.kind === 'patch' ? null : profileSegments(surface), rects = panels.map(p => panelRect(surface, p, segments));
   const A = surface.kind === 'patch' ? 1 : segments.reduce((sum, g) => sum + g.length, 0), turn = (surface.sweep_deg ?? 360) * Math.PI / 180, B = surface.kind === 'patch' ? 1 : surface.kind === 'extrude' ? surface.length_m : turn;
   let bare = 0, doubled = 0, cells = 0;

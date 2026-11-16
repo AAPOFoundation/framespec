@@ -103,7 +103,7 @@
     "cage-watertight"
    ],
    "note": "Package totals. Rows that do not read product behaviour carry little: lint 1 and the type or strip check 1, and selftest-kill 0 (it measures the judge; a judge fault is an absolute condition already). The rows the judge measures itself are critical: the public oracles, the seeded questions and the catalogue contract. total = mean x (0.3 + 0.7 x the lowest of them), so a product that is wrong where the judge looks cannot be carried over the bar by rows that would score the same for any product. The fourth critical row is `deliverables`: the paths and test files the package's brief names exist, and those test files ran with the named count of passing tests; a package with nothing built scores 0 there and its total is at most 0.3 of the mean, however well the packages merged before it score. The builder's own tests are not critical: making them so would reward writing fewer or weaker tests. The fifth is `jobs-accepted`: the share of the four reference jobs that end in an accepted design document when run through the product's own stdio server. The plan names the reference jobs ending accepted as an acceptance row, and until this row existed a package scored 0.979 while two of the four jobs were below the design bar. With two of four accepted the factor is 0.3 + 0.7 x 0.5 = 0.65 and no package clears 0.75; with three of four it is 0.825, so a package then needs a mean of 0.91.",
-   "cage_critical_note": "fs-judge18: the five cage rows are critical for the reason the oracle rows are: they are the judge measuring the product against the cage contract itself (limit masks, windows, refinement, closure), and a product wrong there gives a wrong surface whatever its other rows say. Each cage mutant of stub/product-mutants.mjs scores 0.30 or less on its named row, so the factor 0.3 + 0.7 x row keeps it below every bar. The rows are n/a (left out, and so not critical) until a module exports cage.* probes, so no existing package total moves. Adding them to this list is a judge-side decision for the orchestrator to confirm."
+   "cage_critical_note": "fs-judge18: the five cage rows are critical for the reason the oracle rows are: they are the judge measuring the product against the cage contract itself (limit masks, windows, refinement, closure), and a product wrong there gives a wrong surface whatever its other rows say. Each cage mutant of stub/product-mutants.mjs scores 0.35 or less on its named row (fs-judge20's corner-rule mutant, read on the one reference cage of eight that has a corner vertex, scores 0.35), so the factor 0.3 + 0.7 x row, at most 0.545, keeps it below every bar. The rows are n/a (left out, and so not critical) until a module exports cage.* probes, so no existing package total moves. Adding them to this list is a judge-side decision for the orchestrator to confirm."
   },
   "export": {
    "accept": 1,
@@ -470,9 +470,23 @@
    "weight": 3,
    "params": {
     "position_m_per_m": 1e-12,
-    "bad_share": 0.95
+    "bad_share": 0.95,
+    "off_lattice": [
+     [
+      0.3,
+      0.7
+     ],
+     [
+      0.83,
+      0.11
+     ],
+     [
+      0.5,
+      0.2
+     ]
+    ]
    },
-   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): regular face against the 10 x 10 comparator, 1e-12 m times the largest coordinate magnitude (at least 1), fixed by the roadmap, 4.8e-15 measured on the right stub. bad_share 0.95 (placeholder): a cage scores ramp(share of lattice points within tolerance, 0.95, 1), so one wrong face in twenty scores 0."
+   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): regular face against the 10 x 10 comparator, 1e-12 m times the largest coordinate magnitude (at least 1), fixed by the roadmap, 4.8e-15 measured on the right stub. bad_share 0.95 (placeholder): a cage scores ramp(share of lattice points within tolerance, 0.95, 1), so one wrong face in twenty scores 0. fs-judge20 (review s14 finding 6): also at the off_lattice points of every regular face, so a product exact on the 1/8 lattice and bilinear between is read."
   },
   "cage-limit-mask": {
    "weight": 3,
@@ -486,12 +500,34 @@
    "weight": 3,
    "params": {
     "corner_rad": 1e-09,
-    "near_rad": 0.001,
-    "near_exponent": 20,
-    "one_sided_rad": 1e-05,
+    "same_rad": 1e-07,
+    "approach_exponents": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     10,
+     12
+    ],
+    "off_lattice": [
+     [
+      0.3,
+      0.7
+     ],
+     [
+      0.83,
+      0.11
+     ],
+     [
+      0.5,
+      0.2
+     ]
+    ],
     "bad_share": 0.95
    },
-   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): corner normal against the mask normal 1e-9 rad (fixed); at 2^-20 along the diagonal 1e-3 rad (placeholder; 8.7e-5 measured at a five-edge vertex, 6.6e-8 at a three-edge one); one-sided normals across a smooth edge at a sharp irregular vertex 1e-5 rad at 2^-20, where the contract's placeholder of 1e-6 fails the exact surface (3.8e-6 measured on the creased branch; Contract corrections in the fs-judge18 pr-body)."
+   "note": "fs-judge20 (review s14 finding 6): each product normal is compared with the judge's own exterior normal at the same parameter. corner_rad 1e-9 rad at a smooth irregular vertex's corner against the mask normal (contract section 9, fixed). same_rad 1e-7 rad (placeholder) at 2^-m along each incident face's diagonal at every irregular vertex, m in approach_exponents, against lib/cage.mjs approachLimit, and at the interior (i/4, j/4) lattice of every face and the off_lattice points of every regular face. Each kind, and each approach exponent, is its own share and the cage scores the lowest through the ramp from bad_share, so a product wrong only at 2^-10 and 2^-12 is not averaged with the shallow points (judge19-audit's 1e-4 rad tilt near one corner reads 0). The right stub reads at most 4.0e-10 rad over the reference cages and nine cages built from contract inputs (2^-12 the deepest; at 2^-20 both exact routes lose 1.6e-5 rad to rounding at a concave crease corner, so the contract's 2^-20 check is read at 2^-10 and 2^-12 instead), and fs-cage-core's product reads the same on every cage it builds. The contract's near bound (1e-3 rad against the mask normal at 2^-20) and the one-sided bound across a smooth edge are retired: the exact surface exceeds the first at valence 6 and 7 and the second at concave crease and boundary corners (CAGE-CONTRACT-NOTES.md)."
   },
   "cage-convergence": {
    "weight": 3,
@@ -500,9 +536,17 @@
     "error_ratio": 0.5,
     "levels": 5,
     "levels_above_100_faces": 4,
-    "bad_share": 0.95
+    "bad_share": 0.95,
+    "approach_exponents": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
    },
-   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): cage.point against refined limit points 1e-10 m times the scale (placeholder); raw refined vertices, error ratio per level at most 0.5 (fixed by the roadmap; 0.240 to 0.300 measured over the seven reference cages)."
+   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): cage.point against refined limit points 1e-10 m times the scale (placeholder); raw refined vertices, error ratio per level at most 0.5 (fixed by the roadmap; 0.240 to 0.300 measured over the seven reference cages). fs-judge20 (review s14 finding 6): (b) is bounded by the larger of error_ratio and the subdominant eigenvalue (A_n + 4) / 16 at the cage's smooth vertex of most edges (0.635 at n = 12, where the right stub reads 0.513); and the product's points at 2^-m along the diagonals at every irregular vertex, m in approach_exponents, are compared with lib/cage.mjs approachLimit within position_m_per_m."
   },
   "cage-watertight": {
    "weight": 3,
@@ -511,9 +555,12 @@
     "volume_rel": 0.0001,
     "levels": 5,
     "levels_above_100_faces": 4,
-    "bad_share": 0.95
+    "bad_share": 0.95,
+    "node_m": 1e-06,
+    "edge_good_share": 0.0005,
+    "edge_bad_share": 0.002
    },
-   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): successive volume differences fall by at most 0.3 (placeholder; 0.114 to 0.251 measured from level 1); volume_m3 within 1e-4 of the value extrapolated from levels 4 and 5 at ratio 1/4 (placeholder; that value is within 2.0e-6 of exact Gauss quadrature of the limit surface on the cube, 5.9e-7 on the torus)."
+   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): successive volume differences fall by at most 0.3 (placeholder; 0.114 to 0.251 measured from level 1); volume_m3 within 1e-4 of the value extrapolated from levels 4 and 5 at ratio 1/4 (placeholder; that value is within 2.0e-6 of exact Gauss quadrature of the limit surface on the cube, 5.9e-7 on the torus). fs-judge20, the design half (checks/design/cage-watertight.mjs, sharing this weight): panel edges unmatched by another panel's edge (ends within node_m, placeholder) and on no boundary loop, as a share of all panel edge length, ramp from edge_good_share (placeholder) to edge_bad_share (placeholder); one panel dropped from the judge's 384-panel torus leaves 0.26 %."
   }
  },
  "packages": {

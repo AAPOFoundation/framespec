@@ -35,8 +35,13 @@ export async function products() {
 }
 // Scores measured on 16 Nov 2026 (fs-judge19): each is a cage's share through the ramp from bad_share to 1, blended over the
 // cages, so one item more or less, a changed tolerance or a changed blend moves it.
-const PINNED = { 'cage-limit-mask:one-vertex-off': 0.1061, 'cage-regular-bicubic:one-lattice-point-off': 0.9918, 'cage-convergence:one-lattice-point-off': 0.7933,
-  'cage-normal-agreement:one-sided-normal-tilted': 0.2857, 'cage-normal-agreement:normal-refused-on-one-face': 0, 'cage-watertight:volume-half-a-percent-high': 0,
+// fs-judge20 (review s14 finding 6) re-pinned three: regular-bicubic reads three off-lattice points per regular face too (0.9918
+// to 0.9921); cage-normal-agreement compares each normal with the judge's own at the same parameter, so the 1e-4 rad tilt within
+// 1e-3 of a sharp corner is read at 2^-10 and 2^-12 along the diagonals there, each exponent its own share (0.2857 to 0), and the torus, which has no
+// irregular vertex, now counts through its interior normals, so a refused face on the open box scores 0 there and the blend
+// over the two cages is 0.2.
+const PINNED = { 'cage-limit-mask:one-vertex-off': 0.1061, 'cage-regular-bicubic:one-lattice-point-off': 0.9921, 'cage-convergence:one-lattice-point-off': 0.7933,
+  'cage-normal-agreement:one-sided-normal-tilted': 0, 'cage-normal-agreement:normal-refused-on-one-face': 0.2, 'cage-watertight:volume-half-a-percent-high': 0,
   ...Object.fromEntries(ROWS.map(row => [`${row}:planted-wrong-product`, 0])) };
 export async function judge19Audit() {
   const thresholds = readJson(join(JUDGE, 'thresholds.json')), out = [], ok = (name, pass) => out.push({ name, ok: !!pass }), tree = k => join(JUDGE, 'fixtures', 'cage-product', k);
@@ -44,10 +49,10 @@ export async function judge19Audit() {
     const row = (await import(`../checks/stage/${id}.mjs`)).default, ctx = { params: thresholds.checks[id].params, thresholds }, pkg = cages => ({ checks: { [id]: { cages } } });
     const good = await row.run({ root: tree('good'), package: pkg(CAGES) }, ctx), bad = await row.run({ root: tree('bad'), package: pkg(CAGES) }, ctx), plain = await row.run({ root: tree('plain'), package: pkg(CAGES) }, ctx);
     const one = await row.run({ root: tree('good'), package: pkg(['torus-6x4']) }, ctx);
-    ok(`${id}:good-product`, good?.score === 1 && good.fix === '' && good.evidence.cages === (id === 'cage-normal-agreement' ? 1 : 2) && good.evidence.items > 0 && good.evidence.below_1.length === 0 && good.evidence.first === null);
+    ok(`${id}:good-product`, good?.score === 1 && good.fix === '' && good.evidence.cages === 2 && good.evidence.items > 0 && good.evidence.below_1.length === 0 && good.evidence.first === null);
     ok(`${id}:wrong-product`, bad && bad.score <= thresholds.fixtures.bad_max && /REFERENCE_CAGES/.test(bad.fix) && bad.evidence.below_1.length > 0 && /=0\.\d{3}$/.test(bad.evidence.below_1[0]) && typeof bad.evidence.first === 'string' && bad.fix.includes(bad.evidence.first.slice(0, 20)));
     ok(`${id}:no-cage-module`, plain === null);
-    ok(`${id}:package-cages`, one === null ? id === 'cage-normal-agreement' : one.evidence.cages === 1);
+    ok(`${id}:package-cages`, one?.evidence.cages === 1);   // fs-judge20: cage-normal-agreement reads the torus too (interior normals)
   }
   const ctx = loadContext({ data: join(JUDGE, 'fixtures', 'data') }), vault = readJson(join(JUDGE, 'fixtures', 'design', 'base', 'vault-good.json')), torus = readJson(join(JUDGE, 'fixtures', 'design', 'base', 'cage-torus.json'));
   for (const id of ['cage-honest', 'cage-inputs', 'cage-curvature-flagged']) { const row = (await import(`../checks/design/${id}.mjs`)).default;

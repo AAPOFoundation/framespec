@@ -8,6 +8,7 @@ import { fdCurvature, patchPoint, patchPointFinite } from './patch.mjs';
 import { closestPatch } from './patch-search.mjs';
 import { faceClosest, facePoint } from './bilinear.mjs';
 import { surfaceDist, profileSegments, panelGeom } from './geom.mjs';
+import { deviationOf } from './surface.mjs';
 
 export const PROCESSES = ['flat', 'cold-bent', 'moulded', 'robotic'];
 const unit = a => { const l = len(a); return l > 0 ? mul(a, 1 / l) : [0, 0, 0]; };
@@ -704,7 +705,13 @@ export function latticeOf(d, p) {
   const r = panelRegion(d, p); if (!r) return null;
   const n = p.grid.length, at = (I, J) => [r[0] + (r[2] - r[0]) * I / (n - 1), r[1] + (r[3] - r[1]) * J / (n - 1)];
   let off = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) off = Math.max(off, len(sub(p.grid[i][j], patchPoint(S, ...at(i, j)))));
-  return { region: r, off, at, surface: S };
+  return { region: r, off, at, surface: S, panel: p };
+}
+// fs-judge20 (review s14 finding 1): the panel's own cells against S, read as panel-surface-deviation reads them (lib/surface.mjs
+// deviationOf, the grid's bilinear cells), once per lattice; a panel that cannot be read there is not within any tolerance.
+export function cellsOff(L) {
+  if (L.cells === undefined) { try { L.cells = deviationOf(L.surface, L.panel, null); } catch { L.cells = Infinity; } }
+  return L.cells;
 }
 // The tangent cross product S_u x S_v of a patch (central differences, h inside [0, 1]).
 function crossAt(shape, u, v, h = 1e-6) {
@@ -845,9 +852,13 @@ function onPcurve(f, L, R, mode) {
 // facets of two own grids at a staggered joint (pilot 2's P3 | P4, 6.94 mm bounded on robotic 5 x 5 grids on S to 1e-8 mm)
 // no longer read as a seam. Any other own grid keeps its bilinear cells, so a seam built by lifting nodes past the record
 // limit is read as before; a caller without at.uv (a surface that is not a patch) reads as before.
-export function seamBound(fa, fb, points, at, { onLimit = 0.0005, gapEps = 0.0006, kinkEps = 0.3, gapLimit = 0.006, kinkLimit = 3, share = 0.1, depth = 6 } = {}) {
+// fs-judge20 (review s14 finding 1): the surface reading also needs the panel's own cells within `cellLimit` (the surface
+// tolerance) by panel-surface-deviation's reading (cellsOff), so that the seam rows and that row read one panel. A grid whose
+// nodes lie on S while its bilinear cells stand off it (s14's P8 re-recorded on 3 x 3: 10.45 mm off, its seam read as 1 mm)
+// keeps its bilinear cells at the seam. cellLimit defaults to Infinity for callers that pass none.
+export function seamBound(fa, fb, points, at, { onLimit = 0.0005, cellLimit = Infinity, gapEps = 0.0006, kinkEps = 0.3, gapLimit = 0.006, kinkLimit = 3, share = 0.1, depth = 6 } = {}) {
   const m = points.length;
-  const surf = f => !!at.uv && normalMode(f, onLimit).on && positiveWeights(f.lattice.surface);
+  const surf = f => !!at.uv && normalMode(f, onLimit).on && positiveWeights(f.lattice.surface) && cellsOff(f.lattice) <= cellLimit;
   const ma = { ...normalMode(fa, onLimit), surf: surf(fa) }, mb = { ...normalMode(fb, onLimit), surf: surf(fb) }, deg = 180 / Math.PI, both = ma.on && mb.on && fa.lattice.surface === fb.lattice.surface;
   const ownPair = fa.own && fb.own, bothSurf = both && ma.surf && mb.surf, rec = (ma.surf ? onLimit : 0) + (mb.surf ? onLimit : 0);
   let gap = 0, kink = 0, gapBound = 0, kinkBound = 0, allow = 0;

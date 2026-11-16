@@ -1052,5 +1052,71 @@
   ],
   "fix": "passes through itself",
   "why": "Replace the height graph with a cubic extruded loop. About u=1/2, x(u)-3 has odd symmetry and z(u) even symmetry. x(0)<3, x(1/4)=3.328125>3: an off-centre root x=3 and its mirror have identical z, producing a real crossing for every v."
+ },
+ {
+  "id": "good-cage-open-bottom-framed",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "score": 1,
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): the level-3 limit mesh of the open box: no two triangles that share no vertex meet"
+ },
+ {
+  "id": "good-cage-torus-framed",
+  "kind": "good",
+  "base": "cage-torus-framed",
+  "score": 1,
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): a torus is simple"
+ },
+ {
+  "id": "bad-cage-top-through-bottom",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface",
+    "value": {
+     "kind": "cage",
+     "box_m": [
+      9,
+      6,
+      3
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ],
+     "extrude": [
+      {
+       "faces": [
+        "top-*"
+       ],
+       "by_m": -5,
+       "scale": 0.8
+      }
+     ]
+    }
+   }
+  ],
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): a closed 9 x 6 x 3 m box whose top is extruded 5 m down at scale 0.8: the top passes through the bottom"
+ },
+ {
+  "id": "bad-cage-face-cycle-reversed",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.cage.faces[0].v",
+    "value": [
+     16,
+     17,
+     13,
+     12
+    ]
+   }
+  ],
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): the recorded cage's first face listed clockwise: two faces traverse its edges the same way, a fold"
  }
 ]

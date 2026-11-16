@@ -618,5 +618,185 @@
     "by": 1.1
    }
   ]
+ },
+ {
+  "id": "good-cage-open-bottom-framed",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "profile": "robotic-forming",
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): the open box framed and panelled by the judge's builder at 3 cells per edge class: every panel within 4.74 mm of the limit surface inside its own face"
+ },
+ {
+  "id": "good-cage-torus-framed",
+  "kind": "good",
+  "base": "cage-torus-framed",
+  "profile": "robotic-forming",
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): the closed torus at 4 cells per edge class: worst 5.10 mm, 24 of 384 panels just over"
+ },
+ {
+  "id": "bad-cage-panel-on-neighbour-face",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].face",
+    "value": "top-1-0"
+   }
+  ],
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): P1 recorded on the neighbouring face's id: its corners stand far from that face's points at its uv corners"
+ },
+ {
+  "id": "graded-cage-corners-lifted-10mm",
+  "kind": "graded",
+  "base": "cage-open-bottom-framed",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].grid",
+    "value": [
+     [
+      [
+       -3.75,
+       -2.25,
+       2.26
+      ],
+      [
+       -3.782851485,
+       -2.178183727,
+       2.292851485
+      ],
+      [
+       -3.824197168,
+       -2.068398074,
+       2.3341971679999998
+      ],
+      [
+       -3.864752122,
+       -1.933111497,
+       2.374752122
+      ],
+      [
+       -3.901241712,
+       -1.776048811,
+       2.411241712
+      ]
+     ],
+     [
+      [
+       -3.678183727,
+       -2.282851485,
+       2.292851485
+      ],
+      [
+       -3.691233544,
+       -2.191233544,
+       2.3630936429999996
+      ],
+      [
+       -3.718804394,
+       -2.075909679,
+       2.421045656
+      ],
+      [
+       -3.750058942,
+       -1.937920632,
+       2.471285794
+      ],
+      [
+       -3.779879052,
+       -1.779169961,
+       2.514182107
+      ]
+     ],
+     [
+      [
+       -3.568398074,
+       -2.324197168,
+       2.3341971679999998
+      ],
+      [
+       -3.575909679,
+       -2.218804394,
+       2.421045656
+      ],
+      [
+       -3.594115053,
+       -2.094115053,
+       2.4924163069999996
+      ],
+      [
+       -3.617168746,
+       -1.950140389,
+       2.551358561
+      ],
+      [
+       -3.640478935,
+       -1.787262485,
+       2.599995967
+      ]
+     ],
+     [
+      [
+       -3.433111497,
+       -2.364752122,
+       2.374752122
+      ],
+      [
+       -3.437920632,
+       -2.250058942,
+       2.471285794
+      ],
+      [
+       -3.450140389,
+       -2.117168746,
+       2.551358561
+      ],
+      [
+       -3.466459298,
+       -1.966459298,
+       2.617084298
+      ],
+      [
+       -3.483846308,
+       -1.798419996,
+       2.670399163
+      ]
+     ],
+     [
+      [
+       -3.276048811,
+       -2.401241712,
+       2.411241712
+      ],
+      [
+       -3.279169961,
+       -2.279879052,
+       2.514182107
+      ],
+      [
+       -3.287262485,
+       -2.140478935,
+       2.599995967
+      ],
+      [
+       -3.298419996,
+       -1.983846308,
+       2.670399163
+      ],
+      [
+       -3.310819193,
+       -1.810819193,
+       2.7270549039999996
+      ]
+     ]
+    ]
+   }
+  ],
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): P1's grid lifted 10 mm, twice the tolerance: the row's ramp to 4 times the tolerance, blended 0.4 mean and 0.6 lowest, scores one panel at twice the tolerance 0.80 (review s14 names that gap; no ramp is changed here)",
+  "min": 0.75,
+  "max": 0.85
  }
 ]

@@ -16,7 +16,7 @@ import { blend, label, ramp } from '../../lib/api.mjs';
 import { fabricationOf, isRationalisedPanel, limitsOf, rationalised, seamOf, surfaceEdges } from '../../lib/rationalise.mjs';
 export default { id: 'kink-angle', applies: rationalised, run(d, ctx) {
   const L = limitsOf(ctx), fab = fabricationOf(d), rows = [], tol = ctx.lim('cladding.surface_tolerance_m');
-  const opts = { onLimit: L.grid_share * tol, gapEps: L.bound_share * L.divergence_m, kinkEps: L.bound_share * L.kink_deg, gapLimit: L.divergence_m, kinkLimit: L.kink_deg, share: L.bound_share }; let unmeasured = 0, covered = 0;
+  const opts = { onLimit: L.grid_share * tol, cellLimit: tol, gapEps: L.bound_share * L.divergence_m, kinkEps: L.bound_share * L.kink_deg, gapLimit: L.divergence_m, kinkLimit: L.kink_deg, share: L.bound_share }; let unmeasured = 0, covered = 0;
   const E = surfaceEdges(d, (d.panels?.items ?? []).filter(p => p && typeof p === 'object')), unpaired = E.open.filter(e => isRationalisedPanel(e.panel));
   for (const [k, e] of E.pairs.entries()) {
     if (!isRationalisedPanel(e.a) && !isRationalisedPanel(e.b)) continue;

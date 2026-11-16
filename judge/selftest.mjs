@@ -276,6 +276,9 @@ export async function selftest({ fast = false } = {}) {
   // is n/a on a tree with no product; and the replay's id case notices extrusion side faces numbered from entry 0.
   const cageStub = (await import('./stub/probe.mjs')).probes, { CAGE_MUTANTS } = await import('./stub/product-mutants.mjs'), cageArgs = id => ({ params: thresholds.checks[id].params, mix: thresholds.aggregation });
   for (const [id, f] of Object.entries(CAGE_ROWS)) stage(`stage:${id}`, 'right-stub-on-seven-cages', 'good', f(cageStub, cageArgs(id))?.score ?? null, { score: 1 });
+  // fs-judge20 (review s14 finding 6): and on the cages built from contract inputs outside the reference set (lib/cage.mjs CONTRACT_CAGES)
+  const { CONTRACT_CAGES } = await import('./lib/cage.mjs');
+  for (const [id, f] of Object.entries(CAGE_ROWS)) stage(`stage:${id}`, 'right-stub-on-contract-input-cages', 'good', f(cageStub, { ...cageArgs(id), cages: Object.keys(CONTRACT_CAGES) })?.score ?? null, { score: 1 });
   for (const m of CAGE_MUTANTS) stage(`stage:${m.row}`, m.id, 'bad', CAGE_ROWS[m.row](m.probes, { ...cageArgs(m.row), cages: thresholds.packages[m.pkg].checks[m.row].cages })?.score ?? null, {});
   // Tolerance edges: a probe off by 0.4e-12 m is inside every position tolerance (each at least 1e-12 m), one off by 2e-9 m is
   // outside every one; and cage.build answers the watertight row must refuse to read rather than refine.
