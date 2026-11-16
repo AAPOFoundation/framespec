@@ -1,7 +1,8 @@
-import { state, handler, opened, scored, profiles, scope, verdict, supportReport, teachingFix } from '../common.ts';
+import { cageBudget, state, handler, opened, scored, profiles, scope, verdict, supportReport, teachingFix } from '../common.ts';
 
 export default handler('design_score', async (args, env) => {
-  const { doc, reg } = await opened(env, args.design), card = await scored(doc), cage = doc.surface.kind === 'cage';
+  const { doc, reg, spec } = await opened(env, args.design); cageBudget(spec, doc, reg, env);
+  const card = await scored(doc), cage = doc.surface.kind === 'cage';
   const alone = 'A cage alone is not a building: this card is not meaningful until it has a frame and panels (frame_set, panels_set).';
   return { ...state(doc), ...(cage ? { ...reg.get('cage').api!.view(doc, false), ...(doc.frame.members.length && doc.panels.items.length ? {} : { note: alone }) } : {}),
     id: doc.id, hash: doc.spec_hash, profile: card.profile, total: card.total, bar: card.bar,

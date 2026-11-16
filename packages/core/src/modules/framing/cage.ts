@@ -48,6 +48,26 @@ function widest(cum: number[], n: number): number {
   return worst;
 }
 
+/** How far past the cap a refusal follows the refinement to find the count (the cells of each pass are checked once and kept, about 0.3 s of core time for the first 400). */
+const CAP_PROBE_FACTOR = 2.5;
+/** Carries the layout's refinement on without the cap, on a copy of the class counts, until no cell fails or the count passes `ceiling`. */
+function settle(classOf: [number, number][], classes: { n: number; r: number }[], memo: Map<string, CellFailure[]>, check: CageOptions['check'], ceiling: number): { total: number; more: boolean } {
+  const n = classes.map(c => c.n);
+  for (let round = 0; round < 400; round++) {
+    const total = classOf.reduce((sum, [c0, c1]) => sum + n[c0]! * n[c1]!, 0);
+    if (total > ceiling) return { total: ceiling, more: true };
+    if (!check) return { total, more: false };
+    const bump = new Set<number>();
+    classOf.forEach(([c0, c1], f) => {
+      const key = `${f}:${n[c0]}:${n[c1]}`;
+      if (!memo.has(key)) memo.set(key, check(f, n[c0]!, n[c1]!));
+      for (const fail of memo.get(key)!) bump.add(fail.dir === 's' ? c0 : c1);
+    });
+    if (!bump.size) return { total, more: false };
+    for (const c of bump) n[c]! += classes[c]!.r;
+  }
+  return { total: ceiling, more: true };
+}
 export function cageLayout(surface: unknown, rules: { rib_spacing_m: number; purlin_spacing_m: number }, deps: CageDeps, options: CageOptions = {}): CageLayout & { cage: CageData } {
   const cage = deps.cage(surface), topo = topology(cage), P = (f: number, s: number, t: number) => deps.point(surface, cage.faces[f]!.id, [clamp(s), clamp(t)]);
   // Widths are measured on the limit surface along every edge of a class and the mid-line of each face parallel to it.
@@ -72,8 +92,14 @@ export function cageLayout(surface: unknown, rules: { rib_spacing_m: number; pur
   const cap = options.cap ?? CAGE_PANEL_CAP, memo = new Map<string, CellFailure[]>();
   for (let round = 0; round < 400; round++) {
     const total = classOf.reduce((sum, [c0, c1]) => sum + classes[c0]!.n * classes[c1]!.n, 0);
-    if (total > cap) throw new Error(`framing.cage: the spacings, the surface tolerance and the sheet call for ${total} panels, over the limit of ${cap} that can be scored in one call; ` +
-      'increase rib_spacing_m or purlin_spacing_m, or shrink the cage');
+    if (total > cap) {
+      // One count (fs-fix19, review s15 finding 1: the same design named 504 panels at one call and 736 at another, each the count of the round the cap was first passed): the refinement is
+      // carried on to the count these spacings, the tolerance and the sheet need, or to CAP_PROBE_FACTOR times the cap, where it is named "more than".
+      const settled = settle(classOf, classes, memo, options.check, cap * CAP_PROBE_FACTOR), m = (x: number) => Number(x.toPrecision(3));
+      const where = rib === purlin ? `bays of ${m(rib)} m` : `ribs ${m(rib)} m, purlins ${m(purlin)} m`;
+      throw new Error(`framing.cage: the spacings, the surface tolerance and the sheet call for ${settled.total} panels, over the limit of ${cap} that can be scored in one call (${where}` +
+        `${settled.more ? `; the count passed ${settled.total} and was not followed further` : ''}); increase rib_spacing_m or purlin_spacing_m, or shrink the cage`);
+    }
     if (!options.check) break;
     const bump = new Set<number>();
     classOf.forEach(([c0, c1], f) => {
