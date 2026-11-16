@@ -111,11 +111,15 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
       }
       // A panel count over the cap names a width (or bay) the same search has re-run (review s13 finding 4), not the ratio of panel areas.
       if (error instanceof PanelCap && error.cls === 'patch') {
-        const remedy = remedyText({ panels: error.panels, seconds: callSeconds('patch', error.panels), ...(error.atLeast ? { atLeast: true } : {}) }, levers({ surface, spec, bays, profile, reg, blocked: false }));
-        throw new Error(panelCountMessage('patch', error.panels, error.atLeast, remedy && (remedy.includes('no change tried') ? `${remedy}; shrink the surface` : remedy)));
+        const net = workOf(surface, { items: [] }).net;
+        const remedy = remedyText({ panels: error.panels, seconds: callSeconds('patch', error.panels, 0, net), ...(error.atLeast ? { atLeast: true } : {}) }, levers({ surface, spec, bays, profile, reg, blocked: false }));
+        throw new Error(panelCountMessage('patch', error.panels, error.atLeast, remedy && (remedy.includes('no change tried') ? `${remedy}; shrink the surface` : remedy), net));
       }
       if (error instanceof BudgetBlocked) {
-        const first = error.tried[0], remedy = first ? remedyText({ ...first, at: `${error.bays ? 'bays' : 'panel bounds'} of ${first.m} m` }, levers({ surface, spec, bays, profile, reg, blocked: { m: first.m, bays: error.bays } })) : '';
+        const first = error.tried[0], formed = error.unformable[0], at = (m: number) => `${error.bays ? 'bays' : 'panel bounds'} of ${m} m`;
+        // No bay was over the budget, but the ones that meet the tolerance leave panels unformable: the other profile is tried at the frame in force (fs-fix18).
+        const remedy = first ? remedyText({ ...first, at: at(first.m) }, levers({ surface, spec, bays, profile, reg, blocked: { m: first.m, bays: error.bays } }))
+          : formed ? remedyText({ ...formed, at: at(formed.m), unformable: formed.count }, levers({ surface, spec, bays, profile, reg, blocked: { m: formed.m, bays: error.bays, unformable: true } })) : '';
         // The remedy is the refusal's last clause, which the interface keeps whole (validate.ts refuse): only the first clause of the fault goes before it.
         throw new Error(remedy ? `panels.max_width_m: ${error.what.split('; ')[0]}; ${remedy}` : error.message);
       }
@@ -147,14 +151,16 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
 }
 
 /**
- * What panelise may ask of a schedule it has laid (modules/panels `afford`): the call budget (src/budget.ts) with the moulds it would need, and, for a layout laid again along v
- * (fs-fix17), that none of the retried panels is unformable (`retried`: their ids), since a build worse than the refusal it replaces is no remedy.
+ * What panelise may ask of a schedule it has laid (modules/panels `afford`): the call budget (src/budget.ts) with the moulds it would need, and that none of the panels named in
+ * `retried` (their ids) is unformable: the panels of a layout laid again along v (fs-fix17), since a build worse than the refusal it replaces is no remedy, and all the panels
+ * of a remedy panelise has re-run (fs-fix18, review s14 finding 3), since a remedy that leaves panels unformable does not build it.
  */
 function afforded(surface: any, rationalise: any, profile: any) {
   return (schedule: any, retried?: string[]) => {
     const built = rationalise.rationalise(surface, schedule, profile);
     checkWork(surface, built);
-    if (retried?.length && rationalise.report(built)?.unformable.some((u: { panel: string }) => retried.includes(u.panel))) throw new RetryRejected('a retried panel cannot be formed');
+    const bad = retried?.length ? rationalise.report(built)?.unformable.filter((u: { panel: string }) => retried.includes(u.panel)) : undefined;
+    if (bad?.length) throw new RetryRejected('a panel cannot be formed', bad.length);
   };
 }
 /**
@@ -162,7 +168,7 @@ function afforded(surface: any, rationalise: any, profile: any) {
  * meets the surface tolerance inside the budget) is not helped by a wider panel or larger bay, so only the profile and the weights are offered,
  * and a remedy that needs a finer bay carries it.
  */
-function levers(c: { surface: any; spec: Spec; bays: any; profile: any; reg: Registry; blocked: false | { m: number; bays: boolean } }) {
+function levers(c: { surface: any; spec: Spec; bays: any; profile: any; reg: Registry; blocked: false | { m: number; bays: boolean; unformable?: boolean } }) {
   const { surface, spec, bays, profile, reg } = c, panels = reg.get('panels').api!, rationalise = reg.get('rationalise').api!, catalog = reg.get('catalog').api!, profiles = reg.get('profiles').api!;
   const sheet = catalog.sheet(spec.panels!.sheet)!, usable = sheet.width_m - 2 * catalog.limit('cladding.edge_allowance_m', profile);
   const net = workOf(surface, { items: [] }).net, rows = Array.isArray(surface.control) && net.spread > 1;
@@ -170,8 +176,8 @@ function levers(c: { surface: any; spec: Spec; bays: any; profile: any; reg: Reg
     [p[0], p[1], p[2], p[3]! ** (Math.log(spread) / Math.log(net.spread))] : p)) });
   // The search builds at most REMEDY_PANELS panels in all (budget.ts): once it has, no further candidate is run.
   let built_panels = 0;
-  const run = (change: Change, follow = true): Trial | null => {
-    if (built_panels >= REMEDY_PANELS) return null;
+  const run = (change: Change, grace = false, follow = true): Trial | null => {
+    if (!grace && built_panels >= REMEDY_PANELS) return null;
     try {
       const prof = change.profile ? profiles.get(change.profile) : profile, surf = change.spread ? reweight(change.spread) : surface;
       const rules = change.max_width_m ? { ...spec.panels!, max_width_m: change.max_width_m, ...(change.max_length_m ? { max_length_m: change.max_length_m } : {}) } : spec.panels!;
@@ -187,8 +193,8 @@ function levers(c: { surface: any; spec: Spec; bays: any; profile: any; reg: Reg
       // The changed design needs a finer bay to meet the surface tolerance: its trial is that bay (profile and weight levers only).
       if (follow && (change.profile || change.spread) && error instanceof ToleranceRemedy) {
         // The tolerance remedy was found with both panel bounds (or both bays) at that size, so the trial sets both.
-        const t = run({ ...change, ...(error.bays ? { bay_m: error.m } : { max_width_m: error.m, max_length_m: error.m }) }, false);
-        return t && { ...t, at: error.bays ? ` with frame_set bays of ${error.m} m` : ` with max_width_m and max_length_m ${error.m}` };
+        const t = run({ ...change, ...(error.bays ? { bay_m: error.m } : { max_width_m: error.m, max_length_m: error.m }) }, grace, false);
+        return t && { ...t, at: error.bays ? ` with frame_set bays of ${error.m} m` : ` with max_width_m and max_length_m ${error.m}`, bound: error.m };
       }
       return null;
     }

@@ -95,9 +95,11 @@ export class WorkRefusal extends Error {
  * A tolerance remedy that exists but is over the call budget: panelise found no bay that meets the surface tolerance inside it. `tried` are the
  * bays it ran (coarse to fine) with their panel counts and estimates; the caller re-runs the build on other levers before it refuses.
  */
+export type Tried = { m: number; panels: number; moulds: number; seconds: number };
 export class BudgetBlocked extends Error {
-  what: string; bays: boolean; tried: { m: number; panels: number; moulds: number; seconds: number }[];
-  constructor(message: string, what: string, bays: boolean, tried: { m: number; panels: number; moulds: number; seconds: number }[]) { super(message); this.what = what; this.bays = bays; this.tried = tried; }
+  what: string; bays: boolean; tried: Tried[]; unformable: (Tried & { count: number })[];
+  /** `unformable` (fs-fix18): the bays (or bounds) that meet the tolerance and the budget but leave panels that cannot be formed, which is not a build (review s14 finding 3). */
+  constructor(message: string, what: string, bays: boolean, tried: Tried[], unformable: (Tried & { count: number })[] = []) { super(message); this.what = what; this.bays = bays; this.tried = tried; this.unformable = unformable; }
 }
 /** A bay (or panel bound) that meets the surface tolerance and the budget, found when the one asked for does not meet the tolerance. */
 export class ToleranceRemedy extends Error {
@@ -128,15 +130,21 @@ export function checkWork(surface: unknown, schedule: { items: unknown[]; moulds
 /**
  * The refusal for a panel count over the cap: the estimate, then what brings it under. `remedy` is a change design.ts has re-run (a max_width_m or bay whose build and
  * estimate were run, remedy.ts); without one (a ruled surface, or a caller outside design.ts) it names the lever and the cap, never a ratio that was not run (review s13 finding 4).
+ * `net` scales the per-panel time of a patch (fs-fix18); the cap itself stays at the least cost a panel can have.
  */
-export function panelCountMessage(cls: 'patch' | 'ruled', panels: number, atLeast = false, remedy?: string): string {
+export function panelCountMessage(cls: 'patch' | 'ruled', panels: number, atLeast = false, remedy?: string, net?: Net): string {
   const some = atLeast ? 'at least ' : '';
-  return `panels.max_width_m: estimated call time ${some}${tenths(callSeconds(cls, panels))} s exceeds the ${CALL_LIMIT_S} s budget ` +
-    `(${some}${panels} panels at about ${SCORE_PER_PANEL_S[cls]} s each when scored); ` +
+  // The per-panel time is the net's own (fs-fix18, review s14 finding 4): a net above 8 x 8 controls costs more for each panel than the least cost the cap is counted at.
+  return `panels.max_width_m: estimated call time ${some}${tenths(callSeconds(cls, panels, 0, net))} s exceeds the ${CALL_LIMIT_S} s budget ` +
+    `(${some}${panels} panels at about ${Number(panelSeconds(cls, net).toPrecision(3))} s each when scored); ` +
     (remedy ? remedy : `raise max_width_m or max_length_m until at most ${panelCap(cls)} panels result, or shrink the surface`);
 }
 /** Thrown by the caller's `afford` for a second layout (panels/module.ts `layout`) in which a retried panel cannot be formed: the refusal that layout would replace stands. */
-export class RetryRejected extends Error {}
+export class RetryRejected extends Error {
+  /** How many of the panels asked about cannot be formed. */
+  unformable: number;
+  constructor(message: string, unformable = 1) { super(message); this.unformable = unformable; }
+}
 /** A panel count over the cap (divide.ts), carrying what design.ts needs to re-run the lever. */
 export class PanelCap extends Error {
   cls: 'patch' | 'ruled'; panels: number; atLeast: boolean;

@@ -60,8 +60,8 @@ test('pilot 1: panelling that truly exceeds the call limit is refused at once, w
   const started = process.cpuUsage(), message = await refusal(call(ws, 'panels_set', { design: 'pavilion-shell', sheet, joint_m: 0.01, max_width_m: 0.2, max_length_m: 1 }));
   const used = process.cpuUsage(started);
   assert.ok((used.user + used.system) / 1e6 < CORE_LIMIT_S + 1, 'the refusal costs core time only');
-  // fs-fix17 (review s13 finding 4): the refusal names a width that was re-run (fix17.test.ts builds it), never a ratio of panel areas.
-  assert.match(message, /^panels_set\.max_width_m: estimated call time (?:at least )?[\d.]+ s exceeds the 20 s budget \((?:at least )?[78]\d\d panels at about 0\.05 s each when scored\); set max_width_m to [\d.]+: \d+ panels \(from (?:at least )?[78]\d\d\), 0 moulds, [\d.]+ s/);
+  // fs-fix17 (review s13 finding 4): the refusal names a width that was re-run (fix17.test.ts builds it), never a ratio of panel areas. fs-fix18: this 10 x 10 net's panel costs 0.0625 s, not the least 0.05 s.
+  assert.match(message, /^panels_set\.max_width_m: estimated call time (?:at least )?[\d.]+ s exceeds the 20 s budget \((?:at least )?[78]\d\d panels at about 0\.0625 s each when scored\); set max_width_m to [\d.]+: \d+ panels \(from (?:at least )?[78]\d\d\), 0 moulds, [\d.]+ s/);
   assert.doesNotMatch(message, /the panel area/);
   assert.ok(Buffer.byteLength(message) <= 300);
 });
