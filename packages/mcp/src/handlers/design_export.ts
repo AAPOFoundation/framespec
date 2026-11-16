@@ -1,9 +1,9 @@
-import { brief, state, handler, opened, score, scored, context } from '../common.ts';
+import { brief, cageBudget, state, handler, opened, score, scored, context } from '../common.ts';
 import { writeExports } from '../store.ts';
 import { problemPanels } from '../../../core/src/modules/export/problems.ts';
 
 export default handler('design_export', async (args, env) => {
-  const { reg, doc } = await opened(env, args.design);
+  const { reg, doc, spec } = await opened(env, args.design); cageBudget(spec, doc, reg, env);
   const output: { name: string; text: string }[] = reg.get('export').api!.formats[args.format](doc);
   const card = await score(doc);
   const problems = await problemPanels(doc, context(doc.profile!), await scored(doc));

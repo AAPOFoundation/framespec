@@ -1,7 +1,7 @@
 # Framespec agent guide
 Scope: one surface (extrude/revolve/patch/formfind/cage). Closed bodies only as a cage; joins and bottom-closing revolves unsupported. Overhangs and re-entrant forms allowed except formfind; check penalises self-crossings.
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
-`design_new`>`frame_set`>`panels_set`>`design_export`: status/score/accepted yes/no/three worst fixes; incomplete: stage_score. Edit one rule; low scores export.
+`design_new`>`frame_set`>`panels_set`>`design_export`: status/score/accepted yes/no/three worst fixes; incomplete: stage_score.
 `design_score`: checks/profiles; `design_describe`: rules/lists. Omit `design` if unique. New: `surface` or `spec` (surface, frame, panels inside; see DESIGN-DOC), never both; replace: `name`, `replace` true, `surface` or full `spec`; surface-only drops frame/panels.
 `catalog_find` by `kind`: sections/sheets/limits/profiles. m, z up; sections mm. Spacings: maxima. Patch/formfind ribs v, purlins u. `supports` (patch/formfind/cage only): low default (ends ≤0.05 m above sampled perimeter min); perimeter: boundary ends.
 docs/DESIGN-DOC.md. First four: judge/jobs.json. New/frame below bar; panels/score/export ≥0.8, limited_by null.
@@ -51,7 +51,7 @@ Free profiles (robotic):
 {"profiles":{"conventional-2026":{"total":0.518,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9776,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
 ```
 panels_set records each panel's process: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent (outer-fibre strain, membrane |K|min(r^2/6,strip) + bending s kappa/2 over the panel, max 0.002), robotic or moulded (greedy shared moulds; conventional-2026 needs 2).
-Call: 2 s + 0.05/panel + 0.05-1.4 s/mould (±20%; larger nets more); over 20 s refused: fix, re-run.
+Call: 2 s+0.05/panel+0.05-1.4 s/mould (±20%; larger nets more); cage 0.6 s+0.01/panel+3-150 ms/point; over 20 s refused: fix, re-run.
 ## Scorecard
 Weights: conventional-2026; C critical. Total = mean x (0.6+0.4 x weakest critical).
 |Check|Weight|Cause; fix|

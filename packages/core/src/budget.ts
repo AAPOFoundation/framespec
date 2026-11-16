@@ -181,3 +181,29 @@ export function gridMessage(nu: number, nv: number, controls = NET_REF_CONTROLS)
   return `estimated call time ${Math.round(formfindSeconds(nu, nv, controls))} s exceeds the ${CALL_LIMIT_S} s budget (scoring a ${nu} x ${nv} form-found net, ` +
     `${nu * nv} cells${controls > NET_REF_CONTROLS ? ` fitted as ${side} x ${side} controls` : ''}); use a coarser grid such as [${fit[0]}, ${fit[1]}] (about ${Math.round(formfindSeconds(...fit, controls))} s)`;
 }
+
+/**
+ * Scoring a cage (fs-fix19, review s15 finding 1: a closed 6 x 4 x 3 box 26 to 30 s, a 8 x 5 x 3 box with a side opening 49 to 66 s, a 20 x 3 x 2 arcade 54 s). The judge's
+ * member-on-skin row is 90 to 98 % of every one of those calls (profile in .agent-work/pr-body.md): it finds each sample point of each member on the limit surface by a closest-point
+ * search that does not settle near an irregular vertex whose cage edges differ in length (about 5,500 evaluations a point, each in a sub-face at the vertex refining its neighbourhood
+ * afresh), and settles at once where the edges at the vertex are one length (a 6 x 4 x 2 box with equal edges and the same 132 members takes 0.9 s against 27 s) and on regular faces.
+ * The cage module counts the sample points by those classes (`cage.work`); the time is a fit to 18 timed cages on one 10-core Mac at a load of 5 to 9 (15 and 16 Nov 2026, Node 25.9,
+ * member-on-skin timed alone and the other rows at 0.01 s a panel, .agent-work/fix19/): seconds = CAGE_FIXED_S + CAGE_PER_PANEL_S x panels + the sum of CAGE_POINT_S x points.
+ * The fit is a fit to noisy timings (the same layout read 26 s and 36 s a few minutes apart, a 6 x 4 x 3 and a 7 x 4 x 3 box with identical members; one arcade 52 s and 80 s) and leans high
+ * where it is least certain: the weight of a face with two uneven corners (face2) is set to the upper side of the cases that have them, so that no timed call over 20 s is estimated at or
+ * under 20 s, at the frame stage or with panels (18 cages). The estimate reads 1.08 to 1.44 times the measure on the closed and side-opening boxes, 1.18 on the guide's own box
+ * (15.4 s), 0.94 on the torus, 0.43 to 0.56 on the two arcades and 0.77 to 0.78 on two open boxes of 40 s; two designs that take 15.4 and 15.5 s are estimated at 20.7 and 22.5 s and refused.
+ * A cube-like cage costs 1 to 3 s and reads 0.7 to 2.3 times that. `cage.work` classifies a vertex as uneven when its cage edges differ in length (the five boxes with equal edges timed 0.9 to 2.5 s).
+ */
+export const CAGE_FIXED_S = 0.6;
+export const CAGE_PER_PANEL_S = 0.01;
+export const CAGE_POINT_S = { regular: 0.0025, edge_closed: 0.0025, face: 0.023, face2: 0.065, edge_open: 0.15 };
+export type CageWork = { points: number; face: number; face2: number; edge_open: number; edge_closed: number; regular: number };
+/** The seconds of the member term alone: the judge's member-on-skin row for these sample points. */
+export const cageMemberSeconds = (work: CageWork): number => (Object.keys(CAGE_POINT_S) as (keyof typeof CAGE_POINT_S)[]).reduce((s, k) => s + CAGE_POINT_S[k] * work[k], 0);
+/** Estimated seconds of one cage call that scores a frame and panels: `warm` when the member row is already held for these members (common.ts), which costs nothing again. */
+export const cageSeconds = (work: CageWork, panels: number, warm = false): number => CAGE_FIXED_S + CAGE_PER_PANEL_S * panels + (warm ? 0 : cageMemberSeconds(work));
+/** A change named as a remedy for a cage call must be estimated inside this share of the limit (a change estimated at 14 to 17 s took 3 to 13 s timed), because the estimate's error is wider than the 20 % of the patch fits. */
+export const CAGE_REMEDY_S = 0.85 * CALL_LIMIT_S;
+/** Candidate builds a cage refusal may run (each 0.1 to 0.4 s of core time: the search is held to about 3 s, as REMEDY_LIMIT_S holds the patch searches). */
+export const CAGE_TRIALS = 16;

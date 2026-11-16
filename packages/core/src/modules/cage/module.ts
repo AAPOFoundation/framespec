@@ -3,6 +3,7 @@ import { build } from './build.ts';
 import type { Surface } from './surface.ts';
 import { createSurface } from './surface.ts';
 import { measure, principal, shortForm } from './measure.ts';
+import { vertexInfo } from './mesh.ts';
 import type { Measurements } from './measure.ts';
 
 type Held = { built: Built; surface: Surface; measured?: Measurements };
@@ -29,9 +30,35 @@ const CORNERS = [[0, 0], [1, 0], [1, 1], [0, 1]];
 /** The cage of a surface's inputs: vertices, faces and creased edges (contract section 2). */
 const cage = (input: unknown): Cage => structuredClone(open(input).built.cage);
 const full = (input: unknown): Measurements => { const h = open(input); return (h.measured ??= measure(h.surface, h.built)); };
+/**
+ * What a cage's frame costs the judge's member-on-skin row (fs-fix19). The row finds each sample point of each member by a closest-point search that, near an irregular
+ * vertex whose cage edges differ in length, does not settle: it runs to its iteration cap (about 5,500 evaluations a point against 120 elsewhere), and each evaluation in a
+ * sub-face at the vertex refines the neighbourhood afresh. A vertex whose edges are all one length settles at once (a 6 x 4 x 2 box with equal edges takes 0.9 s, the 6 x 4 x 3
+ * box with the same members 27 s), as do regular faces (3 ms a point). The points are those of the paths the judge samples: a spline's own path points, five on a straight member.
+ * `face` counts members on a face that holds such a vertex, `edge_open` members along a cage edge that ends at one on an opening, `edge_closed` those ending at one inside the
+ * skin (a corner of a closed box costs next to nothing along its edges), `regular` everything else.
+ */
+export type Members = { id?: string; face?: string; edge?: number[]; path?: unknown[] }[];
+function workOf(input: unknown, members: Members) {
+  const h = open(input), { adj, mesh } = h.surface, cage = h.built.cage, uneven = new Map<number, boolean>();
+  adj.vf.forEach((entries, v) => {
+    if (!entries.length) return;
+    const info = vertexInfo(mesh, adj, v); if (info.cls !== 'irregular') return;
+    const lengths = info.edges.map(e => Math.hypot(...cage.vertices[v]!.map((x, i) => x - cage.vertices[e.w]![i]!) as [number, number, number]));
+    if (Math.max(...lengths) - Math.min(...lengths) > 1e-9 * Math.max(...lengths)) uneven.set(v, info.boundary);
+  });
+  const hot = cage.faces.map(f => f.v.filter(v => uneven.has(v)).length), out = { points: 0, face: 0, face2: 0, edge_open: 0, edge_closed: 0, regular: 0 };
+  for (const m of members) {
+    const n = m.path && m.path.length > 2 ? m.path.length : 5; out.points += n;
+    if (m.face !== undefined) { const corners = hot[h.surface.faceIndex(m.face)]!; out[corners > 1 ? 'face2' : corners ? 'face' : 'regular'] += n; continue; }
+    const ends = (m.edge ?? []).filter(v => uneven.has(v));
+    if (ends.some(v => uneven.get(v))) out.edge_open += n; else if (ends.length) out.edge_closed += n; else out.regular += n;
+  }
+  return out;
+}
 const STATUS = 'cage only; not yet scored as a building: run frame_set, then panels_set';
 export const api = { build: (input: unknown) => { const h = open(input); return { cage: structuredClone(h.built.cage), measurements: structuredClone(full(input)) }; },
-  cage, measure: (input: unknown) => structuredClone(full(input)), short: (m: Measurements) => shortForm(m),
+  cage, work: workOf, measure: (input: unknown) => structuredClone(full(input)), short: (m: Measurements) => shortForm(m),
   /** What a cage design adds to a tool result: its status line while it has neither frame nor panels (state() gives it otherwise) and its measurements, in full on design_new and the summary of design_describe, short elsewhere. */
   view: (doc: { measurements?: Measurements; frame?: { members: unknown[] }; panels?: { items: unknown[] } }, fullForm: boolean) =>
     ({ ...(doc.frame?.members.length || doc.panels?.items.length ? {} : { status: STATUS }), measurements: fullForm ? doc.measurements : shortForm(doc.measurements!) }),
