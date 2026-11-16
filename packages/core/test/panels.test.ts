@@ -42,8 +42,8 @@ const vault = reference.find(x => x.job.id === 'vault')!;
 const rowsToCheck = ['panel-fits-sheet', 'panel-bend-radius', 'panel-class-allowed',
   'panel-surface-deviation', 'panel-coverage', 'panel-claims'];
 
-test('panels declares and resolves only its three dependencies', () => {
-  assert.deepEqual(requested, ['catalog', 'curve', 'surface']);
+test('panels declares and resolves only its four dependencies', () => {
+  assert.deepEqual(requested, ['catalog', 'curve', 'surface', 'cage']);   // cage: the panels of a cage surface (fs-cage-skin)
   assert.deepEqual(panels.requires, requested);
   assert.equal(panels.id, 'panels');
   assert.equal(panels.kind, 'panels');

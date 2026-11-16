@@ -63,7 +63,7 @@ function checkConnections(f: Frame): void {
 test('registry discovers framing and its declared dependencies', () => {
   assert.equal(registry.get('framing'), framing);
   assert.equal(framing.kind, 'framing');
-  assert.deepEqual(framing.requires, ['catalog', 'curve', 'surface', 'profiles']);
+  assert.deepEqual(framing.requires, ['catalog', 'curve', 'surface', 'profiles', 'cage']);   // cage: the frame of a cage surface (fs-cage-skin)
 });
 
 for (const job of jobs) test(`${job.id}: reference frame meets each applicable fabrication and connectivity row`, async () => {

@@ -8,7 +8,7 @@ export function memberRows(doc: DesignDoc) {
     ...(m.shape === 'arc' ? { radius_m: round(m.radius_m) } : {}), ...(m.approval ? { approval: m.approval } : {}) }));
 }
 export function panelRows(doc: DesignDoc) {
-  return doc.panels.items.map(p => ({ id: p.id, type: p.type, kind: p.kind,
+  return doc.panels.items.map(p => ({ id: p.id, ...(p.face ? { face: p.face } : {}), type: p.type, kind: p.kind,
     width_m: round(p.developed.width_m), length_m: round(p.developed.length_m), area_m2: round(p.area_m2),
     ...(p.kind === 'cylinder' ? { radius_m: round(p.radius_m) } : {}),
     ...(p.kind === 'cone' && p.sector ? { sector: p.sector } : {}),
@@ -32,7 +32,7 @@ export function typeRows(doc: DesignDoc) {
       ...(p.sector ? [p.sector.inner_radius_m, p.sector.outer_radius_m, p.sector.angle_deg].map(n => Math.round(n * 1000)) : []),
       ...(disc ? ['disc', Math.round(disc.radius_m * 1000), Math.round(disc.sweep_deg * 1000)] : [])].join(':');
     if (!types.has(key)) {
-      const { id, kind, process, mould, ...dimensions } = p as typeof p & { process?: string; mould?: string | null };
+      const { id, kind, process, mould, face, ...dimensions } = p as typeof p & { process?: string; mould?: string | null; face?: string };
       let label = p.type, index = 2;
       while ([...types.values()].some(t => t.kind === 'panel' && t.type === label)) label = `${p.type}-${index++}`;
       types.set(key, { kind: 'panel', shape: kind, ...dimensions, type: label, count: 0 });

@@ -11,9 +11,10 @@ const curve = object({ start: point, segments: array(object({ to: point,
   radius_m: positive, bulge: { enum: ['left', 'right'],
     description: 'Arcs: left of travel from start to end in x-z (x right, z up); right is opposite.' } }, ['to']), 1) }, ['start', 'segments']);
 const profile = { $ref: '#/$defs/curve' };
-export const frame = object({ rib_section: text, rib_spacing_m: { ...number(0.3, 12), description: 'Max; revolve: largest ring. Patch/formfind: ribs run along v, purlins u.' },
+export const frame = object({ rib_section: text, rib_spacing_m: { ...number(0.3, 12), description: 'Max; revolve: largest ring. Patch/formfind: ribs run along v, purlins u. Cage: lines of every face, cut alike across edges.' },
   purlin_section: text, purlin_spacing_m: number(0.3, 6), supports: { enum: ['perimeter', 'low'], default: 'low',
-    description: 'Patch/formfind only; refused on extrude/revolve. low = ends within 0.05 m of perimeter minimum; perimeter = boundary ends.' } }, ['rib_section', 'rib_spacing_m', 'purlin_section', 'purlin_spacing_m']);
+    description: 'Patch/formfind/cage only; refused on extrude/revolve. low = ends within 0.05 m of perimeter minimum (cage: lowest node); ' +
+      'perimeter = boundary ends (cage: needs an opening).' } }, ['rib_section', 'rib_spacing_m', 'purlin_section', 'purlin_spacing_m']);
 export const panels = object({ sheet: text, max_width_m: number(0.2, 3), max_length_m: number(0.2, 12), joint_m: number(0, 0.05) }, ['sheet']);
 export const surface = { oneOf: [
   object({ kind: { const: 'formfind' }, plan: object({ size_m: pair }, ['size_m']),

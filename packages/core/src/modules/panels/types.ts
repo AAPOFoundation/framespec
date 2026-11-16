@@ -1,18 +1,19 @@
+import type { CageDeps } from './cage.ts';
 import type { CurveProfile, Point2, Point3, Profile, Surface as ModelSurface } from '../../model.ts';
 
 export type { Point3, Profile };
-export type Surface = Exclude<ModelSurface, { kind: 'patch' }> | {
+export type Surface = Exclude<ModelSurface, { kind: 'patch' }> | { kind: 'cage' } | {
   kind: 'patch'; control: (Point3 | [number, number, number, number])[][];
 };
 export type Rules = { sheet: string; max_width_m?: number; max_length_m?: number; joint_m?: number };
 export type Bays = { rib_spacing_m: number; purlin_spacing_m: number; u_stations?: number[]; v_stations?: number[]; u_bays?: number;
   v_bays?: number; segment_bays?: number[]; u_start?: number; u_end?: number;
-  crowns?: { u: number; radius_m: number; z_m: number; sweep_deg: number }[] } | null;
+  crowns?: { u: number; radius_m: number; z_m: number; sweep_deg: number }[]; /** A cage: the cells of each face along its s and t, in face order (the frame's layout). */ cage_cells?: [number, number][] } | null;
 export type UV = [number, number, number, number];
 export type Corners = [Point3, Point3, Point3, Point3];
 export type Sector = { inner_radius_m: number; outer_radius_m: number; angle_deg: number };
 export type Pattern = { width_m: number; length_m: number; area_m2: number; sector?: Sector };
-export type Piece = { developed: { width_m: number; length_m: number }; area_m2: number } & (
+export type Piece = { developed: { width_m: number; length_m: number }; area_m2: number; /** A cage panel: the face it lies on. */ face?: string } & (
   | { kind: 'flat'; corners: Corners; uv?: UV; disc?: { radius_m: number; centre: Point3; sweep_deg: number } }
   | { kind: 'cylinder'; corners: Corners; radius_m: number; arc_mid?: Point3; uv?: UV }
   | { kind: 'cone'; corners: Corners; sector?: Sector; uv?: UV }
@@ -37,5 +38,5 @@ export type SurfaceApi = {
 };
 export type Sheet = { name: string; width_m: number; length_m: number };
 export type CatalogApi = { sheet(name: string): Sheet | undefined; sheets(): Sheet[]; limit(path: string, p: Profile): number };
-export type Dependencies = { catalog: CatalogApi; curve: CurveApi; surface: SurfaceApi; sag: Sag };
+export type Dependencies = { catalog: CatalogApi; curve: CurveApi; surface: SurfaceApi; sag: Sag; cage: CageDeps };
 export type Fit = { width_m: number; length_m: number; joint_m: number; remaining?: number; joint_given?: boolean };

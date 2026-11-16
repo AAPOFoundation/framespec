@@ -1,3 +1,4 @@
+import type { CageDeps, CageOptions } from './cage.ts';
 import type { Connection, CurveProfile, Member, Point2, Point3, Profile } from '../../model.ts';
 
 export type Surface =
@@ -7,9 +8,11 @@ export type Surface =
 export type Rules = { rib_section: string; rib_spacing_m: number; purlin_section: string; purlin_spacing_m: number;
   supports?: 'perimeter' | 'low' };
 export type Crown = { u: number; radius_m: number; z_m: number; sweep_deg: number };
-export type Layout = { u_start: number; u_end: number; crowns: Crown[]; u_stations?: number[]; v_stations?: number[]; v_bays?: number;
+export type Layout = { u_start: number; u_end: number; crowns: Crown[];
+  /** A cage: the cells of each face along its s and t, in face order (modules/framing/cage.ts). */
+  cage_cells?: [number, number][]; u_stations?: number[]; v_stations?: number[]; v_bays?: number;
   u_bays?: number; segment_bays?: number[] };
-export type Options = { stock_length_m?: number; crown_radius_m?: number; surface_tolerance_m?: number; usable_sheet_width_m?: number; profile?: Profile;
+export type Options = { cage?: CageOptions; stock_length_m?: number; crown_radius_m?: number; surface_tolerance_m?: number; usable_sheet_width_m?: number; profile?: Profile;
   /** Refuse rafters that overlap at the smallest ring. Set only once the ring radius is final (a sheet is chosen). */
   check_crowding?: boolean };
 export type Frame = {
@@ -36,5 +39,5 @@ export type SurfaceApi = {
   point(surface: Surface, u: number, v: number): Point3;
   isoLine(surface: Surface, dir: 'u' | 'v', t: number, samples: number): Point3[];
 };
-export type Dependencies = { catalog: CatalogApi; curve: CurveApi; surface: SurfaceApi; profiles: ProfilesApi };
+export type Dependencies = { catalog: CatalogApi; curve: CurveApi; surface: SurfaceApi; profiles: ProfilesApi; cage: CageDeps };
 export type Piece = { lo: number; hi: number; shape: 'straight' | 'arc' };

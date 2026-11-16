@@ -4,6 +4,8 @@ import { finish } from './stock.ts';
 import { swept } from './swept.ts';
 import { patch } from './patch.ts';
 import { reportCrown } from './crown-report.ts';
+import { cageFrame, cageLayout } from './cage.ts';
+import type { CageOptions } from './cage.ts';
 import { SAMPLE_LIMIT, sampleMessage } from '../../budget.ts';
 export type { Frame, Rules, Surface } from './types.ts';
 
@@ -39,6 +41,8 @@ function frame(input: Surface, rules: Rules, options: Options = {}): Frame {
   }
   const stock_m = options.stock_length_m ?? 12;
   if (!(stock_m > 0) || !Number.isFinite(stock_m)) throw new Error('framing.stock_length_m: invalid stock limit; use a positive finite length');
+  // A cage is framed by its own paths (cage.ts): there is no crown, no spacing in u and v, and the supports apply to it as to a patch.
+  if ((input as { kind?: string }).kind === 'cage') return cageFrame(input, rules, deps.cage, mass, stock_m, options.cage);
   const surface = deps.surface.normalise(input);
   if (rules.supports !== undefined && surface.kind !== 'patch') {
     throw new Error('framing.supports: applies only to patch or formfind surfaces; omit supports for extrude or revolve');
@@ -67,7 +71,12 @@ function frame(input: Surface, rules: Rules, options: Options = {}): Frame {
     (options.crown_radius_m === undefined ? 'no sheet limit supplied; fallback 0.3 m.' : 'from sheet and ring-section rules.'));
   return result;
 }
-export const api = { frame, crown: (surface: Surface, radius_m = 0.3) => crown(surface, radius_m, dependencies()),
+/** The cells a cage's faces are cut into, from the spacings alone (no frame): what panels_set lays out on a cage with no frame_set. */
+const layoutOf = (surface: unknown, rules: { rib_spacing_m: number; purlin_spacing_m: number }, options?: CageOptions) => {
+  spacing(rules.rib_spacing_m, 'rib_spacing_m', 12); spacing(rules.purlin_spacing_m, 'purlin_spacing_m', 6);
+  return cageLayout(surface, rules, dependencies().cage, options);
+};
+export const api = { frame, cageLayout: layoutOf, crown: (surface: Surface, radius_m = 0.3) => crown(surface, radius_m, dependencies()),
   crownSummary: (surface: Surface, frame: Frame, tolerance_m?: number) => reportCrown(surface, { ...frame, notes: [] }, dependencies(), tolerance_m) };
 export const probes = {
   'frame.vault_counts': (input: { span_m: number; rise_m: number; length_m: number; rib_spacing_m: number; purlin_spacing_m: number }) => {
@@ -80,8 +89,13 @@ export const probes = {
     return { ribs: result.counts.ribs, purlin_lines: result.counts.purlin_lines, rib_length_m };
   },
 };
-export default { id: 'framing', kind: 'framing', version: 1, requires: ['catalog', 'curve', 'surface', 'profiles'],
+/** The cage of a surface object is read once: `cage.api.cage` copies it, and a layout asks for it on every cell. */
+const cached = <T>(read: (surface: unknown) => T) => { const held = new WeakMap<object, T>(); return (surface: unknown): T => held.get(surface as object) ?? (held.set(surface as object, read(surface)), held.get(surface as object)!); };
+/** The cage module reached through get('cage'): its cage and its `cage.point` probe (modules never import one another). */
+const cageDeps = (m: { api?: { cage(s: unknown): never }; probes?: Record<string, (i: unknown) => unknown> }) => ({ cage: cached((surface: unknown) => m.api!.cage(surface)),
+  point: (surface: unknown, face: string, at: [number, number]) => m.probes!['cage.point']!({ surface, face, at }) as never });
+export default { id: 'framing', kind: 'framing', version: 1, requires: ['catalog', 'curve', 'surface', 'profiles', 'cage'],
   init(get: (id: string) => { api?: unknown }) {
     dependency = { catalog: get('catalog').api as CatalogApi, curve: get('curve').api as CurveApi, surface: get('surface').api as SurfaceApi,
-      profiles: get('profiles').api as ProfilesApi };
+      profiles: get('profiles').api as ProfilesApi, cage: cageDeps(get('cage') as { api?: { cage(s: unknown): never }; probes?: Record<string, (i: unknown) => unknown> }) };
   }, api, probes };

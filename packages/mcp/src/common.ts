@@ -32,6 +32,8 @@ export function state(doc: DesignDoc) {
   return { status, preliminary: true, ...(doc.measurements ? { measurements: doc.measurements } : {}),
     ...(doc.crown_summary ? { crown_summary: doc.crown_summary } : {}) };
 }
+/** A cage design's results carry the short measurements: the full block comes with design_new and the summary of design_describe (core/src/modules/cage). */
+export const brief = (doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>) => doc.surface.kind === 'cage' ? { measurements: reg.get('cage').api!.short(doc.measurements) } : {};
 export async function structureNote(doc: DesignDoc): Promise<string> {
   const card = await scored(doc);
   const checks = card.rows.filter((r: any) => r.id.startsWith('prelim-') && r.status !== 'n/a').map((r: any) => r.id);
