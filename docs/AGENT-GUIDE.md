@@ -21,7 +21,7 @@ Totals: 0.2156, 0.5559, 0.9994, 0.9994, 0.9994. Frame: 64 members, 3 types, 1891
 [["design_new",{"name":"cone","surface":{"kind":"revolve","profile":{"start":[3,0],"segments":[{"to":[1,1.5]}]}}}],["frame_set",{"rib_section":"SHS75x75x4.0","rib_spacing_m":1.2,"purlin_section":"CHS88.9x4.0","purlin_spacing_m":2.5}],["panels_set",{"sheet":"AL5005-3.0-1500x3000"}],["design_score",{}],["design_export",{"format":"schedule"}]]
 ```
 Totals: 0.2156, 0.5528, 0.9994, 0.9994, 0.9994. Frame: 51 members, 3 types, 571.16 kg. Panels: 16, 1 type.
-### Free: 6 x 6 m patch
+### Free
 ```json
 [["design_new",{"name":"free","profile":"robotic-forming","surface":{"kind":"patch","size_m":[6,6],"heights_m":[[0,1,1,0],[1,3,3,1],[1,3,3,1],[0,1,1,0]]}}],["frame_set",{"rib_section":"CHS88.9x4.0","rib_spacing_m":1.2,"purlin_section":"CHS88.9x4.0","purlin_spacing_m":1.2}],["panels_set",{"sheet":"AL5005-3.0-1500x3000"}],["design_score",{}],["design_export",{"format":"schedule"}]]
 ```
@@ -98,9 +98,10 @@ Weights: conventional-2026; C critical. Total = mean x (0.6+0.4 x weakest critic
 | divergence | 2 C | Seam gap; re-pose/closer |
 | panel-formable | 3 C | Unformable; change process |
 | panel-envelope | 3 C | Exceeds machine; split panel |
-| cage-honest | 3 C | Cage/measurements not its inputs'; record design_new's |
+| cage-honest | 3 C | Record what design_new makes |
 | cage-inputs | 2 | Refused inputs; stay in limits, one body |
-| cage-curvature-flagged | 2 | Irregular vertex/radii misreported; report measured |
+| cage-curvature-flagged | 2 | Report measured radii/vertices |
+| cage-watertight | 3 | Gap or missing face; panel every face |
 Preliminary: beams/cantilevers; arches span/depth. No buckling/thrust/wind/combinations.
 ## Rationalise a free form
 Copy free's `spec`, replace `surface`, `design_new` with new `name`, `frame_set` both CHS88.9x4.0, ribs 3 m, purlins 1.2 m.
