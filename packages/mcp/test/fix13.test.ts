@@ -138,14 +138,14 @@ test('the rational patch whose remedy took 28.6 s is refused at once; the remedy
   for (const [tool, args] of ratSteps('conventional-2026', 1.2)) await call(ws, tool, args);
   const { result: message, cpu_s } = await timed(() => refusal(call(ws, 'panels_set', { sheet })));
   assert.ok(cpu_s < 10, `the refusal took ${cpu_s.toFixed(1)} s of CPU`);
-  assert.match(message, /^panels_set\.max_width_m: cell u \d+ of \d+, v \d+ of \d+ \([\d.]+ x [\d.]+ m\): halved \d+ times along u, never along v, it leaves [\d.]+ mm off the surface against 5 mm; bays of 0\.75 m take \d\d\.\d s on 1\d moulds \(weights 12:1: [\d.]+ s of each\): robotic-forming forms 129 panels on 0 moulds in [\d.]+ s$/);
+  assert.match(message, /^panels_set\.max_width_m: cell u \d+ of \d+, v \d+ of \d+ \([\d.]+ x [\d.]+ m\): halved \d+ times along u, never along v, it leaves [\d.]+ mm off the surface against 5 mm; bays of 0\.75 m take \d\d\.\d s on 1\d moulds \(weights 12:1: [\d.]+ s of each\): robotic-forming forms 131 panels on 0 moulds in [\d.]+ s$/);
   assert.doesNotMatch(message, /fewer control rows|frame_set rib_spacing_m/); assert.ok(Buffer.byteLength(message) <= 300, message);
-  // The remedy is true: that profile at that frame builds 129 panels on no moulds (the next test times it).
+  // The remedy is true: that profile at that frame builds 131 panels on no moulds (the next test times it; 129 before fs-fix18, which splits the two bays that the judge read 5.75 mm off).
   // The panel count the old remedy would have built, at the frame it names, is refused at frame_set by the same estimate, with its terms and the remedy that builds.
   const again = workspace();
   await call(again, ratSteps('conventional-2026', 0.75)[0]![0], ratSteps('conventional-2026', 0.75)[0]![1]);
   const over = await refusal(call(again, 'frame_set', ratSteps('conventional-2026', 0.75)[1]![1]));
-  assert.match(over, /^frame_set\.design: panelling this surface at these bays is estimated at \d\d\.\d s \(129 panels on 1\d moulds\) against the 20 s call budget on every sheet; .*weights 12:1 cost [\d.]+ s of each [\d.]+ s mould: robotic-forming forms 129 panels, 0 moulds \(from 1\d\), [\d.]+ s$/);
+  assert.match(over, /^frame_set\.design: panelling this surface at these bays is estimated at \d\d\.\d s \(131 panels on 1\d moulds\) against the 20 s call budget on every sheet; .*weights 12:1 cost [\d.]+ s of each [\d.]+ s mould: robotic-forming forms 131 panels, 0 moulds \(from 1\d\), [\d.]+ s$/);
   assert.doesNotMatch(over, /fewer control rows/); assert.ok(Buffer.byteLength(over) <= 300, over);
 });
 
@@ -153,8 +153,8 @@ test('under robotic-forming (no moulds) the same rational patch at those bays is
   const ws = workspace();
   for (const [tool, args] of ratSteps('robotic-forming', 0.75)) await call(ws, tool, args);
   const { result, cpu_s } = await timed(() => call(ws, 'panels_set', { sheet }));
-  assert.equal(result.rationalised.moulds, 0); assert.equal(result.panels, 129);
-  assert.ok(cpu_s < CALL_LIMIT_S && !overBudget(callSeconds('patch', 129, 0, patchNet(12))), `${cpu_s.toFixed(1)} s of CPU`);
+  assert.equal(result.rationalised.moulds, 0); assert.equal(result.panels, 131);
+  assert.ok(cpu_s < CALL_LIMIT_S && !overBudget(callSeconds('patch', 131, 0, patchNet(12))), `${cpu_s.toFixed(1)} s of CPU`);
 });
 
 test('a conventional pavilion over the budget is refused at once with the terms and a max_width_m whose estimate has been re-run; the named width builds inside the budget', async () => {
