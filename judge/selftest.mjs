@@ -35,7 +35,7 @@ import { deviationOf, readSurface } from './lib/surface.mjs';
 import { developedBox } from './lib/developed.mjs';
 import { netCrossings } from './lib/intersections.mjs';
 import { faceClosest } from './lib/bilinear.mjs';
-import { ownGridProjector } from './lib/rationalise.mjs';
+import { fabricationOf, ownGridProjector, seamEdges, seamOf } from './lib/rationalise.mjs';
 import { applyOps } from './lib/cases.mjs';
 import { contractScore } from './lib/contract.mjs';
 import { closed, difference, numeric } from './lib/oracle-methods.mjs';
@@ -60,7 +60,7 @@ import { judge11Audit } from './fixtures/judge11-audit.mjs';
 import { judge15Audit } from './fixtures/judge15-audit.mjs';
 import { judge16Audit } from './fixtures/judge16-audit.mjs';
 import { judge19Audit } from './fixtures/judge19-audit.mjs';
-import { CAGE_MEASURES } from './lib/cage.mjs';
+import { CAGE_MEASURES, angle as cageAngle } from './lib/cage.mjs';
 import { regularBicubic } from './checks/stage/cage-regular-bicubic.mjs';
 import { limitMask } from './checks/stage/cage-limit-mask.mjs';
 import { normalAgreement } from './checks/stage/cage-normal-agreement.mjs';
@@ -119,6 +119,11 @@ const MEASURES = { arc3, member: memberGeom, pointSegDist, profile: profileSegme
   fdm: solveFdm, forceGraph: solveForceGraph, formFixtures: formFixtureErrors, pointPatchDistance, patchHeight,
   section: sectionProps, median, round, blend: list => blend(list), profileIds: () => profileIds(data), ...CAGE_MEASURES,
   // fs-judge25: a pair's angle and zone at a joint, and a member's leaving directions (wave2-plan.md section 2)
+  // fs-judge26: one stretch of a base fixture (with case ops) between panels a and b, as kink-angle and divergence read it: whether it lies on a
+  // declared sharp edge, the sampled kink and its bound (degrees, read against the skin's fold there), the sampled gap (mm) and the skin's fold
+  seam: (base, ops, a, b) => { const doc = applyOps(readJson(join(JUDGE, 'fixtures', 'design', 'base', base + '.json')), ops), E = seamEdges(doc, doc.panels.items), fab = fabricationOf(doc);
+    const k = E.pairs.findIndex(e => (e.a.id === a && e.b.id === b) || (e.a.id === b && e.b.id === a)), e = E.pairs[k], r = seamOf(doc, k, e, fab.get(e.a), fab.get(e.b), {}), f = e.stretch.cage?.fold;
+    return { sharp: !!e.sharp, kink: r.kink, kink_bound: r.kinkBound, gap_mm: r.gap * 1000, fold_deg: f ? Math.max(...[0, 0.25, 0.5, 0.75, 1].map(t => cageAngle(...f(t)) * 180 / Math.PI)) : 0 }; },
   leaving: leavingDirections, pairJoint: (a, b, at, ra, rb, tol, min) => { const p = pairAngle(a, b, at, ra + rb), deg = p ? p.deg : null; return { deg, zone: pairZone(ra, rb, deg, tol, min) }; } };
 function measure(c, tol) {
   let out; try { out = MEASURES[c.fn](...c.args); } catch (error) { return c.expect?.throws !== undefined && new RegExp(c.expect.throws).test(error.message); }

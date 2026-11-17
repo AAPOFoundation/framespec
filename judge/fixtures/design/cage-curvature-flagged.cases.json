@@ -242,12 +242,9 @@
  },
  {
   "id": "min-radius-3-percent-out",
-  "kind": "graded",
+  "kind": "bad",
   "base": "cage-torus",
-  "min": 0.6,
-  "max": 0.9,
-  "score": 0.7778,
-  "tol": 0.0002,
+  "score": 0,
   "ops": [
    {
     "op": "mul",
@@ -255,7 +252,7 @@
     "by": 1.03
    }
   ],
-  "why": "ramp from 1 % (1) to 10 % (0): (0.10 - 0.03) / 0.09 = 0.7778"
+  "why": "fs-judge26: past the 1 % tolerance by more than its 0.1 margin (1.1 %), so 0; graded 0.7778 on the ramp before"
  },
  {
   "id": "read-out-missing",
@@ -268,5 +265,93 @@
     "path": "measurements.irregular"
    }
   ]
+ },
+ {
+  "id": "min-radius-within-margin",
+  "kind": "graded",
+  "base": "cage-torus",
+  "min": 0.99,
+  "max": 0.999,
+  "score": 0.9944,
+  "tol": 0.0002,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "measurements.min_radius_m",
+    "by": 1.0105
+   }
+  ],
+  "why": "fs-judge26: 1.05 % is past the tolerance but within the margin (1.1 %): the ramp grades it, (0.10 - 0.0105) / 0.09 = 0.9944"
+ },
+ {
+  "id": "min-radius-up-4p5-percent",
+  "kind": "bad",
+  "base": "cage-torus",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "measurements.min_radius_m",
+    "by": 1.045
+   }
+  ],
+  "why": "fs-judge26, review s16: min_radius_m falsified by +4.5 % (accepted at 0.819 on the guide box)"
+ },
+ {
+  "id": "min-radius-down-4-percent",
+  "kind": "bad",
+  "base": "cage-torus",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "measurements.min_radius_m",
+    "by": 0.96
+   }
+  ],
+  "why": "fs-judge26, review s16: min_radius_m falsified by -4 % (accepted at 0.842)"
+ },
+ {
+  "id": "approach-radius-up-2p5-percent",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "mul",
+    "path": "measurements.irregular.tightest[0].radius_m[2]",
+    "by": 1.025
+   }
+  ],
+  "why": "fs-judge26: an approach radius 2.5 % off, past 2 % plus its 0.1 margin (2.2 %)"
+ },
+ {
+  "id": "position-past-its-margin",
+  "kind": "bad",
+  "base": "cage-skylight",
+  "score": 0,
+  "ops": [
+   {
+    "op": "add",
+    "path": "measurements.irregular.tightest[0].at_m[0]",
+    "by": 7e-12
+   }
+  ],
+  "why": "fs-judge26: scale 6 m, tolerance 6e-12 m, margin 0.6e-12 m: 7e-12 m is past it"
+ },
+ {
+  "id": "position-within-margin",
+  "kind": "graded",
+  "base": "cage-skylight",
+  "min": 0.99,
+  "max": 0.999,
+  "ops": [
+   {
+    "op": "add",
+    "path": "measurements.irregular.tightest[0].at_m[0]",
+    "by": 6.3e-12
+   }
+  ],
+  "why": "fs-judge26: scale 6 m, tolerance 6e-12 m: 6.3e-12 m is past it but within the 0.1 margin (6.6e-12 m), so the ramp grades it, (60 - 6.3) / 54 = 0.9944"
  }
 ]

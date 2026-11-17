@@ -23,6 +23,7 @@
 // stretch and scores 0, whatever the number of panels.
 // fs-judge22: on a cage a border the judge cannot read (a panel with an error, or with neither a square grid nor four corners) scores 0,
 // since its seam is never measured (a P1 on 3 x 5 was skipped and accepted at 0.882); elsewhere it is left to the other rows as before.
+// fs-judge26: across a declared sharp edge the gap is read exactly as elsewhere; only the kink is read against the skin's fold.
 import { blend, label } from '../../lib/api.mjs';
 import { fabricationOf, limitsOf, seamDesign, seamEdges, seamOf, seamPanel } from '../../lib/rationalise.mjs';
 export default { id: 'divergence', applies: seamDesign, run(d, ctx) {

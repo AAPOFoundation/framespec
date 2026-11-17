@@ -270,9 +270,10 @@
   "max": 0.57,
   "evidence": {
    "panels": 576,
-   "unsupported": 384
+   "unsupported": 416,
+   "uncarried_sides": 32
   },
-  "why": "Unmodified final validator dome-r export: 577 panels including the crown cap. Geometry is independently measured; no claimed panel sizes or supports are trusted."
+  "why": "Unmodified final validator dome-r export: 577 panels including the crown cap. Geometry is independently measured; no claimed panel sizes or supports are trusted. fs-judge26: 32 panels of the sliver row above ring-6 (P465 on) keep every corner on a rafter, but their upper side, 0.91 m long, has no member along it (ring-6 runs 28 mm below, within the support tolerance only beyond the side ends), so 384 unsupported becomes 416."
  },
  {
   "id": "good-rationalised-five-metre-dome",
@@ -333,5 +334,280 @@
   "base": "review-dome-rib3",
   "score": 0,
   "why": "At least 20% lack two carried edges, so score=0 and total cannot exceed the critical floor .6."
+ },
+ {
+  "id": "bad-cage-purlin-deleted",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[41]"
+   },
+   {
+    "op": "set",
+    "path": "connections[66].members",
+    "value": [
+     "E13-17",
+     "top-0-0:s1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[71].members",
+    "value": [
+     "E14-18",
+     "top-2-0:s1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[100].members",
+    "value": [
+     "top-1-0:t1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[101].members",
+    "value": [
+     "top-1-0:t2"
+    ]
+   }
+  ],
+  "why": "fs-judge26, review s16 finding 6: purlin top-1-0:s1 deleted and dropped from its connections; every corner still lies on a member, but the four panel sides at the ends of its line, where the neighbouring faces' purlins run on along it, have no member along them (accepted at 0.974 before)"
+ },
+ {
+  "id": "good-cage-s15-guide-box",
+  "kind": "good",
+  "base": "cage-s15-guide-box",
+  "score": 1,
+  "why": "fs-judge26: every one of its 576 panel sides is carried along its length"
+ },
+ {
+  "id": "bad-vault-purlin-u2-2-deleted",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[8]"
+   }
+  ],
+  "why": "fs-judge26: purlin U2-2 deleted from the vault; every panel corner still lies on a rib, but the rulings of P2 and P5 on its line, a frame line the neighbouring bays carry, have no member along them"
+ },
+ {
+  "id": "bad-cone-ring-b1-deleted",
+  "kind": "bad",
+  "base": "cone-good",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[1]"
+   }
+  ],
+  "why": "fs-judge26: ring piece B1 deleted from the cone; P1's lower ring arc (read about the z axis) has no member along it while the rest of that ring is carried"
+ },
+ {
+  "id": "bad-cage-purlin-zigzag-across-line",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[41]",
+    "value": {
+     "id": "top-1-0:zig",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "length_m": 2,
+     "mass_kg": 16.750092382997767,
+     "shape": "spline",
+     "start": [
+      -1,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "end": [
+      1,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "path": [
+      [
+       -1,
+       -1.2345679012345678,
+       2.851851851851852
+      ],
+      [
+       -0.916666666666667,
+       -1.3789054685319744,
+       2.8518518518518525
+      ],
+      [
+       -0.8333333333333334,
+       -1.234567901234568,
+       2.851851851851853
+      ],
+      [
+       -0.75,
+       -1.3789054685319744,
+       2.8518518518518525
+      ],
+      [
+       -0.6666666666666667,
+       -1.234567901234568,
+       2.851851851851852
+      ],
+      [
+       -0.583333333333333,
+       -1.3789054685319744,
+       2.851851851851852
+      ],
+      [
+       -0.49999999999999994,
+       -1.2345679012345676,
+       2.851851851851852
+      ],
+      [
+       -0.416666666666667,
+       -1.3789054685319742,
+       2.851851851851852
+      ],
+      [
+       -0.33333333333333326,
+       -1.234567901234568,
+       2.851851851851852
+      ],
+      [
+       -0.24999999999999994,
+       -1.3789054685319744,
+       2.851851851851852
+      ],
+      [
+       -0.16666666666666663,
+       -1.234567901234568,
+       2.8518518518518516
+      ],
+      [
+       -0.08333333333333326,
+       -1.3789054685319746,
+       2.851851851851852
+      ],
+      [
+       1.0570971181733668e-16,
+       -1.234567901234568,
+       2.851851851851852
+      ],
+      [
+       0.08333333333333368,
+       -1.3789054685319746,
+       2.851851851851852
+      ],
+      [
+       0.16666666666666685,
+       -1.2345679012345678,
+       2.851851851851852
+      ],
+      [
+       0.25000000000000006,
+       -1.378905468531974,
+       2.851851851851852
+      ],
+      [
+       0.33333333333333326,
+       -1.2345679012345678,
+       2.8518518518518516
+      ],
+      [
+       0.41666666666666663,
+       -1.3789054685319744,
+       2.851851851851852
+      ],
+      [
+       0.5,
+       -1.2345679012345678,
+       2.851851851851852
+      ],
+      [
+       0.5833333333333333,
+       -1.3789054685319742,
+       2.851851851851852
+      ],
+      [
+       0.6666666666666666,
+       -1.2345679012345678,
+       2.8518518518518516
+      ],
+      [
+       0.7499999999999998,
+       -1.3789054685319746,
+       2.851851851851852
+      ],
+      [
+       0.8333333333333335,
+       -1.234567901234568,
+       2.8518518518518525
+      ],
+      [
+       0.916666666666667,
+       -1.3789054685319744,
+       2.851851851851852
+      ],
+      [
+       1,
+       -1.2345679012345678,
+       2.851851851851852
+      ]
+     ],
+     "approval": "engineer",
+     "face": "top-1-0",
+     "line": {
+      "dir": "s",
+      "at": 0.3333333333333333
+     }
+    }
+   }
+  ],
+  "why": "fs-judge26: purlin top-1-0:s1 replaced by a member zigzagging across its line, through every border node of the panels along it but at 60 degrees to it: a member crossing a side carries its points, not its run, so the sides stay uncarried"
+ },
+ {
+  "id": "bad-ff-corners-k1-surface-kind-only",
+  "kind": "bad",
+  "base": "judge10-ff-corners-k1",
+  "profile": "robotic-forming",
+  "max": 0.57,
+  "evidence": {
+   "panels": 30,
+   "unsupported": 24,
+   "uncarried_sides": 0
+  },
+  "why": "fs-judge26: the form-found exclusion holds when only surface.kind names the form-found surface (spec.surface.kind removed); the fixture's own 24 corner-unsupported panels keep it bad, and its 16 sides on frame lines are not read",
+  "ops": [
+   {
+    "op": "del",
+    "path": "spec.surface.kind"
+   }
+  ]
+ },
+ {
+  "id": "bad-ff-corners-k1-spec-kind-only",
+  "kind": "bad",
+  "base": "judge10-ff-corners-k1",
+  "profile": "robotic-forming",
+  "max": 0.57,
+  "evidence": {
+   "panels": 30,
+   "unsupported": 24,
+   "uncarried_sides": 0
+  },
+  "why": "fs-judge26: the form-found exclusion holds when only spec.surface.kind names it, as the checks see a scored form-found document (its fitted patch); its 16 sides on frame lines are not read",
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.kind",
+    "value": "patch"
+   }
+  ]
  }
 ]

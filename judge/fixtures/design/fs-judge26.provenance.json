@@ -1,0 +1,10 @@
+{
+ "note": "fs-judge26 evidence (fs-cage-ops finding 1). A product export saved as a static fixture with no runtime product import; only `id` was renamed. Built at main 24297b1 (fs-judge25, fs-node and fs-cage-ops merged) through packages/mcp/test/helpers.ts by the fs-cage-ops calls (.agent-work/j26/exportdocs.mjs in the fs-judge26 worktree): design_new with the surface below and profile robotic-forming, frame_set CHS88.9x4.0 ribs 3 m and purlins 1.5 m, panels_set AL5005-3.0-1500x3000.",
+ "fixtures": [
+  {
+   "file": "base/cage-s26-branch-open.json",
+   "sha256": "3c4a0fb7d7c1f07543ff058f4f06904943e11ca73dd0689232b8a2d80e1559f4",
+   "source": "fs-cage-ops branch-open: {\"kind\":\"cage\",\"box_m\":[9,9,3],\"divisions\":[3,3,1],\"extrude\":[{\"faces\":[\"top-1-1\"],\"by_m\":3,\"scale\":0.6}],\"crease\":[\"top-*\"],\"remove\":[\"bottom-*\"]}: 168 members, 301 panels; 0.6843 before fs-judge26 (kink-angle 0.353, divergence 0.367, panel-surface-deviation 0.384), 0.6958 after (kink-angle 1), below the bar on prelim-purlin-deflection, divergence (P56|P290, a flat panel's straight side 49.8 mm off a curved crease) and panel-surface-deviation."
+  }
+ ]
+}

@@ -16,6 +16,8 @@
 // stretch's parameter, and its chord allowance takes the skin's normals at the cell's lattice corners (cageEdges chord).
 // fs-judge22: on a cage a border the judge cannot read (a panel with an error, or with neither a square grid nor four corners) scores 0,
 // since its seam is never measured (a P1 on 3 x 5 was skipped and accepted at 0.882); elsewhere it is left to the other rows as before.
+// fs-judge26 (fs-cage-ops finding 1): across a declared sharp edge of a cage the kink is read against the skin's own fold there (lib/rationalise.mjs
+// seamBound, foldRot): panels that follow the fold read 0, panels folded past it read the excess; any other edge reads as before.
 import { blend, label, ramp } from '../../lib/api.mjs';
 import { fabricationOf, limitsOf, seamDesign, seamEdges, seamOf, seamPanel } from '../../lib/rationalise.mjs';
 export default { id: 'kink-angle', applies: seamDesign, run(d, ctx) {

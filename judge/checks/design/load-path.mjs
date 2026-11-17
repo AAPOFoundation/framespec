@@ -6,6 +6,7 @@
 // rib trimmed short of its node, a purlin pulled back from the rib it should sit on) leaves a fabricator nothing to detail and
 // its load no path, though the member still reaches a support at its other end and may rest on the skin. A member with such an
 // end counts as loose, as an unreached member does. The contract names no cantilevered member, so no end is exempt.
+// fs-judge26 (review s16 finding 6): a record no longer joins an end; a record bridges one tolerance, which the direct join reads.
 import { label } from '../../lib/api.mjs';
 import { memberGeom, pointLineDist, dist } from '../../lib/geom.mjs';
 import {boundsOf,boxIndex,segmentRecords} from '../../lib/spatial.mjs';
