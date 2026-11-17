@@ -36,7 +36,7 @@ Totals: 0.3938, 0.5533, 0.9683, 0.9683, 0.9683.
 {"kind":"cage","box_m":[6,4,3],"divisions":[3,2,1],"remove":["bottom-*"]}
 ```
 Totals: 0.5567, 0.979, 0.979, 0.979.
-Frame: 101 members, 12 types, 1679.80 kg. Panels: 144, 21 types. conventional-2026: 0.5365, not accepted (member-shape-allowed).
+Frame: 101 members, 12 types, 1679.80 kg. Panels: 144, 21 types. conventional-2026: 0.5467, not accepted (member-shape-allowed).
 Take Free's five calls, put this surface in its `design_new`, and set ribs 3 m and purlins 1.5 m in `frame_set`. The frame cuts each edge class of the cage into equal cells and `panels_set` puts one panel on each cell, so every panel edge has a neighbour or lies on the opening. A cell off the surface by more than 0.9 of the tolerance, or too big for the sheet, makes the frame refine its whole edge class; no cell is halved, which would leave a T-junction.
 ### Sizing a cage: body is the limit body
 `box_m` and `torus_m` size the control cage; every reply gives body, the measured limit body, beside it. A box's body fills box_m ([6,4,3] is 6 x 4 x 3 m). A torus's is smaller: at divisions [8, 4] its tube is 0.667 x 2r thick and its outer diameter 0.81 to 0.83 x 2(R + r); at 3, 5, 8 and 12 tube divisions the thickness is 0.47, 0.77, 0.90 and 0.96 x 2r, so torus_m [3, 1] is a 6.62 x 1.33 m ring. For an outer diameter D and thickness T take r = T / (2 x thickness factor), then R = D / (2 x outer factor) - r (both in body.limit_over_cage), and read body again.
