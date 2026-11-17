@@ -93,7 +93,7 @@ export async function bendLever(doc: DesignDoc, card: any): Promise<string | nul
   return text;
 }
 /**
- * The support lever for a purlin that deflects too far on a free-form surface (fs-fix20 second pass, replay of a live pilot). `supports: perimeter` puts a support on every boundary node, which makes ribs and
+ * The support lever for a purlin that deflects too far on a form-found net (fs-fix20 second pass, replay of a live pilot). `supports: perimeter` puts a support on every boundary node, which makes ribs and
  * purlins alike supported lines (judge/lib/frame.mjs: a line with a support is level 0), and a line is held only where it meets a line of a lower level, so no purlin rests on a rib and each runs as one
  * span from end to end (11.13 m on the 12 x 8 m pilot, 406 mm against 45 mm). The same frame with `supports: low` is built here and read by the judge's preliminary rows again; the text is returned when the deflection
  * row clears and no other preliminary row scores lower (the pilot read 0.664, then 0.974 and accepted), and otherwise the judge's advice stands. The surface's own supports are not changed: whether the free edges
@@ -101,10 +101,10 @@ export async function bendLever(doc: DesignDoc, card: any): Promise<string | nul
  */
 export async function supportLever(doc: DesignDoc, card: any): Promise<string | null> {
   const row = card.rows.find((r: any) => r.id === 'prelim-purlin-deflection'), surface = doc.surface as any, spec = (doc as DesignDoc & { spec: Spec }).spec;
-  if (!['patch', 'formfind'].includes(surface.kind) || !row || row.status !== 'ok' || !(row.score < 1) || (spec.frame as { supports?: string } | undefined)?.supports !== 'perimeter') return null;
+  if (surface.kind !== 'formfind' || !row || row.status !== 'ok' || !(row.score < 1) || (spec.frame as { supports?: string } | undefined)?.supports !== 'perimeter') return null;
   const key = `${doc.spec_hash}:${doc.profile}:supports`;
   if (levers.has(key)) return levers.get(key)!;
-  const scoring = surface.kind === 'formfind' ? formfindSeconds(surface.grid[0], surface.grid[1], netOf(surface).controls) : 0;
+  const scoring = formfindSeconds(surface.grid[0], surface.grid[1], netOf(surface).controls);
   if (scoring + LEVER_BUILD_S + LEVER_BUILD_PER_S * scoring > CALL_LIMIT_S - 2) return null;
   let text: string | null = null;
   try {
