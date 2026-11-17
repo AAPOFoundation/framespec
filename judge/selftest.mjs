@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { JUDGE, aggregate, blend, label, loadChecks, loadContext, median, profileIds, ramp, readJson, round, runCheck, textRow } from './lib/api.mjs';
 import { arc3, dist, memberGeom, panelCorners, panelGeom, pointSegDist, profileSegments, sagitta, surfaceArea, surfaceDist } from './lib/geom.mjs';
 import { sectionProps } from './lib/section.mjs';
-import { arcDist, frameModel, memberContacts, memberEnds, project, segSeg } from './lib/frame.mjs';
+import { arcDist, frameModel, leavingDirections, memberContacts, memberEnds, pairAngle, pairZone, project, segSeg } from './lib/frame.mjs';
 import { areaWithin, census, crownCap, crownOf, crownOpening, patternKey, samePattern, selfCrossing } from './lib/skin.mjs';
 import { arches, beams, roofLoad } from './lib/prelim.mjs';
 import { deviationOf, readSurface } from './lib/surface.mjs';
@@ -117,7 +117,9 @@ const MEASURES = { arc3, member: memberGeom, pointSegDist, profile: profileSegme
   roofLoad: doc => roofLoad(doc, ctxOf()), beams: doc => beams(doc, ctxOf()).map(b => [b.id, b.kind, b.length, b.width, b.w]).sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1)), arches: doc => arches(doc, ctxOf()).map(a => [a.id, a.kind, a.span, a.depth]),
   fdmChain: chainOracle, fdmNet: netOracle, faceClosest, ownGrid: (g, x) => ownGridProjector(g)(x),
   fdm: solveFdm, forceGraph: solveForceGraph, formFixtures: formFixtureErrors, pointPatchDistance, patchHeight,
-  section: sectionProps, median, round, blend: list => blend(list), profileIds: () => profileIds(data), ...CAGE_MEASURES };
+  section: sectionProps, median, round, blend: list => blend(list), profileIds: () => profileIds(data), ...CAGE_MEASURES,
+  // fs-judge25: a pair's angle and zone at a joint, and a member's leaving directions (wave2-plan.md section 2)
+  leaving: leavingDirections, pairJoint: (a, b, at, ra, rb, tol, min) => { const p = pairAngle(a, b, at, ra + rb), deg = p ? p.deg : null; return { deg, zone: pairZone(ra, rb, deg, tol, min) }; } };
 function measure(c, tol) {
   let out; try { out = MEASURES[c.fn](...c.args); } catch (error) { return c.expect?.throws !== undefined && new RegExp(c.expect.throws).test(error.message); }
   return c.expect?.throws === undefined && matches(out, c.expect, c.tol ?? tol);

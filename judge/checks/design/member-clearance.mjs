@@ -1,11 +1,43 @@
 // Section support width in the separating direction: CHS D/2; skin members
 // have depth normal to the skin and width across it, both transverse to their
 // tangent. Unknown roll retains the conservative half-diagonal. A shared joint
-// exempts only the neighbourhood of radius ra+rb+node_tol around its position.
+// exempts only the neighbourhood of a radius R around its position (below).
 // Segments are split at that sphere, so an endpoint joint cannot hide a later
 // clash along the same straight segment. The 96-chord curve sampling is unchanged.
 //
-// Exact pruning (speed only; every result is the one the plain search gives). A pair's search keeps its running gap G exactly
+// fs-judge25: the exempt radius at a joint follows the pair's meeting angle (wave2-plan.md section 2; review s16 finding 3).
+// theta is the pair angle (lib/frame.mjs pairAngle: the leaving directions of each member at d0 = ra + rb, ra and rb the
+// circumscribed radii of the sections), w the member's oriented outside width at the joint (jointWidth).
+//   theta >= 60, or unread (a member shorter than d0 from the joint)   R = ra + rb + tol, today's radius, exactly
+//   30 <= theta < 60 and a connection naming both members carries a node record that agrees with the judge
+//                                                                       R = (ra + rb) / (2 sin(theta/2)) + tol, the pair zone
+//   theta < 60 otherwise (no agreeing record, or theta under frame.node_min_angle_deg)
+//                                                                       R = min(ra + rb, wa + wb) + tol
+// Derivation of the last line. Outside the sphere the row asks the centrelines to stand wa(n) + wb(n) apart, n the separating
+// direction. Two straight members leaving one point at theta, cut at a sphere of radius R, come closest at the two points where
+// they leave it (for theta <= 90 the foot of the perpendicular from one onto the other lies inside the sphere), a chord
+// 2R sin(theta/2) long whose direction n is at theta/2 to each tangent; there the CHS width is r cos(theta/2), and an SHS on the
+// skin, whose depth is the skin normal and n in the skin's tangent plane, gives (b/2) cos(theta/2). So a CHS of diameter D and an
+// SHS of side D need the same separation at the same point, and their verdicts can differ only through R. With R = ra + rb + tol
+// the SHS's sphere is sqrt(2) times as wide for the same side (0.151 m for two SHS 100 against 0.099 m for two CHS 88.9 in review
+// s16's pavilion, where the SHS frame was accepted at 0.927 and the CHS frame failed at the same 41 degree joint). Sizing the
+// sphere from the widths across the member in the plane of the two leaving directions (on the skin: across the flats) gives
+// both the same R for the same outside width, so an undeclared acute joint is read alike for both and fails as an overlap. For
+// a CHS w = r, so R is today's radius and no CHS verdict moves. Where the roll is unknown (no skin normal) w is the least
+// half-dimension, the smallest any oriented width can be, so the sphere is never the larger one; the row outside the sphere
+// keeps its half-diagonal there, as before. The min() keeps R at or under today's radius in every case.
+// Pairs at 60 degrees or more keep today's radius: at the sphere their chord is at least R and the row asks at most
+// (wa + wb) cos(theta/2) <= 0.866 (wa + wb) < R, so on straight members either radius gives the same verdict, and keeping
+// today's guarantees that no stored verdict moves there. Between 30 and 60 degrees an agreeing record grants the pair zone,
+// the distance at which two straight centrelines leaving at theta are ra + rb apart; the formula equals ra + rb + tol at 60.
+// The record agrees when angle_deg is within frame.node_angle_tol_deg of the judge's smallest pair angle at the connection,
+// that angle is at most 60 + node_angle_tol_deg, and zone_m lies from the judge's largest pair zone less node_zone_tol_m to the
+// largest zone any pair angle within the tolerance gives plus node_zone_tol_m; a record outside those bounds (or on a
+// connection with no point, one member, or no pair of members through its point) is a false statement and scores the row 0.
+// The judge always applies its own zone, never the recorded one. Only a connection that names both members and carries the
+// agreeing record widens a pair's radius; a pair joined only through two nearby records is undeclared.
+//
+// Exact pruning (speed only; every result is the one the plain search gives). It holds for any exempt radius R per joint: A pair's search keeps its running gap G exactly
 // and changes it only by the same min() in the same order, so the original's own skips and its break decide as before.
 // It applies only where a width is a pure, finite function: a width never exceeds its circumscribed radius (CHS:
 // r*sqrt(x<=1) <= r; otherwise |n.depth|d+|n.across|b <= hypot(d,b)|n| by Cauchy-Schwarz, depth and across orthonormal),
@@ -15,11 +47,13 @@
 //  (b) the pair stops when every remaining part is >= U, U = M (the minimum before this pair) once G < -1e-6, else
 //      max(M,-1e-6): the original would end at min(G,w) with w >= U, which gives the same min(M, .) and the same
 //      G < -1e-6 as G alone, so `minimum`, `pairs` and `first` are unchanged.
+// None of these bounds reads R: the exempt spheres only remove parts from the search (and the joint widths that size them are
+// read only for an undeclared acute pair of a non-CHS member), so a larger or smaller R per joint keeps the pruning exact.
 // Rows whose width can reach the patch closest-point search (skin, non-CHS, on a patch or form-found surface) are left to
 // the plain search, because that search shares a per-point cache with other checks; so are rows whose width could throw.
 import { label } from '../../lib/api.mjs';
 import { add, sub, mul, dot, cross, len, dist, memberGeom, pointLineDist, profileSegments, surfaceDist } from '../../lib/geom.mjs';
-import { segSeg } from '../../lib/frame.mjs';
+import { pairAngle, pairZone, segSeg } from '../../lib/frame.mjs';
 import { boundsOf, boxIndex } from '../../lib/spatial.mjs';
 import { closestPatch } from '../../lib/patch-search.mjs';
 import { patchPoint } from '../../lib/patch.mjs';
@@ -58,14 +92,28 @@ function width(row,segment,at,n,surface,profile,tol) {
   if(!depth||!across)return row.radius*Math.sqrt(Math.max(0,1-dot(n,t)**2));
   return (Math.abs(dot(n,depth))*row.section.d_mm+Math.abs(dot(n,across))*(row.section.b_mm??row.section.bf_mm))/2000;
 }
-function splitOutside(segment,joints,radius) {
+// joints: [{ q, R }], each joint with its own exempt radius
+function splitOutside(segment,joints) {
   const delta=sub(segment.b,segment.a),aa=dot(delta,delta),cuts=[0,1];if(!aa)return [];
-  for(const q of joints) {const v=sub(segment.a,q),b=dot(v,delta),c=dot(v,v)-radius*radius,det=b*b-aa*c;if(det>0)for(const f of [(-b-Math.sqrt(det))/aa,(-b+Math.sqrt(det))/aa])if(f>0&&f<1)cuts.push(f);}
+  for(const {q,R} of joints) {const v=sub(segment.a,q),b=dot(v,delta),c=dot(v,v)-R*R,det=b*b-aa*c;if(det>0)for(const f of [(-b-Math.sqrt(det))/aa,(-b+Math.sqrt(det))/aa])if(f>0&&f<1)cuts.push(f);}
   cuts.sort((a,b)=>a-b);const unique=cuts.filter((t,k)=>!k||t-cuts[k-1]>1e-12);return unique.slice(1).map((t,k)=>({a:add(segment.a,mul(delta,unique[k])),b:add(segment.a,mul(delta,t))}));
+}
+// fs-judge25: the outside width of a member at a joint, across the member in the plane of the two leaving directions u (this
+// member) and v (its partner), n = unit(v - (u.v) u). CHS: its radius. A box or I section on the skin: |n.depth| d/2 + |n.across| b/2
+// with depth along the skin normal, as width() reads it (on the skin, across the flats). Roll unknown (no skin normal): the least
+// half-dimension min(b, d)/2, which no oriented width is under (|n.depth| d + |n.across| b >= min(b, d)(|n.depth| + |n.across|)
+// >= min(b, d), n a unit vector in the plane of depth and across), so the exempt region it sizes is never the larger one.
+function jointWidth(row,u,v,q,surface,profile,tol) {
+  const n=unit(sub(v,mul(u,dot(u,v))));if(!n)return row.radius;
+  if(row.section.family==='CHS')return row.radius*Math.sqrt(Math.max(0,1-dot(n,u)**2));
+  const skin=SKIN.includes(row.member.role)?normal(surface,q,profile,tol):null;
+  const depth=skin&&unit(sub(skin,mul(u,dot(skin,u)))),across=depth&&unit(cross(u,depth));
+  if(depth&&across)return (Math.abs(dot(n,depth))*row.section.d_mm+Math.abs(dot(n,across))*(row.section.b_mm??row.section.bf_mm))/2000;
+  return Math.min(row.section.d_mm,row.section.b_mm??row.section.bf_mm)/2000;
 }
 export default { id:'member-clearance',run(d,ctx) {
   const members=d.frame?.members??[];if(members.length<2)return null;
-  const tol=ctx.thresholds.frame.node_tol_m,rows=members.flatMap(member=>{
+  const tol=ctx.thresholds.frame.node_tol_m,F=ctx.thresholds.frame,node={min:F.node_min_angle_deg,angle:F.node_angle_tol_deg,zone:F.node_zone_tol_m},rows=members.flatMap(member=>{
     const section=ctx.section(member);if(!section)return [];
     const radius=(section.family==='CHS'?section.od_mm:Math.hypot(section.b_mm??section.bf_mm,section.d_mm))/2000;
     const line=memberGeom(member,96).line;return [{id:member.id,member,section,radius,line}];
@@ -76,15 +124,15 @@ export default { id:'member-clearance',run(d,ctx) {
   for(const r of rows){r.scale=scaleOf(r.line);r.pure=r.radius>=0&&r.radius<=1e9&&r.scale<=1e9&&(r.section.family==='CHS'||!SKIN.includes(r.member.role)||!d.surface
     ||((d.surface.kind==='extrude'||d.surface.kind==='revolve')&&profile!==undefined));}
   let key=null;
-  if(rows.every(r=>r.pure))try{key=exactKey([tol,members,members.map(m=>ctx.section(m)??null),d.connections,d.surface]);}catch{key=null;}
+  if(rows.every(r=>r.pure))try{key=exactKey([tol,node.min,node.angle,node.zone,members,members.map(m=>ctx.section(m)??null),d.connections,d.surface]);}catch{key=null;}
   if(key!==null&&memo.has(key))return structuredClone(memo.get(key));
-  const result=search(d,rows,tol,profile);
+  const result=search(d,rows,tol,profile,node);
   if(key!==null){if(memo.size>=8)memo.clear();memo.set(key,structuredClone(result));}
   return result;
 } };
 // Unpadded box gap of two radius-padded boxes, as the chord bound below writes it.
 const gapOf=(A,ra,B,rb)=>Math.hypot(...[0,1,2].map(k=>Math.max(A.lo[k]+ra-B.hi[k]+rb,B.lo[k]+rb-A.hi[k]+ra,0)));
-function search(d,rows,tol,profile) {
+function search(d,rows,tol,profile,node) {
   for(const r of rows) {
     Object.assign(r,boundsOf(r.line,r.radius));
     r.segments=r.line.slice(1).map((b,k)=>({a:r.line[k],b,k,...boundsOf([r.line[k],b],r.radius)}));
@@ -93,23 +141,53 @@ function search(d,rows,tol,profile) {
     r.suffix=[];for(let k=r.segments.length-1;k>=0;k--){const s=r.segments[k],n=r.suffix[k+1];r.suffix[k]=n?{lo:s.lo.map((x,q)=>Math.min(x,n.lo[q])),hi:s.hi.map((x,q)=>Math.max(x,n.hi[q]))}:s;}
   }
   const memberQuery=boxIndex(rows,1);
-  const byId=new Map(rows.map((r,i)=>[r.id,i])),jointRecords=[];
+  const byId=new Map(rows.map((r,i)=>[r.id,i])),jointRecords=[],loose=[];   // loose: a node record on a connection with no point or one member
   for(const c of d.connections??[]) {
-    if(!Array.isArray(c.at)||c.at.length!==3||!c.at.every(Number.isFinite)||c.members?.length<2)continue;
+    if(!Array.isArray(c.at)||c.at.length!==3||!c.at.every(Number.isFinite)||c.members?.length<2){if(c.node!==undefined)loose.push(c);continue;}
     const ids=c.members.filter(id=>byId.has(id)&&pointLineDist(c.at,rows[byId.get(id)].line)<=tol);
-    if(ids.length)jointRecords.push({at:c.at,ids});
+    if(ids.length||c.node!==undefined)jointRecords.push({at:c.at,ids,id:c.id,node:c.node});
   }
+  // fs-judge25: each connection's pairs as the judge reads them (pair angle and zone, wave2-plan.md section 2), and its node record
+  // checked against them. The record agrees when angle_deg is within node.angle of the smallest pair angle, that angle is at most
+  // 60 + node.angle, and zone_m lies from the largest pair zone less node.zone to the largest zone any pair angle within node.angle
+  // gives (the zone falls as the angle rises, so that is the zone at max(angle - node.angle, node.min)) plus node.zone.
+  let smallest=null,largestZone=null,falseNode=null,falseNodes=loose.length;
+  if(loose.length)falseNode={id:loose[0].id,angle:loose[0].node?.angle_deg,zone:loose[0].node?.zone_m,deg:null};
+  for(const c of jointRecords) {
+    let deg=null,zone=null,upper=null;
+    for(let x=0;x<c.ids.length;x++)for(let y=x+1;y<c.ids.length;y++) {
+      const A=rows[byId.get(c.ids[x])],B=rows[byId.get(c.ids[y])],p=pairAngle(A.line,B.line,c.at,A.radius+B.radius),t=p?p.deg:null;
+      const lo=t===null?null:Math.max(t-node.angle,node.min),z=pairZone(A.radius,B.radius,t,tol,node.min),zu=t!==null&&lo<=t+node.angle?pairZone(A.radius,B.radius,lo,tol,node.min):z;
+      if(t!==null&&(deg===null||t<deg))deg=t;zone=Math.max(zone??-Infinity,z);upper=Math.max(upper??-Infinity,zu);
+    }
+    if(deg!==null&&(smallest===null||deg<smallest))smallest=deg;
+    if(c.node===undefined)continue;
+    const r=c.node,ok=r!==null&&typeof r==='object'&&Number.isFinite(r.angle_deg)&&Number.isFinite(r.zone_m)&&deg!==null
+      &&Math.abs(r.angle_deg-deg)<=node.angle&&deg<=60+node.angle&&r.zone_m>=zone-node.zone&&r.zone_m<=upper+node.zone;
+    c.valid=ok;
+    if(!ok){falseNodes++;falseNode??={id:c.id,angle:r?.angle_deg,zone:r?.zone_m,deg,lo:zone,hi:upper};}
+  }
+  const covered=(a,b,q)=>jointRecords.some(r=>r.valid&&r.ids.includes(a)&&r.ids.includes(b)&&dist(r.at,q)<=tol);
   const jointQuery=boxIndex(jointRecords.map(c=>boundsOf([c.at],tol))),jointByMember=new Map();
   jointRecords.forEach((c,k)=>{for(const id of c.ids){const list=jointByMember.get(id)??[];list.push(k);jointByMember.set(id,list);}});
-  let pairs=0,first=null,minimum=Infinity;
+  let pairs=0,first=null,firstAcute=null,minimum=Infinity;
   // Stream one member pair at a time. Retaining every overlapping chord pair
   // is quadratic memory on coincident/stressed fixtures, even with a hash.
   for(let i=0;i<rows.length;i++)for(const j of memberQuery(rows[i])) {
     if(j<=i)continue;
     const a=rows[i],b=rows[j],joints=[];
-    for(const k of jointByMember.get(a.id)??[]) {const c=jointRecords[k];if(jointQuery(boundsOf([c.at])).some(j=>jointRecords[j].ids.includes(b.id)&&dist(c.at,jointRecords[j].at)<=tol))joints.push(c.at);}
-    const radius=a.radius+b.radius+tol;let gap=Infinity;const splitCache=new Map();
-    const parts=s=>{if(!splitCache.has(s))splitCache.set(s,joints.length?splitOutside(s,joints,radius):[s]);return splitCache.get(s);};
+    let acute=null;
+    for(const k of jointByMember.get(a.id)??[]) {const c=jointRecords[k];if(jointQuery(boundsOf([c.at])).some(j=>jointRecords[j].ids.includes(b.id)&&dist(c.at,jointRecords[j].at)<=tol)) {
+      // fs-judge25: the exempt radius at this joint by the pair angle (header)
+      const p=pairAngle(a.line,b.line,c.at,a.radius+b.radius);let R=a.radius+b.radius+tol;
+      if(p&&p.deg<60) {
+        if(p.deg>=node.min-1e-9&&covered(a.id,b.id,c.at)){R=pairZone(a.radius,b.radius,p.deg,tol,node.min);largestZone=Math.max(largestZone??0,R);}
+        else{R=Math.min(a.radius+b.radius,jointWidth(a,p.u,p.v,c.at,d.surface,profile,tol)+jointWidth(b,p.v,p.u,c.at,d.surface,profile,tol))+tol;if(!acute||p.deg<acute.deg)acute={deg:p.deg,id:c.id};}
+      }
+      joints.push({q:c.at,R});
+    }}
+    let gap=Infinity;const splitCache=new Map();
+    const parts=s=>{if(!splitCache.has(s))splitCache.set(s,joints.length?splitOutside(s,joints):[s]);return splitCache.get(s);};
     const exact=a.pure&&b.pure,mu=1e-9+1e-12*(a.scale+b.scale+a.radius+b.radius),floor=a.radius+b.radius+mu;
     const bar=()=>gap< -1e-6?minimum:Math.max(minimum,-1e-6);let rest=-Infinity;
     pairSearch: for(let ia=0;ia<a.segments.length;ia++) {
@@ -119,10 +197,10 @@ function search(d,rows,tol,profile) {
         const sb=b.segments[k];
         const lower=Math.hypot(...[0,1,2].map(k=>Math.max(sa.lo[k]+a.radius-sb.hi[k]+b.radius,sb.lo[k]+b.radius-sa.hi[k]+a.radius,0)));
         if(lower-a.radius-b.radius>=gap)continue;
-        if(joints.some(q=>[sa.a,sa.b,sb.a,sb.b].every(p=>dist(p,q)<radius)))continue;
+        if(joints.some(({q,R})=>[sa.a,sa.b,sb.a,sb.b].every(p=>dist(p,q)<R)))continue;
         const A=parts(sa),B=parts(sb);
         for(const x of A)for(const y of B) {
-          if(joints.some(q=>dist(mul(add(x.a,x.b),.5),q)<radius&&dist(mul(add(y.a,y.b),.5),q)<radius))continue;
+          if(joints.some(({q,R})=>dist(mul(add(x.a,x.b),.5),q)<R&&dist(mul(add(y.a,y.b),.5),q)<R))continue;
           const hit=segSeg(x.a,x.b,y.a,y.b);
           if(exact&&hit.d-floor>=gap)continue;
           const pa=add(x.a,mul(sub(x.b,x.a),hit.s)),pb=add(y.a,mul(sub(y.b,y.a),hit.t));
@@ -135,7 +213,13 @@ function search(d,rows,tol,profile) {
         }
       }
     }
-    minimum=Math.min(minimum,gap);if(gap < -1e-6){pairs++;first??=[a.id,b.id];}
+    minimum=Math.min(minimum,gap);if(gap < -1e-6){pairs++;if(!first){first=[a.id,b.id];firstAcute=acute;}}
   }
-  return {score:pairs?0:1,evidence:{pairs,first:first?.map(id=>label(id,80))??null,minimum_gap_m:Number.isFinite(minimum)?minimum:null},fix:pairs?'separate members outside their shared joint by their oriented outside section dimensions':''};
+  const r1=x=>x===null?null:Math.round(x*10)/10,nodes=(d.connections??[]).filter(c=>c?.node!==undefined).length;
+  const evidence={pairs,first:first?.map(id=>label(id,80))??null,minimum_gap_m:Number.isFinite(minimum)?minimum:null,nodes,false_nodes:falseNodes,smallest_angle_deg:r1(smallest),largest_zone_m:largestZone};
+  if(falseNode){const f=falseNode,n=x=>Number.isFinite(x)?+x.toFixed(4):'none';
+    return {score:0,evidence,fix:`connection ${label(String(f.id),80)} records a node at ${n(f.angle)} degrees with a zone of ${n(f.zone)} m; the judge reads ${f.deg===null?'no pair of its members through it':`${n(f.deg)} degrees and a zone of ${n(f.lo)} to ${n(f.hi)} m`}: correct or remove the record`};}
+  const pair=first?first.map(id=>label(id,80)).join(' and '):'';
+  const why=firstAcute?(firstAcute.deg<node.min?`; ${pair} meet at ${r1(firstAcute.deg)} degrees at connection ${label(String(firstAcute.id),80)}, under the ${node.min} degree least node angle`:`; ${pair} meet at ${r1(firstAcute.deg)} degrees at connection ${label(String(firstAcute.id),80)}, which carries no node record that agrees with the judge`):'';
+  return {score:pairs?0:1,evidence,fix:pairs?'separate members outside their shared joint by their oriented outside section dimensions'+why:''};
 }

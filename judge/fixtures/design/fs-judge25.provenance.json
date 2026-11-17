@@ -1,0 +1,15 @@
+{
+ "note": "fs-judge25 evidence (review s16 finding 3). Two documents of review s16 (.agent-work/review-s16/v/ in the review worktree, built by the calls beside them on its checkout ed6e8df; the review itself is commit 4c81a4a), saved unchanged as static fixtures with no runtime product import. The same 6 x 4 x 3 m cage (div 3-2-2, bottom-* and y0-1-0 removed) framed in CHS 88.9 and in SHS 100 / SHS 75; their acute joints meet at 41 degrees. Their honest node records are case ops written by fixtures/build-cage.mjs nodeRecord (.agent-work/fs-judge25/cage-cases.mjs), not by the row's own reader.",
+ "fixtures": [
+  {
+   "file": "base/cage-s16-pav2.json",
+   "sha256": "47d4930b5417f75161d0823105de4744ebccb4bc93f3a93140ef4e6db6d3e8b2",
+   "source": "review s16 v/pav2-doc.json (v/calls/pav2.json: design_new cage box 6 x 4 x 3, div 3-2-2, remove bottom-* and y0-1-0, robotic-forming; frame_set CHS88.9x4.0 ribs 3 m, purlins 1.5 m; panels_set AL5005-3.0-1500x3000): 0.5598 in review s16, limited by member-clearance (E12-13 and E13-23 at cage vertex 13)."
+  },
+  {
+   "file": "base/cage-s16-pav2s.json",
+   "sha256": "b746c2463d382d1ac6cdbc08c0e10d930e9f05010550df04924564c7516b672a",
+   "source": "review s16 v/pav2s-doc.json (v/calls/pav2s.json: the same calls with SHS100x100x5.0 ribs and SHS75x75x4.0 purlins): accepted at 0.927 in review s16, only because the exempt sphere at the 41 degree joints was the circumscribed radius (0.151 m against 0.099 m for the CHS frame)."
+  }
+ ]
+}
