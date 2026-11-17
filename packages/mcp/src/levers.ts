@@ -1,6 +1,6 @@
 import { buildDoc, registry } from '../../core/src/design.ts';
 import type { DesignDoc, Point3, Spec } from '../../core/src/model.ts';
-import { jointPairs, NODE_MIN_ANGLE_DEG, sectionRadius_m } from '../../core/src/modules/framing/node.ts';
+import { jointPairs, NODE_MIN_ANGLE_DEG, pathOf, sectionRadius_m } from '../../core/src/modules/framing/node.ts';
 import { runCheck } from '../../../judge/lib/api.mjs';
 import { designChecks } from '../../../judge/lib/score.mjs';
 import { CALL_LIMIT_S, formfindSeconds, netOf } from '../../core/src/budget.ts';
@@ -49,21 +49,23 @@ export async function acuteRemedies(doc: DesignDoc): Promise<Found | null> {
   return { named: tried.filter(t => t.clears), tried, stopped: tried.stopped };
 }
 /**
- * The note a cage frame carries for the clash its joint records cannot clear (review s15 finding 4; wave 2 plan, section 2). The frame records every joint at which two members leave one another under 60 degrees
+ * The note a frame carries for the clash its joint records cannot clear (review s15 finding 4; wave 2 plan, section 2; fs-node2: every frame kind records its joints, a patch, a form-found net, an
+ * extrusion and a revolve as a cage does). The frame records every joint at which two members leave one another under 60 degrees
  * as a `node` (framing/node.ts), and the judge exempts the zone of a joint that carries one down to 30 degrees, so what is left is a pair under 30 degrees (the cage vertex has too many edges) and a pair
- * that runs alongside with no shared joint. The first pair of the member-clearance row is read from the members' own paths: the cage vertex it leaves and its angle. A change is named only when it was built and read again
- * (acuteRemedies); the alongside pair and a pair beyond its zone name none, since none was built. The frame is left as laid out, because a rib stopped short of its vertex would lie in no connection record and the
+ * that runs alongside with no shared joint. The first pair of the member-clearance row is read from the members' own paths: the cage vertex it leaves (on a cage; elsewhere the point of the joint) and
+ * its angle. A change is named only when it was built and read again
+ * (acuteRemedies, which builds changes of a cage's inputs only, so any other surface names none); the alongside pair and a pair beyond its zone name none, since none was built. The frame is left as laid
+ * out, because a rib stopped short of its vertex would lie in no connection record and the
  * judge reads a free member end only weakly (fs-fix20, second pass). A pair at 30 degrees or more at a recorded node is named only when the judge reads node records (its evidence then carries `nodes`).
  */
 export async function clashNotes(doc: DesignDoc, card: any): Promise<string[]> {
-  if (doc.surface.kind !== 'cage') return [];
   const row = card.rows.find((r: any) => r.id === 'member-clearance');
   if (!row || row.score >= 1 || !Array.isArray(row.evidence?.first)) return [];
   const [a, b] = row.evidence.first as string[], ends = (id: string) => /^E(\d+)-(\d+)/.exec(id)?.slice(1) ?? [], catalog = (await registry()).get('catalog').api!;
   const read = new Map<string, { path: Point3[]; radius_m: number }>();
   for (const id of [a!, b!]) {
     const m = doc.frame.members.find(x => x.id === id), dims = m && catalog.section(m.section);
-    if (m && m.shape === 'spline' && dims) read.set(id, { path: m.path, radius_m: sectionRadius_m(dims) });
+    if (m && dims) read.set(id, { path: pathOf(m), radius_m: sectionRadius_m(dims) });
   }
   const joints = doc.connections.filter(c => c.members.includes(a!) && c.members.includes(b!)).flatMap(c => jointPairs(c, read).map(p => ({ c, p }))).sort((x, y) => x.p.angle_deg - y.p.angle_deg);
   const deepest = typeof row.evidence.minimum_gap_m === 'number' ? Math.round(-row.evidence.minimum_gap_m * 1000) : null, pairs = row.evidence.pairs;
@@ -73,7 +75,7 @@ export async function clashNotes(doc: DesignDoc, card: any): Promise<string[]> {
     return [`${start} run alongside one another with no shared joint, so no joint zone covers them and they overlap${depth}; ${kept}. ` +
       'No change to the design was built and read again for this pair, so none is named.'];
   }
-  const { c, p } = joints[0]!, shared = ends(a!).find(v => ends(b!).includes(v)), at = c.at.map(x => Number(x.toFixed(3))).join(', ');
+  const { c, p } = joints[0]!, shared = doc.surface.kind === 'cage' ? ends(a!).find(v => ends(b!).includes(v)) : undefined, at = c.at.map(x => Number(x.toFixed(3))).join(', ');
   const where = shared ? `cage vertex ${shared}` : `the joint at (${at}) m`, angle = Number(p.angle_deg.toFixed(1));
   if (p.angle_deg < NODE_MIN_ANGLE_DEG) {
     const found = await acuteRemedies(doc), head = `${start} leave ${where} ${angle} degrees apart, under the ${NODE_MIN_ANGLE_DEG} degrees to which a recorded node's zone reaches, so they overlap beyond the joint${depth}; ${kept}. `;
@@ -91,7 +93,7 @@ export async function clashNotes(doc: DesignDoc, card: any): Promise<string[]> {
     'No change to the design was built and read again for this pair, so none is named.'];
 }
 /** Angle in degrees between two members where they leave a shared joint, from their sampled paths; null when it cannot be read. */
-function jointAngle_deg(doc: DesignDoc, ids: string[]): number | null {
+function jointAngle_deg(doc: DesignDoc, ids: string[]): { angle: number; recorded: boolean } | null {
   const [a, b] = ids.map(id => doc.frame.members.find(m => m.id === id) as any);
   const joint = doc.connections.find(c => ids.every(id => c.members.includes(id)));
   if (!a?.path || !b?.path || !joint) return null;
@@ -101,7 +103,7 @@ function jointAngle_deg(doc: DesignDoc, ids: string[]): number | null {
     return points[1]!.map((x, i) => x - points[0]![i]!);
   };
   const [u, v] = [leaving(a), leaving(b)], cos = u.reduce((n, x, i) => n + x * v[i]!, 0) / (Math.hypot(...u) * Math.hypot(...v));
-  return Number.isFinite(cos) ? Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI : null;
+  return Number.isFinite(cos) ? { angle: Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI, recorded: joint.node !== undefined } : null;
 }
 // A form-found net with supported edges still draws its free edges inward to meet the supports obliquely; supporting those
 // edges too cleared the 33 degree clash of the 12 x 8 m two-edge pilot (fs-fix15). Corner-only supports pinch them into a cusp.
@@ -195,8 +197,9 @@ export function teachingFix(doc: DesignDoc, row: any, levers: Levers = {}): stri
   // neighbourhood whatever their sizes, so the remedy is the form, not the sections. Measured on the 6 m corner-supported pilot:
   // 4 degrees at each supported corner, 8 clashing pairs, clear with two supported edges.
   const pair = row.id === 'member-clearance' && ['patch', 'formfind'].includes(doc.surface.kind) ? row.evidence?.first : null;
-  const angle = Array.isArray(pair) ? jointAngle_deg(doc, pair) : null;
-  if (angle !== null && angle < 50) {
+  const read = Array.isArray(pair) ? jointAngle_deg(doc, pair) : null, angle = read?.angle ?? null;
+  // A joint that carries a node record is exempted down to NODE_MIN_ANGLE_DEG degrees, so what fails there is something else and the judge's fix stands.
+  if (angle !== null && angle < 50 && !(read!.recorded && angle >= NODE_MIN_ANGLE_DEG)) {
     return `${pair.join(' and ')} leave their joint ${Math.round(angle)} degrees apart, so the tubes overlap beyond it for any section sizes; ` +
       `edit the form so members meet at 60 degrees or more (${edgeHint(doc)})`;
   }
