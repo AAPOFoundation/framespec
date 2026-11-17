@@ -1,6 +1,8 @@
 import type { Connection, Member, Point3 } from '../../model.ts';
 import type { Frame } from './types.ts';
 import { member, pathLength } from './geometry.ts';
+import { recordNodes } from './node.ts';
+import type { Dimensions } from './node.ts';
 import { CAGE_PANEL_CEILING, CageOverBudget, CALL_LIMIT_S, cageFloorSeconds, tenths } from '../../budget.ts';
 
 /**
@@ -135,7 +137,7 @@ function faceNode(cage: CageData, f: number, i: number, j: number, na: number, n
 
 type Mass = { rib_kg_m: number; purlin_kg_m: number };
 export function cageFrame(surface: unknown, rules: { rib_section: string; purlin_section: string; rib_spacing_m: number; purlin_spacing_m: number; supports?: 'low' | 'perimeter' },
-  deps: CageDeps, mass: Mass, stock_m: number, options: CageOptions = {}): Frame {
+  deps: CageDeps, mass: Mass, stock_m: number, options: CageOptions = {}, sections: Map<string, Dimensions> = new Map()): Frame {
   const layout = cageLayout(surface, rules, deps, options), { cage, faces, classes, classOf } = layout, topo = topology(cage);
   const boundary = [...topo.edges.values()].filter(e => e.on.length === 1);
   if (rules.supports === 'perimeter' && !boundary.length) throw new Error('framing.supports: perimeter needs an opening and this cage is closed; use low');
@@ -198,8 +200,9 @@ export function cageFrame(surface: unknown, rules: { rib_section: string; purlin
     const low = Math.min(...[...nodes.values()].map(x => x.at[2]));
     for (const { at } of nodes.values()) if (at[2] <= low + 0.05 + 1e-9) supports.push({ at });
   }
+  // Joints at which two members leave each other under 60 degrees carry a `node` record (node.ts); the members stay whole.
   const notes = [`Cage frame: ${classes.length} edge classes; lines meet at every cage edge and cell corner; all free paths require engineer approval.`,
-    `Cage supports: ${rules.supports ?? 'low'}; ${rules.supports === 'perimeter' ? 'the boundary loop that holds the lowest boundary point' : 'nodes within 0.05 m of the lowest node'}.`];
+    `Cage supports: ${rules.supports ?? 'low'}; ${rules.supports === 'perimeter' ? 'the boundary loop that holds the lowest boundary point' : 'nodes within 0.05 m of the lowest node'}.`, ...recordNodes(members, connections, sections)];
   return { rules: { rib_spacing_m: layout.rib_m, purlin_spacing_m: layout.cell_m }, members, supports, connections, counts: { ribs, rafters: 0, purlin_lines: purlins }, notes,
     layout: { u_start: 0, u_end: 1, crowns: [], cage_cells: faces } };
 }

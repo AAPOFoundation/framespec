@@ -101,7 +101,8 @@ export type Panel = PanelBase & (
 export type Forming = { process?: 'flat' | 'cold-bent' | 'moulded' | 'robotic'; mould?: string | null;
   pose?: [[number, number, number, number], [number, number, number, number], [number, number, number, number]] };
 export type Mould = { id: string; shape: { kind: 'patch'; control: Point3[][] }; tolerance_m: number };
-export type Connection = { id: string; members: string[]; at: Point3; type: string; approval?: 'engineer' };
+/** `node`: set where two of the members leave the point under 60 degrees apart (modules/framing/node.ts): the smallest pair angle and the largest pair zone (m), the length over which the members are coped. */
+export type Connection = { id: string; members: string[]; at: Point3; type: string; approval?: 'engineer'; node?: { angle_deg: number; zone_m: number } };
 export type CrownSummary = { asked_height_m: number; built_height_m: number | null;
   highest_after_cut_m: number | null; highest_after_cut_point_m: Point2 | null; omitted_area_m2: number | null;
   arcs: { segment: number; curvature: 'concave' | 'convex' }[] };

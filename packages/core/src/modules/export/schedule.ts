@@ -69,6 +69,13 @@ export function schedule(doc: DesignDoc): File[] {
   const approvals = doc.frame.members.filter(m => m.approval === 'engineer' || !sections.has(m.section));
   const notes = [...identity(doc), 'centreline lengths; connections unresolved', 'preliminary: true'];
   if (approvals.length) notes.push('needs engineer approval: ' + approvals.map(m => cell(m.id)).join(', '));
+  // Joints where members meet under 60 degrees (a `node` record on the connection, in design.json): the count and the largest zone, over which the members are coped, not trimmed.
+  const nodes = doc.connections.filter(c => c.node);
+  if (nodes.length) {
+    const smallest = Math.min(...nodes.map(c => c.node!.angle_deg)), largest = Math.max(...nodes.map(c => c.node!.zone_m)).toFixed(3);
+    notes.push(`nodes: ${nodes.length} connection${nodes.length > 1 ? 's' : ''} where members meet under 60 degrees (smallest ${smallest} degrees, largest zone ${largest} m); ` +
+      'members are not trimmed, each record is in design.json connections');
+  }
   const types = panelTypes(doc), labels = new Map([...types].flatMap(([type, ps]) => ps.map(p => [p.id, type] as const)));
   const formed = doc.panels.items.some(p => p.process !== undefined), depot = mouldRows(doc), cage = doc.surface.kind === 'cage';   // a cage panel's face is listed beside its mark
   return [
