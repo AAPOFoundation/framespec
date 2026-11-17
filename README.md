@@ -21,7 +21,7 @@ The server uses MCP over stdio and confines design files and exports to that wor
 {"mcpServers":{"framespec":{"command":"node","args":["/absolute/path/to/framespec/packages/mcp/src/server.ts","--workspace","/absolute/path/to/design-workspace"]}}}
 ```
 
-The client starts the process. Follow [the agent guide](docs/AGENT-GUIDE.md) for four executable recipes, measured results and remedies. For independent design.json authors, use [the document reference](docs/DESIGN-DOC.md).
+The client starts the process. Follow [the agent guide](docs/AGENT-GUIDE.md) for checks and remedies, and [the recipes](docs/RECIPES.md) for seven executable recipes with measured results. For independent design.json authors, use [the document reference](docs/DESIGN-DOC.md).
 
 ## Tools
 
