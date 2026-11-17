@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { JUDGE, aggregate, blend, label, loadChecks, loadContext, median, profileIds, ramp, readJson, round, runCheck, textRow } from './lib/api.mjs';
 import { arc3, dist, memberGeom, panelCorners, panelGeom, pointSegDist, profileSegments, sagitta, surfaceArea, surfaceDist } from './lib/geom.mjs';
 import { sectionProps } from './lib/section.mjs';
-import { frameModel, memberContacts, project, segSeg } from './lib/frame.mjs';
+import { arcDist, frameModel, memberContacts, memberEnds, project, segSeg } from './lib/frame.mjs';
 import { areaWithin, census, crownCap, crownOf, crownOpening, patternKey, samePattern, selfCrossing } from './lib/skin.mjs';
 import { arches, beams, roofLoad } from './lib/prelim.mjs';
 import { deviationOf, readSurface } from './lib/surface.mjs';
@@ -111,6 +111,7 @@ const MEASURES = { arc3, member: memberGeom, pointSegDist, profile: profileSegme
   segSeg, project: (pts, p) => { const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + dist(pts[k - 1], pts[k])); const h = project(pts, cum, p); return { d: h.d, s: h.s }; },
   frame: (doc, opts) => frameModel(doc, opts).lines.map(L => ({ ids: [...L.ids].sort().join('+'), level: L.level, closed: L.closed, stretches: L.stretches.map(s => [s.kind, s.length, s.chord, s.rise_ratio, s.tributary]) })).sort((a, b) => (a.ids < b.ids ? -1 : 1)),
   contacts: (doc, tol) => memberContacts(doc, tol).map(c => [c.a, c.b].sort().join('~')).sort(),
+  arcDist: (a, b, c, p) => arcDist(arc3(a, b, c), p), ends: (doc, tol, reach) => memberEnds(doc, tol, reach).map(e => [e.id, e.end, e.free, e.by, e.d]),
   selfCrossing: s => { const r = selfCrossing(s); return { crosses: r.crossings > 0, net_back: r.net_back }; }, census, crownOpening, areaWithin, patternKey, samePattern,
   crownCap: (doc, tol) => crownCap(doc, tol)?.id ?? null, crownOf: (doc, frame) => { const c = crownOf(doc, frame); return { ring: c.ring, cap: c.cap?.id ?? null, items: c.items.length }; },
   roofLoad: doc => roofLoad(doc, ctxOf()), beams: doc => beams(doc, ctxOf()).map(b => [b.id, b.kind, b.length, b.width, b.w]).sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1)), arches: doc => arches(doc, ctxOf()).map(a => [a.id, a.kind, a.span, a.depth]),

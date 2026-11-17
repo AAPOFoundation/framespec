@@ -1,6 +1,6 @@
 {
  "note": "Direct calls into the judge's own measuring functions with answers worked by hand or in Python outside this code. null stands for an infinite radius; {throws} is a refusal whose message must match. Hash-locked.",
- "tolerance": 1e-9,
+ "tolerance": 1e-09,
  "cases": [
   {
    "id": "arc-270",
@@ -552,7 +552,7 @@
      "length": 3.141592653589793
     }
    ],
-   "tol": 0.000001,
+   "tol": 1e-06,
    "derivation": "a radius a rounding error below half the chord is still a semicircle"
   },
   {
@@ -1172,7 +1172,7 @@
     "area": 6.283185307179586,
     "minRadius": 1
    },
-   "tol": 0.000001,
+   "tol": 1e-06,
    "derivation": "a chord a rounding error over the diameter is a half cylinder: width pi R"
   },
   {
@@ -2006,7 +2006,7 @@
     }
    ],
    "expect": 0.14849586806233184,
-   "tol": 0.000001,
+   "tol": 1e-06,
    "derivation": "a flat facet spanning 20 deg of longitude and of latitude on a sphere of radius 5: its centroid is the point farthest inside, 5 - |centroid|"
   },
   {
@@ -5769,7 +5769,7 @@
     }
    ],
    "derivation": "An arc of 4 m chord rising 1 m, on supports at both feet: radius (4 + 1) / 2 = 2.5, length as 24 chords = 48 x 2.5 x sin(theta / 48) with theta = 2 asin(0.8); rise over chord 0.25.",
-   "tol": 0.000001
+   "tol": 1e-06
   },
   {
    "id": "frame-ring-curved-in-plan-has-no-rise",
@@ -5834,7 +5834,7 @@
     }
    ],
    "derivation": "The same arc laid flat: rise is vertical, so a member curved in plan has none and is a beam.",
-   "tol": 0.000001
+   "tol": 1e-06
   },
   {
    "id": "frame-held-at-one-end",
@@ -17697,6 +17697,421 @@
     "differing": 0
    },
    "derivation": "fs-judge21. The skin keeps each document's local refinement in its own cache (keyed by level-2 face and quadrant path). Two boxes of the same topology and different sizes are read through their caches, the first then the second, at 2^-k (k = 4, 10, ..., 40) along the diagonal from each of the 8 irregular corners of each box's faces: 24 face corners x 7 steps = 168 points per box, 336 in all, and every component of every point and derivative equals the same skin read without a cache (Object.is). Selftest sentinel cage-skin-cache-key reads the second box through the first box's cache and requires a difference."
+  },
+  {
+   "id": "arc-dist-quarter-circle-outside",
+   "fn": "arcDist",
+   "args": [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0.7071067811865476,
+     0.7071067811865476,
+     0
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     2,
+     2,
+     0
+    ]
+   ],
+   "expect": 1.8284271247461903,
+   "derivation": "fs-judge23. Unit quarter circle in the xy plane from [1,0,0] to [0,1,0]; [2,2,0] lies at 45 degrees, inside the swept range, so the nearest point is [1/sqrt2, 1/sqrt2, 0] and the distance is 2 sqrt2 - 1."
+  },
+  {
+   "id": "arc-dist-quarter-circle-past-the-sweep",
+   "fn": "arcDist",
+   "args": [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0.7071067811865476,
+     0.7071067811865476,
+     0
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     -1,
+     0
+    ]
+   ],
+   "expect": 1.4142135623730951,
+   "derivation": "fs-judge23. [0,-1,0] lies at 270 degrees, outside the 0 to 90 degree sweep; the nearer end is [1,0,0], sqrt2 away (the other end is 2 away). The circle point at 270 degrees itself (distance 0) is not on the arc."
+  },
+  {
+   "id": "arc-dist-quarter-circle-off-plane",
+   "fn": "arcDist",
+   "args": [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0.7071067811865476,
+     0.7071067811865476,
+     0
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     0.5,
+     0.5,
+     1
+    ]
+   ],
+   "expect": 1.0420107665599743,
+   "derivation": "fs-judge23. [0.5,0.5,1] projects into the plane at 45 degrees, radius 1/sqrt2; the nearest arc point is [1/sqrt2, 1/sqrt2, 0], at sqrt(2 (1/sqrt2 - 1/2)^2 + 1) = sqrt(1.0857864376269) = 1.0420107665599743."
+  },
+  {
+   "id": "member-ends-joined-and-free",
+   "fn": "ends",
+   "args": [
+    {
+     "frame": {
+      "members": [
+       {
+        "id": "B1",
+        "shape": "straight",
+        "start": [
+         0,
+         0,
+         0
+        ],
+        "end": [
+         0,
+         6,
+         0
+        ]
+       },
+       {
+        "id": "B2",
+        "shape": "straight",
+        "start": [
+         4,
+         0,
+         0
+        ],
+        "end": [
+         4,
+         6,
+         0
+        ]
+       },
+       {
+        "id": "J1",
+        "shape": "straight",
+        "start": [
+         0,
+         2,
+         0
+        ],
+        "end": [
+         3.995,
+         2,
+         0
+        ]
+       },
+       {
+        "id": "J2",
+        "shape": "straight",
+        "start": [
+         0,
+         4,
+         0
+        ],
+        "end": [
+         3.9,
+         4,
+         0
+        ]
+       },
+       {
+        "id": "A",
+        "shape": "arc",
+        "start": [
+         -20,
+         10,
+         0
+        ],
+        "mid": [
+         0,
+         10,
+         20
+        ],
+        "end": [
+         20,
+         10,
+         0
+        ]
+       },
+       {
+        "id": "K",
+        "shape": "straight",
+        "start": [
+         -19.989291749527315,
+         13,
+         0.6543816564355227
+        ],
+        "end": [
+         -19.989291749527315,
+         10,
+         0.6543816564355227
+        ]
+       },
+       {
+        "id": "Q",
+        "shape": "straight",
+        "start": [
+         2,
+         8,
+         0
+        ],
+        "end": [
+         2,
+         6.015,
+         0
+        ]
+       },
+       {
+        "id": "R",
+        "shape": "straight",
+        "start": [
+         0,
+         6,
+         0
+        ],
+        "end": [
+         4,
+         6,
+         0
+        ]
+       }
+      ],
+      "supports": [
+       {
+        "at": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         0,
+         6,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         0,
+         0
+        ]
+       },
+       {
+        "at": [
+         4,
+         6,
+         0
+        ]
+       },
+       {
+        "at": [
+         -20,
+         10,
+         0
+        ]
+       },
+       {
+        "at": [
+         20,
+         10,
+         0
+        ]
+       },
+       {
+        "at": [
+         -19.989291749527315,
+         13,
+         0.6543816564355227
+        ]
+       },
+       {
+        "at": [
+         2,
+         8,
+         0
+        ]
+       }
+      ]
+     },
+     "connections": [
+      {
+       "id": "c1",
+       "members": [
+        "Q",
+        "R"
+       ],
+       "at": [
+        2,
+        6.006,
+        0
+       ]
+      },
+      {
+       "id": "c2",
+       "members": [
+        "J2",
+        "J2"
+       ],
+       "at": [
+        3.9,
+        4,
+        0
+       ]
+      }
+     ]
+    },
+    0.01,
+    0.2
+   ],
+   "expect": [
+    [
+     "B1",
+     "start",
+     false,
+     "support",
+     0
+    ],
+    [
+     "B1",
+     "end",
+     false,
+     "R",
+     0
+    ],
+    [
+     "B2",
+     "start",
+     false,
+     "support",
+     0
+    ],
+    [
+     "B2",
+     "end",
+     false,
+     "R",
+     0
+    ],
+    [
+     "J1",
+     "start",
+     false,
+     "B1",
+     0
+    ],
+    [
+     "J1",
+     "end",
+     false,
+     "B2",
+     0.005
+    ],
+    [
+     "J2",
+     "start",
+     false,
+     "B1",
+     0
+    ],
+    [
+     "J2",
+     "end",
+     true,
+     "B2",
+     0.1
+    ],
+    [
+     "A",
+     "start",
+     false,
+     "support",
+     0
+    ],
+    [
+     "A",
+     "end",
+     false,
+     "support",
+     0
+    ],
+    [
+     "K",
+     "start",
+     false,
+     "support",
+     0
+    ],
+    [
+     "K",
+     "end",
+     false,
+     "A",
+     0
+    ],
+    [
+     "Q",
+     "start",
+     false,
+     "support",
+     0
+    ],
+    [
+     "Q",
+     "end",
+     false,
+     "connection",
+     0.009
+    ],
+    [
+     "R",
+     "start",
+     false,
+     "B1",
+     0
+    ],
+    [
+     "R",
+     "end",
+     false,
+     "B2",
+     0
+    ]
+   ],
+   "tol": 1e-09,
+   "derivation": "fs-judge23, lib/frame.mjs memberEnds at the 0.01 m node tolerance, searched to 0.2 m. J1 ends 5 mm short of B2 (4 - 3.995): joined. J2 ends 100 mm short of B2: free, and connection c2 at its end names J2 twice, which is no second member. K is a straight member ending on the 20 m radius half-circle arc A at the angle pi/96 (x = -20 cos(pi/96), z = 20 sin(pi/96)), half-way between two of the 48 chords memberGeom samples: the exact arc distance is 0, while the chord polyline reads the sagitta 20 (1 - cos(pi/96)) = 10.708 mm, which would call it free. Q ends at y 6.015, 15 mm from R: no member within 10 mm, but connection c1 at [2, 6.006, 0] names Q and R and lies within the tolerance of both (R 6 mm away, the end of Q's segment 9 mm away), so Q's end joins through it at 9 mm. Where a support and a member are both at distance 0 the member found first is named (B1's end meets R and a support)."
   }
  ]
 }
