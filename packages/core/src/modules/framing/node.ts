@@ -1,0 +1,102 @@
+import type { Connection, Member, Point3 } from '../../model.ts';
+
+/**
+ * Joint zones of a frame (wave 2 plan, section 2, definitions 1 to 5), computed from each member's own recorded path and section dimensions. Two members that leave one point at the angle
+ * theta are as far apart as their two circumscribed radii only at (ra + rb) / (2 sin(theta / 2)) from it, so below 60 degrees the pair overlaps over a length the angle dictates and is coped into
+ * the other, or into a node piece, within that distance. A connection at which a pair is under 60 degrees carries `node: { angle_deg, zone_m }`; members are never trimmed.
+ */
+export const NODE_TOL_M = 0.01, NODE_ANGLE_DEG = 60, NODE_MIN_ANGLE_DEG = 30;
+/** What the joint reading needs of a section: the catalogue row's dimensions. */
+export type Dimensions = { od_mm?: number; b_mm?: number; bf_mm?: number; d_mm?: number };
+export type Pair = { a: string; b: string; angle_deg: number; zone_m: number };
+
+/** Definition 1: the circumscribed radius of a section in metres (CHS: half the outside diameter; otherwise half the diagonal of its box). */
+export function sectionRadius_m(s: Dimensions): number {
+  return s.od_mm !== undefined ? s.od_mm / 2000 : Math.hypot(s.b_mm ?? s.bf_mm ?? 0, s.d_mm ?? 0) / 2000;
+}
+const sub = (a: Point3, b: Point3): Point3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const norm = (a: Point3) => Math.hypot(a[0], a[1], a[2]);
+
+/** The point of a polyline nearest `at`: its segment, its fraction along it and its distance. */
+function nearest(path: Point3[], at: Point3): { i: number; t: number; d: number } {
+  let best = { i: 0, t: 0, d: Infinity };
+  for (let i = 0; i + 1 < path.length; i++) {
+    const a = path[i]!, ab = sub(path[i + 1]!, a), aa = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2], ap = sub(at, a);
+    const t = aa > 0 ? Math.min(1, Math.max(0, (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / aa)) : 0;
+    const d = norm([ap[0] - t * ab[0], ap[1] - t * ab[1], ap[2] - t * ab[2]]);
+    if (d < best.d) best = { i, t, d };
+  }
+  return best;
+}
+/** The first point along a chain of points, starting at chain[0], whose straight-line distance from `at` is d0, as a unit vector from `at`; null when the chain never gets that far. */
+function firstAt(chain: Point3[], at: Point3, d0: number): Point3 | null {
+  for (let k = 0; k + 1 < chain.length; k++) {
+    const a = chain[k]!, b = chain[k + 1]!, da = norm(sub(a, at)), db = norm(sub(b, at));
+    if (da >= d0 - 1e-12) return unit(sub(a, at));
+    if (db < d0) continue;
+    // |a + s (b - a) - at| = d0, the root on [0, 1] (da < d0 <= db, so there is exactly one rising through d0 first)
+    const v = sub(a, at), e = sub(b, a), qa = e[0] * e[0] + e[1] * e[1] + e[2] * e[2], qb = v[0] * e[0] + v[1] * e[1] + v[2] * e[2], qc = da * da - d0 * d0;
+    const s = Math.min(1, Math.max(0, (-qb + Math.sqrt(Math.max(0, qb * qb - qa * qc))) / qa));
+    return unit(sub([a[0] + s * e[0], a[1] + s * e[1], a[2] + s * e[2]], at));
+  }
+  return null;
+}
+const unit = (v: Point3): Point3 => { const n = norm(v); return [v[0] / n, v[1] / n, v[2] / n]; };
+
+/** Definition 3: the leaving directions of a path at `at` for the pair distance d0; none when the path does not pass within NODE_TOL_M of `at`. A member that ends there has one, one that runs through has two. */
+export function leaving(path: Point3[], at: Point3, d0: number): Point3[] {
+  if (path.length < 2) return [];
+  const { i, t, d } = nearest(path, at);
+  if (d > NODE_TOL_M + 1e-12) return [];
+  const a = path[i]!, b = path[i + 1]!, here: Point3 = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])];
+  const forward = [here, ...path.slice(i + 1)], backward = [here, ...path.slice(0, i + 1).reverse()];
+  return [firstAt(forward, at, d0), firstAt(backward, at, d0)].filter((x): x is Point3 => x !== null);
+}
+/** Definition 4: the smallest angle, in degrees, between a leaving direction of one member and a leaving direction of the other (by atan2, so it holds near 0 and 180 degrees); null when either has none. */
+export function pairAngle_deg(u: Point3[], v: Point3[]): number | null {
+  let best: number | null = null;
+  for (const p of u) for (const q of v) {
+    const c = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], angle = Math.atan2(norm(c as Point3), p[0] * q[0] + p[1] * q[1] + p[2] * q[2]) * 180 / Math.PI;
+    if (best === null || angle < best) best = angle;
+  }
+  return best;
+}
+/** Definition 5: the exempt radius of a pair at a joint, d0 = ra + rb: d0 / (2 sin(theta / 2)) + NODE_TOL_M from NODE_MIN_ANGLE_DEG up to NODE_ANGLE_DEG, and d0 + NODE_TOL_M elsewhere (a pair under the minimum gets no wider zone). */
+export function pairZone_m(d0: number, angle_deg: number): number {
+  return angle_deg >= NODE_MIN_ANGLE_DEG && angle_deg < NODE_ANGLE_DEG ? d0 / (2 * Math.sin(angle_deg * Math.PI / 360)) + NODE_TOL_M : d0 + NODE_TOL_M;
+}
+
+/** The pairs of a connection's members, each with its angle and zone; a pair is left out when either member has no direction at the point or does not pass through it. */
+export function jointPairs(connection: Pick<Connection, 'members' | 'at'>, byId: Map<string, { path: Point3[]; radius_m: number }>): Pair[] {
+  const out: Pair[] = [], ids = connection.members.filter(id => byId.has(id));
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    const a = byId.get(ids[i]!)!, b = byId.get(ids[j]!)!, d0 = a.radius_m + b.radius_m;
+    const angle = pairAngle_deg(leaving(a.path, connection.at, d0), leaving(b.path, connection.at, d0));
+    if (angle !== null) out.push({ a: ids[i]!, b: ids[j]!, angle_deg: angle, zone_m: pairZone_m(d0, angle) });
+  }
+  return out;
+}
+/** The record of a connection: its smallest pair angle (to 0.1 degree) and its largest pair zone (rounded up to the millimetre), or null when no pair is under NODE_ANGLE_DEG. */
+export function nodeRecord(pairs: Pair[]): { angle_deg: number; zone_m: number } | null {
+  const acute = pairs.filter(p => p.angle_deg < NODE_ANGLE_DEG);
+  if (!acute.length) return null;
+  return { angle_deg: Math.round(Math.min(...pairs.map(p => p.angle_deg)) * 10) / 10, zone_m: Math.ceil(Math.max(...pairs.map(p => p.zone_m)) * 1000 - 1e-9) / 1000 };
+}
+
+/** Attaches `node` to every connection of a frame that has an acute pair and returns the line of the frame notes (empty when there is none): the count, the smallest angle and the largest zone. */
+export function recordNodes(members: Member[], connections: Connection[], sections: Map<string, Dimensions>): string[] {
+  const byId = new Map<string, { path: Point3[]; radius_m: number }>();
+  for (const m of members) {
+    const s = sections.get(m.section);
+    if (s && m.shape === 'spline') byId.set(m.id, { path: m.path, radius_m: sectionRadius_m(s) });
+  }
+  let count = 0, smallest = Infinity, largest = 0;
+  for (const c of connections) {
+    const record = nodeRecord(jointPairs(c, byId));
+    if (!record) continue;
+    c.node = record; count++; smallest = Math.min(smallest, record.angle_deg); largest = Math.max(largest, record.zone_m);
+  }
+  if (!count) return [];
+  return [`Cage nodes: ${count} connection${count > 1 ? 's' : ''} where members meet at under ${NODE_ANGLE_DEG} degrees, the smallest ${smallest} degrees and the largest zone ${largest.toFixed(3)} m; ` +
+    'each carries a `node` record in connections, members run whole to the point and are coped there, and the detail is for an engineer.'];
+}

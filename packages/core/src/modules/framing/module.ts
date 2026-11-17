@@ -42,7 +42,10 @@ function frame(input: Surface, rules: Rules, options: Options = {}): Frame {
   const stock_m = options.stock_length_m ?? 12;
   if (!(stock_m > 0) || !Number.isFinite(stock_m)) throw new Error('framing.stock_length_m: invalid stock limit; use a positive finite length');
   // A cage is framed by its own paths (cage.ts): there is no crown, no spacing in u and v, and the supports apply to it as to a patch.
-  if ((input as { kind?: string }).kind === 'cage') return cageFrame(input, rules, deps.cage, mass, stock_m, options.cage);
+  if ((input as { kind?: string }).kind === 'cage') {
+    const dims = new Map([ribRow, section(rules.purlin_section, 'purlin_section')].map(row => [row.name, row] as const));
+    return cageFrame(input, rules, deps.cage, mass, stock_m, options.cage, dims);
+  }
   const surface = deps.surface.normalise(input);
   if (rules.supports !== undefined && surface.kind !== 'patch') {
     throw new Error('framing.supports: applies only to patch or formfind surfaces; omit supports for extrude or revolve');
