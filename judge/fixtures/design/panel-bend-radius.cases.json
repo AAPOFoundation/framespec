@@ -19,18 +19,19 @@
   "why": "3 mm sheet rolled to 0.25 m where the fixture limit is 0.6 m"
  },
  {
-  "id": "graded-mid-form",
-  "kind": "graded",
+  "id": "bad-mid-form-past-margin",
+  "kind": "bad",
   "base": "vault-mid-form",
-  "score": 0.5,
+  "score": 0,
   "evidence": {
    "curved": 6,
    "below": 6,
+   "past_margin": 6,
    "radius_m": 0.45,
    "min_radius_m": 0.6
   },
-  "fix": "curves to 0\\.45 m; this profile forms the sheet to 0\\.6 m",
-  "why": "hand-worked: 0.45 / 0.6 = 0.75, half way up the 0.5 to 1 ramp"
+  "fix": "curves to 0\\.45 m; this profile forms the sheet to 0\\.6 m.*6 under 0\\.545 m \\(the margin\\) fail the design",
+  "why": "fs-judge24 (was graded-mid-form, 0.5: 0.45 / 0.6 = 0.75, half way up the 0.5 to 1 ramp). 0.75 x 1.1 = 0.825 < 1: every panel is tighter than least / (1 + margin) = 0.5455 m and scores 0, so the row is 0"
  },
  {
   "id": "good-shell",
@@ -44,5 +45,118 @@
   "kind": "good",
   "base": "dome-good",
   "score": 1
+ },
+ {
+  "id": "graded-within-margin",
+  "kind": "graded",
+  "base": "vault-mid-form",
+  "score": 0.9,
+  "evidence": {
+   "curved": 6,
+   "below": 6,
+   "past_margin": 0,
+   "radius_m": 0.57
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].radius_m",
+    "value": 0.57
+   }
+  ],
+  "why": "fs-judge24, hand-worked: 0.57 / 0.6 = 0.95, and 0.95 x 1.1 = 1.045 >= 1, inside the margin: graded on the 0.5 to 1 ramp, (0.95 - 0.5) / 0.5 = 0.9, for every panel"
+ },
+ {
+  "id": "graded-at-margin-edge",
+  "kind": "graded",
+  "base": "vault-mid-form",
+  "score": 0.82,
+  "evidence": {
+   "past_margin": 0,
+   "radius_m": 0.546
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].radius_m",
+    "value": 0.546
+   }
+  ],
+  "why": "fs-judge24, hand-worked: 0.546 / 0.6 = 0.91; 0.91 x 1.1 = 1.001 >= 1, just inside the margin (least / 1.1 = 0.54545 m): (0.91 - 0.5) / 0.5 = 0.82"
+ },
+ {
+  "id": "bad-just-past-margin",
+  "kind": "bad",
+  "base": "vault-mid-form",
+  "score": 0,
+  "evidence": {
+   "past_margin": 6,
+   "radius_m": 0.54
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].radius_m",
+    "value": 0.54
+   }
+  ],
+  "why": "fs-judge24, hand-worked: 0.54 / 0.6 = 0.9; 0.9 x 1.1 = 0.99 < 1, past the margin: every panel 0 (the ramp alone would give 0.8)"
+ },
+ {
+  "id": "bad-one-panel-past-margin",
+  "kind": "bad",
+  "base": "vault-mid-form",
+  "score": 0.3333,
+  "evidence": {
+   "below": 1,
+   "past_margin": 1,
+   "worst": "P1",
+   "radius_m": 0.54
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].radius_m",
+    "value": 0.6
+   },
+   {
+    "op": "set",
+    "path": "panels.items[0].radius_m",
+    "value": 0.54
+   }
+  ],
+  "why": "fs-judge24, hand-worked: five panels at the limit (1) and P1 past the margin (0): 0.4 x 5/6 + 0.6 x 0 = 0.3333, under the 0.4 that holds a critical row's factor at 0.76"
+ },
+ {
+  "id": "bad-s16-formfound-pavilion",
+  "kind": "bad",
+  "base": "rationalise-s16-pav-formfind-q08",
+  "profile": "robotic-forming",
+  "max": 0.4,
+  "evidence": {
+   "curved": 120,
+   "below": 4,
+   "past_margin": 4,
+   "worst": "P102",
+   "radius_m": 0.239,
+   "min_radius_m": 0.3
+  },
+  "why": "review s16 finding 2: the fix20 test's PAVILION built by calls (edge_q_ratio 0.8), accepted at 0.847 with four panels bent under the robotic 0.3 m; P102 reads 0.239 m (review v/radp.mjs: its grid bends to 0.240 m against the surface normal, the surface under it to 0.068 m). 0.239 / 0.3 = 0.80, past 0.3 / 1.1 = 0.273 m: those panels score 0 and the row 0.3867"
+ },
+ {
+  "id": "good-s16-formfound-pavilion-q1",
+  "kind": "good",
+  "base": "rationalise-s16-pav-formfind-q10",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "the same pavilion after the product's named lever (edge_q_ratio 1, review s16 v/calls/pavfix.json): tightest panel 0.389 m, within the limit"
+ },
+ {
+  "id": "good-cage-side-opening-in-skin-curve",
+  "kind": "good",
+  "base": "cage-s15-side-opening",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "fs-judge24 (review s16, bend radius on cages): the 3-point arc of grid lines read P348 at 0.272 m (row 0.8858) by counting their curve within the skin near an irregular corner; against the panel's own normal its grid bends to 0.567 m and more (review v/radn.mjs: grid normal curvature 0.563 m, the skin 0.456 m), so no panel is under 0.3 m"
  }
 ]

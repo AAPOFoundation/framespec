@@ -54,14 +54,15 @@
   ]
  },
  {
-  "id": "graded-radius-12mm",
-  "kind": "graded",
+  "id": "bad-radius-12mm-past-margin",
+  "kind": "bad",
   "base": "vault-good",
-  "score": 0.5,
+  "score": 0,
   "tol": 0.0001,
   "evidence": {
    "panels": 21,
    "over": 21,
+   "past_margin": 21,
    "deviation_mm": 12.5,
    "tolerance_mm": 5
   },
@@ -73,7 +74,7 @@
     "value": 3.9251879997457158
    }
   ],
-  "why": "hand-worked: the panel chord is 1.17829 m and its true sagitta 0.05696 m; a claimed radius of 3.92519 m has a sagitta 12.5 mm less; 12.5 / 5 = 2.5 on the 1 to 4 ramp = 0.5"
+  "why": "fs-judge24 (was graded 0.5: 12.5 / 5 = 2.5 on the 1 to 4 ramp). The claimed radius has a sagitta 12.5 mm less than the true 0.05696 m over the 1.17829 m chord; 12.5 mm is past the tolerance plus its margin, 5.5 mm, so every panel scores 0"
  },
  {
   "id": "good-tangent-joint",
@@ -127,10 +128,10 @@
   "why": "the first crown piece, which starts on the left joint, claims the haunch's 1.5 m over a chord of 2 x 13/3 x sin(theta / 8), theta = asin(15/17): the sagittas differ by far more than 20 mm"
  },
  {
-  "id": "graded-joint-radius-12mm",
-  "kind": "graded",
+  "id": "bad-joint-radius-12mm-past-margin",
+  "kind": "bad",
   "base": "shell-joint",
-  "score": 0.68,
+  "score": 0.36,
   "evidence": {
    "over": 1,
    "worst": "P10",
@@ -143,18 +144,20 @@
     "value": 2.0658228193448718
    }
   ],
-  "why": "the right haunch piece claims the radius whose sagitta over its chord is 12.5 mm less than the haunch's (2.5 x tolerance, item score 0.5): 0.4 x 9.5/10 + 0.6 x 0.5. Measured against the crown instead, the figure would be 17.0 mm"
+  "why": "fs-judge24 (was graded 0.68: 0.4 x 9.5/10 + 0.6 x 0.5). The right haunch piece claims the radius whose sagitta over its chord is 12.5 mm less than the haunch's, past 5.5 mm: 0.4 x 9/10 + 0.6 x 0 = 0.36"
  },
  {
-  "id": "good-free-form",
-  "kind": "graded",
+  "id": "bad-free-form-6.5mm",
+  "kind": "bad",
   "base": "shell-free",
-  "score": 0.925,
+  "score": 0.2546,
   "evidence": {
    "panels": 25,
-   "over": 21
+   "over": 21,
+   "past_margin": 9,
+   "deviation_mm": 6.5
   },
-  "why": "The recorded piecewise bilinear grid has 6.5 mm departure between grid nodes; projection, rather than matching-node comparison, now measures that departure."
+  "why": "fs-judge24 (was graded 0.925, kind good-free-form): The recorded piecewise bilinear grid has 6.5 mm departure between grid nodes; projection, rather than matching-node comparison, now measures that departure. 6.5 mm is 1.3 x the tolerance; 9 of the 25 panels read past 5.5 mm and score 0, the other 16 graded or 1: 0.4 x mean 0.6366 = 0.2546. The design as recorded is over the hard limit, so it is now a seeded fault, not a known-good"
  },
  {
   "id": "bad-free-form-lifted",
@@ -179,7 +182,7 @@
   "id": "bad-free-form-one-point",
   "kind": "bad",
   "base": "shell-free",
-  "score": 0.3722,
+  "score": 0.2546,
   "evidence": {
    "over": 21,
    "worst": "P13",
@@ -192,7 +195,7 @@
     "by": 0.05
    }
   ],
-  "why": "One 50 mm grid fault scores zero; other grid cells retain their measured interpolation departure, giving blend .3722."
+  "why": "One 50 mm grid fault scores zero; other grid cells retain their measured interpolation departure, giving blend .3722. fs-judge24: was 0.3722; nine panels of the base itself now read past 5.5 mm (bad-free-form-6.5mm), so the blend is 0.4 x 0.6366 = 0.2546 with or without the 50 mm fault"
  },
  {
   "id": "good-shell",
@@ -455,9 +458,9 @@
  },
  {
   "id": "flat-plate-lifted-ten-mm",
-  "kind": "graded",
+  "kind": "bad",
   "base": "review-flat-plate-patch",
-  "score": 0.6666666666666666,
+  "score": 0,
   "ops": [
    {
     "op": "add",
@@ -465,7 +468,7 @@
     "by": 0.01
    }
   ],
-  "why": "Every sample is exactly .01 m above a plane; ratio 2, ramp (4-2)/3=2/3."
+  "why": "fs-judge24 (was graded 2/3: ratio 2 on the 1 to 4 ramp). Every sample is exactly 0.01 m above the plane, past the 5.5 mm of tolerance plus margin: every panel 0"
  },
  {
   "id": "circular-cylinder-grid",
@@ -649,7 +652,7 @@
  },
  {
   "id": "graded-cage-corners-lifted-10mm",
-  "kind": "graded",
+  "kind": "bad",
   "base": "cage-open-bottom-framed",
   "profile": "robotic-forming",
   "ops": [
@@ -795,9 +798,8 @@
     ]
    }
   ],
-  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): P1's grid lifted 10 mm, twice the tolerance: the row's ramp to 4 times the tolerance, blended 0.4 mean and 0.6 lowest, scores one panel at twice the tolerance 0.80 (review s14 names that gap; no ramp is changed here)",
-  "min": 0.75,
-  "max": 0.85
+  "why": "fs-judge20 (contract section 6, stage9-plan package 3a): P1's grid lifted 10 mm, twice the tolerance, scored 0.80 on the ramp to 4 times the tolerance (review s14 named that gap). fs-judge24: past 5.5 mm P1 scores 0: 0.4 x 143/144 = 0.3972",
+  "score": 0.3972
  },
  {
   "id": "good-cage-s15-side-opening-corner-P265",
@@ -875,5 +877,169 @@
    }
   ],
   "why": "fs-judge22: P265 with its s = 0 border (the chord at the opening corner) and its interior nodes moved 25 mm out of the wall; the one-ring search must still read it off the skin"
+ },
+ {
+  "id": "graded-radius-5.25mm-within-margin",
+  "kind": "graded",
+  "base": "vault-good",
+  "score": 0.9833,
+  "evidence": {
+   "panels": 21,
+   "over": 21,
+   "past_margin": 0,
+   "tolerance_mm": 5
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].radius_m",
+    "value": 3.3816513966732917
+   }
+  ],
+  "why": "fs-judge24, hand-worked: the claimed radius whose sagitta over the 1.178286 m chord is 5.25 mm less than the true 0.056965 m at 3.075 m; 5.25 / 5 = 1.05 <= 1.1, inside the margin, graded on the 1 to 4 ramp: (4 - 1.05) / 3 = 0.98333"
+ },
+ {
+  "id": "bad-radius-5.75mm-past-margin",
+  "kind": "bad",
+  "base": "vault-good",
+  "score": 0,
+  "evidence": {
+   "panels": 21,
+   "over": 21,
+   "past_margin": 21,
+   "tolerance_mm": 5
+  },
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[*].radius_m",
+    "value": 3.4141632480097694
+   }
+  ],
+  "fix": "21 past 5\\.5 mm \\(the margin\\) fail the design",
+  "why": "fs-judge24, hand-worked: as above at 5.75 mm; 1.15 > 1.1, past the margin: every panel 0 (the ramp alone would give 0.95)"
+ },
+ {
+  "id": "bad-s16-cage-all-panels-bulged-10mm",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "score": 0,
+  "evidence": {
+   "panels": 144,
+   "over": 144,
+   "past_margin": 144,
+   "deviation_mm": 10
+  },
+  "ops": [
+   {
+    "op": "bulge",
+    "path": "panels.items[*].grid",
+    "by": 0.01
+   }
+  ],
+  "why": "review s16 finding 1 (v/mut.mjs bulgeN 0.01 144, reproduced exactly by the bulge op): every panel's interior lifted 10 mm along its own normal, the borders untouched, accepted at 0.825; 10 mm is past 5.5 mm on every panel"
+ },
+ {
+  "id": "bad-s16-cage-one-panel-bulged-12mm",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "score": 0.3972,
+  "evidence": {
+   "panels": 144,
+   "over": 1,
+   "past_margin": 1,
+   "worst": "P1",
+   "deviation_mm": 12
+  },
+  "ops": [
+   {
+    "op": "bulge",
+    "path": "panels.items[0].grid",
+    "by": 0.012
+   }
+  ],
+  "why": "review s16 finding 1: P1 alone bulged 12 mm, accepted at 0.859: 0.4 x 143/144 + 0.6 x 0 = 0.3972"
+ },
+ {
+  "id": "good-s16-cage-all-panels-bulged-3mm",
+  "kind": "good",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "score": 1,
+  "evidence": {
+   "over": 0,
+   "past_margin": 0,
+   "deviation_mm": 3.3
+  },
+  "ops": [
+   {
+    "op": "bulge",
+    "path": "panels.items[*].grid",
+    "by": 0.003
+   }
+  ],
+  "why": "fs-judge24 known-good: the same skin bulged 3 mm, within the tolerance (worst 3.3 mm)"
+ },
+ {
+  "id": "graded-s16-cage-all-panels-bulged-5.2mm",
+  "kind": "graded",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "score": 0.9867,
+  "evidence": {
+   "over": 144,
+   "past_margin": 0,
+   "deviation_mm": 5.2
+  },
+  "ops": [
+   {
+    "op": "bulge",
+    "path": "panels.items[*].grid",
+    "by": 0.0052
+   }
+  ],
+  "why": "fs-judge24 known-good inside the margin: bulged 5.2 mm, every panel read 5.2 mm, 1.04 x the tolerance: (4 - 1.04) / 3 = 0.98667"
+ },
+ {
+  "id": "bad-s16-patch-all-panels-bulged-10mm",
+  "kind": "bad",
+  "base": "rationalise-s16-free-recipe",
+  "profile": "robotic-forming",
+  "score": 0,
+  "evidence": {
+   "panels": 40,
+   "over": 40,
+   "past_margin": 40,
+   "deviation_mm": 10
+  },
+  "ops": [
+   {
+    "op": "bulge",
+    "path": "panels.items[*].grid",
+    "by": 0.01
+   }
+  ],
+  "why": "review s16 finding 1 (v/mut/free-doc-bulgeAll-0.010.json, reproduced exactly): the Free recipe's 40 panels bulged 10 mm, accepted at 0.836"
+ },
+ {
+  "id": "good-s16-patch-all-panels-bulged-3mm",
+  "kind": "good",
+  "base": "rationalise-s16-free-recipe",
+  "profile": "robotic-forming",
+  "score": 1,
+  "evidence": {
+   "over": 0,
+   "past_margin": 0
+  },
+  "ops": [
+   {
+    "op": "bulge",
+    "path": "panels.items[*].grid",
+    "by": 0.003
+   }
+  ],
+  "why": "fs-judge24 known-good: the Free recipe bulged 3 mm, within the tolerance (worst 4.2 mm)"
  }
 ]

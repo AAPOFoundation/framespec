@@ -143,17 +143,56 @@ export function panelGeom(panel) {
 
 // A double-curved panel carries grid: rows of points on the panel (rows follow u, columns follow v), at least 3 x 3.
 // Area is the sum of the grid's quads; the pattern box is the longer of each pair of opposite edges; the forming radius
-// is the tightest circle through three neighbours along any row or column.
+// is `bendRadius`, the tightest radius the panel itself bends to.
 function doubleGeom(panel) {
   const g = panel.grid, n = g.length - 1, m = g[0]?.length - 1;
   if (!(n >= 2 && m >= 2) || !g.every(row => row.length === m + 1 && row.every(isPoint))) throw Error(`panel ${panel.id}: grid must be at least 3 x 3 points`);
   const along = pts => pts.slice(1).reduce((sum, p, i) => sum + dist(pts[i], p), 0), col = j => g.map(row => row[j]);
-  let area = 0, minRadius = Infinity;
+  let area = 0, minRadius;
   for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) area += len(cross(sub(g[i + 1][j + 1], g[i][j]), sub(g[i][j + 1], g[i + 1][j]))) / 2;
-  const lines = [...g, ...Array.from({ length: m + 1 }, (_, j) => col(j))];
-  for (const line of lines) for (let k = 2; k < line.length; k++) minRadius = Math.min(minRadius, arc3(line[k - 2], line[k - 1], line[k]).radius);
+  minRadius = bendRadius(g);
   const w = Math.max(along(col(0)), along(col(m))), l = Math.max(along(g[0]), along(g[n]));
   return { area, box: [Math.min(w, l), Math.max(w, l)], width: w, length: l, minRadius, samples: [], corners: [g[0][0], g[n][0], g[n][m], g[0][m]] };
+}
+// fs-judge24 (review s16 "Bend radius on cages"): the radius a double panel's grid bends to, read against the panel's own normal.
+// Until fs-judge24 this was the tightest circle through three neighbours along a row or column, which counts the curve of a grid
+// line within the panel (its geodesic curvature) as bending: near an irregular corner of a cage, where grid lines curve within
+// the skin, it read fz/14's P242 at 0.207 m where the panel bends to 0.46 m. Now, by Meusnier's theorem, a circle through three
+// neighbours bends the panel by its curvature times the cosine between its plane's inward normal and the panel's normal
+// (`circleK`); on a circle that lies in a normal plane that is its own radius, as before. At an interior node the normal
+// curvatures along the row, the column and both diagonals give the second fundamental form in the grid's tangent basis, and the
+// larger principal curvature |H| + sqrt(H^2 - K) is read, so a twisted panel whose rows and columns are straight (a hyperbolic
+// paraboloid on its rulings) is read at its true bend and not as flat; on the border, where no node has neighbours across,
+// the border line's normal curvature is read. The panel's normal at a node is the cross product of its grid tangents by
+// second-order differences (central inside, (-3 g0 + 4 g1 - g2) / 2 on the border). Measured against closed forms
+// (.agent-work/fs-judge24/bend-test.mjs, the measure cases `bendRadius`): a sphere on a skewed, in-surface-curved grid reads
+// 0.963 / 0.990 / 0.998 of its radius at 3 x 3 / 5 x 5 / 9 x 9, a cylinder on such a grid 1.060 / 1.009 / 1.002, a plane with
+// grid lines curved to 0.2 m in it Infinity, a hyperbolic paraboloid on its rulings 1.125 / 1.031 / 1.008 (the 3-point circle
+// over a wide chord of a parabola).
+export function circleK(a, b, c, n) {   // signed curvature of the circle through a, b, c along unit n: (centre - b) . n / R^2
+  const p = sub(a, b), q = sub(c, b), pxq = cross(p, q), d = dot(pxq, pxq); if (!(d > 1e-24 * dot(p, p) * dot(q, q))) return 0;
+  const toC = mul(cross(sub(mul(q, dot(p, p)), mul(p, dot(q, q))), pxq), 1 / (2 * d)); return dot(toC, n) / dot(toC, toC);
+}
+export function bendRadius(g) {
+  const n = g.length - 1, m = g[0].length - 1;
+  const d2 = (p, q, r, side) => (side === 0 ? mul(sub(r, p), 0.5) : mul(add(add(mul(p, -3), mul(q, 4)), mul(r, -1)), 0.5 * side));
+  const tu = (i, j) => (i === 0 ? d2(g[0][j], g[1][j], g[2][j], 1) : i === n ? d2(g[n][j], g[n - 1][j], g[n - 2][j], -1) : d2(g[i - 1][j], null, g[i + 1][j], 0));
+  const tv = (i, j) => (j === 0 ? d2(g[i][0], g[i][1], g[i][2], 1) : j === m ? d2(g[i][m], g[i][m - 1], g[i][m - 2], -1) : d2(g[i][j - 1], null, g[i][j + 1], 0));
+  let kmax = 0;
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
+    const Tu = tu(i, j), Tv = tv(i, j), x = cross(Tu, Tv), l = len(x); if (!(l > 0)) continue; const N = mul(x, 1 / l);
+    const ku = i > 0 && i < n ? circleK(g[i - 1][j], g[i][j], g[i + 1][j], N) : null, kv = j > 0 && j < m ? circleK(g[i][j - 1], g[i][j], g[i][j + 1], N) : null;
+    if (ku === null || kv === null) { kmax = Math.max(kmax, Math.abs(ku ?? 0), Math.abs(kv ?? 0)); continue; }
+    const E = dot(Tu, Tu), F = dot(Tu, Tv), G = dot(Tv, Tv), det = E * G - F * F, L = ku * E, Nn = kv * G;
+    // each diagonal chord D = a Tu + b Tv (projected): II(D) = k(D) I(D) = a^2 L + 2 a b M + b^2 N; M by least squares over both
+    let mw = 0, w = 0;
+    for (const [D, k] of [[mul(sub(g[i + 1][j + 1], g[i - 1][j - 1]), 0.5), circleK(g[i - 1][j - 1], g[i][j], g[i + 1][j + 1], N)], [mul(sub(g[i + 1][j - 1], g[i - 1][j + 1]), 0.5), circleK(g[i - 1][j + 1], g[i][j], g[i + 1][j - 1], N)]]) {
+      const dx = dot(D, Tu), dy = dot(D, Tv), a = (G * dx - F * dy) / det, b = (E * dy - F * dx) / det, I = a * a * E + 2 * a * b * F + b * b * G;
+      if (Math.abs(a * b) > 1e-12) { mw += 2 * a * b * (k * I - a * a * L - b * b * Nn); w += 4 * a * a * b * b; } }
+    if (!(det > 0) || !(w > 0)) { kmax = Math.max(kmax, Math.abs(ku), Math.abs(kv)); continue; }
+    const M = mw / w, H = (E * Nn - 2 * F * M + G * L) / (2 * det), K = (L * Nn - M * M) / det;
+    kmax = Math.max(kmax, Math.abs(ku), Math.abs(kv), Math.abs(H) + Math.sqrt(Math.max(0, H * H - K))); }
+  return kmax > 0 ? 1 / kmax : Infinity;
 }
 export const panelCorners = panel => (panel.kind === 'double' && Array.isArray(panel.grid) ? [panel.grid[0][0], panel.grid.at(-1)[0], panel.grid.at(-1).at(-1), panel.grid[0].at(-1)] : panel.corners);
 export const curvatureClass = panel => (panel.kind === 'flat' ? 'flat' : panel.kind === 'double' ? 'double' : 'single');

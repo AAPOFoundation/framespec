@@ -2,7 +2,7 @@
 // (1) The rationalisation contract: the profile's own rationalise block agrees with thresholds.json; the greedy cover is the
 // eager loop's cover (the eager form is kept here as the reference); the between-sample bound is exact on a worked case and
 // finds a bump the old 9 x 9 samples missed. (2) The preview reader's two whole routes (review s9 A01 and A25 to A29) and the
-// honest inline SVG icon (H19), as edits on the saved product preview of ff-corners-k1 (robotic-forming, 0.5291, below).
+// honest inline SVG icon (H19), as edits on the saved product preview of ff-corners-k1 (robotic-forming, 0.5291 before fs-judge24 and 0.5069 since, its P30 read at its twist, below).
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { JUDGE, readJson, loadContext, runCheck } from '../lib/api.mjs';

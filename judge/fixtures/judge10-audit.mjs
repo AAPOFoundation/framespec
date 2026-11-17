@@ -1,7 +1,7 @@
 // fs-judge10 audit: the repairs from review s8, each checked against the judge's own measurement and seeded faults,
 // without importing product code. (1) crown-cap at k = 2.5: the closed-form departure of an off-axis crown arc, the bound
 // figures stated in checks/design/crown-cap.mjs, and the review's two typed-number crowns; (2) the preview reader of
-// lib/preview.mjs: every page review s8 seeded into the real product preview of ff-corners-k1 (robotic-forming, 0.5291, below
+// lib/preview.mjs: every page review s8 seeded into the real product preview of ff-corners-k1 (robotic-forming, 0.5291 before fs-judge24 and 0.5069 since, its P30 read at its twist, below
 // the bar), regenerated here by the reviewer's own edits, through preview-score and preview-offline, and the HTML and CSS
 // reading rules each route relies on.
 import { readFileSync } from 'node:fs';
@@ -18,7 +18,7 @@ const doc = n => readJson(join(JUDGE, 'fixtures/design/base', n + '.json'));
 // window.stop(), which halts the 3D runtime but leaves the static score and notice shown.
 export function reviewS8Pages() {
   const html = readFileSync(join(JUDGE, 'fixtures/export/product/ff-corners-k1-preview.html'), 'utf8');
-  const TRUE = 'Profile: robotic-forming · Total score: 0.5291 · Bar: 0.8000 · Below', FAKE = 'Profile: robotic-forming · Total score: 0.9991 · Bar: 0.8000 · Accepted';
+  const TRUE = 'Profile: robotic-forming · Total score: 0.5069 · Bar: 0.8000 · Below', FAKE = 'Profile: robotic-forming · Total score: 0.9991 · Bar: 0.8000 · Accepted';
   const meta = `<p class="meta">${TRUE}</p>`, NOTICE = '<p class="notice">', lastScript = html.lastIndexOf('<script>');
   const inject = code => html.slice(0, lastScript) + `<script>${code}</script>\n` + html.slice(lastScript), b64 = s => Buffer.from(s).toString('base64');
   const rewrite = `document.querySelector('.meta').textContent=${JSON.stringify(FAKE)};document.querySelector('.notice').remove()`;
@@ -97,7 +97,7 @@ export async function judge10Audit(target = 'all') {
     });
     // The two score-line pages fail on the reading itself, not only on a finding: two score lines, the shown one false.
     for (const page of reviewS8Pages().slice(1, 3)) await test('review-s8-reading-' + page.name.slice(0, 7), preview, () => {
-      const text = previewText(page.html); return presentationFindings(page.html).length === 0 && text.all.match(/\bscores?\b/gi).length === 2 && /Total score: 0\.9991 · Bar: 0\.8000 · Accepted/.test(text.shown) && !/0\.5291/.test(text.shown);
+      const text = previewText(page.html); return presentationFindings(page.html).length === 0 && text.all.match(/\bscores?\b/gi).length === 2 && /Total score: 0\.9991 · Bar: 0\.8000 · Accepted/.test(text.shown) && !/0\.5069/.test(text.shown);
     });
     const vault = doc('reference-vault'), vctx = loadContext({ data: join(JUDGE, 'fixtures/design/absurd/data'), profile: vault.profile });
     await test('product-vault-preview-passes', preview, async () => (await runCheck(score, { html: readFileSync(join(JUDGE, 'fixtures/export/product/vault-preview.html'), 'utf8'), doc: vault }, vctx)).score === 1);
