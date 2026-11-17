@@ -13,7 +13,7 @@
 // along the member (prelim-purlin-bending, prelim-purlin-deflection). Rise is vertical: a ring curved in plan is a beam.
 // The tributary width of a stretch is measured at its middle: the mean of the distances to the nearest line running
 // alongside (within 45 degrees of parallel there) on either side, or half the distance when there is one on one side only.
-import { add, dist, dot, len, memberGeom, mul, sub } from './geom.mjs';
+import { add, arc3, dist, dot, len, memberGeom, mul, pointLineDist, sub } from './geom.mjs';
 import { boxIndex, segmentRecords } from './spatial.mjs';
 const clamp = x => Math.max(0, Math.min(1, x));
 // Closest approach of segments p1-q1 and p2-q2: distance, and the fraction along each at which it occurs.
@@ -133,5 +133,51 @@ export function memberContacts(doc, tol = 0.01) {
     for(const h of g.hits.sort((a,b)=>a.i-b.i||a.j-b.j))if(!found.some(q=>dist(q,h.at)<=4*tol))found.push(h.at);
     for(const at of found)out.push({a:pieces[g.a].id,b:pieces[g.b].id,at});
   }
+  return out;
+}
+// fs-judge23: the ends of every member, and what each meets. An end is joined when it lies within `tol` of another member's
+// curve (end to end, end on a span, or a crossing at the end), of a support, or of a recorded connection that names this member
+// and at least one other member whose curve passes within `tol` of the connection's point (a connection as connections-listed
+// reads it sound), so a record can bridge up to twice `tol` between the end and the other member. The skin is not a join: a member end resting on the surface with nothing under it leaves a fabricator nothing
+// to detail and the load no path.
+// Distances are exact on the member's own curve: a straight member is its segment, an arc its circle arc (arc3), a spline its
+// path, so no chord sagitta of a sampled arc enters (a 20 m radius arc sampled at 48 chords over a half turn sags 10.7 mm).
+// Each end carries `d`, the distance to its nearest join, and `by`, what that join is.
+const curveOf = m => {
+  const g = memberGeom(m, 48);
+  if (m.shape === 'spline') return { kind: 'path', pts: m.path, line: g.line, ends: [m.path[0], m.path.at(-1)] };
+  if (m.shape === 'arc') { const a = arc3(m.start, m.mid, m.end); if (a.centre) return { kind: 'arc', arc: a, line: g.line, ends: [m.start, m.end], bulge: a.radius * (1 - Math.cos(a.angle / 96)) }; }
+  return { kind: 'path', pts: [m.start, m.end], line: [m.start, m.end], ends: [m.start, m.end] };
+};
+// Exact distance from p to a circle arc: the distance to a point of the circle at angle t grows with |t - phi| (phi, the angle of p
+// in the arc's plane), so the nearest point of the arc is at phi when phi lies in the swept range and otherwise at an end.
+export function arcDist(arc, p) {
+  const q = sub(p, arc.centre), x = dot(q, arc.u), y = dot(q, arc.v); let t = Math.atan2(y, x); if (t < 0) t += 2 * Math.PI;
+  const on = t2 => dist(p, add(arc.centre, add(mul(arc.u, arc.radius * Math.cos(t2)), mul(arc.v, arc.radius * Math.sin(t2)))));
+  return t <= arc.angle ? on(t) : Math.min(on(0), on(arc.angle));
+}
+export const curveDist = (c, p) => (c.kind === 'arc' ? arcDist(c.arc, p) : pointLineDist(p, c.pts));
+// `reach` (at least tol) is how far the nearest join is searched for; a free end's `d` is exact up to it and Infinity past it.
+export function memberEnds(doc, tol = 0.01, reach = tol) {
+  const members = [];
+  for (const m of doc.frame?.members ?? []) { let c; try { c = curveOf(m); } catch { continue; } if (!c.ends.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite))) continue;
+    members.push({ m, c, box: boxOf(c.line, reach + (c.bulge ?? 0)) }); }   // an arc's box from its chords, widened by their sagitta
+  const index = boxIndex(members.map(x => x.box)), near = p => index({ lo: p, hi: p });
+  const byId = new Map(members.map((x, i) => [x.m.id, i]));
+  const supports = (doc.frame?.supports ?? []).map(s => s?.at).filter(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite));
+  const connections = (Array.isArray(doc.connections) ? doc.connections : []).filter(c => Array.isArray(c?.at) && c.at.length === 3 && c.at.every(Number.isFinite) && Array.isArray(c.members))
+    .map(c => ({ at: c.at, on: c.members.filter(id => byId.has(id) && curveDist(members[byId.get(id)].c, c.at) <= tol) }));
+  const out = [];
+  members.forEach((x, i) => {
+    x.c.ends.forEach((p, e) => {
+      let best = { d: Infinity, by: null };
+      const take = (d, by) => { if (d < best.d) best = { d, by }; };
+      for (const j of near(p)) if (j !== i) take(curveDist(members[j].c, p), members[j].m.id);
+      for (const s of supports) take(dist(p, s), 'support');
+      for (const c of connections) if (c.on.includes(x.m.id) && c.on.some(id => id !== x.m.id)) take(dist(p, c.at), 'connection');   // a second, distinct member
+      if (!(best.d <= reach)) best = { d: Infinity, by: null };
+      out.push({ id: x.m.id, end: e === 0 ? 'start' : 'end', at: p, d: best.d, by: best.by, free: !(best.d <= tol) });
+    });
+  });
   return out;
 }

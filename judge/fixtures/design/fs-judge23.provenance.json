@@ -1,0 +1,10 @@
+{
+ "note": "fs-judge23 evidence. The honest pilot vault on which ~/Worktrees/framespec-scratch/tools/vault-free-end.json was made, saved as a static fixture with no runtime product import; only `id` was renamed. The name carries the `rationalise-` prefix because the export records the rationalisation contract (panel `process`, `moulds`), which fixtures/judge9-audit.mjs expects of any base so named. The seeded free ends are case ops on it and on base/cage-s15-guide-box.json (load-path.cases.json, _suite.cases.json); the suite case `vault-free-end-pilot` reproduces vault-free-end.json apart from the renamed `id` (frame.members[14] end and length_m).",
+ "fixtures": [
+  {
+   "file": "base/rationalise-pilot-vault-200034.json",
+   "sha256": "7438768bc879208b67799bbb6a586c0c52a277c27488773bb0d371c324be434c",
+   "source": "Pilot run vault-B-200034 (15 Nov 2026, live Claude Code through the MCP server): ~/Worktrees/framespec-scratch/pilot/vault-B-200034/ws/designs/barrel-vault-pavilion/exports/latest/design.json, 74 members, 177 connections, 54 panels; conventional-2026 0.9998 on the product's data and 0.9803 on the judge's fixture data (there member-claims reads 0.247, its fix naming purlin-1-1's length and mass claims), accepted before and after fs-judge23."
+  }
+ ]
+}

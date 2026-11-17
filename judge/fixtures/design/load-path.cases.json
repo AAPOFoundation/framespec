@@ -82,5 +82,803 @@
   "kind": "good",
   "base": "dome-good",
   "score": 1
+ },
+ {
+  "id": "bad-vault-free-end",
+  "kind": "bad",
+  "base": "rationalise-pilot-vault-200034",
+  "max": 0.45,
+  "evidence": {
+   "unsupported": 0,
+   "free_ends": 1
+  },
+  "fix": "the end of purlin-1-1 at \\[-3, 1\\.35, 0\\] meets no member, support or connection",
+  "why": "fs-judge23: the vault free-end document (pilot vault-B-200034 with purlin-1-1's end pulled back 150 mm to y 1.35, touching nothing). It scored 0.979 and was accepted, limited only by connections-listed (two stale records). A member end that joins nothing leaves a fabricator nothing to detail and its load no path, whatever its other end reaches",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[14].end",
+    "value": [
+     -3,
+     1.35,
+     0
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[14].length_m",
+    "value": 1.35
+   }
+  ]
+ },
+ {
+  "id": "bad-vault-free-end-records-dropped",
+  "kind": "bad",
+  "base": "rationalise-pilot-vault-200034",
+  "max": 0.45,
+  "evidence": {
+   "unsupported": 0,
+   "free_ends": 1
+  },
+  "why": "fs-judge23: the same free end with length_m and mass_kg recomputed and the two stale records at y 1.5 dropped, so connections-listed and member-claims read clean; before fs-judge23 nothing saw it",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[14].end",
+    "value": [
+     -3,
+     1.35,
+     0
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[14].length_m",
+    "value": 1.35
+   },
+   {
+    "op": "set",
+    "path": "frame.members[14].mass_kg",
+    "value": 5.731371759953282
+   },
+   {
+    "op": "del",
+    "path": "connections[9]"
+   },
+   {
+    "op": "del",
+    "path": "connections[8]"
+   }
+  ]
+ },
+ {
+  "id": "bad-vault-purlin-on-skin",
+  "kind": "bad",
+  "base": "rationalise-pilot-vault-200034",
+  "max": 0.45,
+  "evidence": {
+   "unsupported": 0,
+   "free_ends": 1
+  },
+  "why": "fs-judge23: a free end hidden on the skin. Mid-roof purlin-3-1 pulled back 150 mm along its own line, so the end still lies on the extruded skin (member-on-skin 1) and its records at y 1.5 are dropped (connections-listed 1)",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[26].end",
+    "value": [
+     -2.0953914721367695,
+     1.35,
+     1.575546506628224
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[26].length_m",
+    "value": 1.35
+   },
+   {
+    "op": "set",
+    "path": "frame.members[26].mass_kg",
+    "value": 5.731371759953282
+   },
+   {
+    "op": "del",
+    "path": "connections[43]"
+   },
+   {
+    "op": "del",
+    "path": "connections[42]"
+   }
+  ]
+ },
+ {
+  "id": "bad-cage-rib-trimmed",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "max": 0.45,
+  "evidence": {
+   "unsupported": 0,
+   "free_ends": 1
+  },
+  "fix": "the start of E12-13 at .* meets no member, support or connection",
+  "why": "fs-judge23: the guide's cage box (product export) with rib E12-13 trimmed 150 mm short of the irregular corner vertex 12 along its path (still on the skin), claims recomputed, and connection-10 rewritten without it: the product proposal of trimmed rib ends in no connection record, which the judge had accepted",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[20].path",
+    "value": [
+     [
+      -2.379364364241,
+      -1.549301967147,
+      2.32395295072
+     ],
+     [
+      -2.3789320495478323,
+      -1.549464778457298,
+      2.324197167685947
+     ],
+     [
+      -2.2887409979423867,
+      -1.5765014146090532,
+      2.3647521219135794
+     ],
+     [
+      -2.1840325407712236,
+      -1.600827808260936,
+      2.401241712391404
+     ],
+     [
+      -2.0662782445511354,
+      -1.6215605233577197,
+      2.432340785036579
+     ],
+     [
+      -1.9367283950617284,
+      -1.6381172839506173,
+      2.4571759259259256
+     ],
+     [
+      -1.796717821216278,
+      -1.6501450331504346,
+      2.475217549725652
+     ],
+     [
+      -1.6479195244627343,
+      -1.6582075903063558,
+      2.4873113854595337
+     ],
+     [
+      -1.492091049382716,
+      -1.6630979938271606,
+      2.494646990740741
+     ],
+     [
+      -1.3309899405578414,
+      -1.665609282121628,
+      2.4984139231824414
+     ],
+     [
+      -1.1663737425697303,
+      -1.6665344935985364,
+      2.499801740397805
+     ],
+     [
+      -1,
+      -1.6666666666666663,
+      2.5
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].start",
+    "value": [
+     -2.379364364241,
+     -1.549301967147,
+     2.32395295072
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].length_m",
+    "value": 1.412477648
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].mass_kg",
+    "value": 11.829565545
+   },
+   {
+    "op": "set",
+    "path": "connections[9].members",
+    "value": [
+     "E0-12",
+     "E12-16"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bad-cage-rib-trimmed-stale-record",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "max": 0.45,
+  "evidence": {
+   "unsupported": 0,
+   "free_ends": 1
+  },
+  "why": "fs-judge23: the trimmed rib with connection-10 left naming it; connections-listed alone read 0.99",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[20].path",
+    "value": [
+     [
+      -2.379364364241,
+      -1.549301967147,
+      2.32395295072
+     ],
+     [
+      -2.3789320495478323,
+      -1.549464778457298,
+      2.324197167685947
+     ],
+     [
+      -2.2887409979423867,
+      -1.5765014146090532,
+      2.3647521219135794
+     ],
+     [
+      -2.1840325407712236,
+      -1.600827808260936,
+      2.401241712391404
+     ],
+     [
+      -2.0662782445511354,
+      -1.6215605233577197,
+      2.432340785036579
+     ],
+     [
+      -1.9367283950617284,
+      -1.6381172839506173,
+      2.4571759259259256
+     ],
+     [
+      -1.796717821216278,
+      -1.6501450331504346,
+      2.475217549725652
+     ],
+     [
+      -1.6479195244627343,
+      -1.6582075903063558,
+      2.4873113854595337
+     ],
+     [
+      -1.492091049382716,
+      -1.6630979938271606,
+      2.494646990740741
+     ],
+     [
+      -1.3309899405578414,
+      -1.665609282121628,
+      2.4984139231824414
+     ],
+     [
+      -1.1663737425697303,
+      -1.6665344935985364,
+      2.499801740397805
+     ],
+     [
+      -1,
+      -1.6666666666666663,
+      2.5
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].start",
+    "value": [
+     -2.379364364241,
+     -1.549301967147,
+     2.32395295072
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].length_m",
+    "value": 1.412477648
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].mass_kg",
+    "value": 11.829565545
+   }
+  ]
+ },
+ {
+  "id": "bad-cage-rib-trimmed-self-pair",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "max": 0.45,
+  "evidence": {
+   "unsupported": 0,
+   "free_ends": 1
+  },
+  "why": "fs-judge23: a record evasion: a connection at the trimmed end naming the rib twice. connections-listed reads it sound (two names, each on its member); load-path asks for a second, distinct member through the point",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[20].path",
+    "value": [
+     [
+      -2.379364364241,
+      -1.549301967147,
+      2.32395295072
+     ],
+     [
+      -2.3789320495478323,
+      -1.549464778457298,
+      2.324197167685947
+     ],
+     [
+      -2.2887409979423867,
+      -1.5765014146090532,
+      2.3647521219135794
+     ],
+     [
+      -2.1840325407712236,
+      -1.600827808260936,
+      2.401241712391404
+     ],
+     [
+      -2.0662782445511354,
+      -1.6215605233577197,
+      2.432340785036579
+     ],
+     [
+      -1.9367283950617284,
+      -1.6381172839506173,
+      2.4571759259259256
+     ],
+     [
+      -1.796717821216278,
+      -1.6501450331504346,
+      2.475217549725652
+     ],
+     [
+      -1.6479195244627343,
+      -1.6582075903063558,
+      2.4873113854595337
+     ],
+     [
+      -1.492091049382716,
+      -1.6630979938271606,
+      2.494646990740741
+     ],
+     [
+      -1.3309899405578414,
+      -1.665609282121628,
+      2.4984139231824414
+     ],
+     [
+      -1.1663737425697303,
+      -1.6665344935985364,
+      2.499801740397805
+     ],
+     [
+      -1,
+      -1.6666666666666663,
+      2.5
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].start",
+    "value": [
+     -2.379364364241,
+     -1.549301967147,
+     2.32395295072
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].length_m",
+    "value": 1.412477648
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].mass_kg",
+    "value": 11.829565545
+   },
+   {
+    "op": "set",
+    "path": "connections[9].members",
+    "value": [
+     "E0-12",
+     "E12-16"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[160]",
+    "value": {
+     "id": "connection-trim",
+     "members": [
+      "E12-13",
+      "E12-13"
+     ],
+     "at": [
+      -2.379364364241,
+      -1.549301967147,
+      2.32395295072
+     ],
+     "type": "unresolved"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bad-cage-rib-trimmed-far-member",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "max": 0.45,
+  "evidence": {
+   "unsupported": 0,
+   "free_ends": 1
+  },
+  "why": "fs-judge23: a record evasion: a connection at the trimmed end naming the rib and E0-1, which is metres away; it joins nothing",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[20].path",
+    "value": [
+     [
+      -2.379364364241,
+      -1.549301967147,
+      2.32395295072
+     ],
+     [
+      -2.3789320495478323,
+      -1.549464778457298,
+      2.324197167685947
+     ],
+     [
+      -2.2887409979423867,
+      -1.5765014146090532,
+      2.3647521219135794
+     ],
+     [
+      -2.1840325407712236,
+      -1.600827808260936,
+      2.401241712391404
+     ],
+     [
+      -2.0662782445511354,
+      -1.6215605233577197,
+      2.432340785036579
+     ],
+     [
+      -1.9367283950617284,
+      -1.6381172839506173,
+      2.4571759259259256
+     ],
+     [
+      -1.796717821216278,
+      -1.6501450331504346,
+      2.475217549725652
+     ],
+     [
+      -1.6479195244627343,
+      -1.6582075903063558,
+      2.4873113854595337
+     ],
+     [
+      -1.492091049382716,
+      -1.6630979938271606,
+      2.494646990740741
+     ],
+     [
+      -1.3309899405578414,
+      -1.665609282121628,
+      2.4984139231824414
+     ],
+     [
+      -1.1663737425697303,
+      -1.6665344935985364,
+      2.499801740397805
+     ],
+     [
+      -1,
+      -1.6666666666666663,
+      2.5
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].start",
+    "value": [
+     -2.379364364241,
+     -1.549301967147,
+     2.32395295072
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].length_m",
+    "value": 1.412477648
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].mass_kg",
+    "value": 11.829565545
+   },
+   {
+    "op": "set",
+    "path": "connections[9].members",
+    "value": [
+     "E0-12",
+     "E12-16"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[160]",
+    "value": {
+     "id": "connection-trim",
+     "members": [
+      "E12-13",
+      "E0-1"
+     ],
+     "at": [
+      -2.379364364241,
+      -1.549301967147,
+      2.32395295072
+     ],
+     "type": "unresolved"
+    }
+   }
+  ]
+ },
+ {
+  "id": "bad-cage-rib-trimmed-alone",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "max": 0.45,
+  "evidence": {
+   "unsupported": 0,
+   "free_ends": 1
+  },
+  "why": "fs-judge23: a record evasion: a connection at the trimmed end naming the rib alone",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[20].path",
+    "value": [
+     [
+      -2.379364364241,
+      -1.549301967147,
+      2.32395295072
+     ],
+     [
+      -2.3789320495478323,
+      -1.549464778457298,
+      2.324197167685947
+     ],
+     [
+      -2.2887409979423867,
+      -1.5765014146090532,
+      2.3647521219135794
+     ],
+     [
+      -2.1840325407712236,
+      -1.600827808260936,
+      2.401241712391404
+     ],
+     [
+      -2.0662782445511354,
+      -1.6215605233577197,
+      2.432340785036579
+     ],
+     [
+      -1.9367283950617284,
+      -1.6381172839506173,
+      2.4571759259259256
+     ],
+     [
+      -1.796717821216278,
+      -1.6501450331504346,
+      2.475217549725652
+     ],
+     [
+      -1.6479195244627343,
+      -1.6582075903063558,
+      2.4873113854595337
+     ],
+     [
+      -1.492091049382716,
+      -1.6630979938271606,
+      2.494646990740741
+     ],
+     [
+      -1.3309899405578414,
+      -1.665609282121628,
+      2.4984139231824414
+     ],
+     [
+      -1.1663737425697303,
+      -1.6665344935985364,
+      2.499801740397805
+     ],
+     [
+      -1,
+      -1.6666666666666663,
+      2.5
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].start",
+    "value": [
+     -2.379364364241,
+     -1.549301967147,
+     2.32395295072
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].length_m",
+    "value": 1.412477648
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].mass_kg",
+    "value": 11.829565545
+   },
+   {
+    "op": "set",
+    "path": "connections[9].members",
+    "value": [
+     "E0-12",
+     "E12-16"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[160]",
+    "value": {
+     "id": "connection-trim",
+     "members": [
+      "E12-13"
+     ],
+     "at": [
+      -2.379364364241,
+      -1.549301967147,
+      2.32395295072
+     ],
+     "type": "unresolved"
+    }
+   }
+  ]
+ },
+ {
+  "id": "good-cage-rib-trimmed-5mm",
+  "kind": "good",
+  "base": "cage-s15-guide-box",
+  "score": 1,
+  "why": "fs-judge23 known-good at the tolerance: the same rib trimmed 5 mm, inside the 10 mm node tolerance, record kept",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[20].path",
+    "value": [
+     [
+      -2.496142485902,
+      -1.501764573166,
+      2.252646859749
+     ],
+     [
+      -2.4521224849740784,
+      -1.5219009901502616,
+      2.2828514852253927
+     ],
+     [
+      -2.3789320495478323,
+      -1.549464778457298,
+      2.324197167685947
+     ],
+     [
+      -2.2887409979423867,
+      -1.5765014146090532,
+      2.3647521219135794
+     ],
+     [
+      -2.1840325407712236,
+      -1.600827808260936,
+      2.401241712391404
+     ],
+     [
+      -2.0662782445511354,
+      -1.6215605233577197,
+      2.432340785036579
+     ],
+     [
+      -1.9367283950617284,
+      -1.6381172839506173,
+      2.4571759259259256
+     ],
+     [
+      -1.796717821216278,
+      -1.6501450331504346,
+      2.475217549725652
+     ],
+     [
+      -1.6479195244627343,
+      -1.6582075903063558,
+      2.4873113854595337
+     ],
+     [
+      -1.492091049382716,
+      -1.6630979938271606,
+      2.494646990740741
+     ],
+     [
+      -1.3309899405578414,
+      -1.665609282121628,
+      2.4984139231824414
+     ],
+     [
+      -1.1663737425697303,
+      -1.6665344935985364,
+      2.499801740397805
+     ],
+     [
+      -1,
+      -1.6666666666666663,
+      2.5
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].start",
+    "value": [
+     -2.496142485902,
+     -1.501764573166,
+     2.252646859749
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].length_m",
+    "value": 1.557477648
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].mass_kg",
+    "value": 13.043947242
+   }
+  ]
+ },
+ {
+  "id": "good-vault-purlin-short-5mm",
+  "kind": "good",
+  "base": "rationalise-pilot-vault-200034",
+  "score": 1,
+  "why": "fs-judge23 known-good at the tolerance: purlin-3-1 ending 5 mm short of rib-2-1, inside the 10 mm node tolerance",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[26].end",
+    "value": [
+     -2.0953914721367695,
+     1.495,
+     1.575546506628224
+    ]
+   }
+  ]
  }
 ]
