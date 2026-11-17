@@ -49,7 +49,7 @@ test('every refusal arrives as surface.<key>: what; fix, and names the live face
     [{ ...BOX, remove: ['bottom-9'] }, 'remove', /matches no live face; nearest live ids: bottom-0-0, bottom-0-1, bottom-1-0$/],
     [{ ...BOX, remove: ['bottom-*', 'top-*', 'x0-*', 'x1-*', 'y0-*', 'y1-*'] }, 'remove', /every face/],
     [{ ...BOX, remove: ['x*-0-0'] }, 'remove', /not a face id or a prefix/],
-    [{ ...BOX, box_m: [10, 6, 3], divisions: [12, 12, 12] }, 'divisions', /864 faces/], [{ ...BOX, extrude: [] }, 'extrude', /not available yet/],
+    [{ ...BOX, box_m: [10, 6, 3], divisions: [12, 12, 12] }, 'divisions', /864 faces/], [{ ...BOX, extrude: [] }, 'extrude', /1 to 16 entries/],
   ];
   for (const [surface, key, pattern] of cases) { const text = refusal(surface); assert.match(text, new RegExp(`^surface\\.${key}: .+; .+`)); assert.match(text, pattern); }
   assert.match(refusal({ ...BOX, divisions: [3, 1, 1], remove: ['top-1-0', 'bottom-*', 'x0-*', 'x1-*', 'y0-*', 'y1-*'] }), /^surface\.remove: the faces left form separate bodies/);

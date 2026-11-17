@@ -47,7 +47,7 @@ function workOf(input: unknown, members: Members) {
     const lengths = info.edges.map(e => Math.hypot(...cage.vertices[v]!.map((x, i) => x - cage.vertices[e.w]![i]!) as [number, number, number]));
     if (Math.max(...lengths) - Math.min(...lengths) > 1e-9 * Math.max(...lengths)) uneven.set(v, info.boundary);
   });
-  const hot = cage.faces.map(f => f.v.filter(v => uneven.has(v)).length), out = { points: 0, face: 0, face2: 0, edge_open: 0, edge_closed: 0, regular: 0, members: members.length };
+  const hot = cage.faces.map(f => f.v.filter(v => uneven.has(v)).length), out = { points: 0, face: 0, face2: 0, edge_open: 0, edge_closed: 0, regular: 0, members: members.length, sharp: cage.sharp.length };
   for (const m of members) {
     const n = m.path && m.path.length > 2 ? m.path.length : 5; out.points += n;
     if (m.face !== undefined) { const corners = hot[h.surface.faceIndex(m.face)]!; out[corners > 1 ? 'face2' : corners ? 'face' : 'regular'] += n; continue; }
