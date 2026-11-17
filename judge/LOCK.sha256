@@ -322,7 +322,7 @@ cd268abad7a2ca1e4d812c776302ba3548f7d1337b1bbf7ada9e6d16a98d9605  data  judge:fi
 a55fa3802201a4bb216f29eece7bdbca4118c51d09858e056fc7581c4afcfd41  data  judge:fixtures/lint/good/packages/core/src/modules/surface/module.ts
 e8fd11c5bad8579dc53d0497aa4912595292e8aac7ac5f5c13b1fef5e6ea1364  data  judge:fixtures/lint/good/packages/core/src/registry.ts
 04453a38d7f885af25a3b2880816518dac5a963d8a75e916fca1e1c00a71a2df  data  judge:fixtures/lint/good/packages/mcp/src/tools/index.ts
-b02060e7007b8cba23b41741ddbaeae52f858cfec22d93e153af1f1145262160  data  judge:fixtures/measure.cases.json
+f9400736851eef3a515f79498b9983e7d933aabfd8d3c647f5e516294b3130ae  data  judge:fixtures/measure.cases.json
 4157509c2cfbd9e55aabc63b68ee9da536aa3b64e4df49ea8a59713973730290  data  judge:fixtures/preview-audit.mjs
 8b3e1888b2996fa3447cd88701f290dcac62ce4b128596a2c722fecbc0667738  data  judge:fixtures/preview-fixtures.mjs
 f10b36a5858a762a195b248eaad147b121ae7003ffa0437b78853eac6c8aece6  data  judge:fixtures/rationalise-cases.mjs
@@ -336,7 +336,7 @@ f10b36a5858a762a195b248eaad147b121ae7003ffa0437b78853eac6c8aece6  data  judge:fi
 514d3d3643f2acd638a09eabcbf1d52ed16cde90915ae0d0afab1fd66d1f5a63  data  judge:jobs.json
 4709e38b2fbd6765266f3dc56c1f8ff8a0e6f1f741c09b97315ca6e7bdc9f796  code  judge:lib/api.mjs
 d1bd20d27c491ba77f3eebdf1f69250e5143cfbec514d84782f35a1cf3924034  code  judge:lib/bilinear.mjs
-a77902a151af86a4c6acf5ca6051b6c3dd564716349682d0422d4781f57f5ab5  code  judge:lib/cage.mjs
+ab0b727cbad9bcb2779de1f6195700df4beda158152a999cca6e696d0f12023b  code  judge:lib/cage.mjs
 23b356ac4fd85d1d4d58b460d9b6d8d06ca42878a208a21d9e0dba2f33566a7b  code  judge:lib/cases.mjs
 c9516b7b78c6a1f6bab44a028d7ea89f921906e14e54a99262b535e135c16c3e  code  judge:lib/contract.mjs
 b91b69d40f4057f4e8e9bde55e28508309ce0a767137101995c55011552569ef  code  judge:lib/developed.mjs
@@ -372,7 +372,7 @@ a56674b736b4159a822771bac732d0c47c991b99e18a7607754c6ee35ea4d488  code  judge:mu
 8074316be5f4d71a89c569b9bbb82312de51299826cd71dbee4f22afea613632  data  judge:mutation-equivalents.json
 56cd40313f157aecd47ae4897c7e31341c7c3e1ac0c63bd0bfb5e0e01ad2651e  data  judge:oracles.json
 b53d4bacb8fcf153316f2968cf5608e34eadc3cc4185da244bb1db0ae505168e  data  judge:ratchet.json
-3a0e7cc894106fe6acffa9df61cfec485e45c969056b5a43678c85b8c92c8da5  code  judge:selftest.mjs
+75c66d3081de61c7cd144115c0df5982813c4bc3f98170800ad0e8bb155856fa  code  judge:selftest.mjs
 8c7b783724164da9185e8b7bb103fdc73a683673bd4b6ac4146d08c72258e41f  code  judge:stub/probe-bad.mjs
 0af0c17961d264098335cf767e0cbe7024348d1a87fd1ed8feeae1428a953ea5  code  judge:stub/probe.mjs
 3c38eaee2b5be10002be81a11372a678e23a06093a8af64df68076ae64a2a715  code  judge:stub/product-mutants.mjs
