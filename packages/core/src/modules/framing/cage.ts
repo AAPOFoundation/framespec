@@ -15,7 +15,11 @@ export type CellFailure = { dir: 's' | 't'; why: 'tolerance' | 'sheet' };
 export type CageOptions = { stock_length_m?: number; check?: (face: number, na: number, nb: number) => CellFailure[]; cap?: number };
 export type CageLayout = { faces: [number, number][]; classes: { n: number; r: number }[]; classOf: [number, number][]; rib_m: number; cell_m: number };
 
-/** Most panels a cage may carry: each is scored by the judge, which measured about 0.3 to 1 s a panel on a loaded 10-core Mac (fs-cage-skin, 16 Nov 2026). */
+/**
+ * Most panels a cage may carry: each is scored by the judge, which measured about 0.3 to 1 s a panel on a loaded 10-core Mac (fs-cage-skin, 16 Nov 2026). Since fs-judge21 a panel costs about 0.01 s
+ * (fs-fix20, 17 Nov 2026: 4.3 s of CPU to score 504 panels, 9.5 s for 944), so the cap is no longer a time limit; it stays at 400 until the owner's orchestrator decides to lift it, which also
+ * moves the count a test pins (504) and the exports' size.
+ */
 export const CAGE_PANEL_CAP = 400;
 const BIG = 2097152, STEPS = 120, MAX_BAYS = 64;
 const edgeKey = (a: number, b: number) => (a < b ? a * BIG + b : b * BIG + a);

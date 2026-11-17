@@ -183,26 +183,27 @@ export function gridMessage(nu: number, nv: number, controls = NET_REF_CONTROLS)
 }
 
 /**
- * Scoring a cage (fs-fix19, review s15 finding 1: a closed 6 x 4 x 3 box 26 to 30 s, a 8 x 5 x 3 box with a side opening 49 to 66 s, a 20 x 3 x 2 arcade 54 s). The judge's
- * member-on-skin row is 90 to 98 % of every one of those calls (profile in .agent-work/pr-body.md): it finds each sample point of each member on the limit surface by a closest-point
- * search that does not settle near an irregular vertex whose cage edges differ in length (about 5,500 evaluations a point, each in a sub-face at the vertex refining its neighbourhood
- * afresh), and settles at once where the edges at the vertex are one length (a 6 x 4 x 2 box with equal edges and the same 132 members takes 0.9 s against 27 s) and on regular faces.
- * The cage module counts the sample points by those classes (`cage.work`); the time is a fit to 18 timed cages on one 10-core Mac at a load of 5 to 9 (15 and 16 Nov 2026, Node 25.9,
- * member-on-skin timed alone and the other rows at 0.01 s a panel, .agent-work/fix19/): seconds = CAGE_FIXED_S + CAGE_PER_PANEL_S x panels + the sum of CAGE_POINT_S x points.
- * The fit is a fit to noisy timings (the same layout read 26 s and 36 s a few minutes apart, a 6 x 4 x 3 and a 7 x 4 x 3 box with identical members; one arcade 52 s and 80 s) and leans high
- * where it is least certain: the weight of a face with two uneven corners (face2) is set to the upper side of the cases that have them, so that no timed call over 20 s is estimated at or
- * under 20 s, at the frame stage or with panels (18 cages). The estimate reads 1.08 to 1.44 times the measure on the closed and side-opening boxes, 1.18 on the guide's own box
- * (15.4 s), 0.94 on the torus, 0.43 to 0.56 on the two arcades and 0.77 to 0.78 on two open boxes of 40 s; two designs that take 15.4 and 15.5 s are estimated at 20.7 and 22.5 s and refused.
- * A cube-like cage costs 1 to 3 s and reads 0.7 to 2.3 times that. `cage.work` classifies a vertex as uneven when its cage edges differ in length (the five boxes with equal edges timed 0.9 to 2.5 s).
+ * Scoring a cage (fs-fix19, review s15 finding 1; refitted in fs-fix20 after fs-judge21). fs-fix19 fitted the judge as it was: the member-on-skin row was 90 to 98 % of a cage call, because
+ * its closest-point search near an uneven irregular vertex rebuilt the refinement at every evaluation, so the fit weighted each sample point of a member by its class (`cage.work`). fs-judge21
+ * keeps the refinement per document, and the call fell to 0.7 to 3.5 s on every cage of 112 to 348 panels (CPU of `buildDoc` and the judge's design rows: closed 6 x 4 x 3 box 28.7 to 2.0 s,
+ * side-opening 8 x 5 x 3 box 58.2 to 3.5, 20 x 3 x 2 arcade 68.5 to 3.4, guide box 15.4 to 1.3); the member row is now 30 to 45 % of it and panel-surface-deviation about as much, and
+ * the cost is close to proportional to the panels and the sample points of the members.
+ * The constants are a non-negative least-squares fit, on relative error, to the frame stage and the panels stage of 21 cages, each built and scored in a process of its own (17 Nov 2026, Node 25.9,
+ * one 10-core Mac at a load of 4 to 6; .agent-work/fix20/t1.jsonl and t-big.jsonl): 16 closed, open, torus, equal-edge and arcade boxes of 112 to 348 panels, and 5 larger ones of 504 to 944
+ * panels (an open torus, a torus of 12 x 6 divisions, a 12 x 8 x 4 box at two spacings, a 16 x 10 x 5 box), which the panel cap below does not let through. Each of the 42 estimates is 0.89 to 1.63
+ * times its measure (mean 1.2): it leans high on small cages, where the fixed cost counts for most, and reads 0.9 to 1.1 times on the larger ones. A cage the cap lets through (400 panels)
+ * costs 4 s or less of CPU in one call, so no call under the cap reaches the 20 s limit today and the refusal below guards a change of the cap or a new surface kind; design_score may score a
+ * second profile, which `scores` counts. `cage.work` still classes the sample points (a face that holds an uneven corner, a member along an opening's edge), at nearly the weight of a regular point
+ * since the judge no longer pays for them. A call is refused only when the estimate, to one decimal, is over the limit.
  */
-export const CAGE_FIXED_S = 0.6;
-export const CAGE_PER_PANEL_S = 0.01;
-export const CAGE_POINT_S = { regular: 0.0025, edge_closed: 0.0025, face: 0.023, face2: 0.065, edge_open: 0.15 };
+export const CAGE_FIXED_S = 0.2;
+export const CAGE_PER_PANEL_S = 0.0014;
+export const CAGE_POINT_S = { regular: 0.0008, edge_closed: 0.0008, face: 0.0015, face2: 0.0015, edge_open: 0.0025 };
 export type CageWork = { points: number; face: number; face2: number; edge_open: number; edge_closed: number; regular: number };
-/** The seconds of the member term alone: the judge's member-on-skin row for these sample points. */
+/** The seconds the sample points of the members cost in one scoring of the design. */
 export const cageMemberSeconds = (work: CageWork): number => (Object.keys(CAGE_POINT_S) as (keyof typeof CAGE_POINT_S)[]).reduce((s, k) => s + CAGE_POINT_S[k] * work[k], 0);
-/** Estimated seconds of one cage call that scores a frame and panels: `warm` when the member row is already held for these members (common.ts), which costs nothing again. */
-export const cageSeconds = (work: CageWork, panels: number, warm = false): number => CAGE_FIXED_S + CAGE_PER_PANEL_S * panels + (warm ? 0 : cageMemberSeconds(work));
+/** Estimated seconds of one cage call that scores a frame and panels `scores` times (one per profile: design_score scores each, a frame_set or panels_set the profile of the design). */
+export const cageSeconds = (work: CageWork, panels: number, scores = 1): number => CAGE_FIXED_S + scores * (CAGE_PER_PANEL_S * panels + cageMemberSeconds(work));
 /** A change named as a remedy for a cage call must be estimated inside this share of the limit (a change estimated at 14 to 17 s took 3 to 13 s timed), because the estimate's error is wider than the 20 % of the patch fits. */
 export const CAGE_REMEDY_S = 0.85 * CALL_LIMIT_S;
 /** Candidate builds a cage refusal may run (each 0.1 to 0.4 s of core time: the search is held to about 3 s, as REMEDY_LIMIT_S holds the patch searches). */

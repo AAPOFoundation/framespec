@@ -1,5 +1,5 @@
 import { registry } from '../../../core/src/design.ts';
-import { structureNote, state, commit, handler, surfaceSummary } from '../common.ts';
+import { after, structureNote, state, commit, handler, surfaceSummary } from '../common.ts';
 import { designs } from '../store.ts';
 import { CALL_LIMIT_S, formfindSeconds, gridMessage } from '../../../core/src/budget.ts';
 import { refuse } from '../validate.ts';
@@ -73,5 +73,5 @@ export default handler('design_new', async (args, env) => {
       rib_spacing_m: [0.3, 12], purlin_spacing_m: [0.3, 6], max_width_m: [0.2, 3], max_length_m: [0.2, 12], joint_m: [0, 0.05] },
       sections: catalog.sections().map((s: { name: string }) => s.name), sheets: catalog.sheets().map((s: { name: string }) => s.name),
       profiles, data_verified: false }, score: cageApi && !(spec.frame && spec.panels) ? { stage_score: state(result.doc).status } : result.score, notes: result.doc.notes, structure_note: await structureNote(result.doc),
-    next: !spec.frame ? 'frame_set' : !spec.panels ? 'panels_set' : 'design_export' };
+    next: after((result.score as { accepted?: string }).accepted, !spec.frame ? 'frame_set' : !spec.panels ? 'panels_set' : 'design_export') };
 });

@@ -80,7 +80,10 @@ test('supports: perimeter on a closed cage is refused with the remedy, and low i
 test('design_new in spec form builds a cage with its frame and panels in one call and says what is next', async () => {
   const frame = { ...FREE[1]![1], rib_spacing_m: 3, purlin_spacing_m: 1.5 }, panels = FREE[2]![1], ws = workspace();
   const built = await call(ws, 'design_new', { spec: { surface: TORUS, frame, panels }, name: 'one-call' });
-  assert.equal(built.next, 'design_export'); assert.ok(built.score.total > 0 && built.score.stage_score === undefined);
+  // fs-fix20: this torus is below the bar under the default profile (conventional-2026 cannot form it), so the result points at design_score; the robotic profile accepts it and points at design_export.
+  assert.equal(built.score.accepted, 'no'); assert.equal(built.next, 'design_score'); assert.ok(built.score.total > 0 && built.score.stage_score === undefined);
+  const robotic = await call(workspace(), 'design_new', { spec: { profile: 'robotic-forming', surface: TORUS, frame, panels }, name: 'one-call-robotic' });
+  assert.equal(robotic.score.accepted, 'yes'); assert.equal(robotic.next, 'design_export');
   const framed = await call(ws, 'design_new', { spec: { surface: TORUS, frame }, name: 'framed' });
   assert.equal(framed.next, 'panels_set');
   const alone = await call(ws, 'design_new', { spec: { surface: TORUS }, name: 'alone' });
