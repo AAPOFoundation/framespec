@@ -1,8 +1,6 @@
 import type { Connection, Member, Point3 } from '../../model.ts';
 import type { Frame } from './types.ts';
 import { member, pathLength } from './geometry.ts';
-import { trimArms } from './arms.ts';
-import type { Edge, Trims } from './arms.ts';
 
 /**
  * Frame of a `cage` surface (contract: .agent-work/pkg-fs-mvp/cage-contract.md, section 6). Every edge of the cage joins a class of opposite edges, and every
@@ -28,6 +26,7 @@ const edgeKey = (a: number, b: number) => (a < b ? a * BIG + b : b * BIG + a);
 /** The face parameters (s, t) at x along edge k of a face, counted from the vertex at cycle position k. */
 const onEdge = (k: number, x: number): [number, number] => (k === 0 ? [x, 0] : k === 1 ? [1, x] : k === 2 ? [1 - x, 1] : [0, 1 - x]);
 
+type Edge = { a: number; b: number; on: { f: number; k: number }[] };
 function topology(cage: CageData) {
   const edges = new Map<number, Edge>(), parent = new Map<number, number>();
   const find = (x: number): number => { let r = x; while (parent.get(r) !== r) r = parent.get(r)!; parent.set(x, r); return r; };
@@ -130,9 +129,7 @@ function faceNode(cage: CageData, f: number, i: number, j: number, na: number, n
   return `f${f}:${i},${j}`;
 }
 
-/** `rib_radius_m`: the circumscribed radius of the rib section, which a cage's ribs are trimmed by (trimArms). */
-type Mass = { rib_kg_m: number; purlin_kg_m: number; rib_radius_m?: number };
-
+type Mass = { rib_kg_m: number; purlin_kg_m: number };
 export function cageFrame(surface: unknown, rules: { rib_section: string; purlin_section: string; rib_spacing_m: number; purlin_spacing_m: number; supports?: 'low' | 'perimeter' },
   deps: CageDeps, mass: Mass, stock_m: number, options: CageOptions = {}): Frame {
   const layout = cageLayout(surface, rules, deps, options), { cage, faces, classes, classOf } = layout, topo = topology(cage);
@@ -141,10 +138,8 @@ export function cageFrame(surface: unknown, rules: { rib_section: string; purlin
   const P = (f: number, s: number, t: number) => deps.point(surface, cage.faces[f]!.id, [clamp(s), clamp(t)]);
   const members: Member[] = [], nodes = new Map<string, { at: Point3; ids: Set<string> }>(), edgeNodes = new Map<string, string[]>();
   let ribs = 0, purlins = 0;
-  const edgePoint = (edge: Edge, x: number): Point3 => { const { f, k } = edge.on[0]!, forward = cage.faces[f]!.v[k] === edge.a, [s, t] = onEdge(k, forward ? x : 1 - x); return P(f, s, t); };
-  const cut = mass.rib_radius_m ? trimArms(topo, classes, edgePoint, mass.rib_radius_m) : undefined, trims: Trims = cut?.trims ?? new Map();
   /** One line of n cells, four path steps to the cell: split into pieces of at most the stock length at cell boundaries (a splice is a connection). */
-  const line = (id: string, role: 'rib' | 'purlin', path: Point3[], keys: string[], extra: Partial<Member>, trim?: Trims extends Map<number, infer T> ? T : never) => {
+  const line = (id: string, role: 'rib' | 'purlin', path: Point3[], keys: string[], extra: Partial<Member>) => {
     const n = keys.length - 1, cum = [0];
     for (let k = 1; k <= n; k++) cum.push(cum[k - 1]! + pathLength(path.slice(4 * (k - 1), 4 * k + 1)));
     let cuts = [0, n];
@@ -153,14 +148,11 @@ export function cageFrame(surface: unknown, rules: { rib_section: string; purlin
       if (at.every((k, p) => p === 0 || (k > at[p - 1]! && cum[k]! - cum[at[p - 1]!]! <= stock_m + 1e-9))) { cuts = at; break; }
     }
     cuts.slice(1).forEach((hi, p) => {
-      const lo = cuts[p]!, name = cuts.length > 2 ? `${id}-s${p + 1}` : id, steps = 4 * n, first = lo === 0 ? trim?.a : undefined, last = hi === n ? trim?.b : undefined;
-      const inner = path.slice(4 * lo, 4 * hi + 1).filter((_, q) => !(first && (4 * lo + q) / steps <= first.x + 1e-9) && !(last && (4 * lo + q) / steps >= last.x - 1e-9));
-      const part = [...(first ? [first.p] : []), ...inner, ...(last ? [last.p] : [])];
+      const lo = cuts[p]!, part = path.slice(4 * lo, 4 * hi + 1), name = cuts.length > 2 ? `${id}-s${p + 1}` : id;
       const m = { ...member(name, role, role === 'rib' ? rules.rib_section : rules.purlin_section, role === 'rib' ? mass.rib_kg_m : mass.purlin_kg_m,
         { shape: 'spline', start: part[0]!, end: part.at(-1)!, path: part }), ...extra };
       members.push(m);
       for (let k = lo; k <= hi; k++) {
-        if ((first && k === 0) || (last && k === n)) continue;   // a trimmed end is not at the vertex
         const node = nodes.get(keys[k]!) ?? (nodes.set(keys[k]!, { at: path[4 * k]!, ids: new Set() }), nodes.get(keys[k]!)!);
         node.ids.add(name);
       }
@@ -172,7 +164,7 @@ export function cageFrame(surface: unknown, rules: { rib_section: string; purlin
     const edge = topo.edges.get(key)!, { f, k } = edge.on[0]!, c = classes[topo.classOf(key)]!, n = c.n, v = cage.faces[f]!.v, forward = v[k] === edge.a, steps = 4 * n;
     const path = Array.from({ length: steps + 1 }, (_, q) => { const [s, t] = onEdge(k, (forward ? q : steps - q) / steps); return P(f, s, t); });
     const keys = Array.from({ length: n + 1 }, (_, i) => edgeNode(edge.a, edge.b, i, n));
-    line(`E${edge.a}-${edge.b}`, 'rib', path, keys, { edge: [edge.a, edge.b] }, trims.get(key));
+    line(`E${edge.a}-${edge.b}`, 'rib', path, keys, { edge: [edge.a, edge.b] });
     if (edge.on.length === 1) edgeNodes.set(`${edge.a}-${edge.b}`, keys);
   }
   // Interior lines: those along s at t = j / nb cut the edges of class c1, those along t at s = i / na the edges of class c0; a line is a rib where its index
@@ -202,9 +194,7 @@ export function cageFrame(surface: unknown, rules: { rib_section: string; purlin
     const low = Math.min(...[...nodes.values()].map(x => x.at[2]));
     for (const { at } of nodes.values()) if (at[2] <= low + 0.05 + 1e-9) supports.push({ at });
   }
-  const notes = [`Cage frame: ${classes.length} edge classes; lines meet at every cage edge and cell corner${cut?.ends ? ' except the rib ends noted next' : ''}; all free paths require engineer approval.`,
-    ...(cut?.ends ? [`${cut.ends} rib ${cut.ends > 1 ? 'ends stop' : 'end stops'} up to ${Math.round(cut.longest_m * 1000)} mm short of a cage vertex where the tubes would overlap beyond the joint; ` +
-      'the engineer details the node there.'] : []),
+  const notes = [`Cage frame: ${classes.length} edge classes; lines meet at every cage edge and cell corner; all free paths require engineer approval.`,
     `Cage supports: ${rules.supports ?? 'low'}; ${rules.supports === 'perimeter' ? 'the boundary loop that holds the lowest boundary point' : 'nodes within 0.05 m of the lowest node'}.`];
   return { rules: { rib_spacing_m: layout.rib_m, purlin_spacing_m: layout.cell_m }, members, supports, connections, counts: { ribs, rafters: 0, purlin_lines: purlins }, notes,
     layout: { u_start: 0, u_end: 1, crowns: [], cage_cells: faces } };

@@ -1,35 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { call, jobsFile, workspace } from './helpers.ts';
-import { buildDoc, registry } from '../../core/src/design.ts';
-import { loadContext, runCheck } from '../../../judge/lib/api.mjs';
-import { designChecks } from '../../../judge/lib/score.mjs';
 
-// fs-fix20 (review s15 findings 4 and 5): ribs that meet at an opening's corner stop at the distance where their tubes clear; a form-found surface whose free edge bends too tightly is told the lever that clears it.
+// fs-fix20 (review s15 findings 4 and 5): a clash of two ribs at an opening's corner is named in the frame_set note and not trimmed; a form-found surface whose free edge bends too tightly is told the lever that clears it.
 const FREE: [string, any][] = jobsFile.jobs.find((j: any) => j.id === 'free').steps;
 const FRAME = { ...FREE[1]![1], rib_spacing_m: 3, purlin_spacing_m: 1.5 };
 const GUIDE = { kind: 'cage', box_m: [6, 4, 3], divisions: [3, 2, 1], remove: ['bottom-*'] };
 const SIDE = { kind: 'cage', box_m: [8, 5, 3], divisions: [4, 3, 2], remove: ['bottom-*', 'y0-1-0', 'y0-2-0'] };
 const row = (card: any, id: string) => card.checks.find((c: any) => c.id === id);
 
-test('the side-opening box lays no two ribs into each other: member-clearance reads 1, the ribs stopped short say so, and the connection, support and skin rows keep their readings', async () => {
+test('a clash at an opening corner is named in the frame_set note and the frame is left as laid out: no rib end is shortened, member-clearance reads 0', async () => {
   const ws = workspace(); await call(ws, 'design_new', { ...FREE[0]![1], name: 'side', surface: SIDE });
   const framed = await call(ws, 'frame_set', FRAME);
-  assert.match(framed.notes.join(' '), /\d+ rib ends? stops? up to \d+ mm short of a cage vertex where the tubes would overlap beyond the joint/);
-  assert.equal(framed.members, 238, 'trimming shortens ribs, it adds and removes none');
+  assert.equal(framed.members, 238);
+  const note = framed.notes.find((n: string) => n.startsWith('Member clearance:'));
+  assert.match(note, /^Member clearance: E20-21 and E21-35 at cage vertex 21 overlap beyond their joint, 13 mm at the deepest of 2 pairs; /, framed.notes.join(' | '));
+  assert.doesNotMatch(framed.notes.join(' '), /stops? short|stop short/);
   await call(ws, 'panels_set', FREE[2]![1]);
-  const card = await call(ws, 'design_score', {});
-  // the row that was 0 (two ribs 13 mm into each other at the opening corner, review s15 finding 4); the rows a trimmed end could disturb are read too
-  for (const id of ['member-clearance', 'connections-listed', 'load-path', 'panel-support', 'member-on-skin', 'member-claims', 'member-overlap', 'member-stock-length']) {
-    const found = row(card, id); assert.ok(found, id); assert.equal(found.score, 1, `${id} reads ${found.score}`);
-  }
+  assert.equal(row(await call(ws, 'design_score', {}), 'member-clearance').score, 0);
 });
 
-test('a cage whose corners are clear has no rib stopped short: the guide box keeps its 101 members and no trim note', async () => {
+test('a cage whose corners are clear carries no clearance note: the guide box keeps its 101 members and its two notes', async () => {
   const ws = workspace(); await call(ws, 'design_new', { ...FREE[0]![1], name: 'guide', surface: GUIDE });
   const framed = await call(ws, 'frame_set', FRAME);
   assert.equal(framed.members, 101);
-  assert.doesNotMatch(framed.notes.join(' '), /rib ends? stops?/);
+  assert.equal(framed.notes.length, 2); assert.doesNotMatch(framed.notes.join(' '), /Member clearance/);
 });
 
 // A form-found net on two supported edges whose free edges v0 and v1 sag, below the bar for other rows as well (a 12 x 10 m net, rise 3 m, edge_q_ratio 0.8: the sagging free edge bends a panel to 0.28 m).
@@ -61,17 +56,19 @@ test('design_new, frame_set and panels_set offer design_export only to a design 
   assert.equal(below.score.accepted, 'no'); assert.equal(below.next, 'design_score');
 });
 
-test('a rib stopped short of a vertex that is also spliced for the stock length is cut at the same cells, and the judge reads the frame as it reads the unspliced one', async () => {
-  const reg = await registry(), framing = reg.get('framing').api!, rules = { ...FRAME, rib_spacing_m: 3, purlin_spacing_m: 1.5 };
-  const doc = buildDoc({ id: 'x', profile: 'robotic-forming', surface: SIDE, frame: rules } as any, reg), ctx = loadContext({ profile: 'robotic-forming' });
-  const rows = async (stock_m: number) => {
-    const frame = framing.frame(doc.surface as any, rules, { stock_length_m: stock_m, profile: reg.get('profiles').api!.get('robotic-forming') });
-    const spliced = { ...doc, frame: { ...doc.frame, members: frame.members, supports: frame.supports, layout: frame.layout, counts: frame.counts }, connections: frame.connections };
-    const read: Record<string, number> = {};
-    for (const check of await designChecks()) if (['member-clearance', 'member-stock-length', 'connections-listed', 'load-path', 'member-on-skin', 'member-claims', 'member-overlap'].includes(check.id)) read[check.id] = (await runCheck(check, spliced, ctx)).score;
-    return { read, ids: frame.members.map(m => m.id) };
-  };
-  const whole = await rows(12), cut = await rows(1.6);
-  assert.ok(whole.ids.includes('E20-21') && cut.ids.includes('E20-21-s1') && cut.ids.includes('E20-21-s2') && cut.ids.includes('E21-35-s1'), 'the ribs stopped short are split at 1.6 m');
-  for (const [name, read] of [['whole', whole.read], ['spliced', cut.read]] as const) for (const [id, score] of Object.entries(read)) assert.equal(score, 1, `${name}: ${id} reads ${score}`);
+// The second live pilot (12 x 8 m on edges v0 and v1, grid 24 x 16, rise 2.2 m, 1.5 kPa) framed with supports perimeter: every rib and purlin is then a supported line, no purlin rests on a rib, and purlin-2 spans 11.13 m.
+const SHELL = { kind: 'formfind', plan: { size_m: [12, 8] }, grid: [24, 16], supports: { edges: ['v0', 'v1'], corners: ['u0v0', 'u1v0', 'u0v1', 'u1v1'] }, q_ratio: [1, 2.5], edge_q_ratio: 2, rise_m: 2.2, load_kpa: 1.5 };
+const SHELL_FRAME = (supports: string) => ({ rib_section: 'CHS88.9x4.0', rib_spacing_m: 1.5, purlin_section: 'CHS88.9x4.0', purlin_spacing_m: 1, supports });
+
+test('a purlin that deflects because supports perimeter holds every line at its ends is told supports low, re-run, and the named frame clears the row', async () => {
+  const ws = workspace(), spec = { profile: 'robotic-forming', surface: SHELL, frame: SHELL_FRAME('perimeter'), panels: { joint_m: 0.01, sheet: 'AL5005-3.0-1500x3000' } };
+  const made = await call(ws, 'design_new', { name: 'shell', spec });
+  const deflection = made.score.worst.find((w: any) => w.id === 'prelim-purlin-deflection');
+  assert.ok(deflection, JSON.stringify(made.score.worst)); assert.equal(made.score.accepted, 'no'); assert.equal(made.next, 'design_score');
+  assert.match(deflection.fix, /^purlin-\d+ deflects \d+ mm against \d+ mm \(preliminary\) over a span of [\d.]+ m: supports perimeter holds every rib and purlin at its ends, so no purlin rests on a rib; frame_set supports low \(re-run: prelim-purlin-deflection clears\); keep perimeter only where the free edges are physically supported$/, deflection.fix);
+  assert.equal(row(await call(ws, 'design_score', {}), 'prelim-purlin-deflection').fix, deflection.fix, 'design_score names the same lever');
+  const fixed = await call(workspace(), 'design_new', { name: 'shell', spec: { ...spec, frame: SHELL_FRAME('low') } });
+  assert.equal(fixed.score.accepted, 'yes'); assert.equal(fixed.next, 'design_export');
+  assert.ok(!fixed.score.worst.some((w: any) => w.id === 'prelim-purlin-deflection'), 'the row clears');
+  assert.ok(fixed.score.total > made.score.total + 0.2, `${fixed.score.total} against ${made.score.total}`);
 });

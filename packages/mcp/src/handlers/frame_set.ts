@@ -1,6 +1,7 @@
 import { drivers } from '../../../../judge/lib/score.mjs';
 import { buildDoc } from '../../../core/src/design.ts';
-import { after, brief, structureNote, state, commit, context, handler, opened, round } from '../common.ts';
+import { clashNotes } from '../levers.ts';
+import { after, brief, scored, structureNote, state, commit, context, handler, opened, round } from '../common.ts';
 import { CALL_LIMIT_S, CORE_LIMIT_S, tenths, WorkRefusal } from '../../../core/src/budget.ts';
 import { refuse } from '../validate.ts';
 
@@ -31,7 +32,7 @@ export default handler('frame_set', async (args, env) => {
   const costs = drivers(doc, context(spec.profile));
   for (const member of members) roles[member.role] = (roles[member.role] ?? 0) + 1;
   return { ...state(doc), ...brief(doc, reg), id, hash, members: members.length, roles, ribs: doc.frame.counts.ribs || doc.frame.counts.rafters, purlins: doc.frame.counts.purlin_lines,
-    spacing_m: doc.frame.rules, notes: doc.notes, structure_note: await structureNote(doc),
+    spacing_m: doc.frame.rules, notes: [...doc.notes, ...clashNotes(doc, await scored(doc))], structure_note: await structureNote(doc),
     unique_types: costs.unique_members, length_m: round(members.reduce((n, m) => n + m.length_m, 0)),
     mass_kg: round(members.reduce((n, m) => n + m.mass_kg, 0)), needs_engineer_approval: costs.needs_engineer_approval,
     preliminary: true, score, next: after(score.accepted, spec.panels ? 'design_export' : 'panels_set') };

@@ -18,7 +18,7 @@ Free profiles (robotic build):
 ```
 ## Cladding processes
 panels_set records a process on every panel: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent (outer-fibre strain, membrane |K|min(r^2/6,strip) + bending s kappa/2 over the panel, max 0.002), robotic or moulded (greedy shared moulds; conventional-2026 needs 2). Block rationalised: counts, fit, unformable, kink/divergence sampled and bounded (worst_*_bound_*).
-Call time: 2 s + 0.05/panel + 0.05-1.4 s/mould (±20%; larger nets cost more); cage 0.6 s + 0.01/panel + 3-150 ms/point; over 20 s refused: fix, re-run.
+Call time: 2 s + 0.05/panel + 0.05-1.4 s/mould (±20%; larger nets cost more); cage 0.2 s + 1.4 ms/panel + 1-3 ms/point a scoring (design_score scores two profiles; the 400-panel cap costs 8 s); over 20 s refused: fix, re-run.
 ## Read the scorecard
 Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest critical).
 |Check id|Weight|Lowered by; fix|

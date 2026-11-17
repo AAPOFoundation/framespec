@@ -1,8 +1,6 @@
-import { fileURLToPath } from 'node:url';
 import { buildDoc, registry } from '../../core/src/design.ts';
 import type { DesignDoc, Spec } from '../../core/src/model.ts';
-import { loadContext, runCheck } from '../../../judge/lib/api.mjs';
-import { designChecks, drivers, scoreDesign, scoreSummary } from '../../../judge/lib/score.mjs';
+import { drivers, scoreDesign, scoreSummary } from '../../../judge/lib/score.mjs';
 import { definitions } from './tools/index.ts';
 import { openDesign, saveDesign } from './store.ts';
 import { refuse, translate, validate } from './validate.ts';
@@ -10,9 +8,9 @@ import { CAGE_REMEDY_S, CAGE_TRIALS, CALL_LIMIT_S, cageSeconds, formfindSeconds,
 import type { CageWork } from '../../core/src/budget.ts';
 
 export type Env = { workspace: string; tool: string };
-export const root = fileURLToPath(new URL('../../../', import.meta.url));
-export const context = (profile: string) => loadContext({ root, profile });
-export const scope = 'fabrication only; not a strength check';
+export { root, context, scope } from './context.ts';
+import { context, scope } from './context.ts';
+import { leversOf, teachingFix } from './levers.ts';
 const cards = new Map<string, Promise<any>>();
 export function scored(doc: DesignDoc, profile = doc.profile!) {
   const key = `${doc.spec_hash}:${profile}`;
@@ -43,97 +41,6 @@ export async function structureNote(doc: DesignDoc): Promise<string> {
   return (checks.length ? `Preliminary checks run: ${checks.join(', ')}.` : 'No preliminary structural checks apply to this stage.') +
     ' A licensed structural engineer must verify the design.';
 }
-/** Angle in degrees between two members where they leave a shared joint, from their sampled paths; null when it cannot be read. */
-function jointAngle_deg(doc: DesignDoc, ids: string[]): number | null {
-  const [a, b] = ids.map(id => doc.frame.members.find(m => m.id === id) as any);
-  const joint = doc.connections.find(c => ids.every(id => c.members.includes(id)));
-  if (!a?.path || !b?.path || !joint) return null;
-  const leaving = (m: any) => {
-    const near = (p: number[]) => Math.hypot(p[0]! - joint.at[0], p[1]! - joint.at[1], p[2]! - joint.at[2]);
-    const first = near(m.path[0]) <= near(m.path.at(-1)), points: number[][] = first ? m.path : [...m.path].reverse();
-    return points[1]!.map((x, i) => x - points[0]![i]!);
-  };
-  const [u, v] = [leaving(a), leaving(b)], cos = u.reduce((n, x, i) => n + x * v[i]!, 0) / (Math.hypot(...u) * Math.hypot(...v));
-  return Number.isFinite(cos) ? Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI : null;
-}
-// A form-found net with supported edges still draws its free edges inward to meet the supports obliquely; supporting those
-// edges too cleared the 33 degree clash of the 12 x 8 m two-edge pilot (fs-fix15). Corner-only supports pinch them into a cusp.
-function edgeHint(doc: DesignDoc): string {
-  const s = doc.surface as { kind: string; supports?: { edges?: string[] } };
-  const held = s.kind === 'formfind' ? s.supports?.edges ?? [] : [];
-  const free = ['u0', 'u1', 'v0', 'v1'].filter(e => !held.includes(e));
-  return held.length && free.length ? `free edges ${free.join(' and ')} curve inward to meet the supports at a narrow angle: support them too`
-    : 'corner-only supports pinch the free edges into a cusp: support edges instead';
-}
-/**
- * The surface lever for a panel that bends too tightly along a free edge of a form-found net (fs-fix20, review s15 finding 5). Such a radius belongs to the surface: the free edge of the net
- * curves to it, so no panels_set width can widen it and the judge's own advice (a crown ring) means nothing there. The lever is a value of the surface's `edge_q_ratio` (the force density
- * of the free edges: a larger one draws them straight), or the support of that edge, that was built here and read by the judge's panel-bend-radius row again, in that order of how little
- * it changes the form; the text claims that row and nothing else (the review's pilot, 0.8 to 3, then also scored 0.974 on the whole design). The search is held to LEVER_TRIES builds of the ratio
- * and one of the support, and its answer is kept for the design (a design_score after a panels_set reads it again).
- */
-// A variant costs a build, 0.8 to 1.8 s of CPU on nets of 9 x 7 to 36 x 26 cells (116 to 124 panels, both profiles; .agent-work/fix20/lever-cost.mjs): about LEVER_BUILD_S plus LEVER_BUILD_PER_S for each second the
-// net's own scoring is estimated at (budget.ts formfindSeconds, 0.6 to 5.9 s for those). The ratio is tried up to LEVER_TRIES times and the support once.
-const LEVER_TRIES = 3, LEVER_RATIOS = [1, 2, 3, 4, 6], LEVER_BUILD_S = 1, LEVER_BUILD_PER_S = 0.3;
-const levers = new Map<string, string | null>();
-export async function bendLever(doc: DesignDoc, card: any): Promise<string | null> {
-  const row = card.rows.find((r: any) => r.id === 'panel-bend-radius'), surface = doc.surface as any;
-  if (surface.kind !== 'formfind' || !row || row.status !== 'ok' || !(row.score < 1) || !doc.panels.items.length) return null;
-  const key = `${doc.spec_hash}:${doc.profile}`;
-  if (levers.has(key)) return levers.get(key)!;
-  // A net whose scoring leaves no room under the call limit for the builds of its variants is left to the judge's advice.
-  const scoring = formfindSeconds(surface.grid[0], surface.grid[1], netOf(surface).controls);
-  if (scoring + (LEVER_TRIES + 1) * (LEVER_BUILD_S + LEVER_BUILD_PER_S * scoring) > CALL_LIMIT_S - 2) return null;
-  const worst = doc.panels.items.find(p => p.id === row.evidence?.worst), uv = (worst as { uv?: number[] } | undefined)?.uv, held: string[] = surface.supports?.edges ?? [];
-  const touched = uv ? [['u0', uv[0]! < 1e-6], ['u1', uv[2]! > 1 - 1e-6], ['v0', uv[1]! < 1e-6], ['v1', uv[3]! > 1 - 1e-6]].filter(([, on]) => on).map(([edge]) => edge as string) : [];
-  const free = touched.filter(edge => !held.includes(edge));
-  let text: string | null = null;
-  if (free.length) {
-    const reg = await registry(), check = (await designChecks()).find((c: any) => c.id === 'panel-bend-radius'), ctx = context(doc.profile!), spec = (doc as DesignDoc & { spec: Spec }).spec;
-    const tried: string[] = [], ran = async (change: object, what: string): Promise<{ panels: number } | null> => {
-      try {
-        const made = buildDoc({ ...spec, surface: { ...(spec.surface as object), ...change } } as Spec, reg);
-        const result = await runCheck(check, made, ctx);
-        tried.push(what);
-        return result.status === 'ok' && result.score === 1 ? { panels: made.panels.items.length } : null;
-      } catch { return null; }
-    };
-    const now = surface.edge_q_ratio ?? 1, where = `${worst!.id} curves to ${Number(row.evidence.radius_m.toFixed(2))} m along the free edge ${free.join(' and ')}, a curve of the surface itself`;
-    const again = 'then frame_set and panels_set';
-    for (const ratio of LEVER_RATIOS.filter(r => r > now).slice(0, LEVER_TRIES)) {
-      const hit = await ran({ edge_q_ratio: ratio }, `edge_q_ratio ${ratio}`);
-      if (hit) { text = `${where}: raise edge_q_ratio from ${now} to ${ratio} in design_new (replace true), ${again} (re-run: panel-bend-radius clears, ${hit.panels} panels)`; break; }
-    }
-    if (!text) {
-      const hit = await ran({ supports: { ...surface.supports, edges: [...held, ...free] } }, `support ${free.join(' and ')}`);
-      if (hit) text = `${where}: support ${free.join(' and ')} (supports.edges) in design_new (replace true), ${again} (re-run: panel-bend-radius clears, ${hit.panels} panels)`;
-    }
-    if (!text) text = `${where}; edge_q_ratio and supporting ${free.join(' and ')} were re-run${tried.length ? ` (${tried.join(', ')})` : ''} and none clears it: lower rise_m`;
-  }
-  levers.set(key, text);
-  while (levers.size > 16) levers.delete(levers.keys().next().value!);
-  return text;
-}
-export function teachingFix(doc: DesignDoc, row: any, lever?: string | null): string {
-  // Two tubes that leave a joint at an angle below about 60 degrees stay closer than their widths beyond the joint
-  // neighbourhood whatever their sizes, so the remedy is the form, not the sections. Measured on the 6 m corner-supported pilot:
-  // 4 degrees at each supported corner, 8 clashing pairs, clear with two supported edges.
-  const pair = row.id === 'member-clearance' && ['patch', 'formfind'].includes(doc.surface.kind) ? row.evidence?.first : null;
-  const angle = Array.isArray(pair) ? jointAngle_deg(doc, pair) : null;
-  if (angle !== null && angle < 50) {
-    return `${pair.join(' and ')} leave their joint ${Math.round(angle)} degrees apart, so the tubes overlap beyond it for any section sizes; ` +
-      `edit the form so members meet at 60 degrees or more (${edgeHint(doc)})`;
-  }
-  // a form-found net has no crown ring: the lever of its surface (bendLever), or the judge's advice without it
-  if (row.id === 'panel-bend-radius' && row.score < 1 && doc.surface.kind === 'formfind') {
-    return lever ?? row.fix.replace(/: flatten the curve, or end the panels at a crown ring of at least that radius$/, '; panel width does not change a curve of the surface: flatten the form (lower rise_m)');
-  }
-  if (row.id === 'panel-support' && row.score < 1 && doc.surface.kind === 'revolve') {
-    return `${row.fix}; seams along rafters need closer rib_spacing_m`;
-  }
-  return row.id === 'prelim-purlin-deflection' && row.score < 1 && ['patch', 'formfind'].includes(doc.surface.kind) ?
-    `${row.fix}; review actual supports with frame_set supports (perimeter only where physically supported)` : row.fix;
-}
 export function supportReport(doc: DesignDoc, card: any) {
   if (!doc.panels.items.length) return {};
   const row = card.rows.find((r: any) => r.id === 'panel-support');
@@ -147,13 +54,15 @@ export function supportReport(doc: DesignDoc, card: any) {
 }
 export const score = async (doc: DesignDoc) => {
   const card = await scored(doc), summary = scoreSummary(card);
-  // The row that limits a form-found design's total is shown with its fix even where three rows score lower (review s15 finding 5: the pilot's limiting row was the bend radius of a free edge).
-  const limiting = doc.surface.kind === 'formfind' && card.limited_by === 'panel-bend-radius' && !summary.worst.some((r: any) => r.id === card.limited_by) ? card.rows.find((r: any) => r.id === card.limited_by) : undefined;
+  // The row that limits a free-form design's total is shown with its fix even where three rows score lower (review s15 finding 5: the pilot's limiting row was the bend radius of a free edge; the second
+  // pilot's was the deflection of a purlin held at its ends only). A lever re-run for it (bendLever, supportLever) is named in that fix.
+  const lead = doc.surface.kind === 'formfind' ? ['panel-bend-radius', 'prelim-purlin-deflection'] : doc.surface.kind === 'patch' ? ['prelim-purlin-deflection'] : [];
+  const limiting = lead.includes(card.limited_by) && !summary.worst.some((r: any) => r.id === card.limited_by) ? card.rows.find((r: any) => r.id === card.limited_by) : undefined;
   const worst = limiting ? [...summary.worst.slice(0, 2), { id: limiting.id, score: limiting.score, fix: limiting.fix ?? limiting.evidence?.error }] : summary.worst;
-  const lever = worst.some((r: any) => r.id === 'panel-bend-radius') ? await bendLever(doc, card) : null;
+  const levers = await leversOf(doc, card, worst.map((r: any) => r.id));
   return { ...summary, accepted: verdict(card.accepted), scope,
     ...(!doc.frame.members.length || !doc.panels.items.length ? { stage_score: state(doc).status } : {}),
-    worst: worst.map((r: any) => ({ ...r, fix: teachingFix(doc, { ...r, evidence: card.rows.find((x: any) => x.id === r.id)?.evidence }, lever) })), ...supportReport(doc, card) };
+    worst: worst.map((r: any) => ({ ...r, fix: teachingFix(doc, { ...r, evidence: card.rows.find((x: any) => x.id === r.id)?.evidence }, levers) })), ...supportReport(doc, card) };
 };
 export async function profiles(doc: DesignDoc) {
   const reg = await registry(), result: Record<string, object> = {};
