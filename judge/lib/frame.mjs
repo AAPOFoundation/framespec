@@ -136,10 +136,17 @@ export function memberContacts(doc, tol = 0.01) {
   return out;
 }
 // fs-judge23: the ends of every member, and what each meets. An end is joined when it lies within `tol` of another member's
-// curve (end to end, end on a span, or a crossing at the end), of a support, or of a recorded connection that names this member
-// and at least one other member whose curve passes within `tol` of the connection's point (a connection as connections-listed
-// reads it sound), so a record can bridge up to twice `tol` between the end and the other member. The skin is not a join: a member end resting on the surface with nothing under it leaves a fabricator nothing
-// to detail and the load no path.
+// curve (end to end, end on a span, or a crossing at the end) or of a support. The skin is not a join: a member end resting on the
+// surface with nothing under it leaves a fabricator nothing to detail and the load no path.
+// fs-judge26 (review s16 finding 6): a connection record bridges one tolerance, not two. Until fs-judge26 an end also joined
+// through a recorded connection naming it and a second member, each within `tol` of the record's point, so an end could stand
+// 2 x `tol` from the member it was recorded on: s16 trimmed rib E12-13 of the guide box 19 mm short of vertex 12 and moved the
+// record to the middle of the gap (9.5 mm from each), and the box was accepted at 0.976. One tolerance between the end and the
+// other member through the record is |end - at| + d(at, other) <= tol, which by the triangle inequality already puts the end within
+// tol of that member's curve, the direct join above; the record route would then join nothing the members do not join themselves,
+// so it is gone, and a record now names a joint without making one. Every member a record names lying within tol of its point is
+// connections-listed's soundness test (critical), unchanged. Over the sweep (base fixtures, suite cases, recipes, pilot exports,
+// .agent-work/fs-judge26/) no honest end had joined only through a record: every joined end is within 1e-6 m of a member or support.
 // Distances are exact on the member's own curve: a straight member is its segment, an arc its circle arc (arc3), a spline its
 // path, so no chord sagitta of a sampled arc enters (a 20 m radius arc sampled at 48 chords over a half turn sags 10.7 mm).
 // Each end carries `d`, the distance to its nearest join, and `by`, what that join is.
@@ -163,10 +170,7 @@ export function memberEnds(doc, tol = 0.01, reach = tol) {
   for (const m of doc.frame?.members ?? []) { let c; try { c = curveOf(m); } catch { continue; } if (!c.ends.every(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite))) continue;
     members.push({ m, c, box: boxOf(c.line, reach + (c.bulge ?? 0)) }); }   // an arc's box from its chords, widened by their sagitta
   const index = boxIndex(members.map(x => x.box)), near = p => index({ lo: p, hi: p });
-  const byId = new Map(members.map((x, i) => [x.m.id, i]));
   const supports = (doc.frame?.supports ?? []).map(s => s?.at).filter(p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite));
-  const connections = (Array.isArray(doc.connections) ? doc.connections : []).filter(c => Array.isArray(c?.at) && c.at.length === 3 && c.at.every(Number.isFinite) && Array.isArray(c.members))
-    .map(c => ({ at: c.at, on: c.members.filter(id => byId.has(id) && curveDist(members[byId.get(id)].c, c.at) <= tol) }));
   const out = [];
   members.forEach((x, i) => {
     x.c.ends.forEach((p, e) => {
@@ -174,7 +178,6 @@ export function memberEnds(doc, tol = 0.01, reach = tol) {
       const take = (d, by) => { if (d < best.d) best = { d, by }; };
       for (const j of near(p)) if (j !== i) take(curveDist(members[j].c, p), members[j].m.id);
       for (const s of supports) take(dist(p, s), 'support');
-      for (const c of connections) if (c.on.includes(x.m.id) && c.on.some(id => id !== x.m.id)) take(dist(p, c.at), 'connection');   // a second, distinct member
       if (!(best.d <= reach)) best = { d: Infinity, by: null };
       out.push({ id: x.m.id, end: e === 0 ? 'start' : 'end', at: p, d: best.d, by: best.by, free: !(best.d <= tol) });
     });
@@ -214,3 +217,40 @@ const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], 
 // Below minDeg (frame.node_min_angle_deg) and at 60 degrees or more the zone is today's radius. minDeg is met to 1e-9 degree, the
 // roundoff of atan2 on unit directions (a pair laid at exactly 30 degrees reads 29.999999999999993).
 export const pairZone = (ra, rb, deg, tol, minDeg) => (deg !== null && deg >= minDeg - 1e-9 && deg < 60 ? (ra + rb) / (2 * Math.sin(deg * Math.PI / 360)) + tol : ra + rb + tol);
+// fs-judge26 (review s16 finding 6): panel sides on frame lines. A panel's sides are its grid's border rows (a double panel), the
+// straight lines between its corners (a flat panel, and a cylinder's or cone's rulings), a cylinder's arc through `arc_mid` (and
+// that arc carried along the ruling to the far side; without arc_mid its arcs are not read) and a cone's ring arc about the z axis
+// (the axis panelGeom reads). A side is carried when every one of its points (its border nodes, or five points along a straight
+// side, three along an arc) lies within `tol` of a member running along it there: a segment of the member's polyline within
+// `alongDeg` of the side's own direction at that point. A crossing member therefore carries only the side's ends, never its run.
+// A side lies on a frame line when the frame runs on along its line past one of its ends: the point `reach` beyond an end corner,
+// along the side's end direction (reach = a quarter of the side's chord, at most 0.25 m), is carried in that direction. Such a side
+// must be carried itself: the frame runs along that line up to the panel and stops, so the stretch behind the panel's edge has
+// no member (s16: purlin top-1-0:s1 deleted from the guide box, its line carried in the neighbouring faces). A line no member runs
+// along (a joint between sheets inside a bay) is not a frame line and is not read here. The reading is the panel's and the frame's
+// alone, never another panel's, so a panel's verdict does not depend on which other panels are read (the preview's census
+// bisects the panels and must find the same count). Returns every side on a frame line that is not carried, as { panel, side }.
+const SIDE_ALONG = 30;
+function sidesOf(p) {
+  const lerp = (x, y, t) => x.map((v, j) => v + (y[j] - v) * t), straight = (x, y) => [0, 1, 2, 3, 4].map(k => lerp(x, y, k / 4));
+  const pt = q => Array.isArray(q) && q.length === 3 && q.every(Number.isFinite);
+  if (p.kind === 'double' && Array.isArray(p.grid) && p.grid.length >= 2 && p.grid.every(r => Array.isArray(r) && r.length === p.grid[0].length && r.length >= 2 && r.every(pt))) {
+    const g = p.grid, n = g.length - 1, m = g[0].length - 1; return [g.map(r => r[0]), g[n], g.map(r => r[m]).reverse(), [...g[0]].reverse()]; }
+  const c = p.corners; if (!Array.isArray(c) || c.length !== 4 || !c.every(pt)) return [];
+  if (p.kind === 'cylinder') { const a = p.arc_mid, ok = pt(a), b = ok ? add(a, sub(c[3], c[0])) : null; return [ok ? [c[0], a, c[1]] : null, straight(c[1], c[2]), ok ? [c[2], b, c[3]] : null, straight(c[3], c[0])].filter(Boolean); }
+  if (p.kind === 'cone') { const ring = (x, y) => { const r = Math.hypot(x[0], x[1]), a = Math.atan2(x[1], x[0]); let b = Math.atan2(y[1], y[0]); if (b - a > Math.PI) b -= 2 * Math.PI; if (a - b > Math.PI) b += 2 * Math.PI;
+    const t = (a + b) / 2; return [x, [r * Math.cos(t), r * Math.sin(t), x[2]], y]; }; return [ring(c[0], c[1]), straight(c[1], c[2]), ring(c[2], c[3]), straight(c[3], c[0])]; }
+  return c.map((x, i) => straight(x, c[(i + 1) % 4]));
+}
+export function uncarriedSides(doc, panels, tol, { alongDeg = SIDE_ALONG, reach = 0.25 } = {}) {
+  const lines = []; for (const m of doc.frame?.members ?? []) { try { lines.push(memberGeom(m, 48).line); } catch { /* doc-wellformed */ } }
+  const recs = segmentRecords(lines, tol), query = boxIndex(recs), cosA = Math.cos(alongDeg * Math.PI / 180);
+  const along = (q, dir) => query({ lo: q, hi: q }).some(k => { const { a, b } = recs[k], ab = sub(b, a), l2 = dot(ab, ab);
+    if (!(l2 > 0) || Math.abs(dot(ab, dir)) < cosA * Math.sqrt(l2) * len(dir)) return false; const t = clamp(dot(sub(q, a), ab) / l2); return dist(q, add(a, mul(ab, t))) <= tol; });
+  const out = [];
+  for (const p of panels) sidesOf(p).forEach((pts, k) => { if (pts.length < 2 || pts.some((q, i) => i && !(dist(q, pts[i - 1]) > 0))) return;
+    if (pts.every((q, i) => along(q, sub(pts[Math.min(i + 1, pts.length - 1)], pts[Math.max(i - 1, 0)])))) return;
+    const r = Math.min(reach, dist(pts[0], pts.at(-1)) / 4), past = (end, prev) => { const d = sub(end, prev); return along(add(end, mul(d, r / len(d))), d); };
+    if (past(pts[0], pts[1]) || past(pts.at(-1), pts.at(-2))) out.push({ panel: p.id, side: k }); });
+  return out;
+}

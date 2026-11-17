@@ -823,7 +823,7 @@ export function cageEdges(d, panels) {
     for (const [axis, at, from, to, side] of SIDES(r)) {
       const fe = at <= eps ? (axis === 1 ? 0 : 3) : at >= 1 - eps ? (axis === 1 ? 2 : 1) : -1, e = { k, p, f, r, n, axis, at, side, cover: [], uvOf: c => (axis === 0 ? [at, c] : [c, at]) };
       if (fe >= 0) { const cyc = K.mesh.F[f], a = cyc[fe], b = cyc[(fe + 1) % 4], flip = a > b, lam = c => (fe < 2 ? c : 1 - c);
-        Object.assign(e, { line: `e${Math.min(a, b)}-${Math.max(a, b)}`, toMu: c => (flip ? 1 - lam(c) : lam(c)), fromMu: m => { const l = flip ? 1 - m : m; return fe < 2 ? l : 1 - l; }, boundary: K.adj.edges.get(key(a, b))?.length === 1 }); }
+        Object.assign(e, { line: `e${Math.min(a, b)}-${Math.max(a, b)}`, toMu: c => (flip ? 1 - lam(c) : lam(c)), fromMu: m => { const l = flip ? 1 - m : m; return fe < 2 ? l : 1 - l; }, boundary: K.adj.edges.get(key(a, b))?.length === 1, sharp: K.mesh.crease.has(key(a, b)) }); }
       else Object.assign(e, { line: `f${f}:${axis}`, toMu: c => c, fromMu: m => m, boundary: false });
       const m0 = e.toMu(from), m1 = e.toMu(to); e.from = Math.min(m0, m1); e.to = Math.max(m0, m1); edges.push(e); } });
   const uvAt = (e, m) => e.uvOf(e.fromMu(m)), pt = (e, m) => K.point(e.f, ...uvAt(e, m));
@@ -841,8 +841,9 @@ export function cageEdges(d, panels) {
     if (Math.abs(s0 - A.from) <= eps) s0 = A.from; if (Math.abs(s1 - A.to) <= eps) s1 = A.to;
     A.cover.push([s0, s1]); B.cover.push([s0, s1]);
     A.L ??= length(A, A.from, A.to); const l = s0 === A.from && s1 === A.to ? A.L : length(A, s0, s1), m = Math.max(1, Math.ceil((A.n - 1) * l / A.L - 1e-9)) + 1;
-    const mu = s => s0 + (s1 - s0) * s, stretch = Object.assign(s => pt(A, mu(s)), { cage: { a: { grid: s => gridOf(A, mu(s)), chord: chordOf(A) }, b: { grid: s => gridOf(B, mu(s)), chord: chordOf(B) } } });
-    pairs.push({ a: A.p, b: B.p, points: Array.from({ length: m }, (_, i) => stretch(m > 1 ? i / (m - 1) : 0)), length_m: l, interval: [s0, s1], stretch }); }
+    const mu = s => s0 + (s1 - s0) * s, fold = A.sharp ? { fold: s => [cageNormal(K, A.f, ...uvAt(A, mu(s))), cageNormal(K, B.f, ...uvAt(B, mu(s)))] } : {};
+    const stretch = Object.assign(s => pt(A, mu(s)), { cage: { a: { grid: s => gridOf(A, mu(s)), chord: chordOf(A) }, b: { grid: s => gridOf(B, mu(s)), chord: chordOf(B) }, ...fold } });
+    pairs.push({ a: A.p, b: B.p, points: Array.from({ length: m }, (_, i) => stretch(m > 1 ? i / (m - 1) : 0)), length_m: l, interval: [s0, s1], stretch, line: A.line, ...(A.sharp ? { sharp: true } : {}) }); }
   const open = [];
   for (const e of edges) { if (e.boundary) continue;
     let s = e.from; for (const [c0, c1] of e.cover.sort((x, y) => x[0] - y[0])) { if (c0 - s > eps) open.push({ panel: e.p, interval: [s, c0], length_m: length(e, s, c0) }); s = Math.max(s, c1); }

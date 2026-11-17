@@ -4649,5 +4649,167 @@
    }
   ],
   "why": "fs-judge22 (seeded): P1 re-recorded on a 3 x 5 grid with its nodes on the skin (9.9 mm off by its cells) has no square grid, so its seams cannot be read; on a cage such a border scores 0 instead of being skipped (the design was accepted at 0.882 when skipped)"
+ },
+ {
+  "id": "good-cage-branch-creased-framed",
+  "kind": "good",
+  "base": "cage-branch-creased-framed",
+  "score": 1,
+  "why": "fs-judge26: a creased cage whose neighbours share their border nodes reads 0 mm along its creases; the crease changes the kink reading only"
+ },
+ {
+  "id": "bad-cage-crease-gap-7mm",
+  "kind": "bad",
+  "base": "cage-branch-creased-framed",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[36].grid",
+    "value": [
+     [
+      [
+       -4.004325881250582,
+       -3.994496659977263,
+       3
+      ],
+      [
+       -4.165039063,
+       -3.790039063,
+       3
+      ],
+      [
+       -4.2890625,
+       -3.5390625,
+       3
+      ],
+      [
+       -4.377929688,
+       -3.252929688,
+       3
+      ],
+      [
+       -4.4375,
+       -2.9375,
+       3
+      ]
+     ],
+     [
+      [
+       -3.792330052436203,
+       -4.158424580357179,
+       3
+      ],
+      [
+       -3.886510213,
+       -3.886510213,
+       3
+      ],
+      [
+       -3.969848633,
+       -3.594848633,
+       3
+      ],
+      [
+       -4.033513387,
+       -3.283513387,
+       3
+      ],
+      [
+       -4.077799479,
+       -2.952799479,
+       3
+      ]
+     ],
+     [
+      [
+       -3.540267563204209,
+       -4.282167007075353,
+       3
+      ],
+      [
+       -3.594848633,
+       -3.969848633,
+       3
+      ],
+      [
+       -3.645507812,
+       -3.645507812,
+       3
+      ],
+      [
+       -3.686564128,
+       -3.311564128,
+       3
+      ],
+      [
+       -3.716145833,
+       -2.966145833,
+       3
+      ]
+     ],
+     [
+      [
+       -3.253548842193892,
+       -4.370957124046605,
+       3
+      ],
+      [
+       -3.283513387,
+       -4.033513387,
+       3
+      ],
+      [
+       -3.311564128,
+       -3.686564128,
+       3
+      ],
+      [
+       -3.33463033,
+       -3.33463033,
+       3
+      ],
+      [
+       -3.350585938,
+       -2.975585937,
+       3
+      ]
+     ],
+     [
+      [
+       -2.93779746859424,
+       -4.430506323396422,
+       3
+      ],
+      [
+       -2.952799479,
+       -4.077799479,
+       3
+      ],
+      [
+       -2.966145833,
+       -3.716145833,
+       3
+      ],
+      [
+       -2.975585938,
+       -3.350585938,
+       3
+      ],
+      [
+       -2.979166667,
+       -2.979166667,
+       3
+      ]
+     ]
+    ]
+   }
+  ],
+  "why": "seeded fault: P37's border on crease line e16-17 moved 7 mm into the panel: a 7 mm seam along a crease, read as on any other stretch"
+ },
+ {
+  "id": "bad-cage-s26-flat-beside-curved-crease",
+  "kind": "bad",
+  "base": "cage-s26-branch-open",
+  "why": "fs-judge26, real and listed: on the product's creased branch a corner-only flat panel (P56) meets a 5-node double panel (P290) along a crease that bows 49.8 mm off the flat panel's straight side (the double panel's border nodes 0, 38.2, 49.8, 36.6, 0 mm off it): a 50 mm seam the crease does not excuse"
  }
 ]

@@ -872,8 +872,24 @@ function cageGrid(f, G0) {
 // tolerance) by panel-surface-deviation's reading (cellsOff), so that the seam rows and that row read one panel. A grid whose
 // nodes lie on S while its bilinear cells stand off it (s14's P8 re-recorded on 3 x 3: 10.45 mm off, its seam read as 1 mm)
 // keeps its bilinear cells at the seam. cellLimit defaults to Infinity for callers that pass none.
+// fs-judge26 (fs-cage-ops finding 1): across a declared sharp edge of a cage (at.cage.fold, lib/cage.mjs cageEdges: the pair lies on
+// a creased cage edge, and fold(s) gives the skin's one-sided unit normals there, inside face A and inside face B) the skin itself
+// folds, so the panels are read against that fold, not against a smooth join: each sample's kink is the angle between B's normal
+// and A's normal carried through the fold, foldRot(nA', nB') (the least rotation taking the skin's normal on A's side to the
+// skin's normal on B's side, about the crease's own tangent). Panels that follow the fold read 0 there; panels folded 20 degrees
+// more than the skin read 20, whichever way they twist. Between two samples the fold's own turning (foldTurn: the largest angle
+// any direction moves between the two samples' rotations) is added to the panels' turning in the kink bound and in the refinement
+// test, since the fold is read only at the samples (a cage has no derivative bounds in the judge); the refinement halves an
+// interval while that sum is over kinkEps, so a fold that changes along the crease is sampled where it changes. The gap is read
+// exactly as on any other stretch: a crease excuses no seam that opens. An edge that is not declared sharp keeps the reading
+// of every other stretch, so a kink there is a kink.
+const foldRot = (a, b) => { const k = cross(a, b), sn = len(k), cs = dot(a, b);
+  if (!(sn > 1e-12) || !(len(a) > 0) || !(len(b) > 0)) return v => v;
+  const u = mul(k, 1 / sn); return v => add(add(mul(v, cs), mul(cross(u, v), sn)), mul(u, dot(u, v) * (1 - cs))); };
+const AXES = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+const foldTurn = (L, R) => (L.rot && R.rot ? Math.max(...L.rot.map((x, i) => Math.acos(Math.min(1, Math.max(-1, dot(x, R.rot[i])))))) * 180 / Math.PI : 0);
 export function seamBound(fa, fb, points, at, { onLimit = 0.0005, cellLimit = Infinity, gapEps = 0.0006, kinkEps = 0.3, gapLimit = 0.006, kinkLimit = 3, share = 0.1, depth = 6 } = {}) {
-  const m = points.length;
+  const m = points.length, fold = at.cage?.fold;
   const surf = f => !!at.uv && normalMode(f, onLimit).on && positiveWeights(f.lattice.surface) && cellsOff(f.lattice) <= cellLimit;
   // fs-judge22: on a cage (at.cage, lib/cage.mjs cageEdges) an own grid is read at the stretch's own parameter on its cells (cageGrid)
   const onCage = (f, c) => (c && f.own && !f.nogrid ? { grid: c.grid, chord: c.chord } : {});
@@ -882,11 +898,12 @@ export function seamBound(fa, fb, points, at, { onLimit = 0.0005, cellLimit = In
   let gap = 0, kink = 0, gapBound = 0, kinkBound = 0, allow = 0;
   const on = (f, x, mode, l, r, s) => (mode.surf ? onSurfaceAt(f, l && r ? [0, 1].map(k => (l.q[k] + r.q[k]) / 2) : clampTo(f.lattice.region, at.uv(s)))
     : ownPair && l && r ? onPcurve(f, l, r, mode) : mode.grid ? cageGrid(f, mode.grid(s)) : sampleOn(f, x, mode, l, r));
-  const sample = (s, x = at(s), L, R) => { const A = on(fa, x, ma, L?.A, R?.A, s), B = on(fb, x, mb, L?.B, R?.B, s), r = { s, A, B, gap: len(sub(A.p, B.p)), kink: angleDeg(A.n, B.n) };
+  const sample = (s, x = at(s), L, R) => { const A = on(fa, x, ma, L?.A, R?.A, s), B = on(fb, x, mb, L?.B, R?.B, s), F = fold ? foldRot(...fold(s).map(unit)) : null;
+    const r = { s, A, B, gap: len(sub(A.p, B.p)), kink: angleDeg(F ? F(A.n) : A.n, B.n), ...(F ? { rot: AXES.map(F) } : {}) };
     gap = Math.max(gap, r.gap); kink = Math.max(kink, r.kink); allow = Math.max(allow, (A.cell ? ma.chord(A.cell) : 0) / 2 + (B.cell ? mb.chord(B.cell) : 0) / 2); return r; };
   const refine = (L, R, left) => {
-    const ta = pcurveTerms(fa, L.A, R.A, ma), tb = pcurveTerms(fb, L.B, R.B, mb), e = ta.e + tb.e, s = (ta.s + tb.s) * deg;
-    const g = Math.min(Math.max(L.gap, R.gap) + e, bothSurf ? sameSurfaceGap(fa.lattice.surface, L, R) : Infinity) + rec, k = Math.max(L.kink, R.kink, Math.min((L.kink + R.kink + s + (ta.j + tb.j) * deg) / 2, both ? sameSurface(fa.lattice.surface, L, R) * deg : Infinity));
+    const ta = pcurveTerms(fa, L.A, R.A, ma), tb = pcurveTerms(fb, L.B, R.B, mb), e = ta.e + tb.e, s = (ta.s + tb.s) * deg + foldTurn(L, R);
+    const g = Math.min(Math.max(L.gap, R.gap) + e, bothSurf ? sameSurfaceGap(fa.lattice.surface, L, R) : Infinity) + rec, k = Math.max(L.kink, R.kink, Math.min((L.kink + R.kink + s + (ta.j + tb.j) * deg) / 2, both && !fold ? sameSurface(fa.lattice.surface, L, R) * deg : Infinity));
     if (((e > gapEps && g > (1 - share) * gapLimit) || (s > kinkEps && k > (1 - share) * kinkLimit)) && left > 0) { const M = sample((L.s + R.s) / 2, undefined, L, R); refine(L, M, left - 1); refine(M, R, left - 1); return; }
     gapBound = Math.max(gapBound, g); kinkBound = Math.max(kinkBound, k); };
   const pts = points.map((x, k) => sample(m > 1 ? k / (m - 1) : 0, x));

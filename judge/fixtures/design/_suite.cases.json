@@ -20858,8 +20858,8 @@
   "base": "cage-s15-guide-box",
   "profile": "robotic-forming",
   "max": 0.79,
-  "limited_by": "load-path",
-  "why": "fs-judge23: the guide's cage box (product export) with rib E12-13 trimmed 150 mm short of the irregular corner vertex 12 along its path (still on the skin), claims recomputed, and connection-10 rewritten without it: the product proposal of trimmed rib ends in no connection record, which the judge had accepted",
+  "limited_by": "panel-support",
+  "why": "fs-judge23: the guide's cage box (product export) with rib E12-13 trimmed 150 mm short of the irregular corner vertex 12 along its path (still on the skin), claims recomputed, and connection-10 rewritten without it: the product proposal of trimmed rib ends in no connection record, which the judge had accepted fs-judge26: limited_by moved from load-path (0.396, still failing) to panel-support (0.394): the trimmed 150 mm of rib leaves the panel sides along it with no member, a frame line carried elsewhere",
   "ops": [
    {
     "op": "set",
@@ -20962,8 +20962,8 @@
   "base": "cage-s15-guide-box",
   "profile": "robotic-forming",
   "max": 0.79,
-  "limited_by": "load-path",
-  "why": "fs-judge23: the trimmed rib with connection-10 left naming it; connections-listed alone read 0.99",
+  "limited_by": "panel-support",
+  "why": "fs-judge23: the trimmed rib with connection-10 left naming it; connections-listed alone read 0.99 fs-judge26: limited_by moved from load-path (0.396, still failing) to panel-support (0.394): the trimmed 150 mm of rib leaves the panel sides along it with no member, a frame line carried elsewhere",
   "ops": [
    {
     "op": "set",
@@ -21058,8 +21058,8 @@
   "base": "cage-s15-guide-box",
   "profile": "robotic-forming",
   "max": 0.79,
-  "limited_by": "load-path",
-  "why": "fs-judge23: a record evasion: a connection at the trimmed end naming the rib twice. connections-listed reads it sound (two names, each on its member); load-path asks for a second, distinct member through the point",
+  "limited_by": "panel-support",
+  "why": "fs-judge23: a record evasion: a connection at the trimmed end naming the rib twice. connections-listed reads it sound (two names, each on its member); load-path asks for a second, distinct member through the point fs-judge26: limited_by moved from load-path (0.396, still failing) to panel-support (0.394): the trimmed 150 mm of rib leaves the panel sides along it with no member, a frame line carried elsewhere",
   "ops": [
    {
     "op": "set",
@@ -21179,8 +21179,8 @@
   "base": "cage-s15-guide-box",
   "profile": "robotic-forming",
   "max": 0.79,
-  "limited_by": "load-path",
-  "why": "fs-judge23: a record evasion: a connection at the trimmed end naming the rib and E0-1, which is metres away; it joins nothing",
+  "limited_by": "panel-support",
+  "why": "fs-judge23: a record evasion: a connection at the trimmed end naming the rib and E0-1, which is metres away; it joins nothing fs-judge26: limited_by moved from load-path (0.396, still failing) to panel-support (0.394): the trimmed 150 mm of rib leaves the panel sides along it with no member, a frame line carried elsewhere",
   "ops": [
    {
     "op": "set",
@@ -21300,8 +21300,8 @@
   "base": "cage-s15-guide-box",
   "profile": "robotic-forming",
   "max": 0.79,
-  "limited_by": "load-path",
-  "why": "fs-judge23: a record evasion: a connection at the trimmed end naming the rib alone",
+  "limited_by": "panel-support",
+  "why": "fs-judge23: a record evasion: a connection at the trimmed end naming the rib alone fs-judge26: limited_by moved from load-path (0.396, still failing) to panel-support (0.394): the trimmed 150 mm of rib leaves the panel sides along it with no member, a frame line carried elsewhere",
   "ops": [
    {
     "op": "set",
@@ -21849,5 +21849,187 @@
   ],
   "min": 0.8,
   "why": "fs-judge25: the same frame with honest node records is accepted"
+ },
+ {
+  "id": "s16-guide-rib-bridged-19mm-robotic",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[20].path",
+    "value": [
+     [
+      -2.485341446428827,
+      -1.5067053780298651,
+      2.2600580670447976
+     ],
+     [
+      -2.4521224849740784,
+      -1.5219009901502616,
+      2.2828514852253927
+     ],
+     [
+      -2.3789320495478323,
+      -1.549464778457298,
+      2.324197167685947
+     ],
+     [
+      -2.2887409979423867,
+      -1.5765014146090532,
+      2.3647521219135794
+     ],
+     [
+      -2.1840325407712236,
+      -1.600827808260936,
+      2.401241712391404
+     ],
+     [
+      -2.0662782445511354,
+      -1.6215605233577197,
+      2.432340785036579
+     ],
+     [
+      -1.9367283950617284,
+      -1.6381172839506173,
+      2.4571759259259256
+     ],
+     [
+      -1.796717821216278,
+      -1.6501450331504346,
+      2.475217549725652
+     ],
+     [
+      -1.6479195244627343,
+      -1.6582075903063558,
+      2.4873113854595337
+     ],
+     [
+      -1.492091049382716,
+      -1.6630979938271606,
+      2.494646990740741
+     ],
+     [
+      -1.3309899405578414,
+      -1.665609282121628,
+      2.4984139231824414
+     ],
+     [
+      -1.1663737425697303,
+      -1.6665344935985364,
+      2.499801740397805
+     ],
+     [
+      -1,
+      -1.6666666666666663,
+      2.5
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].start",
+    "value": [
+     -2.485341446428827,
+     -1.5067053780298651,
+     2.2600580670447976
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[20].length_m",
+    "value": 1.543477647767128
+   },
+   {
+    "op": "set",
+    "path": "connections[9].at",
+    "value": [
+     -2.492670723214413,
+     -1.5033526890149327,
+     2.2550290335223986
+    ]
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "load-path",
+  "why": "fs-judge26, review s16 finding 6: accepted at 0.976"
+ },
+ {
+  "id": "s16-guide-purlin-deleted-robotic",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[41]"
+   },
+   {
+    "op": "set",
+    "path": "connections[66].members",
+    "value": [
+     "E13-17",
+     "top-0-0:s1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[71].members",
+    "value": [
+     "E14-18",
+     "top-2-0:s1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[100].members",
+    "value": [
+     "top-1-0:t1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[101].members",
+    "value": [
+     "top-1-0:t2"
+    ]
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "panel-support",
+  "why": "fs-judge26, review s16 finding 6: accepted at 0.974"
+ },
+ {
+  "id": "s16-guide-min-radius-up-4p5-robotic",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "mul",
+    "path": "measurements.min_radius_m",
+    "by": 1.045
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "cage-curvature-flagged",
+  "why": "fs-judge26, review s16 judge gaps: accepted at 0.819"
+ },
+ {
+  "id": "s16-guide-min-radius-down-4-robotic",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "mul",
+    "path": "measurements.min_radius_m",
+    "by": 0.96
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "cage-curvature-flagged",
+  "why": "fs-judge26, review s16 judge gaps: accepted at 0.842"
  }
 ]

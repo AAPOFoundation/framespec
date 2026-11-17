@@ -18091,9 +18091,9 @@
     [
      "Q",
      "end",
-     false,
-     "connection",
-     0.009
+     true,
+     "R",
+     0.015
     ],
     [
      "R",
@@ -18111,7 +18111,7 @@
     ]
    ],
    "tol": 1e-09,
-   "derivation": "fs-judge23, lib/frame.mjs memberEnds at the 0.01 m node tolerance, searched to 0.2 m. J1 ends 5 mm short of B2 (4 - 3.995): joined. J2 ends 100 mm short of B2: free, and connection c2 at its end names J2 twice, which is no second member. K is a straight member ending on the 20 m radius half-circle arc A at the angle pi/96 (x = -20 cos(pi/96), z = 20 sin(pi/96)), half-way between two of the 48 chords memberGeom samples: the exact arc distance is 0, while the chord polyline reads the sagitta 20 (1 - cos(pi/96)) = 10.708 mm, which would call it free. Q ends at y 6.015, 15 mm from R: no member within 10 mm, but connection c1 at [2, 6.006, 0] names Q and R and lies within the tolerance of both (R 6 mm away, the end of Q's segment 9 mm away), so Q's end joins through it at 9 mm. Where a support and a member are both at distance 0 the member found first is named (B1's end meets R and a support)."
+   "derivation": "fs-judge23, lib/frame.mjs memberEnds at the 0.01 m node tolerance, searched to 0.2 m. J1 ends 5 mm short of B2 (4 - 3.995): joined. J2 ends 100 mm short of B2: free, and connection c2 at its end names J2 twice, which is no second member. K is a straight member ending on the 20 m radius half-circle arc A at the angle pi/96 (x = -20 cos(pi/96), z = 20 sin(pi/96)), half-way between two of the 48 chords memberGeom samples: the exact arc distance is 0, while the chord polyline reads the sagitta 20 (1 - cos(pi/96)) = 10.708 mm, which would call it free. Q ends at y 6.015, 15 mm from R: no member within 10 mm. Connection c1 at [2, 6.006, 0] names Q and R and lies within the tolerance of both (R 6 mm away, the end of Q's segment 9 mm away), so until fs-judge26 Q joined through it at 9 mm, a record bridging 15 mm; since fs-judge26 a record bridges one tolerance, which only the direct join reads, so Q's end is free, its nearest join R at 15 mm. Where a support and a member are both at distance 0 the member found first is named (B1's end meets R and a support)."
   },
   {
    "id": "bend-cylinder-rows-on-rings",
@@ -18817,6 +18817,527 @@
    },
    "tol": 1e-09,
    "derivation": "fs-judge25: the spline of node-leaving-spline-at-d0 against a straight member along x, both read at d0 = 0.05 + 0.05 = 0.1 m: 30 degrees (the end tangents meet at 45), zone 0.1 / (2 sin 15 deg) + 0.01 = 0.203185 m"
+  },
+  {
+   "id": "seam-crease-followed",
+   "fn": "seam",
+   "args": [
+    "cage-s26-branch-open",
+    [],
+    "P1",
+    "P196"
+   ],
+   "expect": {
+    "sharp": true,
+    "kink": 3.5014418496108863,
+    "kink_bound": 4.044142040848964,
+    "gap_mm": 29.002426572104174,
+    "fold_deg": 90.00011994717336
+   },
+   "tol": 1e-06,
+   "derivation": "fs-judge26: the product's creased branch (base cage-s26-branch-open) at the stretch P1 | P196 on crease edge e16-17 (top | wall, declared sharp by crease top-*). The skin's one-sided normals there are 90.0 degrees apart (the box's top meets its wall), which the judge read as a kink until fs-judge26; read through the fold, the panels depart from it by 3.50 degrees (P196's cells against the skin, within 3 + its chord allowance). The 29.0 mm gap is the flat panel P1's straight side beside a curved crease, read as on any stretch."
+  },
+  {
+   "id": "seam-crease-folded-20deg",
+   "fn": "seam",
+   "args": [
+    "cage-s26-branch-open",
+    [
+     {
+      "op": "set",
+      "path": "panels.items[195].grid",
+      "value": [
+       [
+        [
+         -3.7733796040455916,
+         -3.743834087790786,
+         2.060307379214091
+        ],
+        [
+         -3.8300347030341944,
+         -3.8078755658430894,
+         2.2952305344105683
+        ],
+        [
+         -3.8866898020227962,
+         -3.871917043895393,
+         2.530153689607046
+        ],
+        [
+         -3.943344901011398,
+         -3.935958521947696,
+         2.765076844803523
+        ],
+        [
+         -4,
+         -4,
+         3
+        ]
+       ],
+       [
+        [
+         -3.6891500495431293,
+         -3.8191193885644843,
+         2.0603073792140916
+        ],
+        [
+         -3.7419907109854718,
+         -3.8863427152514873,
+         2.295230534410569
+        ],
+        [
+         -3.794831372427815,
+         -3.953566041938493,
+         2.5301536896070456
+        ],
+        [
+         -3.847672033870158,
+         -4.020789368625496,
+         2.7650768448035223
+        ],
+        [
+         -3.9005126953124996,
+         -4.0880126953125,
+         2.9999999999999996
+        ]
+       ],
+       [
+        [
+         -3.6094032219175918,
+         -3.874610979254599,
+         2.0603073792140916
+        ],
+        [
+         -3.654562182063194,
+         -3.947218000065949,
+         2.2952305344105683
+        ],
+        [
+         -3.699721142208796,
+         -4.019825020877299,
+         2.5301536896070456
+        ],
+        [
+         -3.744880102354398,
+         -4.0924320416886495,
+         2.765076844803523
+        ],
+        [
+         -3.7900390624999996,
+         -4.1650390625,
+         3
+        ]
+       ],
+       [
+        [
+         -3.5177888508583774,
+         -3.9251869025490405,
+         2.0603073792140916
+        ],
+        [
+         -3.5556695190031586,
+         -4.001843057771156,
+         2.2952305344105683
+        ],
+        [
+         -3.5935501871479394,
+         -4.078499212993272,
+         2.5301536896070447
+        ],
+        [
+         -3.6314308552927197,
+         -4.155155368215385,
+         2.765076844803523
+        ],
+        [
+         -3.6693115234375,
+         -4.231811523437499,
+         2.9999999999999996
+        ]
+       ],
+       [
+        [
+         -3.401435799438699,
+         -3.9759544200449772,
+         2.060307379214091
+        ],
+        [
+         -3.4358424745790246,
+         -4.054231440033733,
+         2.295230534410569
+        ],
+        [
+         -3.4702491497193497,
+         -4.13250846002249,
+         2.5301536896070456
+        ],
+        [
+         -3.5046558248596744,
+         -4.210785480011244,
+         2.7650768448035232
+        ],
+        [
+         -3.5390625,
+         -4.2890625,
+         2.9999999999999996
+        ]
+       ]
+      ]
+     }
+    ],
+    "P1",
+    "P196"
+   ],
+   "expect": {
+    "sharp": true,
+    "kink": 20.291700987273344,
+    "kink_bound": 21.057802465161693,
+    "gap_mm": 29.002426572104174,
+    "fold_deg": 90.00011994717336
+   },
+   "tol": 1e-06,
+   "derivation": "fs-judge26 seeded fault: P196 of the same base turned 20 degrees about its border on e16-17 (each grid line about the border's own tangent at its node), so the pair is folded 20 degrees past the skin. Second route: 3.50 degrees before, and a rigid 20 degree turn about the crease tangent of a normal perpendicular to it moves it by 20 degrees, so the reading lies between 20 - 3.50 and 20 + 3.50: 20.29. The border did not move, so the gap is unchanged."
+  },
+  {
+   "id": "seam-crease-gap-7mm",
+   "fn": "seam",
+   "args": [
+    "cage-branch-creased-framed",
+    [
+     {
+      "op": "set",
+      "path": "panels.items[36].grid",
+      "value": [
+       [
+        [
+         -4.004325881250582,
+         -3.994496659977263,
+         3
+        ],
+        [
+         -4.165039063,
+         -3.790039063,
+         3
+        ],
+        [
+         -4.2890625,
+         -3.5390625,
+         3
+        ],
+        [
+         -4.377929688,
+         -3.252929688,
+         3
+        ],
+        [
+         -4.4375,
+         -2.9375,
+         3
+        ]
+       ],
+       [
+        [
+         -3.792330052436203,
+         -4.158424580357179,
+         3
+        ],
+        [
+         -3.886510213,
+         -3.886510213,
+         3
+        ],
+        [
+         -3.969848633,
+         -3.594848633,
+         3
+        ],
+        [
+         -4.033513387,
+         -3.283513387,
+         3
+        ],
+        [
+         -4.077799479,
+         -2.952799479,
+         3
+        ]
+       ],
+       [
+        [
+         -3.540267563204209,
+         -4.282167007075353,
+         3
+        ],
+        [
+         -3.594848633,
+         -3.969848633,
+         3
+        ],
+        [
+         -3.645507812,
+         -3.645507812,
+         3
+        ],
+        [
+         -3.686564128,
+         -3.311564128,
+         3
+        ],
+        [
+         -3.716145833,
+         -2.966145833,
+         3
+        ]
+       ],
+       [
+        [
+         -3.253548842193892,
+         -4.370957124046605,
+         3
+        ],
+        [
+         -3.283513387,
+         -4.033513387,
+         3
+        ],
+        [
+         -3.311564128,
+         -3.686564128,
+         3
+        ],
+        [
+         -3.33463033,
+         -3.33463033,
+         3
+        ],
+        [
+         -3.350585938,
+         -2.975585937,
+         3
+        ]
+       ],
+       [
+        [
+         -2.93779746859424,
+         -4.430506323396422,
+         3
+        ],
+        [
+         -2.952799479,
+         -4.077799479,
+         3
+        ],
+        [
+         -2.966145833,
+         -3.716145833,
+         3
+        ],
+        [
+         -2.975585938,
+         -3.350585938,
+         3
+        ],
+        [
+         -2.979166667,
+         -2.979166667,
+         3
+        ]
+       ]
+      ]
+     }
+    ],
+    "P37",
+    "P98"
+   ],
+   "expect": {
+    "sharp": true,
+    "kink": 6.831943617805021,
+    "kink_bound": 7.5339194779846475,
+    "gap_mm": 7.000001272210668,
+    "fold_deg": 90.00011994717336
+   },
+   "tol": 1e-06,
+   "derivation": "fs-judge26 seeded fault: on the judge's creased branch (cage-branch-creased-framed) P37's border on crease edge e16-17 moved 7 mm into the panel: the gap reads 7.000 mm (the border nodes are shared with P98 before, 0 mm), the crease excusing nothing; the kink moves only by the narrowed first cell."
+  },
+  {
+   "id": "seam-crease-followed-framed",
+   "fn": "seam",
+   "args": [
+    "cage-branch-creased-framed",
+    [],
+    "P37",
+    "P98"
+   ],
+   "expect": {
+    "sharp": true,
+    "kink": 6.831943617805021,
+    "kink_bound": 7.55391587280471,
+    "gap_mm": 1.41421367938565e-06,
+    "fold_deg": 90.00011994717336
+   },
+   "tol": 1e-06,
+   "derivation": "fs-judge26: the same stretch before the 7 mm move: shared border nodes (gap 1.4e-6 mm), fold 90 degrees, the panels' departure from it 6.83 degrees, inside 3 degrees plus the coarse cells' chord allowance there (the kink-angle row reads 1 on this base)."
+  },
+  {
+   "id": "seam-kink-at-smooth-edge",
+   "fn": "seam",
+   "args": [
+    "cage-s26-branch-open",
+    [
+     {
+      "op": "set",
+      "path": "panels.items[121].grid",
+      "value": [
+       [
+        [
+         -4,
+         -4,
+         6.938893903907228e-18
+        ],
+        [
+         -4.0486782181123315,
+         -3.8764103992580172,
+         -1.4969829770360646e-16
+        ],
+        [
+         -4.083275119236132,
+         -3.7462545725673744,
+         -2.2768088732626287e-16
+        ],
+        [
+         -4.104729457837305,
+         -3.6099702683246493,
+         -3.311543407723245e-16
+        ],
+        [
+         -4.113979988381751,
+         -3.46799523492642,
+         -4.190352428456191e-16
+        ]
+       ],
+       [
+        [
+         -3.9999999999999996,
+         -3.9999999999999996,
+         0.24999999999999997
+        ],
+        [
+         -4.048678218112332,
+         -3.876410399258017,
+         0.25
+        ],
+        [
+         -4.083275119236132,
+         -3.7462545725673744,
+         0.25000000000000006
+        ],
+        [
+         -4.104729457837305,
+         -3.6099702683246493,
+         0.25000000000000006
+        ],
+        [
+         -4.113979988381751,
+         -3.467995234926419,
+         0.25000000000000006
+        ]
+       ],
+       [
+        [
+         -4,
+         -4.000000000000001,
+         0.5000000000000001
+        ],
+        [
+         -4.048678218112332,
+         -3.8764103992580172,
+         0.5
+        ],
+        [
+         -4.083275119236132,
+         -3.7462545725673753,
+         0.5
+        ],
+        [
+         -4.104729457837304,
+         -3.6099702683246497,
+         0.5000000000000001
+        ],
+        [
+         -4.113979988381752,
+         -3.4679952349264194,
+         0.5000000000000001
+        ]
+       ],
+       [
+        [
+         -4,
+         -3.9999999999999996,
+         0.7499999999999998
+        ],
+        [
+         -4.0486782181123315,
+         -3.876410399258017,
+         0.7500000000000001
+        ],
+        [
+         -4.0832751192361325,
+         -3.7462545725673744,
+         0.7499999999999997
+        ],
+        [
+         -4.104729457837306,
+         -3.609970268324649,
+         0.7499999999999998
+        ],
+        [
+         -4.113979988381752,
+         -3.4679952349264194,
+         0.75
+        ]
+       ],
+       [
+        [
+         -4,
+         -4,
+         0.9999999999999999
+        ],
+        [
+         -4.0486782181123315,
+         -3.8764103992580172,
+         0.9999999999999999
+        ],
+        [
+         -4.083275119236132,
+         -3.7462545725673744,
+         0.9999999999999999
+        ],
+        [
+         -4.104729457837304,
+         -3.6099702683246493,
+         1
+        ],
+        [
+         -4.113979988381752,
+         -3.4679952349264194,
+         1.0000000000000002
+        ]
+       ]
+      ]
+     }
+    ],
+    "P122",
+    "P188"
+   ],
+   "expect": {
+    "sharp": false,
+    "kink": 27.004029599922784,
+    "kink_bound": 27.004029599923346,
+    "gap_mm": 1.3394761424494088e-12,
+    "fold_deg": 0
+   },
+   "tol": 1e-06,
+   "derivation": "fs-judge26 seeded fault: P122 of cage-s26-branch-open turned 20 degrees about its border on e0-16, a cage edge not declared sharp: no fold is read (sharp false, fold 0) and the kink is the plain angle, 27.0 degrees (its 7.0 degrees of curvature across the rounded edge plus the turn)."
   }
  ]
 }
