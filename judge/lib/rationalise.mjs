@@ -9,6 +9,7 @@ import { closestPatch } from './patch-search.mjs';
 import { faceClosest, facePoint } from './bilinear.mjs';
 import { surfaceDist, profileSegments, panelGeom } from './geom.mjs';
 import { deviationOf } from './surface.mjs';
+import { cageEdges } from './cage.mjs';
 
 export const PROCESSES = ['flat', 'cold-bent', 'moulded', 'robotic'];
 const unit = a => { const l = len(a); return l > 0 ? mul(a, 1 / l) : [0, 0, 0]; };
@@ -449,6 +450,11 @@ export function ownGridProjector(g) {
 // nogrid }. surface-deviation, kink-angle and divergence leave it to panel-surface-deviation; panel-formable judges a
 // cold-bent cylinder or cone by the bending strain of its radius and a flat one by its corners (fs-judge11).
 export function fabricated(d, p, moulds = mouldTable(d)) {
+  // fs-judge22: on a cage a piece recorded by its four corners alone is the 2 x 2 grid of them, as panel-surface-deviation reads it there
+  // (lib/surface.mjs deviationOf: corners in uv order u0 v0, u1 v0, u1 v1, u0 v1), so its seams with its neighbours are measured too.
+  if (!square(p.grid) && d.surface?.kind === 'cage' && !onMould(p) && Array.isArray(p.corners) && p.corners.length === 4) { const c = p.corners, g = [[c[0], c[3]], [c[1], c[2]]];
+    if (c.every(q => Array.isArray(q) && q.length === 3 && q.every(Number.isFinite))) { const cell = [c[0], c[1], c[2], c[3]], F = faceParts(cell);
+      return { own: true, grid: g, lattice: null, project: x => { const r = faceClosest(cell, x); return { p: facePoint(cell, r.u, r.v), n: unit(faceCross(F, r.u, r.v)), d: r.d, cell: [0, 0, r.u, r.v] }; } }; } }
   if (!square(p.grid)) return onMould(p) ? { error: 'panel has no square grid' } : { own: true, nogrid: true };
   if (!onMould(p)) {
     return { own: true, grid: p.grid, project: ownGridProjector(p.grid), lattice: latticeOf(d, p) };
@@ -841,6 +847,16 @@ function onPcurve(f, L, R, mode) {
   if (mode.on) { const q = [0, 1].map(k => (L.q[k] + R.q[k]) / 2); return { p, n: unit(crossAt(f.lattice.surface, ...q)), G, q }; }
   return { p, n: unit(faceCross(faceParts(c), u, v)), G, cell: ij };
 }
+// fs-judge22 (review s15 finding 2b): an own grid on a cage at grid coordinate G (i + u, j + v), the stretch's parameter on its uv
+// rectangle: the point of its bilinear cell there and that cell's normal. A cage has no derivative bounds in the judge, so no cage
+// panel is read as the surface (fs-judge20's rule, the surface reading only for a panel whose cells are within tolerance, then
+// never applies, which is the stricter reading); its border is its own cells at the shared parameter, as onPcurve reads it
+// between samples, so two panels whose border nodes coincide read 0 there and a coarser panel beside a finer one reads the
+// difference of their chords.
+function cageGrid(f, G0) {
+  const g = f.grid, n = g.length - 1, G = G0.map(x => Math.min(n, Math.max(0, x))), ij = G.map(x => Math.min(n - 1, Math.max(0, Math.floor(x)))), c = cellCorners(g, ...ij), u = G[0] - ij[0], v = G[1] - ij[1];
+  return { p: facePoint(c, u, v), n: unit(faceCross(faceParts(c), u, v)), G, cell: ij };
+}
 // fs-judge17: an own grid on the design surface (normalMode on: every node within onLimit, the record limit, of S at its
 // lattice point, the test panelCurvature uses) is read as S over its region when the stretch carries its surface parameter
 // (at.uv, from stretchOf) and S's weights are positive: its samples are S at the stretch parameter clamped into its region,
@@ -859,11 +875,13 @@ function onPcurve(f, L, R, mode) {
 export function seamBound(fa, fb, points, at, { onLimit = 0.0005, cellLimit = Infinity, gapEps = 0.0006, kinkEps = 0.3, gapLimit = 0.006, kinkLimit = 3, share = 0.1, depth = 6 } = {}) {
   const m = points.length;
   const surf = f => !!at.uv && normalMode(f, onLimit).on && positiveWeights(f.lattice.surface) && cellsOff(f.lattice) <= cellLimit;
-  const ma = { ...normalMode(fa, onLimit), surf: surf(fa) }, mb = { ...normalMode(fb, onLimit), surf: surf(fb) }, deg = 180 / Math.PI, both = ma.on && mb.on && fa.lattice.surface === fb.lattice.surface;
+  // fs-judge22: on a cage (at.cage, lib/cage.mjs cageEdges) an own grid is read at the stretch's own parameter on its cells (cageGrid)
+  const onCage = (f, c) => (c && f.own && !f.nogrid ? { grid: c.grid, chord: c.chord } : {});
+  const ma = { ...normalMode(fa, onLimit), surf: surf(fa), ...onCage(fa, at.cage?.a) }, mb = { ...normalMode(fb, onLimit), surf: surf(fb), ...onCage(fb, at.cage?.b) }, deg = 180 / Math.PI, both = ma.on && mb.on && fa.lattice.surface === fb.lattice.surface;
   const ownPair = fa.own && fb.own, bothSurf = both && ma.surf && mb.surf, rec = (ma.surf ? onLimit : 0) + (mb.surf ? onLimit : 0);
   let gap = 0, kink = 0, gapBound = 0, kinkBound = 0, allow = 0;
   const on = (f, x, mode, l, r, s) => (mode.surf ? onSurfaceAt(f, l && r ? [0, 1].map(k => (l.q[k] + r.q[k]) / 2) : clampTo(f.lattice.region, at.uv(s)))
-    : ownPair && l && r ? onPcurve(f, l, r, mode) : sampleOn(f, x, mode, l, r));
+    : ownPair && l && r ? onPcurve(f, l, r, mode) : mode.grid ? cageGrid(f, mode.grid(s)) : sampleOn(f, x, mode, l, r));
   const sample = (s, x = at(s), L, R) => { const A = on(fa, x, ma, L?.A, R?.A, s), B = on(fb, x, mb, L?.B, R?.B, s), r = { s, A, B, gap: len(sub(A.p, B.p)), kink: angleDeg(A.n, B.n) };
     gap = Math.max(gap, r.gap); kink = Math.max(kink, r.kink); allow = Math.max(allow, (A.cell ? ma.chord(A.cell) : 0) / 2 + (B.cell ? mb.chord(B.cell) : 0) / 2); return r; };
   const refine = (L, R, left) => {
@@ -886,6 +904,7 @@ export function seamOf(d, k, e, fa, fb, opts) {
 }
 // The stretch as a function of s in [0, 1]: the design surface along a pair's parameter line, else the outline polyline.
 export function stretchOf(d, e) {
+  if (typeof e.stretch === 'function') return e.stretch;
   if (e.line) { const { axis, at: c } = e.line, [s0, s1] = e.interval, S = d.surface, uv = s => (axis === 0 ? [c, s0 + (s1 - s0) * s] : [s0 + (s1 - s0) * s, c]);
     return Object.assign(s => patchPoint(S, ...uv(s)), { uv }); }
   const P = e.points, m = P.length; return s => { const x = s * (m - 1), k = Math.min(m - 2, Math.floor(x)); return m < 2 ? P[0] : add(P[k], mul(sub(P[k + 1], P[k]), x - k)); };
@@ -898,3 +917,8 @@ export function fabricationOf(d) {
   f = new Map(items.map(p => [p, fabricated(d, p, moulds)])); memo.set(d, f); return f;
 }
 export const isRationalisedPanel = p => 'process' in p || onMould(p);
+// fs-judge22 (review s15 finding 2b): the seam rows (divergence, kink-angle) on a cage read every panel, since a cage's panels
+// carry no process (stage 9 leaves them unrationalised) and their seams are as real as a patch's. Elsewhere as before.
+export const seamDesign = d => rationalised(d) || (d?.surface?.kind === 'cage' && (d.panels?.items ?? []).length > 0);
+export const seamPanel = (d, p) => d?.surface?.kind === 'cage' || isRationalisedPanel(p);
+export const seamEdges = (d, panels) => (d?.surface?.kind === 'cage' ? cageEdges(d, panels) : surfaceEdges(d, panels));

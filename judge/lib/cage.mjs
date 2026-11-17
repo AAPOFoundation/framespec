@@ -769,3 +769,78 @@ export function onBoundarySide(surface, panel, k) {
   const { K, f, uv } = pf, at = [uv[1] <= 1e-9, uv[2] >= 1 - 1e-9, uv[3] >= 1 - 1e-9, uv[0] <= 1e-9][k]; if (!at) return false;
   const cyc = K.mesh.F[f]; return K.adj.edges.get(key(cyc[k], cyc[(k + 1) % 4]))?.length === 1;
 }
+
+// ---------- seams between cage panels (fs-judge22, review s15 finding 2b)
+// lib/rationalise.mjs surfaceEdges pairs the borders of panels on a patch by its parameters; this is the same pairing on a cage.
+// Each panel side lies on a line of its face (k = 0: t = t0, 1: s = s1, 2: t = t1, 3: s = s0, as onBoundarySide). A side at the
+// face's own edge lies on a cage edge (a, b) and is placed on that edge by mu, from its smaller vertex to its larger (lam runs
+// along the face's edge k from cyc[k] to cyc[k + 1]: s, t, 1 - s, 1 - t for k = 0 to 3); two sides on one cage edge from two
+// faces face each other. A side inside its face faces another on the same line (within 1e-9) from the other side, as on a patch.
+// Where intervals overlap (more than 1e-9) the covered stretch is one pair; a side's stretch that no other covers is `open`
+// with its length, unless the side lies on a boundary edge of the cage (its edge has one face). Each pair carries `stretch(s)`,
+// s in [0, 1]: the limit surface along the stretch on the first panel's face, with `cage.a.grid(s)` and `cage.b.grid(s)` the
+// grid coordinates (i + u, j + v) of each panel at that point of the stretch (its uv rectangle cut into n - 1 equal steps,
+// which is how a panel's grid records its face), and `cage.a.chord` / `cage.b.chord`, the chord angle of a cell (degrees, the
+// largest angle between the skin's normals at its four lattice corners) for kink-angle's allowance. Points: as surfaceEdges,
+// m - 1 = ceil((n - 1) l / L) steps; lengths are the skin polyline at 16 equal steps.
+const SIDES = r => [[1, r[1], r[0], r[2], 1], [0, r[2], r[1], r[3], -1], [1, r[3], r[0], r[2], -1], [0, r[0], r[1], r[3], 1]];
+// The skin's unit normal at (s, t) of face f by forward differences inside the face (step 1e-5 of the parameter); at an irregular
+// corner, where the masks give no derivative, this is the normal just inside it.
+export function cageNormal(K, f, s, t, h = 1e-5) {
+  const a = Math.min(s, 1 - h), b = Math.min(t, 1 - h), p = K.point(f, a, b), n = cross(sub(K.point(f, a + h, b), p), sub(K.point(f, a, b + h), p)), l = len(n);
+  return l > 0 ? mul(n, 1 / l) : [0, 0, 0];
+}
+export function cageEdges(d, panels) {
+  const K = cageSkin(d.surface), eps = 1e-9, edges = [];
+  panels.forEach((p, k) => { let pf; try { pf = panelFace(d.surface, p); } catch { return; } const { f, uv: r } = pf, n = Array.isArray(p.grid) && p.grid.length >= 2 ? p.grid.length : 2;
+    for (const [axis, at, from, to, side] of SIDES(r)) {
+      const fe = at <= eps ? (axis === 1 ? 0 : 3) : at >= 1 - eps ? (axis === 1 ? 2 : 1) : -1, e = { k, p, f, r, n, axis, at, side, cover: [], uvOf: c => (axis === 0 ? [at, c] : [c, at]) };
+      if (fe >= 0) { const cyc = K.mesh.F[f], a = cyc[fe], b = cyc[(fe + 1) % 4], flip = a > b, lam = c => (fe < 2 ? c : 1 - c);
+        Object.assign(e, { line: `e${Math.min(a, b)}-${Math.max(a, b)}`, toMu: c => (flip ? 1 - lam(c) : lam(c)), fromMu: m => { const l = flip ? 1 - m : m; return fe < 2 ? l : 1 - l; }, boundary: K.adj.edges.get(key(a, b))?.length === 1 }); }
+      else Object.assign(e, { line: `f${f}:${axis}`, toMu: c => c, fromMu: m => m, boundary: false });
+      const m0 = e.toMu(from), m1 = e.toMu(to); e.from = Math.min(m0, m1); e.to = Math.max(m0, m1); edges.push(e); } });
+  const uvAt = (e, m) => e.uvOf(e.fromMu(m)), pt = (e, m) => K.point(e.f, ...uvAt(e, m));
+  const length = (e, m0, m1) => { let l = 0, q = pt(e, m0); for (let i = 1; i <= 16; i++) { const x = pt(e, m0 + (m1 - m0) * i / 16); l += len(sub(x, q)); q = x; } return l; };
+  const gridOf = (e, m) => { const [u, v] = uvAt(e, m); return [(u - e.r[0]) / (e.r[2] - e.r[0]) * (e.n - 1), (v - e.r[1]) / (e.r[3] - e.r[1]) * (e.n - 1)]; };
+  const chordOf = e => { const memo = new Map(), at = (i, j) => [e.r[0] + (e.r[2] - e.r[0]) * i / (e.n - 1), e.r[1] + (e.r[3] - e.r[1]) * j / (e.n - 1)];
+    return ([i, j]) => { const k = i + ',' + j; if (!memo.has(k)) { const ns = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => cageNormal(K, e.f, ...at(a, b))); let c = 0;
+      for (let x = 0; x < 4; x++) for (let y = x + 1; y < 4; y++) c = Math.max(c, angle(ns[x], ns[y]) * 180 / Math.PI); memo.set(k, c); } return memo.get(k); }; };
+  const byLine = new Map(); edges.forEach((e, i) => { if (!byLine.has(e.line)) byLine.set(e.line, []); byLine.get(e.line).push(i); });
+  const pairs = [];
+  for (const list of byLine.values()) for (let x = 0; x < list.length; x++) for (let y = x + 1; y < list.length; y++) {
+    const A = edges[list[x]], B = edges[list[y]]; if (A.k === B.k) continue;
+    if (A.line[0] === 'e' ? A.f === B.f : A.side === B.side || Math.abs(A.at - B.at) > eps) continue;
+    let s0 = Math.max(A.from, B.from), s1 = Math.min(A.to, B.to); if (s1 - s0 <= eps) continue;
+    if (Math.abs(s0 - A.from) <= eps) s0 = A.from; if (Math.abs(s1 - A.to) <= eps) s1 = A.to;
+    A.cover.push([s0, s1]); B.cover.push([s0, s1]);
+    A.L ??= length(A, A.from, A.to); const l = s0 === A.from && s1 === A.to ? A.L : length(A, s0, s1), m = Math.max(1, Math.ceil((A.n - 1) * l / A.L - 1e-9)) + 1;
+    const mu = s => s0 + (s1 - s0) * s, stretch = Object.assign(s => pt(A, mu(s)), { cage: { a: { grid: s => gridOf(A, mu(s)), chord: chordOf(A) }, b: { grid: s => gridOf(B, mu(s)), chord: chordOf(B) } } });
+    pairs.push({ a: A.p, b: B.p, points: Array.from({ length: m }, (_, i) => stretch(m > 1 ? i / (m - 1) : 0)), length_m: l, interval: [s0, s1], stretch }); }
+  const open = [];
+  for (const e of edges) { if (e.boundary) continue;
+    let s = e.from; for (const [c0, c1] of e.cover.sort((x, y) => x[0] - y[0])) { if (c0 - s > eps) open.push({ panel: e.p, interval: [s, c0], length_m: length(e, s, c0) }); s = Math.max(s, c1); }
+    if (e.to - s > eps) open.push({ panel: e.p, interval: [s, e.to], length_m: length(e, s, e.to) }); }
+  return { pairs, open, onSurface: true };
+}
+
+// fs-judge22 (review s15 finding 3): the closest point of the skin to a point of a panel on face f, from the panel's own uv
+// rectangle outwards. The search starts in the rectangle (as before, from `hint`); a point found on the rectangle's edge (within
+// 1e-9) is searched again over the whole face from there, and one found on the face's edge over each face of its one-ring (every
+// face sharing a vertex with f, from its 9 x 9 samples). The nearest is returned. At a concave opening corner the face's edge
+// curve bends sharply and the chord two panels share runs over the neighbouring face: review s15 read P265 of the side-opening box
+// 9.2 mm off its own face and 0.63 mm off the skin. The corners stay pinned to their own uv corners (deviationOf), so a panel
+// cannot stand for another region; a point whose own-rectangle reading is interior is a local minimum there and is kept.
+const ringMemo = new WeakMap();
+const faceRing = (K, f) => { let R = ringMemo.get(K); if (!R) { const by = new Map(); K.mesh.F.forEach((cyc, g) => cyc.forEach(v => { if (!by.has(v)) by.set(v, new Set()); by.get(v).add(g); }));
+  R = K.mesh.F.map((cyc, g) => [...new Set(cyc.flatMap(v => [...by.get(v)]))].filter(h => h !== g).sort((a, b) => a - b)); ringMemo.set(K, R); } return R[f]; };
+const onEdgeOf = (r, s, t, e = 1e-9) => s <= r[0] + e || s >= r[2] - e || t <= r[1] + e || t >= r[3] - e;
+// `beyond`: only a rectangle reading over it is searched on (panel-surface-deviation passes the surface tolerance, the only place
+// where the wider search can change its score; the reading is then the nearest point of the wider search, never less than it).
+export function cageClosestNear(surface, p, f, rect, hint, beyond = 0) {
+  const K = cageSkin(surface); let best = cageClosest(surface, p, { face: f, rect, hint });
+  if (!(best.d > beyond) || !onEdgeOf(rect, best.s, best.t)) return best;
+  const whole = cageClosest(surface, p, { face: f, rect: [0, 0, 1, 1], hint: [best.s, best.t] }); if (whole.d < best.d) best = whole;
+  if (!onEdgeOf([0, 0, 1, 1], whole.s, whole.t)) return best;
+  for (const g of faceRing(K, f)) { const r = cageClosest(surface, p, { face: g }); if (r.d < best.d) best = r; }
+  return best;
+}

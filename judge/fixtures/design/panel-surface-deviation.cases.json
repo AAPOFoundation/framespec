@@ -798,5 +798,82 @@
   "why": "fs-judge20 (contract section 6, stage9-plan package 3a): P1's grid lifted 10 mm, twice the tolerance: the row's ramp to 4 times the tolerance, blended 0.4 mean and 0.6 lowest, scores one panel at twice the tolerance 0.80 (review s14 names that gap; no ramp is changed here)",
   "min": 0.75,
   "max": 0.85
+ },
+ {
+  "id": "good-cage-s15-side-opening-corner-P265",
+  "kind": "good",
+  "base": "cage-s15-side-opening",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "review s15 finding 3: P265 (face y0-3-1, uv [0, 0, 0.25, 0.333]) at the side opening's concave corner read 9.2 mm on its own face alone; its shared chord runs over the next face and is 0.63 mm off the skin. Read with the face's one-ring, every panel of the side-opening box is within 4.2 mm (review s15's dense measure: 4.20 mm)"
+ },
+ {
+  "id": "bad-cage-s15-corner-panel-lifted-25mm",
+  "kind": "bad",
+  "base": "cage-s15-side-opening",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "add",
+    "path": "panels.items[264].grid[0][1][1]",
+    "by": -0.025
+   },
+   {
+    "op": "add",
+    "path": "panels.items[264].grid[0][2][1]",
+    "by": -0.025
+   },
+   {
+    "op": "add",
+    "path": "panels.items[264].grid[0][3][1]",
+    "by": -0.025
+   },
+   {
+    "op": "add",
+    "path": "panels.items[264].grid[1][1][1]",
+    "by": -0.025
+   },
+   {
+    "op": "add",
+    "path": "panels.items[264].grid[1][2][1]",
+    "by": -0.025
+   },
+   {
+    "op": "add",
+    "path": "panels.items[264].grid[1][3][1]",
+    "by": -0.025
+   },
+   {
+    "op": "add",
+    "path": "panels.items[264].grid[2][1][1]",
+    "by": -0.025
+   },
+   {
+    "op": "add",
+    "path": "panels.items[264].grid[2][2][1]",
+    "by": -0.025
+   },
+   {
+    "op": "add",
+    "path": "panels.items[264].grid[2][3][1]",
+    "by": -0.025
+   },
+   {
+    "op": "add",
+    "path": "panels.items[264].grid[3][1][1]",
+    "by": -0.025
+   },
+   {
+    "op": "add",
+    "path": "panels.items[264].grid[3][2][1]",
+    "by": -0.025
+   },
+   {
+    "op": "add",
+    "path": "panels.items[264].grid[3][3][1]",
+    "by": -0.025
+   }
+  ],
+  "why": "fs-judge22: P265 with its s = 0 border (the chord at the opening corner) and its interior nodes moved 25 mm out of the wall; the one-ring search must still read it off the skin"
  }
 ]

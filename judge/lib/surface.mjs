@@ -8,9 +8,10 @@
 import { add, arc3, dist, dot, len, mul, sub, panelCorners, panelGeom, profileSegments, sagitta, surfaceArea, surfaceDist } from './geom.mjs';
 import { patchArea, patchPoint } from './patch.mjs';
 import { closestPatch } from './patch-search.mjs';
-import { cageClosest, cageMeasure, cageSkin, panelFace } from './cage.mjs';
+import { cageClosestNear, cageMeasure, cageSkin, panelFace } from './cage.mjs';
 // fs-judge20: a cage is read as the limit surface of its replayed inputs (lib/cage.mjs cageSkin), its area by the judge's
-// quadrature (cageMeasure), and a panel on it inside its own face's parameter rectangle (contract section 6: face and uv).
+// quadrature (cageMeasure), and a panel on it inside its own face's parameter rectangle (contract section 6: face and uv);
+// fs-judge22: a point found on that rectangle's edge is searched on over its face and the face's one-ring (cageClosestNear).
 export const areaOf = surface => (surface?.kind === 'patch' ? patchArea(surface) : surface?.kind === 'cage' ? cageMeasure(surface).area_m2 : surfaceArea(surface));
 export function readSurface(surface) {   // throws when the surface cannot be read; returns what deviationOf needs
   if (surface?.kind === 'cage') { cageSkin(surface); return null; }
@@ -27,7 +28,8 @@ export function segmentOf(surface, corners, segments) {
   return best;
 }
 // Largest distance between a panel and the surface it stands for.
-export function deviationOf(surface, panel, segments) {
+// On a cage, `beyond` (default 0: every point) is the reading past which a point is searched beyond its own rectangle (cageClosestNear).
+export function deviationOf(surface, panel, segments, beyond = 0) {
   if (surface.kind === 'cage') {
     const { K, f, uv } = panelFace(surface, panel), domain = [Math.max(0, uv[0] - 1e-6), Math.max(0, uv[1] - 1e-6), Math.min(1, uv[2] + 1e-6), Math.min(1, uv[3] + 1e-6)];
     const target = [[uv[0], uv[1]], [uv[2], uv[1]], [uv[2], uv[3]], [uv[0], uv[3]]];
@@ -35,7 +37,7 @@ export function deviationOf(surface, panel, segments) {
     const c = panel.corners, grid = panel.kind === 'double' ? panel.grid : [[c[0], c[3]], [c[1], c[2]]], n = grid.length - 1, m = grid[0].length - 1, divisions = panel.kind === 'double' ? 2 : 4;
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) for (let a = 0; a <= divisions; a++) for (let b = 0; b <= divisions; b++) { const s = a / divisions, t = b / divisions;
       const p = add(add(mul(grid[i][j], (1 - s) * (1 - t)), mul(grid[i + 1][j], s * (1 - t))), add(mul(grid[i + 1][j + 1], s * t), mul(grid[i][j + 1], (1 - s) * t)));
-      worst = Math.max(worst, cageClosest(surface, p, { face: f, rect: domain, hint: [uv[0] + (uv[2] - uv[0]) * (i + s) / n, uv[1] + (uv[3] - uv[1]) * (j + t) / m] }).d); }
+      worst = Math.max(worst, cageClosestNear(surface, p, f, domain, [uv[0] + (uv[2] - uv[0]) * (i + s) / n, uv[1] + (uv[3] - uv[1]) * (j + t) / m], beyond).d); }
     return worst < 1e-10 ? 0 : worst;
   }
   if (surface.kind === 'patch') {

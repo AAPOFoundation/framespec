@@ -18,16 +18,21 @@
 // each such panel adding the 0.5 mm record limit to the bound, so its chord facets at a staggered joint are not a seam.
 // fs-judge20 (review s14 finding 1): only when the panel's own cells are within the surface tolerance by panel-surface-deviation's
 // reading (cellLimit); otherwise its bilinear cells, so the two rows read one model of the panel.
+// fs-judge22 (review s15 finding 2b): on a cage every panel is read (lib/rationalise.mjs seamDesign, seamPanel), its borders paired across
+// faces by lib/cage.mjs cageEdges, and each own grid at the stretch's own parameter on its cells; a hole in the skin is an uncovered
+// stretch and scores 0, whatever the number of panels.
+// fs-judge22: on a cage a border the judge cannot read (a panel with an error, or with neither a square grid nor four corners) scores 0,
+// since its seam is never measured (a P1 on 3 x 5 was skipped and accepted at 0.882); elsewhere it is left to the other rows as before.
 import { blend, label } from '../../lib/api.mjs';
-import { fabricationOf, isRationalisedPanel, limitsOf, rationalised, seamOf, surfaceEdges } from '../../lib/rationalise.mjs';
-export default { id: 'divergence', applies: rationalised, run(d, ctx) {
+import { fabricationOf, limitsOf, seamDesign, seamEdges, seamOf, seamPanel } from '../../lib/rationalise.mjs';
+export default { id: 'divergence', applies: seamDesign, run(d, ctx) {
   const L = limitsOf(ctx), fab = fabricationOf(d), rows = [], tol = ctx.lim('cladding.surface_tolerance_m');
   const opts = { onLimit: L.grid_share * tol, cellLimit: tol, gapEps: L.bound_share * L.divergence_m, kinkEps: L.bound_share * L.kink_deg, gapLimit: L.divergence_m, kinkLimit: L.kink_deg, share: L.bound_share }; let unmeasured = 0, covered = 0;
-  const E = surfaceEdges(d, (d.panels?.items ?? []).filter(p => p && typeof p === 'object')), unpaired = E.open.filter(e => isRationalisedPanel(e.panel));
+  const E = seamEdges(d, (d.panels?.items ?? []).filter(p => p && typeof p === 'object')), unpaired = E.open.filter(e => seamPanel(d, e.panel));
   for (const [k, e] of E.pairs.entries()) {
-    if (!isRationalisedPanel(e.a) && !isRationalisedPanel(e.b)) continue;
+    if (!seamPanel(d, e.a) && !seamPanel(d, e.b)) continue;
     covered += e.length_m ?? 0;
-    const fa = fab.get(e.a), fb = fab.get(e.b); if (fa.error || fb.error || fa.nogrid || fb.nogrid) { unmeasured++; continue; }
+    const fa = fab.get(e.a), fb = fab.get(e.b); if (fa.error || fb.error || fa.nogrid || fb.nogrid) { unmeasured++; if (d.surface?.kind === 'cage') rows.push({ id: `${e.a.id}|${e.b.id}`, gap: Infinity, sampled: Infinity, score: 0, unread: true }); continue; }
     const s = seamOf(d, k, e, fa, fb, opts); rows.push({ id: `${e.a.id}|${e.b.id}`, gap: s.gapBound, sampled: s.gap, score: Number.isFinite(s.gapBound) && s.gapBound <= L.divergence_m ? 1 : 0 }); }
   if (!rows.length && !unpaired.length) return null;
   const scores = [...rows.map(r => r.score), ...unpaired.map(() => 0)], lone = unpaired[0] ? label(unpaired[0].panel.id, 80) : undefined;
@@ -37,6 +42,6 @@ export default { id: 'divergence', applies: rationalised, run(d, ctx) {
   const worst = rows.reduce((a, b) => (b.gap > a.gap ? b : a));
   return { score: blend(scores, ctx.thresholds.aggregation),
     evidence: { borders: rows.length, over: rows.filter(r => r.gap > L.divergence_m).length, unmeasured: unmeasured + unpaired.length, unpaired: unpaired.length, ...(lone ? { unpaired_panel: lone } : {}), ...lengths, worst: label(worst.id, 80), gap_mm: +(worst.sampled * 1000).toFixed(2), bound_mm: +(worst.gap * 1000).toFixed(2), limit_mm: L.divergence_m * 1000 },
-    fix: worst.gap > L.divergence_m ? `${label(worst.id)} open ${(worst.sampled * 1000).toFixed(1)} mm apart after re-posing; the limit is ${L.divergence_m * 1000} mm (${(worst.gap * 1000).toFixed(1)} mm bounded between samples): refit their poses or moulds`
+    fix: worst.unread ? `${label(worst.id)}: a panel there has no grid the judge can read at that border (a square grid, or four corners): rerun panels_set` : worst.gap > L.divergence_m ? `${label(worst.id)} open ${(worst.sampled * 1000).toFixed(1)} mm apart${d.surface?.kind === 'cage' ? '' : ' after re-posing'}; the limit is ${L.divergence_m * 1000} mm (${(worst.gap * 1000).toFixed(1)} mm bounded between samples): ${d.surface?.kind === 'cage' ? 'rerun panels_set so neighbours share their border nodes' : 'refit their poses or moulds'}`
       : lone ? open : '' };
 } };
