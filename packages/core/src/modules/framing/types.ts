@@ -29,7 +29,7 @@ export type Segment = (Ends & { type: 'line' }) | (Ends & {
   type: 'arc'; centre: Point2; radius_m: number; start_rad: number; sweep_rad: number;
 });
 // Dependency contracts are structural; no imports from another module or the registry.
-export type CatalogApi = { sections(): { name: string; mass_kg_m: number; b_mm?: number; od_mm?: number }[];
+export type CatalogApi = { sections(): { name: string; mass_kg_m: number; b_mm?: number; d_mm?: number; od_mm?: number }[];
   sheets(): { width_m: number }[]; limit(path: string, profile?: Profile): number };
 export type ProfilesApi = { get(id: string): Profile };
 export type CurveApi = { segmentsOf(profile: CurveProfile): Segment[]; lengthOf(profile: CurveProfile): number;

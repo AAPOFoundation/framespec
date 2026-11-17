@@ -1,10 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import { buildDoc, registry } from '../../core/src/design.ts';
-import { canonical } from '../../core/src/model.ts';
 import type { DesignDoc, Spec } from '../../core/src/model.ts';
-import { aggregate, loadContext, runCheck } from '../../../judge/lib/api.mjs';
+import { loadContext, runCheck } from '../../../judge/lib/api.mjs';
 import { designChecks, drivers, scoreDesign, scoreSummary } from '../../../judge/lib/score.mjs';
-import { createHash } from 'node:crypto';
 import { definitions } from './tools/index.ts';
 import { openDesign, saveDesign } from './store.ts';
 import { refuse, translate, validate } from './validate.ts';
@@ -16,45 +14,18 @@ export const root = fileURLToPath(new URL('../../../', import.meta.url));
 export const context = (profile: string) => loadContext({ root, profile });
 export const scope = 'fabrication only; not a strength check';
 const cards = new Map<string, Promise<any>>();
-/**
- * The member-on-skin row of a cage, held for the members and surface it was read from (fs-fix19). The row is 90 to 98 % of a cage call's time and depends on nothing else but the
- * support tolerance and the row's own parameters, so one frame_set, panels_set and design_score of a design, and the two profiles design_score scores, read it once. The key holds
- * every input the row reads (the surface, the members, the tolerance, the parameters and the aggregation), so a changed frame or surface reads it again; nothing is held across designs
- * or processes, and the outputs are copies, so every score and every exported byte is what the judge's own `scoreDesign` gives (test `fix19.test.ts` compares the two).
- */
-const SHARED = ['member-on-skin'];
-const rowKey = (id: string, doc: DesignDoc, ctx: any): string => {
-  const { cage: _recorded, ...inputs } = doc.surface as any;   // the row builds its own skin from the inputs; the recorded cage is read by other rows
-  return createHash('sha256').update(canonical([id, inputs, doc.frame.members, ctx.lim('cladding.support_tolerance_m'), ctx.thresholds.checks?.[id]?.params ?? null, ctx.thresholds.aggregation ?? null])).digest('hex');
-};
-const rows = new Map<string, unknown>();
-export const warm = (doc: DesignDoc, profile = doc.profile!): boolean => doc.surface.kind === 'cage' && SHARED.every(id => rows.has(rowKey(id, doc, context(profile))));
-/** The judge's `scoreDesign` for a cage (its loop, row by row, with the shared rows read from `rows`); every other surface goes straight to the judge. */
-async function scoreDoc(doc: DesignDoc, ctx: any) {
-  if (doc.surface.kind !== 'cage') return scoreDesign(doc, ctx);
-  const out = [];
-  for (const check of await designChecks()) {
-    if (!SHARED.includes(check.id)) { out.push(await runCheck(check, doc, ctx)); continue; }
-    const key = rowKey(check.id, doc, ctx);
-    out.push(await runCheck({ ...check, run: async (d: unknown, c: unknown) => {
-      if (rows.has(key)) return structuredClone(rows.get(key));
-      const row = await check.run(d, c); rows.set(key, structuredClone(row));
-      while (rows.size > 8) rows.delete(rows.keys().next().value!);
-      return row;
-    } }, doc, ctx));
-  }
-  return { profile: ctx.profile.id, ...aggregate(out, ctx.thresholds.suites.design, null, [], ctx.profile.not_critical ?? []), rows: out };
-}
 export function scored(doc: DesignDoc, profile = doc.profile!) {
   const key = `${doc.spec_hash}:${profile}`;
   if (!cards.has(key)) {
-    const pending = scoreDoc(doc, context(profile));
+    const pending = scoreDesign(doc, context(profile));
     cards.set(key, pending);
     pending.catch(() => { if (cards.get(key) === pending) cards.delete(key); });
     while (cards.size > 32) cards.delete(cards.keys().next().value!);
   }
   return cards.get(key)!;
 }
+/** The tool a result names next: design_export only for a design at or over the bar; below it design_score, which lists what to change (review s15 finding 5: a design below the bar was offered export). */
+export const after = (accepted: string | undefined, step: string): string => (step === 'design_export' && accepted === 'no' ? 'design_score' : step);
 export const verdict = (passes: boolean) => passes ? 'yes' : 'no';
 export function state(doc: DesignDoc) {
   const frame = doc.frame.members.length > 0, panels = doc.panels.items.length > 0;
@@ -94,7 +65,56 @@ function edgeHint(doc: DesignDoc): string {
   return held.length && free.length ? `free edges ${free.join(' and ')} curve inward to meet the supports at a narrow angle: support them too`
     : 'corner-only supports pinch the free edges into a cusp: support edges instead';
 }
-export function teachingFix(doc: DesignDoc, row: any): string {
+/**
+ * The surface lever for a panel that bends too tightly along a free edge of a form-found net (fs-fix20, review s15 finding 5). Such a radius belongs to the surface: the free edge of the net
+ * curves to it, so no panels_set width can widen it and the judge's own advice (a crown ring) means nothing there. The lever is a value of the surface's `edge_q_ratio` (the force density
+ * of the free edges: a larger one draws them straight), or the support of that edge, that was built here and read by the judge's panel-bend-radius row again, in that order of how little
+ * it changes the form; the text claims that row and nothing else (the review's pilot, 0.8 to 3, then also scored 0.974 on the whole design). The search is held to LEVER_TRIES builds of the ratio
+ * and one of the support, and its answer is kept for the design (a design_score after a panels_set reads it again).
+ */
+// A variant costs a build, 0.8 to 1.8 s of CPU on nets of 9 x 7 to 36 x 26 cells (116 to 124 panels, both profiles; .agent-work/fix20/lever-cost.mjs): about LEVER_BUILD_S plus LEVER_BUILD_PER_S for each second the
+// net's own scoring is estimated at (budget.ts formfindSeconds, 0.6 to 5.9 s for those). The ratio is tried up to LEVER_TRIES times and the support once.
+const LEVER_TRIES = 3, LEVER_RATIOS = [1, 2, 3, 4, 6], LEVER_BUILD_S = 1, LEVER_BUILD_PER_S = 0.3;
+const levers = new Map<string, string | null>();
+export async function bendLever(doc: DesignDoc, card: any): Promise<string | null> {
+  const row = card.rows.find((r: any) => r.id === 'panel-bend-radius'), surface = doc.surface as any;
+  if (surface.kind !== 'formfind' || !row || row.status !== 'ok' || !(row.score < 1) || !doc.panels.items.length) return null;
+  const key = `${doc.spec_hash}:${doc.profile}`;
+  if (levers.has(key)) return levers.get(key)!;
+  // A net whose scoring leaves no room under the call limit for the builds of its variants is left to the judge's advice.
+  const scoring = formfindSeconds(surface.grid[0], surface.grid[1], netOf(surface).controls);
+  if (scoring + (LEVER_TRIES + 1) * (LEVER_BUILD_S + LEVER_BUILD_PER_S * scoring) > CALL_LIMIT_S - 2) return null;
+  const worst = doc.panels.items.find(p => p.id === row.evidence?.worst), uv = (worst as { uv?: number[] } | undefined)?.uv, held: string[] = surface.supports?.edges ?? [];
+  const touched = uv ? [['u0', uv[0]! < 1e-6], ['u1', uv[2]! > 1 - 1e-6], ['v0', uv[1]! < 1e-6], ['v1', uv[3]! > 1 - 1e-6]].filter(([, on]) => on).map(([edge]) => edge as string) : [];
+  const free = touched.filter(edge => !held.includes(edge));
+  let text: string | null = null;
+  if (free.length) {
+    const reg = await registry(), check = (await designChecks()).find((c: any) => c.id === 'panel-bend-radius'), ctx = context(doc.profile!), spec = (doc as DesignDoc & { spec: Spec }).spec;
+    const tried: string[] = [], ran = async (change: object, what: string): Promise<{ panels: number } | null> => {
+      try {
+        const made = buildDoc({ ...spec, surface: { ...(spec.surface as object), ...change } } as Spec, reg);
+        const result = await runCheck(check, made, ctx);
+        tried.push(what);
+        return result.status === 'ok' && result.score === 1 ? { panels: made.panels.items.length } : null;
+      } catch { return null; }
+    };
+    const now = surface.edge_q_ratio ?? 1, where = `${worst!.id} curves to ${Number(row.evidence.radius_m.toFixed(2))} m along the free edge ${free.join(' and ')}, a curve of the surface itself`;
+    const again = 'then frame_set and panels_set';
+    for (const ratio of LEVER_RATIOS.filter(r => r > now).slice(0, LEVER_TRIES)) {
+      const hit = await ran({ edge_q_ratio: ratio }, `edge_q_ratio ${ratio}`);
+      if (hit) { text = `${where}: raise edge_q_ratio from ${now} to ${ratio} in design_new (replace true), ${again} (re-run: panel-bend-radius clears, ${hit.panels} panels)`; break; }
+    }
+    if (!text) {
+      const hit = await ran({ supports: { ...surface.supports, edges: [...held, ...free] } }, `support ${free.join(' and ')}`);
+      if (hit) text = `${where}: support ${free.join(' and ')} (supports.edges) in design_new (replace true), ${again} (re-run: panel-bend-radius clears, ${hit.panels} panels)`;
+    }
+    if (!text) text = `${where}; edge_q_ratio and supporting ${free.join(' and ')} were re-run${tried.length ? ` (${tried.join(', ')})` : ''} and none clears it: lower rise_m`;
+  }
+  levers.set(key, text);
+  while (levers.size > 16) levers.delete(levers.keys().next().value!);
+  return text;
+}
+export function teachingFix(doc: DesignDoc, row: any, lever?: string | null): string {
   // Two tubes that leave a joint at an angle below about 60 degrees stay closer than their widths beyond the joint
   // neighbourhood whatever their sizes, so the remedy is the form, not the sections. Measured on the 6 m corner-supported pilot:
   // 4 degrees at each supported corner, 8 clashing pairs, clear with two supported edges.
@@ -103,6 +123,10 @@ export function teachingFix(doc: DesignDoc, row: any): string {
   if (angle !== null && angle < 50) {
     return `${pair.join(' and ')} leave their joint ${Math.round(angle)} degrees apart, so the tubes overlap beyond it for any section sizes; ` +
       `edit the form so members meet at 60 degrees or more (${edgeHint(doc)})`;
+  }
+  // a form-found net has no crown ring: the lever of its surface (bendLever), or the judge's advice without it
+  if (row.id === 'panel-bend-radius' && row.score < 1 && doc.surface.kind === 'formfind') {
+    return lever ?? row.fix.replace(/: flatten the curve, or end the panels at a crown ring of at least that radius$/, '; panel width does not change a curve of the surface: flatten the form (lower rise_m)');
   }
   if (row.id === 'panel-support' && row.score < 1 && doc.surface.kind === 'revolve') {
     return `${row.fix}; seams along rafters need closer rib_spacing_m`;
@@ -123,9 +147,13 @@ export function supportReport(doc: DesignDoc, card: any) {
 }
 export const score = async (doc: DesignDoc) => {
   const card = await scored(doc), summary = scoreSummary(card);
+  // The row that limits a form-found design's total is shown with its fix even where three rows score lower (review s15 finding 5: the pilot's limiting row was the bend radius of a free edge).
+  const limiting = doc.surface.kind === 'formfind' && card.limited_by === 'panel-bend-radius' && !summary.worst.some((r: any) => r.id === card.limited_by) ? card.rows.find((r: any) => r.id === card.limited_by) : undefined;
+  const worst = limiting ? [...summary.worst.slice(0, 2), { id: limiting.id, score: limiting.score, fix: limiting.fix ?? limiting.evidence?.error }] : summary.worst;
+  const lever = worst.some((r: any) => r.id === 'panel-bend-radius') ? await bendLever(doc, card) : null;
   return { ...summary, accepted: verdict(card.accepted), scope,
     ...(!doc.frame.members.length || !doc.panels.items.length ? { stage_score: state(doc).status } : {}),
-    worst: summary.worst.map((r: any) => ({ ...r, fix: teachingFix(doc, { ...r, evidence: card.rows.find((x: any) => x.id === r.id)?.evidence }) })), ...supportReport(doc, card) };
+    worst: worst.map((r: any) => ({ ...r, fix: teachingFix(doc, { ...r, evidence: card.rows.find((x: any) => x.id === r.id)?.evidence }, lever) })), ...supportReport(doc, card) };
 };
 export async function profiles(doc: DesignDoc) {
   const reg = await registry(), result: Record<string, object> = {};
@@ -153,15 +181,18 @@ export async function opened(env: Env, design?: string) {
   return { reg, spec, doc: buildDoc(spec, reg) };
 }
 /**
- * The cage call budget (fs-fix19, review s15 finding 1). A cage call is refused before it is scored when its estimate (budget.ts `cageSeconds`) is over the call limit, with a change that was
- * built and estimated again here and fits: another spacing, divisions whose cage edges are one length at every corner (the member row settles at once there), or fewer divisions.
+ * The cage call budget (fs-fix19, review s15 finding 1; the estimate refitted in fs-fix20, after which no cage under the panel cap reaches it). A cage call is refused before it is scored when its
+ * estimate (budget.ts `cageSeconds`) is over the call limit, with a change that was built and estimated again here and fits: another spacing, divisions whose cage edges are one length at every
+ * corner, or fewer divisions.
  * The first of those that fits, in that order of how little it changes the design, is named. A spacing is tried only where it changes the members (the sheet and the surface tolerance
  * govern a cell once they bind, so a wider spacing does not always help).
  */
 type Trial = { text: string; members: number; panels: number; seconds: number };
-const estimate = (doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, warmed: boolean) => cageSeconds(reg.get('cage').api!.work(doc.surface, doc.frame.members) as CageWork, doc.panels.items.length, warmed);
+/** The estimate of a cage call (budget.ts `cageSeconds`) for the document and the number of scorings the tool makes; a caller may pass its own (the tests do, to run the refusal on a design the real estimate lets through). */
+export type Estimate = (doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, scores: number) => number;
+const estimate: Estimate = (doc, reg, scores) => cageSeconds(reg.get('cage').api!.work(doc.surface, doc.frame.members) as CageWork, doc.panels.items.length, scores);
 const compact = (x: number) => Number(x.toPrecision(4));
-function cageTrials(spec: Spec, doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, tool: string): Trial | undefined {
+function cageTrials(spec: Spec, doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, tool: string, scores: number, estimateOf: Estimate): Trial | undefined {
   const surface = spec.surface as any, frame = spec.frame as any, tries: { text: string; spec: Spec }[] = [];
   const spacings = (rib: number, purlin: number) => `rib_spacing_m ${compact(rib)} and purlin_spacing_m ${compact(purlin)}`;
   const again = (rib: number, purlin: number) => tool === 'frame_set' ? spacings(rib, purlin) : `frame_set with ${spacings(rib, purlin)}, then panels_set`;
@@ -207,18 +238,19 @@ function cageTrials(spec: Spec, doc: DesignDoc, reg: Awaited<ReturnType<typeof r
     if (spacing && spacingsDone) continue;
     if (built >= CAGE_TRIALS) break;
     try {
-      const made = buildDoc(t.spec, reg), seconds = estimate(made, reg, false); built++;
+      const made = buildDoc(t.spec, reg), seconds = estimateOf(made, reg, scores); built++;
       if (spacing && made.frame.members.length === members) spacingsDone = true;
       if (seconds <= CAGE_REMEDY_S) return { text: t.text, members: made.frame.members.length, panels: made.panels.items.length, seconds };
     } catch { built++; /* a candidate that does not build (a removed face that no longer exists, a panel count over the cap) is not a remedy */ }
   }
   return undefined;
 }
-export function cageBudget(spec: Spec, doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, env: Env): void {
+export function cageBudget(spec: Spec, doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, env: Env, estimateOf: Estimate = estimate): void {
   if (doc.surface.kind !== 'cage' || !doc.frame.members.length) return;
-  const seconds = estimate(doc, reg, warm(doc));
+  // design_score scores the design under every profile; the other tools under its own.
+  const scores = env.tool === 'design_score' ? reg.get('profiles').api!.list().length : 1, seconds = estimateOf(doc, reg, scores);
   if (!overBudget(seconds)) return;
-  const trial = cageTrials(spec, doc, reg, env.tool);
+  const trial = cageTrials(spec, doc, reg, env.tool, scores, estimateOf);
   const terms = `${doc.frame.members.length} members, ${doc.panels.items.length} panels scored on a cage with uneven corner edges`;
   const rerun = trial ? ` (re-run: ${trial.members} members${trial.panels ? `, ${trial.panels} panels` : ''}, ${tenths(trial.seconds)} s)` : '';
   refuse(env.tool, env.tool === 'design_new' ? 'spec' : 'design', `estimated call time ${tenths(seconds)} s exceeds the ${CALL_LIMIT_S} s budget (${terms})`,

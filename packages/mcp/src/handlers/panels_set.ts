@@ -1,4 +1,4 @@
-import { brief, structureNote, state, commit, handler, opened, round, scored } from '../common.ts';
+import { after, brief, structureNote, state, commit, handler, opened, round, scored } from '../common.ts';
 import { typeRows } from '../schedules.ts';
 import { refuse } from '../validate.ts';
 
@@ -26,5 +26,5 @@ export default handler('panels_set', async (args, env) => {
       width_m: round(t.width_m), length_m: round(t.length_m) })),
     patterns_next: new Set(items.map(p => p.type)).size > 20 ? 'design_describe list types' : null,
     notes: doc.notes, structure_note: await structureNote(doc),
-    classes, ...(rationalised ? { rationalised } : {}), score, next: spec.frame ? 'design_export' : 'frame_set' };
+    classes, ...(rationalised ? { rationalised } : {}), score, next: after(score.accepted, spec.frame ? 'design_export' : 'frame_set') };
 });

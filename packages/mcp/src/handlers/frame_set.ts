@@ -1,6 +1,6 @@
 import { drivers } from '../../../../judge/lib/score.mjs';
 import { buildDoc } from '../../../core/src/design.ts';
-import { brief, structureNote, state, commit, context, handler, opened, round } from '../common.ts';
+import { after, brief, structureNote, state, commit, context, handler, opened, round } from '../common.ts';
 import { CALL_LIMIT_S, CORE_LIMIT_S, tenths, WorkRefusal } from '../../../core/src/budget.ts';
 import { refuse } from '../validate.ts';
 
@@ -34,5 +34,5 @@ export default handler('frame_set', async (args, env) => {
     spacing_m: doc.frame.rules, notes: doc.notes, structure_note: await structureNote(doc),
     unique_types: costs.unique_members, length_m: round(members.reduce((n, m) => n + m.length_m, 0)),
     mass_kg: round(members.reduce((n, m) => n + m.mass_kg, 0)), needs_engineer_approval: costs.needs_engineer_approval,
-    preliminary: true, score, next: spec.panels ? 'design_export' : 'panels_set' };
+    preliminary: true, score, next: after(score.accepted, spec.panels ? 'design_export' : 'panels_set') };
 });

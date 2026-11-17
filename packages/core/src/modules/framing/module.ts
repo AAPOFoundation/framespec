@@ -30,7 +30,9 @@ function frame(input: Surface, rules: Rules, options: Options = {}): Frame {
     return row;
   };
   const ribRow = section(rules.rib_section, 'rib_section');
-  const mass = { rib_kg_m: ribRow.mass_kg_m, purlin_kg_m: section(rules.purlin_section, 'purlin_section').mass_kg_m };
+  // rib_radius_m: the circumscribed radius of the rib section, the reach the judge's member-clearance gives a tube; a cage trims ribs that would overlap at a vertex by it (cage.ts trimArms).
+  const mass = { rib_kg_m: ribRow.mass_kg_m, purlin_kg_m: section(rules.purlin_section, 'purlin_section').mass_kg_m,
+    rib_radius_m: (ribRow.od_mm ?? Math.hypot(ribRow.b_mm ?? 0, ribRow.d_mm ?? ribRow.b_mm ?? 0)) / 2000 };
   // Width of a rib across the skin: the side-by-side clearance two neighbouring rafters need.
   const rib_width_m = (ribRow.od_mm ?? ribRow.b_mm ?? 0) / 1000;
   if (input.kind === 'patch' && (input.control.length > 64 || input.control.some(row => row.length > 64))) {
