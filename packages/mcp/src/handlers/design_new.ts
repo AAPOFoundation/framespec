@@ -69,7 +69,8 @@ export default handler('design_new', async (args, env) => {
   }
   const result = await commit(spec, env), catalog = reg.get('catalog').api!, cageApi = cage ? reg.get('cage').api! : undefined;
   return { ...state(result.doc), ...(cageApi ? cageApi.view(result.doc, true) : {}), id, hash: result.hash, summary: cageApi ? cageApi.inputs(result.doc.surface) : surfaceSummary(result.doc, reg),
-    legend: { units: result.doc.units, limits: cage ? { box_m: [0.5, 200], torus_m: [0.25, 100], divisions: [1, 12], faces: 400 } : { span_m: [0.5, 60], rise_m: [0.1, 30], flat_rise_m: 0, length_m: [0.5, 200],
+    legend: { units: result.doc.units,
+      limits: cage ? { box_m: [0.5, 200], torus_m: [0.25, 100], divisions: [1, 12], extrude_entries: 16, by_m: [-50, 50], scale: [0, 4], faces: 400 } : { span_m: [0.5, 60], rise_m: [0.1, 30], flat_rise_m: 0, length_m: [0.5, 200],
       rib_spacing_m: [0.3, 12], purlin_spacing_m: [0.3, 6], max_width_m: [0.2, 3], max_length_m: [0.2, 12], joint_m: [0, 0.05] },
       sections: catalog.sections().map((s: { name: string }) => s.name), sheets: catalog.sheets().map((s: { name: string }) => s.name),
       profiles, data_verified: false }, score: cageApi && !(spec.frame && spec.panels) ? { stage_score: state(result.doc).status } : result.score, notes: result.doc.notes, structure_note: await structureNote(result.doc),

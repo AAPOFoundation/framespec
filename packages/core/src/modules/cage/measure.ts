@@ -124,10 +124,10 @@ export function measure(S: Surface, built: Built): Measurements {
       at_m: S.vertex(v).p, faces: info.around.map(x => cage.faces[x.f]!.id), radius_m: radius, trend } });
   });
   const tightest = [...irregular].sort((a, b) => a.low - b.low || a.v - b.v).slice(0, 4);
-  const added = cage.faces.filter(f => f.id.includes('.e')).map(f => f.id);
+  const added = cage.faces.filter(f => f.id.includes('.')).map(f => f.id);
   return { bounds_m: round3([[ext[1]!, ext[3]!, ext[5]!], [ext[0]!, ext[2]!, ext[4]!]]), cage_bounds_m: cageBox, area_m2: r6(area), volume_m3: top.closed ? r6(volume) : null,
     closed: top.closed, openings: top.openings, handles: top.handles, ...(loops.length ? { opening_loops: loops } : {}),
-    faces: { count: cage.faces.length, groups: built.groups, added: added.slice(0, 24), removed: built.primitive_faces + added.length - cage.faces.length },
+    faces: { count: cage.faces.length, groups: built.groups, added: added.slice(0, 24), removed: built.before_remove - cage.faces.length },
     min_radius_m: highest > 0 ? sig(1 / highest) : null, min_radius_at: at, max_radius_m: counted > 0 && flat === 0 && Number.isFinite(lowest) ? sig(1 / lowest) : null, flat_samples: flat,
     irregular: { count: irregular.length, by_edges: byEdges, tightest: tightest.map(x => x.entry) }, sampling: SAMPLING };
 }

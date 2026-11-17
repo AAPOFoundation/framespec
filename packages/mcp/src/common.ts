@@ -102,22 +102,42 @@ export type Estimate = (doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>
 const estimate: Estimate = (doc, reg, scores) => cageSeconds(reg.get('cage').api!.work(doc.surface, doc.frame.members) as CageWork, doc.panels.items.length, scores);
 const compact = (x: number) => Number(x.toPrecision(4));
 type Search = { trial?: Trial; spacingHolds: boolean };
+/** What set the count of a layout refused past the ceiling (core CageOverBudget): where the surface tolerance or the sheet set it, a wider spacing (and for the tolerance a larger sheet) leaves it where it was, so none is tried. */
+type Governs = { tolerance: boolean; sheet: boolean };
+/** A trial whose layout runs to the ceiling and fails costs about 4 s of core time (the judge's contract cages x-n6, x-n7, x-n12, x-checker: 3.5 to 5 s), against 0.1 to 0.4 s for one that builds: it counts this many builds. */
+const FAILED_LAYOUT_TRIALS = 4;
 /** `members`: the member count of the refused design when it was built (a refusal from layout has none, and the first spacing trial stands in for it). */
-function cageTrials(spec: Spec, reg: Awaited<ReturnType<typeof registry>>, tool: string, scores: number, estimateOf: Estimate, members?: number): Search {
+function cageTrials(spec: Spec, reg: Awaited<ReturnType<typeof registry>>, tool: string, scores: number, estimateOf: Estimate, members?: number, governs?: Governs): Search {
   const surface = spec.surface as any, frame = spec.frame as any, tries: { text: string; spec: Spec }[] = [], panels = spec.panels as { sheet: string } | undefined;
+  // A cage that extrudes or creases is searched on what its operations do (below); a plain cage is searched as it was, so its refusals are unchanged.
+  const operations = Array.isArray(surface.extrude) || Array.isArray(surface.crease);
   const spacings = (rib: number, purlin: number) => `rib_spacing_m ${compact(rib)} and purlin_spacing_m ${compact(purlin)}`;
   const again = (rib: number, purlin: number) => tool === 'frame_set' ? spacings(rib, purlin) : `frame_set with ${spacings(rib, purlin)}, then panels_set`;
   // Without a frame (panels_set or design_new alone) the cells lay out at the sheet's own bays, so there is no spacing to widen.
-  if (frame) for (const k of [1.5, 2, 3, 4]) {
+  if (frame && !(operations && (governs?.tolerance || governs?.sheet))) for (const k of [1.5, 2, 3, 4]) {
     const rib = Math.min(12, frame.rib_spacing_m * k), purlin = Math.min(6, frame.purlin_spacing_m * k);
     if (rib > frame.rib_spacing_m || purlin > frame.purlin_spacing_m) tries.push({ text: again(rib, purlin), spec: { ...spec, frame: { ...frame, rib_spacing_m: rib, purlin_spacing_m: purlin } } });
   }
   // A sheet that cuts more of a cell's area: where the sheet sets the count, the largest one lets whole edge classes stay coarse.
-  if (panels) {
+  if (panels && !(operations && governs?.tolerance)) {
     const sheets = reg.get('catalog').api!.sheets() as { name: string; width_m: number; length_m: number }[], area = (x: { width_m: number; length_m: number }) => x.width_m * x.length_m;
     const largest = sheets.reduce((a, b) => (area(b) > area(a) ? b : a));
     if (largest.name !== panels.sheet) tries.push({ text: `panels_set with sheet ${largest.name}${spec.panels && ((spec.panels as any).max_width_m || (spec.panels as any).max_length_m) ? ' and no max_width_m or max_length_m' : ''}`,
       spec: { ...spec, panels: { joint_m: (spec.panels as any).joint_m ?? 0.01, sheet: largest.name } } });
+  }
+  // Operations (extrude and crease, fs-cage-ops): their face ids name places in the lattice, so a change of divisions or size would move what they name; each is tried first and on its own. Dropping the crease, then keeping the first
+  // half, quarter ... of the extrude entries (an entry names only faces that earlier entries made, so every prefix builds), each built and estimated like the others.
+  const entries = Array.isArray(surface.extrude) ? surface.extrude as unknown[] : [];
+  if (Array.isArray(surface.crease)) { const { crease: _crease, ...rest } = surface; tries.push({ text: 'start again without crease', spec: { ...spec, surface: rest } }); }
+  for (const k of [...new Set([entries.length - 1, Math.ceil(entries.length / 2), Math.ceil(entries.length / 4), 1])].filter(k => k >= 1 && k < entries.length).sort((a, b) => b - a)) {
+    tries.push({ text: `start again with only the first ${k === 1 ? 'extrude entry' : `${k} extrude entries`}`, spec: { ...spec, surface: { ...surface, extrude: entries.slice(0, k) } } });
+  }
+  // Then each entry shorter (a shorter branch leaves fewer cells the surface tolerance has to refine round its base): three quarters and a half of every by_m, to 0.1 m.
+  for (const k of entries.length ? [0.75, 0.5] : []) {
+    const lifted = entries.map(e => ({ ...(e as object), by_m: Math.round((e as { by_m: number }).by_m * k * 10) / 10 }));
+    if (lifted.every(e => Number.isFinite(e.by_m) && e.by_m !== 0)) {
+      tries.push({ text: `start again with extrude by_m ${lifted.map(e => e.by_m).join(', ')} (${k * 100} % of each)`, spec: { ...spec, surface: { ...surface, extrude: lifted } } });
+    }
   }
   if (Array.isArray(surface.divisions) && surface.box_m) {
     const box = surface.box_m as number[], now = surface.divisions as number[], faces = (d: number[]) => 2 * (d[0]! * d[1]! + d[0]! * d[2]! + d[1]! * d[2]!), divide = (d: number[]) => `design_new divisions [${d.join(', ')}]`;
@@ -171,13 +191,13 @@ function cageTrials(spec: Spec, reg: Awaited<ReturnType<typeof registry>>, tool:
       const made = buildDoc(t.spec, reg), seconds = estimateOf(made, reg, scores); built++;
       if (spacing) { if (made.frame.members.length === previous) { spacingsDone = true; spacingHolds = true; } previous = made.frame.members.length; }
       if (seconds <= CAGE_REMEDY_S) return { trial: { text: t.text, members: made.frame.members.length, panels: made.panels.items.length, seconds }, spacingHolds };
-    } catch { built++; /* a candidate that does not build (a removed face that no longer exists, a panel count past the ceiling) is not a remedy */ }
+    } catch (error) { built += operations && error instanceof CageOverBudget ? FAILED_LAYOUT_TRIALS : 1; /* a candidate that does not build (a removed face that no longer exists, a panel count past the ceiling) is not a remedy */ }
   }
   return { spacingHolds };
 }
 /** The refusal of a cage call over the budget: the estimate and what it is for, then the change that was built and estimated again (or what remains to try). */
-function cageRefusal(spec: Spec, reg: Awaited<ReturnType<typeof registry>>, env: Env, scores: number, estimateOf: Estimate, what: string, members?: number): never {
-  const { trial, spacingHolds } = cageTrials(spec, reg, env.tool, scores, estimateOf, members);
+function cageRefusal(spec: Spec, reg: Awaited<ReturnType<typeof registry>>, env: Env, scores: number, estimateOf: Estimate, what: string, members?: number, governs?: Governs): never {
+  const { trial, spacingHolds } = cageTrials(spec, reg, env.tool, scores, estimateOf, members, governs);
   const rerun = trial ? ` (re-run: ${trial.members} members${trial.panels ? `, ${trial.panels} panels` : ''}, ${tenths(trial.seconds)} s)` : '';
   // The refusal keeps its fix whole and cuts its fault first (validate.ts refuse), so the fault is short and the remedy carries its re-run.
   refuse(env.tool, env.tool === 'design_new' ? 'spec' : 'design', what + (spacingHolds ? '; spacings do not change it' : ''),
@@ -199,8 +219,10 @@ function build(spec: Spec, reg: Awaited<ReturnType<typeof registry>>, env: Env, 
   try { return buildDoc(spec, reg); } catch (error) {
     if (!(error instanceof CageOverBudget)) throw error;
     const set = error.spacingPanels >= CAGE_PANEL_CEILING ? 'the spacings set' : error.by.tolerance >= error.by.sheet ? 'the surface tolerance sets' : 'the sheet sets';
+    const spacingsFit = error.spacingPanels < CAGE_PANEL_CEILING;
     cageRefusal(spec, reg, env, env.tool === 'design_score' ? 2 : 1, estimateOf,
-      `layout needs ${error.atLeast ? 'at least ' : ''}${error.panels} panels, over the ${CALL_LIMIT_S} s call budget (${set} the count; spacings alone give ${error.spacingPanels})`);
+      `layout needs ${error.atLeast ? 'at least ' : ''}${error.panels} panels, over the ${CALL_LIMIT_S} s call budget (${set} the count; spacings alone give ${error.spacingPanels})`, undefined,
+      { tolerance: spacingsFit && error.by.tolerance >= error.by.sheet, sheet: spacingsFit && error.by.sheet > error.by.tolerance });
   }
 }
 export async function commit(spec: Spec, env: Env) {

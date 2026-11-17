@@ -210,11 +210,18 @@ export const CAGE_POINT_S = { regular: 0.0008, edge_closed: 0.0008, face: 0.0015
  */
 export const CAGE_PANEL_SQ_S = 1.5e-6;
 export const CAGE_MEMBER_SQ_S = 1e-5;
-export type CageWork = { points: number; face: number; face2: number; edge_open: number; edge_closed: number; regular: number; members?: number };
+/**
+ * Extruded and creased cages (fs-cage-ops, 17 Nov 2026, a 10-core Mac at a load of 9 to 10, each figure read against box-3-2-1 timed in the same session, 1.18 times its estimate): cages made by `extrude` alone (a 984-panel
+ * branch, a 1,016-panel prism) read as plain boxes do (1.03 after the reference), so extrusion adds no term. A creased cage costs more for its panels (the surface rows meet the sharp rules): the branch with its roof creased,
+ * 422 panels, 1.64; an extruded face creased on its own, 690 panels, 1.56; a chained prism, 1.18; plain cages 0.97 to 1.28. One factor for any creased edge, 1.3 (the creased cages' mean excess, 1.26); `sharp` is the figure to re-measure.
+ */
+export const CAGE_CREASE_FACTOR = 1.3;
+export type CageWork = { points: number; face: number; face2: number; edge_open: number; edge_closed: number; regular: number; members?: number; sharp?: number };
 /** The seconds the sample points of the members cost in one scoring of the design. */
 export const cageMemberSeconds = (work: CageWork): number => (Object.keys(CAGE_POINT_S) as (keyof typeof CAGE_POINT_S)[]).reduce((s, k) => s + CAGE_POINT_S[k] * work[k], 0) + CAGE_MEMBER_SQ_S * (work.members ?? 0) ** 2;
 /** Estimated seconds of one cage call that scores a frame and panels `scores` times (one per profile: design_score scores each, a frame_set or panels_set the profile of the design). */
-export const cageSeconds = (work: CageWork, panels: number, scores = 1): number => CAGE_FIXED_S + scores * (CAGE_PER_PANEL_S * panels + CAGE_PANEL_SQ_S * panels ** 2 + cageMemberSeconds(work));
+export const cageSeconds = (work: CageWork, panels: number, scores = 1): number =>
+  CAGE_FIXED_S + scores * (work.sharp ? CAGE_CREASE_FACTOR : 1) * (CAGE_PER_PANEL_S * panels + CAGE_PANEL_SQ_S * panels ** 2 + cageMemberSeconds(work));
 /** A change named as a remedy for a cage call must be estimated inside this share of the limit (a change estimated at 14 to 17 s took 3 to 13 s timed), because the estimate's error is wider than the 20 % of the patch fits. */
 export const CAGE_REMEDY_S = 0.85 * CALL_LIMIT_S;
 /** Candidate builds a cage refusal may run (each 0.1 to 0.4 s of core time: the search is held to about 3 s, as REMEDY_LIMIT_S holds the patch searches). */

@@ -4,10 +4,10 @@ export type CageFace = { id: string; v: number[] };
 /** Quadrilateral faces, counter-clockwise seen from outside; `sharp` lists creased edges only (a < b), boundary edges are sharp by rule. */
 export type Cage = { vertices: Vec3[]; faces: CageFace[]; sharp: [number, number][] };
 export type CageSurface = { kind: 'cage'; box_m?: Vec3; torus_m?: [number, number]; divisions?: number[]; remove?: string[]; extrude?: unknown; crease?: unknown; cage?: Cage };
-/** What a build keeps beside the cage: the faces of the primitive before `remove`, for the measurements. */
-export type Built = { cage: Cage; primitive_faces: number; groups: Record<string, string> };
+/** What a build keeps beside the cage: the face count after the extrusions and before `remove`, for the measurements. */
+export type Built = { cage: Cage; before_remove: number; groups: Record<string, string> };
 
-export const LIMITS = { faces: 400, size_m: [0.5, 200], divisions: [1, 12], torus_divisions: [3, 12], torus_radius_m: [0.25, 100] } as const;
+export const LIMITS = { faces: 400, size_m: [0.5, 200], divisions: [1, 12], torus_divisions: [3, 12], torus_radius_m: [0.25, 100], extrude: [1, 16], by_m: 50, scale: 4 } as const;
 /** Teaching refusal in the module form `surface.<key>: what; fix`; the tool layer prefixes `design_new.`. */
 export const fail = (key: string, what: string, fix: string): never => { throw new Error(`surface.${key}: ${what}; ${fix}`); };
 

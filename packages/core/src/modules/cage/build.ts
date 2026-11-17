@@ -1,5 +1,5 @@
 import type { Built, Cage, CageFace, Vec3 } from './types.ts';
-import { LIMITS, fail } from './types.ts';
+import { LIMITS, add, cross, fail, len, mean, mul, sub, unit } from './types.ts';
 
 const BIG = 2097152;
 export const edgeKey = (a: number, b: number) => (a < b ? a * BIG + b : b * BIG + a);
@@ -69,11 +69,52 @@ function pinched(faces: CageFace[]): number | null {
   return null;
 }
 
-/** Contract sections 1 and 2: the primitive, then `remove`; refusals in the teaching form. `extrude` and `crease` are not built yet. */
+/** A face's area vector, half the cross product of its diagonals (v2 - v0) x (v3 - v1). */
+const areaVector = (P: Vec3[], v: number[]): Vec3 => mul(cross(sub(P[v[2]!]!, P[v[0]!]!), sub(P[v[3]!]!, P[v[1]!]!)), 0.5);
+
+/**
+ * One `extrude` entry (contract section 2), applied to the cage as it stands: the region's distinct vertices, in ascending index, each get a new vertex appended at
+ * c + scale (v - c) + by_m N (c the mean of those vertices, N the unit vector along the sum of the faces' area vectors); each region face keeps its id and cycle order on the
+ * new vertices; each edge k of a region face that no other region face shares yields the side face `F.en.k` (old k, old k+1, new k+1, new k), in face order and then edge order.
+ */
+function extrude(cage: Cage, entry: unknown, n: number): void {
+  const k = 'extrude', e = entry as Record<string, unknown> | null;
+  if (!e || typeof e !== 'object' || Array.isArray(e)) fail(k, `entry ${n} is not an object`, 'give {faces, by_m, scale}');
+  const { by_m, scale = 1 } = e as { by_m?: unknown; scale?: unknown };
+  if (!inRange(by_m, -LIMITS.by_m, LIMITS.by_m) || by_m === 0) fail(k, `entry ${n}: by_m must be nonzero within -50 to 50 m`, 'give the offset in metres');
+  if (!inRange(scale, 0, LIMITS.scale) || scale === 0) fail(k, `entry ${n}: scale must lie in (0, 4]`, 'give a positive scale, 1 for none');
+  const ids = select(cage, e.faces, k), region = cage.faces.filter(f => ids.has(f.id));
+  if (region.length === cage.faces.length) fail(k, `entry ${n} selects the whole cage`, 'extrude part of it');
+  if (bodies(region) > 1) fail(k, `entry ${n}: the faces are not joined by edges`, 'extrude each joined group as its own entry');
+  const P = cage.vertices, sum = region.reduce((acc, f) => add(acc, areaVector(P, f.v)), [0, 0, 0] as Vec3), total = region.reduce((t, f) => t + len(areaVector(P, f.v)), 0);
+  if (!(len(sum) > 1e-9 * total)) fail(k, `entry ${n}: the face normals cancel`, 'select faces that face one way');
+  const N = unit(sum), olds = [...new Set(region.flatMap(f => f.v))].sort((a, b) => a - b), c = mean(olds.map(v => P[v]!)), to = new Map<number, number>();
+  for (const v of olds) { to.set(v, P.length); P.push(add(add(c, mul(sub(P[v]!, c), scale as number)), mul(N, by_m as number))); }
+  const shared = new Map<number, number>();
+  for (const f of region) f.v.forEach((a, q) => { const key = edgeKey(a, f.v[(q + 1) % 4]!); shared.set(key, (shared.get(key) ?? 0) + 1); });
+  const sides: CageFace[] = [];
+  for (const f of cage.faces) {
+    if (!ids.has(f.id)) continue;
+    const old = f.v;
+    old.forEach((a, q) => { const b = old[(q + 1) % 4]!; if (shared.get(edgeKey(a, b))! > 1) return; sides.push({ id: `${f.id}.e${n}.${q}`, v: [a, b, to.get(b)!, to.get(a)!] }); });
+    f.v = old.map(v => to.get(v)!);
+  }
+  cage.faces.push(...sides);
+}
+
+/** Creased edges (contract section 2): every edge with one face inside the selection and one live face outside it, as [a, b] with a < b, sorted. */
+function creases(cage: Cage, selectors: unknown): [number, number][] {
+  const inside = select(cage, selectors, 'crease'), owner = new Map<number, boolean[]>();
+  for (const f of cage.faces) f.v.forEach((a, c) => { const key = edgeKey(a, f.v[(c + 1) % 4]!), list = owner.get(key) ?? []; list.push(inside.has(f.id)); owner.set(key, list); });
+  const out: [number, number][] = [];
+  for (const [key, list] of owner) if (list.length === 2 && list[0] !== list[1]) out.push(edgeEnds(key));
+  return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+
+/** Contract sections 1 and 2: the primitive, then the `extrude` entries in list order, then `remove`, then `crease`, whatever order the input lists them in; refusals in the teaching form. */
 export function build(input: unknown): Built {
   const s = (input ?? {}) as Record<string, any>, hasBox = s.box_m !== undefined, hasTorus = s.torus_m !== undefined, d = s.divisions;
   if (hasBox === hasTorus) return fail(hasBox ? 'torus_m' : 'box_m', hasBox ? 'box_m and torus_m are both given' : 'no primitive is given', 'give exactly one of box_m [X, Y, Z] and torus_m [R, r]');
-  for (const key of ['extrude', 'crease']) if (s[key] !== undefined) fail(key, `${key} is not available yet`, 'shape the cage with box_m or torus_m, divisions and remove');
   let cage: Cage, groups: Record<string, string>;
   if (hasBox) {
     const b = s.box_m;
@@ -88,7 +129,11 @@ export function build(input: unknown): Built {
     cage = torus(t[0], t[1], d[0], d[1]);
     groups = { ring: `${d[0]}x${d[1]}` };
   }
-  const primitive_faces = cage.faces.length;
+  if (s.extrude !== undefined) {
+    if (!Array.isArray(s.extrude) || s.extrude.length < LIMITS.extrude[0] || s.extrude.length > LIMITS.extrude[1]) fail('extrude', 'extrude takes 1 to 16 entries', 'list at most 16 {faces, by_m, scale} entries');
+    s.extrude.forEach((entry: unknown, n: number) => extrude(cage, entry, n + 1));
+  }
+  const before_remove = cage.faces.length;
   if (s.remove !== undefined) {
     const gone = select(cage, s.remove, 'remove');
     if (gone.size === cage.faces.length) fail('remove', 'every face would be removed', 'leave at least one face');
@@ -97,6 +142,12 @@ export function build(input: unknown): Built {
     if (v !== null) fail('remove', `vertex ${v} would join faces only at a point`, 'remove a face next to it as well, or keep one');
     if (bodies(cage.faces) > 1) fail('remove', 'the faces left form separate bodies', 'keep a band of faces joining them');
   }
-  if (cage.faces.length > LIMITS.faces) fail('divisions', `the cage would hold ${cage.faces.length} faces`, 'keep it to 400 faces: fewer divisions, or remove faces');
-  return { cage, primitive_faces, groups };
+  if (s.crease !== undefined) cage.sharp = creases(cage, s.crease);
+  if (cage.faces.length > LIMITS.faces) {
+    const key = faceLimitKey(s);
+    fail(key, `the cage would hold ${cage.faces.length} faces`, key === 'extrude' ? 'keep it to 400 faces: fewer or smaller extrusions, or remove faces' : 'keep it to 400 faces: fewer divisions, or remove faces');
+  }
+  return { cage, before_remove, groups };
 }
+/** The refusal key of the 400-face limit (judge notes, fs-judge19): `extrude` when the input extrudes, otherwise `divisions`. */
+export const faceLimitKey = (surface: unknown) => ((surface as { extrude?: unknown } | null)?.extrude !== undefined ? 'extrude' : 'divisions');
