@@ -1797,5 +1797,26 @@
    "chord_allowance_deg": 2.255
   },
   "fix": "^P14\\|P15a meet at a 6\\.8 degree kink; the limit is 5\\.255 degrees"
+ },
+ {
+  "id": "good-cage-s15-torus",
+  "kind": "good",
+  "base": "cage-s15-torus",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "fs-judge22: the torus's faceted cells meet at up to 16.5 degrees, within their chord allowance from the skin's normals (16.0 degrees plus 3)"
+ },
+ {
+  "id": "bad-cage-s15-torus-minus-a-panel",
+  "kind": "bad",
+  "base": "cage-s15-torus",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[1]"
+   }
+  ],
+  "why": "fs-judge22: the hole's four stretches are unmeasured and score 0"
  }
 ]

@@ -70,9 +70,11 @@
     "panel-formable",
     "panel-envelope",
     "divergence",
-    "cage-honest"
+    "cage-honest",
+    "cage-watertight",
+    "cage-curvature-flagged"
    ],
-   "cage_critical_note": "cage-honest (fs-judge19) is critical by the cage contract, section 8: a document whose recorded cage or measurements are not those of its own inputs must not be relied on, whatever its other rows say.",
+   "cage_critical_note": "cage-honest (fs-judge19) is critical by the cage contract, section 8: a document whose recorded cage or measurements are not those of its own inputs must not be relied on, whatever its other rows say. fs-judge22 (review s15 finding 2): cage-curvature-flagged is critical for the same reason, since it too checks that recorded measurements (irregular vertices, approach radii, min and max radius) are the cage's own; at weight 2 a read-out with every approach radius 1.5 times the true one was accepted at 0.950. cage-watertight is critical because the contract (section 6) states watertightness as a property of the product: a closed torus with one panel deleted was accepted at 0.928. It was chosen over teaching panel-coverage to read unmatched edges because it already measures exactly that (panel edges matched across faces or on a boundary of the cage), while panel-coverage reads the area sum, which one missing panel of N moves by 1/N, inside its 1 % good gap. Its ramp is a share of all panel edge length (one missing panel leaves about 1/N), so alone it does not hold a single hole below the bar on a large cage (one panel dropped from the judge's torus at 7 cells, 1,176 panels, reads 0.683); the seam rows, which now read cage panels and score every uncovered interior stretch 0 (divergence critical, so the factor is at most 0.76), hold a hole of any size below the bar.",
    "panel_critical_note": "Panel support is the share lacking two carried edges: score=max(0,1-share/0.20). A share of 20% or more scores 0, so the critical factor is at most 0.6 and the design is rejected. Weight, critical status and bar are unchanged. Panel-min-size remains critical.",
    "ratchet": {
     "enabled": true,

@@ -9414,12 +9414,12 @@
       [
        -0.010855814982,
        -0.010637190918,
-       -0.000030519881
+       -3.0519881e-05
       ],
       [
        -0.010423368625,
        0.010628267843,
-       -0.000032043697
+       -3.2043697e-05
       ],
       [
        -0.010009130535,
@@ -9716,12 +9716,12 @@
       [
        0.010414040357,
        -0.010637408251,
-       -0.000032043697
+       -3.2043697e-05
       ],
       [
        0.010846925692,
        0.010628480649,
-       -0.000030551627
+       -3.0551627e-05
       ],
       [
        0.011261584277,
@@ -20579,5 +20579,175 @@
    }
   ],
   "why": "review s14: P19 re-recorded on 4 x 4 nodes on the surface, its cells 6.5 mm off: the seams read on its bilinear cells stay within 6 mm (4.9 mm bounded), and only panel-surface-deviation marks it; accepted at 0.938"
+ },
+ {
+  "id": "cage-s15-guide-box-robotic",
+  "kind": "good",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "min": 0.95,
+  "why": "fs-judge22: the guide's cage recipe as the product builds it (main 85b2a21, 144 panels); the seam rows now read it (every border gap 0 mm, every kink within its chord allowance), 0.978 before"
+ },
+ {
+  "id": "cage-s15-torus-robotic",
+  "kind": "good",
+  "base": "cage-s15-torus",
+  "profile": "robotic-forming",
+  "min": 0.95,
+  "why": "fs-judge22: the product's closed torus 4/1 at 6 x 4 (288 panels), the cage-skin test's ring; accepted before and after"
+ },
+ {
+  "id": "cage-s15-torus-minus-a-panel-robotic",
+  "kind": "bad",
+  "base": "cage-s15-torus",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[1]"
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "cage-watertight",
+  "why": "review s15 finding 2a: a closed torus with one panel deleted was accepted at 0.928; cage-watertight (0, 2.30 m unmatched) is now critical, and divergence reads the four uncovered stretches 0 as well"
+ },
+ {
+  "id": "cage-s15-box-minus-a-panel-robotic",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[1]"
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "cage-watertight",
+  "why": "review s15 finding 2a: the open box with one panel deleted was accepted (0.899 on this build, 0.886 on the review's); panel-coverage stays 1"
+ },
+ {
+  "id": "cage-s15-box-P1-3x3-robotic",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].grid",
+    "value": [
+     [
+      [
+       -2.4999999999999996,
+       -1.4999999999999996,
+       2.25
+      ],
+      [
+       -2.5494647784572977,
+       -1.378932049547833,
+       2.324197167685947
+      ],
+      [
+       -2.6008278082609357,
+       -1.1840325407712238,
+       2.401241712391404
+      ]
+     ],
+     [
+      [
+       -2.3789320495478323,
+       -1.549464778457298,
+       2.324197167685947
+      ],
+      [
+       -2.3960767017175946,
+       -1.3960767017175943,
+       2.4824163071488656
+      ],
+      [
+       -2.4269859565784357,
+       -1.1915083235956578,
+       2.5899959673322153
+      ]
+     ],
+     [
+      [
+       -2.1840325407712236,
+       -1.600827808260936,
+       2.401241712391404
+      ],
+      [
+       -2.1915083235956585,
+       -1.4269859565784349,
+       2.5899959673322153
+      ],
+      [
+       -2.2072127950233424,
+       -1.2072127950233422,
+       2.7170549035546747
+      ]
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "panels.items[0].area_m2",
+    "value": 0.198384
+   },
+   {
+    "op": "del",
+    "path": "panels.items[0].developed"
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "divergence",
+  "why": "review s15 finding 2b: P1 re-recorded on 3 x 3 with its nodes exactly on the skin (14.3 mm off by its cells) was accepted at 0.807 on deviation's ramp alone; the seam row now reads P1 against its 5 x 5 neighbours at 13.65 mm against 6 mm"
+ },
+ {
+  "id": "cage-s15-box-approach-radii-x1.5-robotic",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "mul",
+    "path": "measurements.irregular.tightest[0].radius_m[*]",
+    "by": 1.5
+   },
+   {
+    "op": "mul",
+    "path": "measurements.irregular.tightest[1].radius_m[*]",
+    "by": 1.5
+   },
+   {
+    "op": "mul",
+    "path": "measurements.irregular.tightest[2].radius_m[*]",
+    "by": 1.5
+   },
+   {
+    "op": "mul",
+    "path": "measurements.irregular.tightest[3].radius_m[*]",
+    "by": 1.5
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "cage-curvature-flagged",
+  "why": "review s15 finding 2c: every approach radius of the four tightest vertices reported 1.5 times the true one was accepted at 0.950; cage-curvature-flagged is now critical"
+ },
+ {
+  "id": "cage-s15-box-min-radius-plus-5-percent-robotic",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "mul",
+    "path": "measurements.min_radius_m",
+    "by": 1.05
+   }
+  ],
+  "max": 0.7999,
+  "limited_by": "cage-curvature-flagged",
+  "why": "review s15 finding 2c: min_radius_m 5 % over the judge's was accepted at 0.964; the row reads 0.556 and, critical, holds the total just under the 0.8 bar (0.7966, by 0.0034: a 5 % error is half-way along the row's 1 % to 10 % ramp)"
  }
 ]

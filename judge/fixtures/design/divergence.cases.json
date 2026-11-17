@@ -4440,5 +4440,214 @@
    "gap_mm": 11.44,
    "bound_mm": 12.12
   }
+ },
+ {
+  "id": "good-cage-s15-guide-box",
+  "kind": "good",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "fs-judge22: on a cage every panel's borders are read (273 stretches, gap 0 mm: neighbouring grids share their border nodes)"
+ },
+ {
+  "id": "good-cage-s15-side-opening",
+  "kind": "good",
+  "base": "cage-s15-side-opening",
+  "profile": "robotic-forming",
+  "score": 1,
+  "why": "fs-judge22: the side-opening box's 42 flat pieces (read as their corners) beside double panels, and the concave opening corners, read no seam"
+ },
+ {
+  "id": "bad-cage-s15-P1-3x3",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].grid",
+    "value": [
+     [
+      [
+       -2.4999999999999996,
+       -1.4999999999999996,
+       2.25
+      ],
+      [
+       -2.5494647784572977,
+       -1.378932049547833,
+       2.324197167685947
+      ],
+      [
+       -2.6008278082609357,
+       -1.1840325407712238,
+       2.401241712391404
+      ]
+     ],
+     [
+      [
+       -2.3789320495478323,
+       -1.549464778457298,
+       2.324197167685947
+      ],
+      [
+       -2.3960767017175946,
+       -1.3960767017175943,
+       2.4824163071488656
+      ],
+      [
+       -2.4269859565784357,
+       -1.1915083235956578,
+       2.5899959673322153
+      ]
+     ],
+     [
+      [
+       -2.1840325407712236,
+       -1.600827808260936,
+       2.401241712391404
+      ],
+      [
+       -2.1915083235956585,
+       -1.4269859565784349,
+       2.5899959673322153
+      ],
+      [
+       -2.2072127950233424,
+       -1.2072127950233422,
+       2.7170549035546747
+      ]
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "panels.items[0].area_m2",
+    "value": 0.198384
+   },
+   {
+    "op": "del",
+    "path": "panels.items[0].developed"
+   }
+  ],
+  "why": "review s15 finding 2b: P1 on 3 x 3 beside 5 x 5 neighbours opens 13.65 mm at the seam"
+ },
+ {
+  "id": "bad-cage-torus-panel-dropped",
+  "kind": "bad",
+  "base": "cage-torus-framed",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "panels.items[1]"
+   }
+  ],
+  "why": "fs-judge22: a hole is an uncovered interior stretch, scored 0 whatever the panel count (one panel of 1,176 on the judge's torus at 7 cells: divergence 0.399, cage-watertight 0.683)"
+ },
+ {
+  "id": "bad-cage-s15-P1-3x5-unreadable",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].grid",
+    "value": [
+     [
+      [
+       -2.4999999999999996,
+       -1.4999999999999996,
+       2.25
+      ],
+      [
+       -2.5219009901502614,
+       -1.4521224849740784,
+       2.2828514852253927
+      ],
+      [
+       -2.5494647784572977,
+       -1.378932049547833,
+       2.324197167685947
+      ],
+      [
+       -2.5765014146090532,
+       -1.2887409979423867,
+       2.36475212191358
+      ],
+      [
+       -2.6008278082609357,
+       -1.1840325407712238,
+       2.401241712391404
+      ]
+     ],
+     [
+      [
+       -2.3789320495478323,
+       -1.549464778457298,
+       2.324197167685947
+      ],
+      [
+       -2.3839397858840394,
+       -1.4792029293644544,
+       2.4110456563352045
+      ],
+      [
+       -2.3960767017175946,
+       -1.3960767017175943,
+       2.4824163071488656
+      ],
+      [
+       -2.411445830475537,
+       -1.300093592821216,
+       2.5413585605281206
+      ],
+      [
+       -2.4269859565784357,
+       -1.1915083235956578,
+       2.5899959673322153
+      ]
+     ],
+     [
+      [
+       -2.1840325407712236,
+       -1.600827808260936,
+       2.401241712391404
+      ],
+      [
+       -2.1861133073803116,
+       -1.5199193678131724,
+       2.5041821067037544
+      ],
+      [
+       -2.1915083235956585,
+       -1.4269859565784349,
+       2.5899959673322153
+      ],
+      [
+       -2.1989466639993904,
+       -1.322564205151654,
+       2.6603991626657515
+      ],
+      [
+       -2.2072127950233424,
+       -1.2072127950233422,
+       2.7170549035546747
+      ]
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "panels.items[0].area_m2",
+    "value": 0.200192
+   },
+   {
+    "op": "del",
+    "path": "panels.items[0].developed"
+   }
+  ],
+  "why": "fs-judge22 (seeded): P1 re-recorded on a 3 x 5 grid with its nodes on the skin (9.9 mm off by its cells) has no square grid, so its seams cannot be read; on a cage such a border scores 0 instead of being skipped (the design was accepted at 0.882 when skipped)"
  }
 ]
