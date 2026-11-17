@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { call, document, jobsFile, root, workspace } from './helpers.ts';
 
-// fs-cage-skin through the tools: the guide's cage recipe is replayed as written, a closed torus follows the same calls, and both export in every format.
-const guide = readFileSync(join(root, 'docs/AGENT-GUIDE.md'), 'utf8');
+// fs-cage-skin through the tools: the cage recipe (docs/RECIPES.md, beside the guide) is replayed as written, a closed torus follows the same calls, and both export in every format.
+const guide = readFileSync(join(root, 'docs/RECIPES.md'), 'utf8');
 const SURFACE = JSON.parse(guide.match(/^### Cage:[^\n]*\n```json\n([\s\S]*?)^```/m)![1]);
 const GUIDE_TOTALS = guide.match(/^### Cage:[\s\S]*?^Totals: (.+)\.$/m)![1].split(', ').map(Number);
 const FREE: [string, any][] = jobsFile.jobs.find((j: any) => j.id === 'free').steps, TORUS = { kind: 'cage', torus_m: [4, 1], divisions: [6, 4] };
@@ -31,6 +31,8 @@ test('the guide recipe: design_new reports a stage score only, then every later 
   assert.deepEqual([frame.score.accepted, panels.score.accepted, score.accepted, exported.accepted], ['no', 'yes', 'yes', 'yes']);
   assert.equal(score.profile, 'robotic-forming'); assert.equal(score.limited_by, null);
   assert.equal(score.profiles['conventional-2026'].accepted, 'no'); assert.equal(score.profiles['conventional-2026'].limited_by, 'member-shape-allowed');
+  const counts = guide.match(/^### Cage:[\s\S]*?^Frame: (.+)$/m)![1];
+  assert.equal(counts, `${frame.members} members, ${frame.unique_types} types, ${frame.mass_kg.toFixed(2)} kg. Panels: ${panels.panels}, ${panels.unique_types} types. conventional-2026: ${score.profiles['conventional-2026'].total}, not accepted (member-shape-allowed).`);
   assert.ok(frame.members > 0 && panels.panels > 0); assert.deepEqual(panels.measurements.openings, 1);
 });
 
