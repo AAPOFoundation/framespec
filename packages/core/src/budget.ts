@@ -190,21 +190,47 @@ export function gridMessage(nu: number, nv: number, controls = NET_REF_CONTROLS)
  * the cost is close to proportional to the panels and the sample points of the members.
  * The constants are a non-negative least-squares fit, on relative error, to the frame stage and the panels stage of 21 cages, each built and scored in a process of its own (17 Nov 2026, Node 25.9,
  * one 10-core Mac at a load of 4 to 6; .agent-work/fix20/t1.jsonl and t-big.jsonl): 16 closed, open, torus, equal-edge and arcade boxes of 112 to 348 panels, and 5 larger ones of 504 to 944
- * panels (an open torus, a torus of 12 x 6 divisions, a 12 x 8 x 4 box at two spacings, a 16 x 10 x 5 box), which the panel cap below does not let through. Each of the 42 estimates is 0.89 to 1.63
- * times its measure (mean 1.2): it leans high on small cages, where the fixed cost counts for most, and reads 0.9 to 1.1 times on the larger ones. A cage the cap lets through (400 panels)
- * costs 4 s or less of CPU in one call, so no call under the cap reaches the 20 s limit today and the refusal below guards a change of the cap or a new surface kind; design_score may score a
- * second profile, which `scores` counts. `cage.work` still classes the sample points (a face that holds an uneven corner, a member along an opening's edge), at nearly the weight of a regular point
+ * panels (an open torus, a torus of 12 x 6 divisions, a 12 x 8 x 4 box at two spacings, a 16 x 10 x 5 box), which the cap of 400 panels, then in force, did not let through. Each of the 42 estimates is 0.89 to 1.63
+ * times its measure (mean 1.2): it leans high on small cages, where the fixed cost counts for most, and reads 0.9 to 1.1 times on the larger ones. fs-fix21 lifted the fixed cap of 400 panels, which
+ * these fits showed to be no time limit (400 panels score in 3 s), so this estimate and CAGE_PANEL_CEILING below are the only cage limits;
+ * design_score may score a second profile, which `scores` counts. `cage.work` still classes the sample points (a face that holds an uneven corner, a member along an opening's edge), at nearly the weight of a regular point
  * since the judge no longer pays for them. A call is refused only when the estimate, to one decimal, is over the limit.
  */
 export const CAGE_FIXED_S = 0.2;
 export const CAGE_PER_PANEL_S = 0.0014;
 export const CAGE_POINT_S = { regular: 0.0008, edge_closed: 0.0008, face: 0.0015, face2: 0.0015, edge_open: 0.0025 };
-export type CageWork = { points: number; face: number; face2: number; edge_open: number; edge_closed: number; regular: number };
+/**
+ * Beyond about 900 panels or 400 members a scoring costs more than the linear terms give (fs-fix21, 17 Nov 2026, with the cap of 400 panels lifted: 13 cages of 336 to 2,304 panels and 153 to
+ * 1,504 members, each built in a process of its own at a load of 5 to 14, .agent-work/fix21/sweep*.jsonl): a 2,304-panel ring took 33.5 s to panel and score where the linear terms gave 18.5 s, a 1,504-member
+ * box 29.8 s to frame where they gave 7 s, while the cages of 336 to 816 panels were read 1.0 to 1.4 times high as before.
+ * The growth was fitted and not traced to a judge row: a term on the square of the panels and one on the square of the members, each fitted to the residuals of the larger cages,
+ * brings the nine measured cages to 0.9 to 1.4 times their timed call
+ * (a 2,304-panel ring 0.89, a 1,504-member box 1.12) and moves a cage under 400 panels
+ * and 250 members by 0.5 s or less. The residuals were taken under a changing load, so these two are the figures to re-measure first.
+ */
+export const CAGE_PANEL_SQ_S = 1.5e-6;
+export const CAGE_MEMBER_SQ_S = 1e-5;
+export type CageWork = { points: number; face: number; face2: number; edge_open: number; edge_closed: number; regular: number; members?: number };
 /** The seconds the sample points of the members cost in one scoring of the design. */
-export const cageMemberSeconds = (work: CageWork): number => (Object.keys(CAGE_POINT_S) as (keyof typeof CAGE_POINT_S)[]).reduce((s, k) => s + CAGE_POINT_S[k] * work[k], 0);
+export const cageMemberSeconds = (work: CageWork): number => (Object.keys(CAGE_POINT_S) as (keyof typeof CAGE_POINT_S)[]).reduce((s, k) => s + CAGE_POINT_S[k] * work[k], 0) + CAGE_MEMBER_SQ_S * (work.members ?? 0) ** 2;
 /** Estimated seconds of one cage call that scores a frame and panels `scores` times (one per profile: design_score scores each, a frame_set or panels_set the profile of the design). */
-export const cageSeconds = (work: CageWork, panels: number, scores = 1): number => CAGE_FIXED_S + scores * (CAGE_PER_PANEL_S * panels + cageMemberSeconds(work));
+export const cageSeconds = (work: CageWork, panels: number, scores = 1): number => CAGE_FIXED_S + scores * (CAGE_PER_PANEL_S * panels + CAGE_PANEL_SQ_S * panels ** 2 + cageMemberSeconds(work));
 /** A change named as a remedy for a cage call must be estimated inside this share of the limit (a change estimated at 14 to 17 s took 3 to 13 s timed), because the estimate's error is wider than the 20 % of the patch fits. */
 export const CAGE_REMEDY_S = 0.85 * CALL_LIMIT_S;
 /** Candidate builds a cage refusal may run (each 0.1 to 0.4 s of core time: the search is held to about 3 s, as REMEDY_LIMIT_S holds the patch searches). */
 export const CAGE_TRIALS = 16;
+/**
+ * The panel count past which no cage can be scored inside the call limit, which replaces the fixed cap of 400 panels (fs-fix21). Layout (core) does not know the members, so it uses the
+ * least cost a panel can have: one scoring, and the 4 sample points that the shortest line of a one-cell-wide face gives each panel at the cheapest class. A layout that needs more is
+ * refused at once with the count and what governs it; one under it is estimated from its members (cageSeconds) once it is built.
+ */
+export const CAGE_MIN_POINTS_PER_PANEL = 4;
+export const cageFloorSeconds = (panels: number): number => CAGE_FIXED_S + CAGE_PER_PANEL_S * panels + CAGE_PANEL_SQ_S * panels ** 2 + CAGE_MIN_POINTS_PER_PANEL * CAGE_POINT_S.regular * panels;
+export const CAGE_PANEL_CEILING = (() => { let n = 1; while (!overBudget(cageFloorSeconds(n))) n++; return n - 1; })();
+/** A cage layout whose panel count (the spacings, the surface tolerance and the sheet together) is past CAGE_PANEL_CEILING; `by` counts the refinements each of the two cell tests asked for. */
+export class CageOverBudget extends Error {
+  panels: number; atLeast: boolean; spacingPanels: number; by: { tolerance: number; sheet: number };
+  constructor(message: string, panels: number, atLeast: boolean, spacingPanels: number, by: { tolerance: number; sheet: number }) {
+    super(message); this.panels = panels; this.atLeast = atLeast; this.spacingPanels = spacingPanels; this.by = by;
+  }
+}

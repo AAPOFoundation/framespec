@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { loadModules } from '../src/registry.ts';
 import { buildDoc } from '../src/design.ts';
 import type { DesignDoc, Member, Panel, Point3 } from '../src/model.ts';
+import { CAGE_PANEL_CEILING } from '../src/budget.ts';
 
 // Frame and panels of a cage (contract: .agent-work/pkg-fs-mvp/cage-contract.md, section 6), checked from the geometry alone: no judge code and no scoring.
 const reg = await loadModules(), cageModule = reg.get('cage'), probe = cageModule.probes!;
@@ -138,8 +139,12 @@ test('a frame without panels and panels without a frame each build; a sheet can 
   frameOnly.frame.layout.cage_cells.forEach(([a, b], f) => { assert.ok(open.frame.layout.cage_cells[f]![0] >= a && open.frame.layout.cage_cells[f]![1] >= b); });
 });
 
-test('a cage that needs more panels than one call can score, a spacing out of range and an unknown sheet are refused with the figure and the lever', () => {
-  assert.throws(() => build({ kind: 'cage', box_m: [12, 8, 4], divisions: [3, 2, 2], remove: ['bottom-*'] }), /^Error: framing\.cage: the spacings, the surface tolerance and the sheet call for \d+ panels, over the limit of 400/);
+test('a cage that needs more panels than any call can score is refused with the figure and what governs it; one the old cap of 400 refused builds', () => {
+  // fs-fix21: the box [12, 8, 4] [3, 2, 2] with ribs 3 m and purlins 1.5 m needed 504 or more panels and was refused at 400; it builds now, and its call time is the tools' to estimate.
+  const wide = build({ kind: 'cage', box_m: [12, 8, 4], divisions: [3, 2, 2], remove: ['bottom-*'] });
+  assert.ok(wide.panels.items.length > 400 && wide.panels.items.length < CAGE_PANEL_CEILING, `${wide.panels.items.length} panels`);
+  assert.throws(() => build({ kind: 'cage', box_m: [12, 8, 4], divisions: [3, 2, 2], remove: ['bottom-*'] }, { ...FRAME, rib_spacing_m: 0.3, purlin_spacing_m: 0.3 }),
+    /^Error: framing\.cage: the spacings, the surface tolerance and the sheet call for (at least )?\d+ panels \(bays of 0\.3 m\), more than any cage can have and be scored inside the 20 s call budget \(at least [\d.]+ s\); the spacings alone set the count/);
   assert.throws(() => build(OPEN, { ...FRAME, rib_spacing_m: 0.1 }), /^Error: framing\.rib_spacing_m: use a finite spacing in the range 0\.3 to 12 m/);
   assert.throws(() => build(OPEN, FRAME, { sheet: 'nothing' }), /panels\.sheet: "nothing" is not in the cladding data/);
 });

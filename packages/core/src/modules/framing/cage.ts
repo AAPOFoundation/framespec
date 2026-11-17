@@ -1,6 +1,7 @@
 import type { Connection, Member, Point3 } from '../../model.ts';
 import type { Frame } from './types.ts';
 import { member, pathLength } from './geometry.ts';
+import { CAGE_PANEL_CEILING, CageOverBudget, CALL_LIMIT_S, cageFloorSeconds, tenths } from '../../budget.ts';
 
 /**
  * Frame of a `cage` surface (contract: .agent-work/pkg-fs-mvp/cage-contract.md, section 6). Every edge of the cage joins a class of opposite edges, and every
@@ -12,15 +13,14 @@ export type CageData = { vertices: Point3[]; faces: { id: string; v: number[] }[
 export type CageDeps = { cage(surface: unknown): CageData; point(surface: unknown, face: string, at: [number, number]): Point3 };
 /** A cell the panels cannot accept at the counts tried: `dir` is the direction the cell is longer in, `s` along the face's first edge. */
 export type CellFailure = { dir: 's' | 't'; why: 'tolerance' | 'sheet' };
-export type CageOptions = { stock_length_m?: number; check?: (face: number, na: number, nb: number) => CellFailure[]; cap?: number };
+export type CageOptions = { stock_length_m?: number; check?: (face: number, na: number, nb: number) => CellFailure[]; ceiling?: number };
 export type CageLayout = { faces: [number, number][]; classes: { n: number; r: number }[]; classOf: [number, number][]; rib_m: number; cell_m: number };
 
 /**
- * Most panels a cage may carry: each is scored by the judge, which measured about 0.3 to 1 s a panel on a loaded 10-core Mac (fs-cage-skin, 16 Nov 2026). Since fs-judge21 a panel costs about 0.01 s
- * (fs-fix20, 17 Nov 2026: 4.3 s of CPU to score 504 panels, 9.5 s for 944), so the cap is no longer a time limit; it stays at 400 until the owner's orchestrator decides to lift it, which also
- * moves the count a test pins (504) and the exports' size.
+ * A cage's panel count is limited by the time of the call that scores it, not by a fixed number (fs-fix21: the cap of 400 panels went; a cage of 336 to 1,500 panels takes 3 to 35 s to score and the reply and the
+ * exports stay small, .agent-work/fix21). Layout cannot know the members, so it stops only at CAGE_PANEL_CEILING, the count past which no cage fits the call limit; the tools estimate the built design
+ * from its members (budget.ts `cageSeconds`) and name a change that was built and estimated again.
  */
-export const CAGE_PANEL_CAP = 400;
 const BIG = 2097152, STEPS = 120, MAX_BAYS = 64;
 const edgeKey = (a: number, b: number) => (a < b ? a * BIG + b : b * BIG + a);
 /** The face parameters (s, t) at x along edge k of a face, counted from the vertex at cycle position k. */
@@ -52,23 +52,25 @@ function widest(cum: number[], n: number): number {
   return worst;
 }
 
-/** How far past the cap a refusal follows the refinement to find the count (the cells of each pass are checked once and kept, about 0.3 s of core time for the first 400). */
-const CAP_PROBE_FACTOR = 2.5;
-/** Carries the layout's refinement on without the cap, on a copy of the class counts, until no cell fails or the count passes `ceiling`. */
-function settle(classOf: [number, number][], classes: { n: number; r: number }[], memo: Map<string, CellFailure[]>, check: CageOptions['check'], ceiling: number): { total: number; more: boolean } {
+/** How far past the ceiling a refusal follows the refinement to find the count (the cells of each pass are checked once and kept, about 0.3 s of core time for the first 400). */
+const CEILING_PROBE_FACTOR = 1.25;
+/** What the refinement of a layout asked for, by the cell test that asked: tolerance or sheet (one count per edge class and round). */
+type Governed = { tolerance: number; sheet: number };
+/** Carries the layout's refinement on without the ceiling, on a copy of the class counts, until no cell fails or the count passes `ceiling`. */
+function settle(classOf: [number, number][], classes: { n: number; r: number }[], memo: Map<string, CellFailure[]>, check: CageOptions['check'], ceiling: number, by: Governed): { total: number; more: boolean } {
   const n = classes.map(c => c.n);
   for (let round = 0; round < 400; round++) {
     const total = classOf.reduce((sum, [c0, c1]) => sum + n[c0]! * n[c1]!, 0);
     if (total > ceiling) return { total: ceiling, more: true };
     if (!check) return { total, more: false };
-    const bump = new Set<number>();
+    const bump = new Map<number, 'tolerance' | 'sheet'>();
     classOf.forEach(([c0, c1], f) => {
       const key = `${f}:${n[c0]}:${n[c1]}`;
       if (!memo.has(key)) memo.set(key, check(f, n[c0]!, n[c1]!));
-      for (const fail of memo.get(key)!) bump.add(fail.dir === 's' ? c0 : c1);
+      for (const fail of memo.get(key)!) { const c = fail.dir === 's' ? c0 : c1; if (bump.get(c) !== 'tolerance') bump.set(c, fail.why); }
     });
     if (!bump.size) return { total, more: false };
-    for (const c of bump) n[c]! += classes[c]!.r;
+    for (const [c, why] of bump) { n[c]! += classes[c]!.r; by[why]++; }
   }
   return { total: ceiling, more: true };
 }
@@ -93,16 +95,18 @@ export function cageLayout(surface: unknown, rules: { rib_spacing_m: number; pur
     while (n <= 4 * MAX_BAYS && Math.max(...list.map(c => widest(c, n))) > purlin + 1e-9) n += r;
     return { n, r };
   });
-  const cap = options.cap ?? CAGE_PANEL_CAP, memo = new Map<string, CellFailure[]>();
+  const ceiling = options.ceiling ?? CAGE_PANEL_CEILING, memo = new Map<string, CellFailure[]>(), spacingCounts = classes.map(c => c.n);
   for (let round = 0; round < 400; round++) {
     const total = classOf.reduce((sum, [c0, c1]) => sum + classes[c0]!.n * classes[c1]!.n, 0);
-    if (total > cap) {
-      // One count (fs-fix19, review s15 finding 1: the same design named 504 panels at one call and 736 at another, each the count of the round the cap was first passed): the refinement is
-      // carried on to the count these spacings, the tolerance and the sheet need, or to CAP_PROBE_FACTOR times the cap, where it is named "more than".
-      const settled = settle(classOf, classes, memo, options.check, cap * CAP_PROBE_FACTOR), m = (x: number) => Number(x.toPrecision(3));
-      const where = rib === purlin ? `bays of ${m(rib)} m` : `ribs ${m(rib)} m, purlins ${m(purlin)} m`;
-      throw new Error(`framing.cage: the spacings, the surface tolerance and the sheet call for ${settled.total} panels, over the limit of ${cap} that can be scored in one call (${where}` +
-        `${settled.more ? `; the count passed ${settled.total} and was not followed further` : ''}); increase rib_spacing_m or purlin_spacing_m, or shrink the cage`);
+    if (total > ceiling) {
+      // One count (fs-fix19, review s15 finding 1: the same design named 504 panels at one call and 736 at another, each the count of the round the ceiling was first passed): the refinement is
+      // carried on, on a copy, to the count these spacings, the tolerance and the sheet need, or to CEILING_PROBE_FACTOR times the ceiling, where it is named "at least".
+      const by: Governed = { tolerance: 0, sheet: 0 }, spacingPanels = classOf.reduce((sum, [c0, c1]) => sum + spacingCounts[c0]! * spacingCounts[c1]!, 0);
+      const settled = settle(classOf, classes, memo, options.check, Math.round(ceiling * CEILING_PROBE_FACTOR), by), m = (x: number) => Number(x.toPrecision(3));
+      const where = rib === purlin ? `bays of ${m(rib)} m` : `ribs ${m(rib)} m, purlins ${m(purlin)} m`, some = settled.more ? 'at least ' : '';
+      const governs = spacingPanels >= ceiling ? 'the spacings alone set' : by.tolerance >= by.sheet ? `the surface tolerance sets (the spacings alone give ${spacingPanels})` : `the sheet sets (the spacings alone give ${spacingPanels})`;
+      throw new CageOverBudget(`framing.cage: the spacings, the surface tolerance and the sheet call for ${some}${settled.total} panels (${where}), more than any cage can have and be scored inside the ${CALL_LIMIT_S} s call budget ` +
+        `(at least ${tenths(cageFloorSeconds(settled.total))} s); ${governs} the count`, settled.total, settled.more, spacingPanels, by);
     }
     if (!options.check) break;
     const bump = new Set<number>();

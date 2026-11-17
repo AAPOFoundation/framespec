@@ -47,7 +47,7 @@ function workOf(input: unknown, members: Members) {
     const lengths = info.edges.map(e => Math.hypot(...cage.vertices[v]!.map((x, i) => x - cage.vertices[e.w]![i]!) as [number, number, number]));
     if (Math.max(...lengths) - Math.min(...lengths) > 1e-9 * Math.max(...lengths)) uneven.set(v, info.boundary);
   });
-  const hot = cage.faces.map(f => f.v.filter(v => uneven.has(v)).length), out = { points: 0, face: 0, face2: 0, edge_open: 0, edge_closed: 0, regular: 0 };
+  const hot = cage.faces.map(f => f.v.filter(v => uneven.has(v)).length), out = { points: 0, face: 0, face2: 0, edge_open: 0, edge_closed: 0, regular: 0, members: members.length };
   for (const m of members) {
     const n = m.path && m.path.length > 2 ? m.path.length : 5; out.points += n;
     if (m.face !== undefined) { const corners = hot[h.surface.faceIndex(m.face)]!; out[corners > 1 ? 'face2' : corners ? 'face' : 'regular'] += n; continue; }
@@ -56,12 +56,33 @@ function workOf(input: unknown, members: Members) {
   }
   return out;
 }
+/**
+ * The size of the limit body beside the input that asked for it (fs-fix21, review s16 finding 4: torus_m [3, 1] asked for an 8 x 2 m ring and built 6.6 x 1.33 m). A box's limit body fills its box_m (its
+ * corners are not smoothed away); a torus's is smaller than the cage torus_m draws, by factors that follow its divisions: its tube thickness is 2r times 0.47, 0.67, 0.77, 0.90 and 0.96 at 3, 4, 5, 8 and 12 tube
+ * divisions, its outer diameter 2(R + r) times 0.81 to 0.83 at [8, 4]. The body is the bounding box of the measured limit surface (the openings included).
+ */
+function bodyOf(surface: unknown, m: Measurements, note = false): Record<string, unknown> {
+  const s = (surface ?? {}) as { box_m?: number[]; torus_m?: number[] }, [lo, hi] = m.bounds_m as [number[], number[]], size = [0, 1, 2].map(i => Math.round((hi[i]! - lo[i]!) * 1000) / 1000);
+  if (s.torus_m) {
+    const [R, r] = s.torus_m as [number, number], round = (x: number) => Math.round(x * 1000) / 1000, outer = Math.max(size[0]!, size[1]!);
+    return { asked: { torus_m: s.torus_m }, limit_body_m: size, outer_diameter_m: outer, tube_thickness_m: size[2],
+      limit_over_cage: { outer_diameter: round(outer / (2 * (R + r))), tube_thickness: round(size[2]! / (2 * r)) },
+      ...(note ? { note: 'torus_m draws the control cage and the limit ring is smaller by limit_over_cage: for an outer diameter D and thickness T take ' +
+        'r = T / (2 x tube_thickness), then R = D / (2 x outer_diameter) - r, and read the body again' } : {}) };
+  }
+  return { asked: { box_m: s.box_m }, limit_body_m: size, ...(note ? { note: 'a box limit body fills box_m' } : {}) };
+}
 const STATUS = 'cage only; not yet scored as a building: run frame_set, then panels_set';
 export const api = { build: (input: unknown) => { const h = open(input); return { cage: structuredClone(h.built.cage), measurements: structuredClone(full(input)) }; },
   cage, work: workOf, measure: (input: unknown) => structuredClone(full(input)), short: (m: Measurements) => shortForm(m),
-  /** What a cage design adds to a tool result: its status line while it has neither frame nor panels (state() gives it otherwise) and its measurements, in full on design_new and the summary of design_describe, short elsewhere. */
-  view: (doc: { measurements?: Measurements; frame?: { members: unknown[] }; panels?: { items: unknown[] } }, fullForm: boolean) =>
-    ({ ...(doc.frame?.members.length || doc.panels?.items.length ? {} : { status: STATUS }), measurements: fullForm ? doc.measurements : shortForm(doc.measurements!) }),
+  /**
+   * What a cage design adds to a tool result: its status line while it has neither frame nor panels (state() gives it otherwise), its measurements, in full on design_new and the summary of
+   * design_describe, short elsewhere, and `body`, the limit body's size beside the input.
+   */
+  view: (doc: { measurements?: Measurements; frame?: { members: unknown[] }; panels?: { items: unknown[] }; surface?: unknown }, fullForm: boolean) =>
+    ({ ...(doc.frame?.members.length || doc.panels?.items.length ? {} : { status: STATUS }), measurements: fullForm ? doc.measurements : shortForm(doc.measurements!), body: bodyOf(doc.surface, doc.measurements!, fullForm) }),
+  /** The limit body's size beside the input (`body` of every cage reply). */
+  body: (doc: { measurements?: Measurements; surface?: unknown }) => bodyOf(doc.surface, doc.measurements!),
   /** The inputs of a cage surface, without the cage itself. */
   inputs: (surface: Record<string, unknown>) => { const { cage: _cage, ...inputs } = surface; return inputs; } };
 

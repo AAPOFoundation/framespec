@@ -4,7 +4,7 @@ import { drivers, scoreDesign, scoreSummary } from '../../../judge/lib/score.mjs
 import { definitions } from './tools/index.ts';
 import { openDesign, saveDesign } from './store.ts';
 import { refuse, translate, validate } from './validate.ts';
-import { CAGE_REMEDY_S, CAGE_TRIALS, CALL_LIMIT_S, cageSeconds, formfindSeconds, gridMessage, netOf, overBudget, tenths } from '../../core/src/budget.ts';
+import { CAGE_PANEL_CEILING, CAGE_REMEDY_S, CAGE_TRIALS, CageOverBudget, CALL_LIMIT_S, cageSeconds, formfindSeconds, gridMessage, netOf, overBudget, tenths } from '../../core/src/budget.ts';
 import type { CageWork } from '../../core/src/budget.ts';
 
 export type Env = { workspace: string; tool: string };
@@ -34,7 +34,7 @@ export function state(doc: DesignDoc) {
     ...(doc.crown_summary ? { crown_summary: doc.crown_summary } : {}) };
 }
 /** A cage design's results carry the short measurements: the full block comes with design_new and the summary of design_describe (core/src/modules/cage). */
-export const brief = (doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>) => doc.surface.kind === 'cage' ? { measurements: reg.get('cage').api!.short(doc.measurements) } : {};
+export const brief = (doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>) => doc.surface.kind === 'cage' ? { measurements: reg.get('cage').api!.short(doc.measurements), body: reg.get('cage').api!.body(doc) } : {};
 export async function structureNote(doc: DesignDoc): Promise<string> {
   const card = await scored(doc);
   const checks = card.rows.filter((r: any) => r.id.startsWith('prelim-') && r.status !== 'n/a').map((r: any) => r.id);
@@ -90,24 +90,34 @@ export async function opened(env: Env, design?: string) {
   return { reg, spec, doc: buildDoc(spec, reg) };
 }
 /**
- * The cage call budget (fs-fix19, review s15 finding 1; the estimate refitted in fs-fix20, after which no cage under the panel cap reaches it). A cage call is refused before it is scored when its
- * estimate (budget.ts `cageSeconds`) is over the call limit, with a change that was built and estimated again here and fits: another spacing, divisions whose cage edges are one length at every
- * corner, or fewer divisions.
- * The first of those that fits, in that order of how little it changes the design, is named. A spacing is tried only where it changes the members (the sheet and the surface tolerance
- * govern a cell once they bind, so a wider spacing does not always help).
+ * The cage call budget (fs-fix19, review s15 finding 1; the estimate refitted in fs-fix20 and fs-fix21, which also replaced the cap of 400 panels by this budget alone). A cage call is refused before it is scored when
+ * its estimate (budget.ts `cageSeconds`) is over the call limit, or while it is laid out when its panel count is past what any cage can score (core CageOverBudget). The refusal names the first change that was built
+ * and estimated again here and fits, in the order of how little it changes the design: another spacing, a larger sheet, divisions whose cage edges are one length at every corner, fewer divisions, an open bottom,
+ * a smaller cage. A spacing is tried only where it changes the members: the surface tolerance and the sheet govern a cell once they bind, a wider spacing then leaves the count as it was, and the refusal says so
+ * instead of naming spacings.
  */
 type Trial = { text: string; members: number; panels: number; seconds: number };
 /** The estimate of a cage call (budget.ts `cageSeconds`) for the document and the number of scorings the tool makes; a caller may pass its own (the tests do, to run the refusal on a design the real estimate lets through). */
 export type Estimate = (doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, scores: number) => number;
 const estimate: Estimate = (doc, reg, scores) => cageSeconds(reg.get('cage').api!.work(doc.surface, doc.frame.members) as CageWork, doc.panels.items.length, scores);
 const compact = (x: number) => Number(x.toPrecision(4));
-function cageTrials(spec: Spec, doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, tool: string, scores: number, estimateOf: Estimate): Trial | undefined {
-  const surface = spec.surface as any, frame = spec.frame as any, tries: { text: string; spec: Spec }[] = [];
+type Search = { trial?: Trial; spacingHolds: boolean };
+/** `members`: the member count of the refused design when it was built (a refusal from layout has none, and the first spacing trial stands in for it). */
+function cageTrials(spec: Spec, reg: Awaited<ReturnType<typeof registry>>, tool: string, scores: number, estimateOf: Estimate, members?: number): Search {
+  const surface = spec.surface as any, frame = spec.frame as any, tries: { text: string; spec: Spec }[] = [], panels = spec.panels as { sheet: string } | undefined;
   const spacings = (rib: number, purlin: number) => `rib_spacing_m ${compact(rib)} and purlin_spacing_m ${compact(purlin)}`;
   const again = (rib: number, purlin: number) => tool === 'frame_set' ? spacings(rib, purlin) : `frame_set with ${spacings(rib, purlin)}, then panels_set`;
-  for (const k of [1.5, 2, 3, 4]) {
+  // Without a frame (panels_set or design_new alone) the cells lay out at the sheet's own bays, so there is no spacing to widen.
+  if (frame) for (const k of [1.5, 2, 3, 4]) {
     const rib = Math.min(12, frame.rib_spacing_m * k), purlin = Math.min(6, frame.purlin_spacing_m * k);
     if (rib > frame.rib_spacing_m || purlin > frame.purlin_spacing_m) tries.push({ text: again(rib, purlin), spec: { ...spec, frame: { ...frame, rib_spacing_m: rib, purlin_spacing_m: purlin } } });
+  }
+  // A sheet that cuts more of a cell's area: where the sheet sets the count, the largest one lets whole edge classes stay coarse.
+  if (panels) {
+    const sheets = reg.get('catalog').api!.sheets() as { name: string; width_m: number; length_m: number }[], area = (x: { width_m: number; length_m: number }) => x.width_m * x.length_m;
+    const largest = sheets.reduce((a, b) => (area(b) > area(a) ? b : a));
+    if (largest.name !== panels.sheet) tries.push({ text: `panels_set with sheet ${largest.name}${spec.panels && ((spec.panels as any).max_width_m || (spec.panels as any).max_length_m) ? ' and no max_width_m or max_length_m' : ''}`,
+      spec: { ...spec, panels: { joint_m: (spec.panels as any).joint_m ?? 0.01, sheet: largest.name } } });
   }
   if (Array.isArray(surface.divisions) && surface.box_m) {
     const box = surface.box_m as number[], now = surface.divisions as number[], faces = (d: number[]) => 2 * (d[0]! * d[1]! + d[0]! * d[2]! + d[1]! * d[2]!), divide = (d: number[]) => `design_new divisions [${d.join(', ')}]`;
@@ -119,6 +129,14 @@ function cageTrials(spec: Spec, doc: DesignDoc, reg: Awaited<ReturnType<typeof r
     const nearest = even.sort((a, b) => Math.abs(faces(a) - faces(now)) - Math.abs(faces(b) - faces(now))).slice(0, 2);
     for (const d of nearest) tries.push({ text: `start again with ${divide(d)}, whose corner edges are one length`, spec: { ...spec, surface: { ...surface, divisions: d } } });
     for (let axis = 0; axis < 3; axis++) if (now[axis]! > 1) { const d = now.map((n, i) => (i === axis ? n - 1 : n)); tries.push({ text: `start again with ${divide(d)}`, spec: { ...spec, surface: { ...surface, divisions: d } } }); }
+  }
+  // A torus has no corner of unequal edges to even out: fewer divisions, one axis at a time.
+  if (Array.isArray(surface.divisions) && surface.torus_m) {
+    const now = surface.divisions as number[];
+    for (let axis = 0; axis < 2; axis++) if (now[axis]! > 3) {
+      const d = now.map((n, i) => (i === axis ? n - 1 : n));
+      tries.push({ text: `start again with design_new divisions [${d.join(', ')}]`, spec: { ...spec, surface: { ...surface, divisions: d } } });
+    }
   }
   // A closed body gains the guide's opening: the cage with its bottom removed is the box the guide builds.
   if (surface.box_m && surface.remove === undefined) tries.push({ text: 'start again with remove ["bottom-*"] (an open bottom)', spec: { ...spec, surface: { ...surface, remove: ['bottom-*'] } } });
@@ -138,35 +156,55 @@ function cageTrials(spec: Spec, doc: DesignDoc, reg: Awaited<ReturnType<typeof r
       for (const k of [0.75, 0.5]) { const size = box.map(x => round1(x * k)); tries.push({ text: shown(size, now, remove), spec: { ...spec, surface: { ...surface, box_m: size, ...(remove ? { remove } : {}) } } }); }
     }
   }
+  if (surface.torus_m) {
+    const t = surface.torus_m as number[], round2 = (x: number) => Math.round(x * 100) / 100;
+    for (const k of [0.75, 0.5]) { const size = t.map(x => round2(x * k)); if (size[1]! >= 0.25) tries.push({ text: `start again with torus_m [${size.join(', ')}]`, spec: { ...spec, surface: { ...surface, torus_m: size } } }); }
+  }
   // The search builds each candidate (core time, 0.1 to 0.4 s) and stops after CAGE_TRIALS builds, as the patch remedies stop at their allowance (budget.ts REMEDY_LIMIT_S). A wider spacing
   // that leaves the members as they were (the surface tolerance and the sheet govern the cells) ends the spacing candidates, since the wider ones leave them so too.
-  const members = doc.frame.members.length;
-  let built = 0, spacingsDone = false;
+  let built = 0, spacingsDone = false, spacingHolds = false, previous = members;
   for (const t of tries) {
     const spacing = t.spec.frame !== spec.frame && t.spec.surface === spec.surface;
     if (spacing && spacingsDone) continue;
     if (built >= CAGE_TRIALS) break;
     try {
       const made = buildDoc(t.spec, reg), seconds = estimateOf(made, reg, scores); built++;
-      if (spacing && made.frame.members.length === members) spacingsDone = true;
-      if (seconds <= CAGE_REMEDY_S) return { text: t.text, members: made.frame.members.length, panels: made.panels.items.length, seconds };
-    } catch { built++; /* a candidate that does not build (a removed face that no longer exists, a panel count over the cap) is not a remedy */ }
+      if (spacing) { if (made.frame.members.length === previous) { spacingsDone = true; spacingHolds = true; } previous = made.frame.members.length; }
+      if (seconds <= CAGE_REMEDY_S) return { trial: { text: t.text, members: made.frame.members.length, panels: made.panels.items.length, seconds }, spacingHolds };
+    } catch { built++; /* a candidate that does not build (a removed face that no longer exists, a panel count past the ceiling) is not a remedy */ }
   }
-  return undefined;
+  return { spacingHolds };
+}
+/** The refusal of a cage call over the budget: the estimate and what it is for, then the change that was built and estimated again (or what remains to try). */
+function cageRefusal(spec: Spec, reg: Awaited<ReturnType<typeof registry>>, env: Env, scores: number, estimateOf: Estimate, what: string, members?: number): never {
+  const { trial, spacingHolds } = cageTrials(spec, reg, env.tool, scores, estimateOf, members);
+  const rerun = trial ? ` (re-run: ${trial.members} members${trial.panels ? `, ${trial.panels} panels` : ''}, ${tenths(trial.seconds)} s)` : '';
+  // The refusal keeps its fix whole and cuts its fault first (validate.ts refuse), so the fault is short and the remedy carries its re-run.
+  refuse(env.tool, env.tool === 'design_new' ? 'spec' : 'design', what + (spacingHolds ? '; spacings do not change it' : ''),
+    trial ? trial.text + rerun : 'no change tried (a wider spacing, a larger sheet, fewer divisions, a smaller cage) brings it under: shrink the cage or give it fewer, larger faces');
+}
+/** Scorings a call makes that are not already held: design_score scores each profile, the other tools the design's own (a profile scored by an earlier call in this server costs nothing). */
+function scorings(doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, tool: string): number {
+  return tool === 'design_score' ? reg.get('profiles').api!.list().filter((id: string) => !cards.has(`${doc.spec_hash}:${id}`)).length : 1;
 }
 export function cageBudget(spec: Spec, doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, env: Env, estimateOf: Estimate = estimate): void {
   if (doc.surface.kind !== 'cage' || !doc.frame.members.length) return;
-  // design_score scores the design under every profile; the other tools under its own.
-  const scores = env.tool === 'design_score' ? reg.get('profiles').api!.list().length : 1, seconds = estimateOf(doc, reg, scores);
+  const scores = scorings(doc, reg, env.tool), seconds = scores ? estimateOf(doc, reg, scores) : 0;
   if (!overBudget(seconds)) return;
-  const trial = cageTrials(spec, doc, reg, env.tool, scores, estimateOf);
-  const terms = `${doc.frame.members.length} members, ${doc.panels.items.length} panels scored on a cage with uneven corner edges`;
-  const rerun = trial ? ` (re-run: ${trial.members} members${trial.panels ? `, ${trial.panels} panels` : ''}, ${tenths(trial.seconds)} s)` : '';
-  refuse(env.tool, env.tool === 'design_new' ? 'spec' : 'design', `estimated call time ${tenths(seconds)} s exceeds the ${CALL_LIMIT_S} s budget (${terms})`,
-    trial ? trial.text + rerun : 'no wider spacing or fewer divisions brings it under: shrink the cage, or give every corner edges of one length');
+  const terms = `${doc.frame.members.length} members, ${doc.panels.items.length} panels${scores > 1 ? ', two profiles' : ''}`;
+  cageRefusal(spec, reg, env, scores, estimateOf, `estimated call time ${tenths(seconds)} s exceeds the ${CALL_LIMIT_S} s budget (${terms})`, doc.frame.members.length);
+}
+/** Builds the document, turning a layout past the ceiling (core CageOverBudget) into the refusal with a tested change. */
+function build(spec: Spec, reg: Awaited<ReturnType<typeof registry>>, env: Env, estimateOf: Estimate = estimate): DesignDoc {
+  try { return buildDoc(spec, reg); } catch (error) {
+    if (!(error instanceof CageOverBudget)) throw error;
+    const set = error.spacingPanels >= CAGE_PANEL_CEILING ? 'the spacings set' : error.by.tolerance >= error.by.sheet ? 'the surface tolerance sets' : 'the sheet sets';
+    cageRefusal(spec, reg, env, env.tool === 'design_score' ? 2 : 1, estimateOf,
+      `layout needs ${error.atLeast ? 'at least ' : ''}${error.panels} panels, over the ${CALL_LIMIT_S} s call budget (${set} the count; spacings alone give ${error.spacingPanels})`);
+  }
 }
 export async function commit(spec: Spec, env: Env) {
-  const reg = await registry(), doc = buildDoc(spec, reg);
+  const reg = await registry(), doc = build(spec, reg, env);
   cageBudget(spec, doc, reg, env);
   // The net's controls are known only now (a grid brings its own net since fs-fix15): a grid whose scoring is estimated over the call budget is refused
   // after the fit (0.1 to 4 s) and before the scoring (up to 50 s). design_new has already refused a grid no net could score inside the budget (budget.ts).

@@ -34,17 +34,3 @@ test('the estimate (refitted in fs-fix20 to the judge of fs-judge21): every cage
   const heavy = { points: 20000, face: 3000, face2: 1000, edge_open: 1000, edge_closed: 1000, regular: 14000 };
   assert.ok(overBudget(cageSeconds(heavy, 1500)) && !overBudget(cageSeconds(heavy, 1500, 0)), 'a synthetic cage of 1500 panels and 20,000 sample points is over 20 s, its members alone are not');
 });
-
-test('a panel-count refusal names the count the layout settles at and the layout it is for, the same at every spacing the tolerance governs', async () => {
-  const ws = workspace(), OPEN_TORUS = { kind: 'cage', torus_m: [5, 1.5], divisions: [8, 4], remove: ['ring-0-*'] };
-  await call(ws, 'design_new', { ...FREE[0]![1], name: 'open-torus', surface: OPEN_TORUS });
-  const counts = new Set<string>();
-  for (const [rib, purlin] of [[3, 1.5], [6, 3], [12, 6]]) {
-    const message = await fails(ws, 'frame_set', { ...FRAME, rib_spacing_m: rib, purlin_spacing_m: purlin });
-    const found = /call for (\d+) panels, over the limit of 400 that can be scored in one call \(ribs ([\d.]+) m, purlins ([\d.]+) m\)/.exec(message);
-    assert.ok(found, message); assert.deepEqual([Number(found[2]), Number(found[3])], [rib, purlin]); counts.add(found[1]!);
-  }
-  assert.deepEqual([...counts], ['504'], 'the tolerance governs these three spacings, so one count');
-  const bays = await fails(ws, 'panels_set', FREE[2]![1]);
-  assert.match(bays, /call for \d+ panels, over the limit of 400 that can be scored in one call \(bays of 1\.46 m\)/, 'a panels_set with no frame lays the sheet\'s own bays and says so');
-});

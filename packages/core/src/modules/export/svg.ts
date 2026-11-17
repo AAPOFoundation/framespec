@@ -69,7 +69,7 @@ function drawing(doc: DesignDoc, view: Projection, curve: CurveApi): File {
     text = render(panelText([...panelTypes(doc).values()].map(panels => panelOutline(panels[0]!))), true);
   }
   // Never silently remove member geometry or emit an over-budget drawing.
-  if (Buffer.byteLength(text) >= limit) throw new Error('export.format: SVG exceeds limit 400000 bytes even with panel outlines thinned to types; use json or schedule, or increase frame spacings');
+  if (Buffer.byteLength(text) >= limit) throw new Error(`export.format: SVG exceeds limit 400000 bytes even with panel outlines thinned to types; use json or schedule${doc.surface.kind === 'cage' ? '' : ', or increase frame spacings'}`);
   return { name: `${view}.svg`, text };
 }
 

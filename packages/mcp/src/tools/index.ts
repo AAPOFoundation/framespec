@@ -3,7 +3,7 @@ import { designSchema, frame, name, number, object, panels } from './schema.ts';
 export const instructions = 'design_new → frame_set → panels_set; read score, edit one rule, design_export. Low scores export. ' +
   'design_score compares profiles; catalog_find lists names/unverified limits. m, sections mm; profiles [x, z], z up; revolve x = radius about vertical axis. ' +
   'Scores: fabrication, not strength. Structure preliminary, not certified; a licensed structural engineer must verify it before fabrication. ' +
-  'Formfind: grid cells; q by u/x,v/y; free edges move in plan, no overhangs. Cage: box_m|torus_m [ring R, tube r], divisions, remove face ids; returns measurements.';
+  'Formfind: grid cells; q by u/x,v/y; free edges move in plan, no overhangs. Cage: box_m|torus_m [ring R, tube r] size the control cage, not the limit body (reply body); divisions, remove ids.';
 export const capabilities = ['extrude', 'segmental', 'three_centred', 'revolve', 'patch', 'formfind', 'cage', 'cage-skin'];
 export const definitions: { name: string; description: string; inputSchema: object }[] = [
   { name: 'design_new', description: 'Create one surface: surface or spec, never both. Cage: closed bodies, openings. Overhangs/re-entrant forms allowed; self-crossings penalised. ' +
