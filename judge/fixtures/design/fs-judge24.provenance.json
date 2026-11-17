@@ -1,0 +1,20 @@
+{
+ "note": "fs-judge24 evidence (review s16 findings 1, 2 and 5). Three documents of review s16 (.agent-work/review-s16/v/ in the review worktree at 4c81a4a), saved unchanged as static fixtures with no runtime product import. The names carry the `rationalise-` prefix because each export records the rationalisation contract (panel `process`, `moulds`), which fixtures/judge9-audit.mjs expects of any base so named. The bulged skins are the `bulge` case op (lib/cases.mjs) on base/rationalise-s16-free-recipe.json and base/cage-s15-guide-box.json (the review's guide-doc.json, equal in surface and panels); the op reproduces the review's v/mut/guide-doc-bulgeN-0.01_144.json, guide-doc-bulge-0.012_P1.json, free-doc-bulgeAll-0.010.json and torus-doc-bulgeAll-0.010.json to the byte. The saved product preview fixtures/export/product/ff-corners-k1-preview.html had its score line and data total changed from 0.5291 to 0.5069, the judge's total for base/judge10-ff-corners-k1.json since fs-judge24 (P30 read at its twist, 0.242 m where the arc of its grid lines read 1.93 m; the surface under it bends to 0.092 m): the preview-score check compares the page with the judge, and the judge10 and judge11 audits read that page.",
+ "fixtures": [
+  {
+   "file": "base/rationalise-s16-pav-formfind-q08.json",
+   "sha256": "3402dd1e7c4d4730f771cc4877865a8d10101b9ed805fe155d27cfb1a358a6c6",
+   "source": "review s16 v/pav-doc.json: the fix20 test's PAVILION shape (12 x 8 m form-found, edges v0 and v1, grid 9 x 7, edge_q_ratio 0.8, CHS88.9 ribs 2 m, SHS75 purlins 1.5 m, supports low, AL5005-3.0-1200x2400 at 2.4 x 0.8 m) built by calls over stdio (v/calls/pav.json); robotic-forming 0.847 accepted at 4c81a4a with four panels under the 0.3 m forming radius (P102 0.239 m)."
+  },
+  {
+   "file": "base/rationalise-s16-pav-formfind-q10.json",
+   "sha256": "a0ec70d4ea89f6490e88e1fdda2443728497360b9bffcec67da50ebaf8c40d02",
+   "source": "review s16 v/pavfix-doc.json: the same pavilion after the product's named lever, edge_q_ratio 1 (v/calls/pavfix.json); 0.942 accepted at 4c81a4a, tightest panel 0.389 m."
+  },
+  {
+   "file": "base/rationalise-s16-free-recipe.json",
+   "sha256": "0187545849a370d893587dc67d866ab59314d29dc91cbe0bea4ea896cc6ce4a3",
+   "source": "review s16 v/free-doc.json: the Free recipe of docs/RECIPES.md (6 x 6 m patch, 40 panels) exported over stdio; equal, apart from `id`, to the recipe built fresh through the product in fs-judge24 (.agent-work/fs-judge24/fresh/recipe-free.json); robotic-forming 0.9776 accepted."
+  }
+ ]
+}

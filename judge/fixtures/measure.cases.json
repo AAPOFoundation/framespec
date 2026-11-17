@@ -1444,9 +1444,9 @@
      0.6972459419812653,
      1.3602325267042628
     ],
-    "minRadius": 0.4478371991880141
+    "minRadius": 0.6423047532204836
    },
-   "derivation": "3 x 3 grid: two columns on a radius-2 arc and the third on radius 1.5, last row longer; area from the four quads as two triangles each, edges as chord sums, radius from the tightest circumcircle (all worked in Python)"
+   "derivation": "3 x 3 grid: two columns on a radius-2 arc and the third on radius 1.5, last row longer; area from the four quads as two triangles each, edges as chord sums, radius from the tightest circumcircle (all worked in Python); fs-judge24: the forming radius is now lib/geom.mjs bendRadius (the panel's normal curvature on its border lines, its largest principal curvature at the middle node), 1 / 1.556893 per m = 0.642305 m from the border row through the third column (j = 2), whose nodes at y = 1, 1 and 1.2 do not lie on a ring; the middle node's principal curvature is 1.327 per m. Recomputed in Python (numpy, its own second implementation) to 2e-16. The old reading, 0.447837, was the tightest 3-point circle along a row or column whatever its plane"
   },
   {
    "id": "double-2x3",
@@ -18112,6 +18112,345 @@
    ],
    "tol": 1e-09,
    "derivation": "fs-judge23, lib/frame.mjs memberEnds at the 0.01 m node tolerance, searched to 0.2 m. J1 ends 5 mm short of B2 (4 - 3.995): joined. J2 ends 100 mm short of B2: free, and connection c2 at its end names J2 twice, which is no second member. K is a straight member ending on the 20 m radius half-circle arc A at the angle pi/96 (x = -20 cos(pi/96), z = 20 sin(pi/96)), half-way between two of the 48 chords memberGeom samples: the exact arc distance is 0, while the chord polyline reads the sagitta 20 (1 - cos(pi/96)) = 10.708 mm, which would call it free. Q ends at y 6.015, 15 mm from R: no member within 10 mm, but connection c1 at [2, 6.006, 0] names Q and R and lies within the tolerance of both (R 6 mm away, the end of Q's segment 9 mm away), so Q's end joins through it at 9 mm. Where a support and a member are both at distance 0 the member found first is named (B1's end meets R and a support)."
+  },
+  {
+   "id": "bend-cylinder-rows-on-rings",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "double",
+     "grid": [
+      [
+       [
+        -0.225856989358014,
+        0,
+        0.330134245963871
+       ],
+       [
+        -0.225856989358014,
+        0.5,
+        0.330134245963871
+       ],
+       [
+        -0.225856989358014,
+        1,
+        0.330134245963871
+       ]
+      ],
+      [
+       [
+        -0.118208082664536,
+        0,
+        0.382134595650242
+       ],
+       [
+        -0.118208082664536,
+        0.5,
+        0.382134595650242
+       ],
+       [
+        -0.118208082664536,
+        1,
+        0.382134595650242
+       ]
+      ],
+      [
+       [
+        0,
+        0,
+        0.4
+       ],
+       [
+        0,
+        0.5,
+        0.4
+       ],
+       [
+        0,
+        1,
+        0.4
+       ]
+      ],
+      [
+       [
+        0.118208082664536,
+        0,
+        0.382134595650242
+       ],
+       [
+        0.118208082664536,
+        0.5,
+        0.382134595650242
+       ],
+       [
+        0.118208082664536,
+        1,
+        0.382134595650242
+       ]
+      ],
+      [
+       [
+        0.225856989358014,
+        0,
+        0.330134245963871
+       ],
+       [
+        0.225856989358014,
+        0.5,
+        0.330134245963871
+       ],
+       [
+        0.225856989358014,
+        1,
+        0.330134245963871
+       ]
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "minRadius": 0.4
+   },
+   "tol": 1e-12,
+   "derivation": "fs-judge24. Rows on rings of the cylinder x^2 + z^2 = 0.4^2 at angle steps of 0.3 rad (coordinates to 15 decimals), columns on its rulings 0.5 m apart. A row triple is a ring arc in a normal plane with the panel normal radial (the central chord is the tangent), so it reads 1/0.4; a column is straight; each diagonal triple is symmetric under the half turn about the radial line at its middle node, so its circle's centre lies on that line and the two diagonals give M = 0; then H = L / 2E = 1/0.8, K = 0, and the principal curvature 2H = 1/0.4: radius 0.4 m, as the 3-point reading of the rows gave before."
+  },
+  {
+   "id": "bend-plane-grid-curved-in-plane",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "double",
+     "grid": [
+      [
+       [
+        0.2,
+        0,
+        0
+       ],
+       [
+        0.30000000000000004,
+        0,
+        0
+       ],
+       [
+        0.4,
+        0,
+        0
+       ]
+      ],
+      [
+       [
+        0.17551651237807456,
+        0.0958851077208406,
+        0
+       ],
+       [
+        0.26327476856711185,
+        0.14382766158126092,
+        0
+       ],
+       [
+        0.3510330247561491,
+        0.1917702154416812,
+        0
+       ]
+      ],
+      [
+       [
+        0.10806046117362796,
+        0.16829419696157932,
+        0
+       ],
+       [
+        0.16209069176044194,
+        0.252441295442369,
+        0
+       ],
+       [
+        0.2161209223472559,
+        0.33658839392315865,
+        0
+       ]
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "minRadius": null
+   },
+   "derivation": "fs-judge24 (review s16, bend radius on cages). A polar grid in the plane z = 0: rows are rays, columns arcs of radius 0.2, 0.3 and 0.4 m within the plane. Every node's normal is +-z and every 3-point circle lies in z = 0, so every normal curvature is 0 and the panel is flat: infinite radius (null). Until fs-judge24 the reading was the tightest column arc, 0.2 m."
+  },
+  {
+   "id": "bend-hypar-on-rulings",
+   "fn": "panel",
+   "args": [
+    {
+     "id": "p",
+     "kind": "double",
+     "grid": [
+      [
+       [
+        -0.5,
+        -0.5,
+        0.25
+       ],
+       [
+        -0.5,
+        0.0,
+        0.0
+       ],
+       [
+        -0.5,
+        0.5,
+        -0.25
+       ]
+      ],
+      [
+       [
+        0.0,
+        -0.5,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.5,
+        0.0
+       ]
+      ],
+      [
+       [
+        0.5,
+        -0.5,
+        -0.25
+       ],
+       [
+        0.5,
+        0.0,
+        0.0
+       ],
+       [
+        0.5,
+        0.5,
+        0.25
+       ]
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "minRadius": 1.125
+   },
+   "tol": 1e-12,
+   "derivation": "fs-judge24. z = x y on [-0.5, 0.5]^2 with rows and columns on its rulings (straight: normal curvature 0, and until fs-judge24 an infinite radius). At the middle node the normal is z, Tu = [0.5, 0, 0] and Tv = [0, 0.5, 0] (E = G = 1/4, F = 0); the diagonal through (0.5, 0.5, 0.25) is a circle of half chord sqrt(0.5) and sagitta 0.25, radius (0.5 + 0.0625) / 0.5 = 1.125, centre above (k = +1/1.125), the other diagonal the same below (k = -1/1.125). With D = Tu +- Tv (a = 1, b = +-1, I = 1/2): 2M = +-k I gives M = 1/4.5 = 0.2222; H = 0, K = -M^2 / (E G) = -0.7901, principal sqrt(0.7901) = 1/1.125. The border nodes lie on straight rulings: radius 1.125 m."
+  },
+  {
+   "id": "cage-closest-whole-skin-side-box-1",
+   "fn": "cageClosestWhole",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      8,
+      5,
+      3
+     ],
+     "divisions": [
+      4,
+      3,
+      2
+     ],
+     "remove": [
+      "bottom-*",
+      "y0-1-0",
+      "y0-2-0"
+     ]
+    },
+    [
+     0.1,
+     -0.7777777777777777,
+     3
+    ]
+   ],
+   "expect": {
+    "d": 0
+   },
+   "tol": 1e-06,
+   "derivation": "fs-judge24 (review s16 finding 5, v/flat3.mjs). The side-opening box 8 x 5 x 3 (div 4-3-2, bottom and y0-1-0, y0-2-0 removed); the point lies on the box's plane z = 3 on face top-2-1, a tenth of a panel in from a corner of the product's flat panel P55, where the limit surface is that plane (every face searched reads 0). The search over three faces read it 55.56 mm off, on a neighbouring face; the bounded search over every face that could hold a nearer point reads 0 within the closest-point step bound (CLOSE_STEP, under 2e-5 m)."
+  },
+  {
+   "id": "cage-closest-whole-skin-side-box-2",
+   "fn": "cageClosestWhole",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      8,
+      5,
+      3
+     ],
+     "divisions": [
+      4,
+      3,
+      2
+     ],
+     "remove": [
+      "bottom-*",
+      "y0-1-0",
+      "y0-2-0"
+     ]
+    },
+    [
+     4,
+     -0.7777777777777777,
+     1.45
+    ]
+   ],
+   "expect": {
+    "d": 0
+   },
+   "tol": 1e-06,
+   "derivation": "fs-judge24 (review s16 finding 5, v/flat3.mjs). The side-opening box 8 x 5 x 3 (div 4-3-2, bottom and y0-1-0, y0-2-0 removed); the point lies on the box's plane x = 4 on face x1-1-0, a tenth of a panel in from a corner of the product's flat panel P178, where the limit surface is that plane (every face searched reads 0). The search over three faces read it 50.00 mm off, on a neighbouring face; the bounded search over every face that could hold a nearer point reads 0 within the closest-point step bound (CLOSE_STEP, under 2e-5 m)."
+  },
+  {
+   "id": "cage-closest-whole-skin-side-box-3",
+   "fn": "cageClosestWhole",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      8,
+      5,
+      3
+     ],
+     "divisions": [
+      4,
+      3,
+      2
+     ],
+     "remove": [
+      "bottom-*",
+      "y0-1-0",
+      "y0-2-0"
+     ]
+    },
+    [
+     0.1,
+     2.5,
+     1.45
+    ]
+   ],
+   "expect": {
+    "d": 0
+   },
+   "tol": 1e-06,
+   "derivation": "fs-judge24 (review s16 finding 5, v/flat3.mjs). The side-opening box 8 x 5 x 3 (div 4-3-2, bottom and y0-1-0, y0-2-0 removed); the point lies on the box's plane y = 2.5 on face y1-2-0, a tenth of a panel in from a corner of the product's flat panel P297, where the limit surface is that plane (every face searched reads 0). The search over three faces read it 50.00 mm off, on a neighbouring face; the bounded search over every face that could hold a nearer point reads 0 within the closest-point step bound (CLOSE_STEP, under 2e-5 m)."
   }
  ]
 }

@@ -576,6 +576,8 @@ export const CAGE_MEASURES = {
       if (vertexInfo(K.mesh, K.adj, v).cls !== 'irregular') return;
       for (let k = 4; k <= 40; k += 6) { const [s, t] = corner01(c, 2 ** -k), x = K.pointD(f, s, t), y = R.pointD(f, s, t); compared++; if (!same(x.p, y.p) || !same(x.ss, y.ss) || !same(x.st, y.st)) differing++; } }));
     return { compared, differing }; },
+  // fs-judge24 (review s16 finding 5): the closest point of the whole skin (no face named), as member-on-skin and member-clearance read it
+  cageClosestWhole: (s, p) => ({ d: cageClosest(s, p).d }),
 };
 
 // ---------- the judge's own document measurements (contract section 5), read by the design rows cage-honest and
@@ -713,16 +715,41 @@ function pattern(K, f, p, start, rect, step, grow = false) {
   return { d, f, s, t };
 }
 // The closest point of the skin to p: within face `face` (an index) and its parameter rectangle `rect` [s0, t0, s1, t1] when
-// given, from `hint`; otherwise over every face, from the nearest of each face's 9 x 9 samples, the three nearest faces searched.
+// given, from `hint`; otherwise over every face, from the nearest of each face's 9 x 9 samples.
+// fs-judge24 (review s16 finding 5): over the whole skin the three faces with the nearest samples are searched first, and then
+// every other face whose samples could still hold a nearer point: a face is skipped only when its nearest sample is farther than
+// the best distance found plus the face's sample reach (`sampleReach`), so the face that holds the closest point is always
+// searched. Searching three faces alone read points lying on the side-opening box's flat panels P55, P178 and P297 50 to 56 mm
+// off, on a neighbouring face, where every face searched reads 0.00 mm.
 export function cageClosest(surface, p, { face = null, rect = [0, 0, 1, 1], hint = null } = {}) {
   const K = cageSkin(surface);
   if (face !== null && hint) return search(K, face, p, hint, rect, Math.max(rect[2] - rect[0], rect[3] - rect[1]) / 8);
   const faces = face === null ? K.cage.faces.map((_, i) => i) : [face], starts = [];
-  for (const f of faces) { if (!K.samples.has(f)) K.samples.set(f, Array.from({ length: 81 }, (_, q) => { const s = (q % 9) / 8, t = Math.floor(q / 9) / 8; return { s, t, p: K.point(f, s, t) }; }));
-    let b = null; for (const x of K.samples.get(f)) { if (x.s < rect[0] || x.s > rect[2] || x.t < rect[1] || x.t > rect[3]) continue; const d = len(sub(x.p, p)); if (!b || d < b.d) b = { d, f, s: x.s, t: x.t }; }
+  for (const f of faces) { const S = samplesOf(K, f);
+    let b = null; for (const x of S) { if (x.s < rect[0] || x.s > rect[2] || x.t < rect[1] || x.t > rect[3]) continue; const d = len(sub(x.p, p)); if (!b || d < b.d) b = { d, f, s: x.s, t: x.t }; }
     if (b) starts.push(b); else starts.push({ d: Infinity, f, s: (rect[0] + rect[2]) / 2, t: (rect[1] + rect[3]) / 2 }); }
   starts.sort((a, b) => a.d - b.d);
-  return starts.slice(0, 3).map(b => search(K, b.f, p, [b.s, b.t], rect, 1 / 16, face === null)).reduce((a, b) => (b.d < a.d ? b : a));
+  let best = starts.slice(0, 3).map(b => search(K, b.f, p, [b.s, b.t], rect, 1 / 16, face === null)).reduce((a, b) => (b.d < a.d ? b : a));
+  if (face === null) for (const b of starts.slice(3)) { if (b.d - sampleReach(K, b.f) >= best.d) continue;
+    const r = search(K, b.f, p, [b.s, b.t], rect, 1 / 16, true); if (r.d < best.d) best = r; }
+  return best;
+}
+// A face's 9 x 9 samples (kept on the skin), and its sample reach: the largest sum of a sample cell's longest s chord and longest
+// t chord. A point of the face lies within half a cell in s and in t of a corner sample, so within about half that sum of it
+// along the skin; the factor two over that covers the bend of the skin between samples (a cell's arc is longer than its chord
+// by under 5 % for a cell turning less than 60 degrees) and an uneven parameter speed within the cell (all of an edge's arc on
+// one side of its middle).
+function samplesOf(K, f) {
+  if (!K.samples.has(f)) K.samples.set(f, Array.from({ length: 81 }, (_, q) => { const s = (q % 9) / 8, t = Math.floor(q / 9) / 8; return { s, t, p: K.point(f, s, t) }; }));
+  return K.samples.get(f);
+}
+const reachMemo = new WeakMap();
+export function sampleReach(K, f) {
+  let R = reachMemo.get(K); if (!R) reachMemo.set(K, R = new Map()); if (R.has(f)) return R.get(f);
+  const S = samplesOf(K, f), at = (i, j) => S[j * 9 + i].p; let reach = 0;
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const ds = Math.max(len(sub(at(i + 1, j), at(i, j))), len(sub(at(i + 1, j + 1), at(i, j + 1)))), dt = Math.max(len(sub(at(i, j + 1), at(i, j))), len(sub(at(i + 1, j + 1), at(i + 1, j))));
+    reach = Math.max(reach, ds + dt); }
+  R.set(f, reach); return reach;
 }
 // The skin's edges: every boundary edge of the cage as the polyline of its limit points (eight steps), grouped by boundary loop,
 // the loops ordered by their lowest point (the first holds the lowest boundary point, contract section 6 `perimeter`).

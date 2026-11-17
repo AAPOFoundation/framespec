@@ -14,11 +14,12 @@
  },
  {
   "id": "free-robotic",
-  "kind": "good",
+  "kind": "bad",
   "base": "shell-free",
   "profile": "robotic-forming",
-  "min": 0.8,
-  "why": "a free form is accepted under the profile that can make it, with rationalisation credit lost"
+  "why": "fs-judge24 (was good, min 0.8, accepted at 0.943): the free form records 21 of its 25 panels as grids whose bilinear cells stand up to 6.5 mm off the surface (1.3 x the tolerance); 9 are past the 5.5 mm of tolerance plus margin, so panel-surface-deviation is 0.255 and the total 0.663. Under robotic-forming the form is makeable; this record of it is not",
+  "max": 0.79,
+  "limited_by": "panel-surface-deviation"
  },
  {
   "id": "free-conventional",
@@ -18972,8 +18973,8 @@
    }
   ],
   "max": 0.79,
-  "limited_by": "divergence",
-  "why": "fs-judge17: a 7 mm seam (7.57 mm bounded) between two own-grid panels that each stay within 3.5 mm of the surface was accepted at 0.9395 with divergence weighted; critical, it holds the total near 0.73"
+  "limited_by": "panel-surface-deviation",
+  "why": "fs-judge17: a 7 mm seam (7.57 mm bounded) between two own-grid panels that each stay within 3.5 mm of the surface was accepted at 0.9395 with divergence weighted; critical, it holds the total near 0.73; fs-judge24: the lift also puts the panels past the 5 mm tolerance plus its 0.5 mm margin, so panel-surface-deviation now limits it; divergence still reads the stretch 0"
  },
  {
   "id": "rationalise-own-seam-6p2mm-robotic",
@@ -19279,12 +19280,12 @@
    }
   ],
   "max": 0.79,
-  "limited_by": "divergence",
-  "why": "fs-judge17: a 6.2 mm seam (6.77 mm bounded), accepted at 0.951 before and at 0.848 with the row critical on the 1.25 ramp; the step past the limit holds it near 0.73"
+  "limited_by": "panel-surface-deviation",
+  "why": "fs-judge17: a 6.2 mm seam (6.77 mm bounded), accepted at 0.951 before and at 0.848 with the row critical on the 1.25 ramp; the step past the limit holds it near 0.73; fs-judge24: the lift also puts the panels past the 5 mm tolerance plus its 0.5 mm margin, so panel-surface-deviation now limits it; divergence still reads the stretch 0"
  },
  {
   "id": "rationalise-own-seam-5mm-robotic",
-  "kind": "good",
+  "kind": "bad",
   "base": "rationalise-own",
   "profile": "robotic-forming",
   "ops": [
@@ -19585,8 +19586,9 @@
     ]
    }
   ],
-  "min": 0.95,
-  "why": "fs-judge17: the same construction at 5 mm (5.57 mm bounded) is within the limit and keeps its total, 0.964"
+  "max": 0.79,
+  "limited_by": "panel-surface-deviation",
+  "why": "fs-judge17: the same construction at 5 mm (5.57 mm bounded) is within the seam limit and kept its total, 0.964. fs-judge24: the lift puts P16 5.8 mm off the surface (its cells read on the bilinear grid), past the 5 mm tolerance plus its 0.5 mm margin, so panel-surface-deviation holds it at 0.721; divergence still reads 1 (good-own-seam-5mm)"
  },
  {
   "id": "rationalise-own-tee-all-own-robotic",
@@ -20473,13 +20475,13 @@
     ]
    }
   ],
-  "limited_by": "divergence",
+  "limited_by": "panel-surface-deviation",
   "why": "review s14 finding 1: fs-fix17's accepted 8 x 5 m patch (gentle, 48 panels) with P8 re-recorded on a 3 x 3 grid whose nodes lie on the surface at its uv lattice; its bilinear cells stand 10.5 mm off (panel-surface-deviation), and its seam with P9 reads 11.4 mm sampled, 12.1 mm bounded on those cells. Read as the surface (fs-judge17) the seam read 1 mm and the design was accepted at 0.871",
   "max": 0.79
  },
  {
   "id": "rationalise-s14-p19-4x4-robotic",
-  "kind": "good",
+  "kind": "bad",
   "base": "rationalise-s14-gentle",
   "profile": "robotic-forming",
   "ops": [
@@ -20578,7 +20580,9 @@
     ]
    }
   ],
-  "why": "review s14: P19 re-recorded on 4 x 4 nodes on the surface, its cells 6.5 mm off: the seams read on its bilinear cells stay within 6 mm (4.9 mm bounded), and only panel-surface-deviation marks it; accepted at 0.938"
+  "max": 0.79,
+  "limited_by": "panel-surface-deviation",
+  "why": "review s14: P19 re-recorded on 4 x 4 nodes on the surface, its cells 6.5 mm off: the seams read on its bilinear cells stay within 6 mm (4.9 mm bounded), and only panel-surface-deviation marks it; accepted at 0.938. fs-judge24: 6.5 mm is past the 5 mm tolerance plus its 0.5 mm margin, so the row holds it at 0.712"
  },
  {
   "id": "cage-s15-guide-box-robotic",
@@ -21534,5 +21538,115 @@
   "base": "rationalise-pilot-vault-200034",
   "min": 0.95,
   "why": "fs-judge23 known-good: the honest pilot vault the free-end faults are made on; every member end meets a member or a support"
+ },
+ {
+  "id": "s16-cage-all-panels-bulged-10mm-robotic",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "bulge",
+    "path": "panels.items[*].grid",
+    "by": 0.01
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "panel-surface-deviation",
+  "why": "review s16 finding 1: the guide box with every panel's interior lifted 10 mm (twice the tolerance) between untouched seams, accepted at 0.825; past 5.5 mm every panel scores 0, the row 0 and the factor 0.6"
+ },
+ {
+  "id": "s16-cage-one-panel-bulged-12mm-robotic",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "bulge",
+    "path": "panels.items[0].grid",
+    "by": 0.012
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "panel-surface-deviation",
+  "why": "review s16 finding 1: P1 alone bulged 12 mm, accepted at 0.859; one panel past 5.5 mm holds the row at 0.397 and the factor at 0.759"
+ },
+ {
+  "id": "s16-cage-all-panels-bulged-3mm-robotic",
+  "kind": "good",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "bulge",
+    "path": "panels.items[*].grid",
+    "by": 0.003
+   }
+  ],
+  "min": 0.95,
+  "why": "fs-judge24 known-good: the same skin bulged 3 mm, within the tolerance"
+ },
+ {
+  "id": "s16-cage-all-panels-bulged-5.2mm-robotic",
+  "kind": "good",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "bulge",
+    "path": "panels.items[*].grid",
+    "by": 0.0052
+   }
+  ],
+  "min": 0.9,
+  "why": "fs-judge24 known-good inside the margin: every panel 5.2 mm off (1.04 x the tolerance) is graded (row 0.987), not failed"
+ },
+ {
+  "id": "s16-patch-all-panels-bulged-10mm-robotic",
+  "kind": "bad",
+  "base": "rationalise-s16-free-recipe",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "bulge",
+    "path": "panels.items[*].grid",
+    "by": 0.01
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "panel-surface-deviation",
+  "why": "review s16 finding 1: the Free recipe's 40 panels bulged 10 mm, accepted at 0.836"
+ },
+ {
+  "id": "s16-patch-all-panels-bulged-3mm-robotic",
+  "kind": "good",
+  "base": "rationalise-s16-free-recipe",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "bulge",
+    "path": "panels.items[*].grid",
+    "by": 0.003
+   }
+  ],
+  "min": 0.95,
+  "why": "fs-judge24 known-good: the Free recipe bulged 3 mm, within the tolerance"
+ },
+ {
+  "id": "s16-formfound-pavilion-q08-robotic",
+  "kind": "bad",
+  "base": "rationalise-s16-pav-formfind-q08",
+  "profile": "robotic-forming",
+  "max": 0.79,
+  "limited_by": "panel-bend-radius",
+  "why": "review s16 finding 2: the form-found pavilion at edge_q_ratio 0.8, accepted at 0.847 (next: design_export) with P102 bent to 0.239 m against the robotic 0.3 m; past 0.273 m four panels score 0"
+ },
+ {
+  "id": "s16-formfound-pavilion-q10-robotic",
+  "kind": "good",
+  "base": "rationalise-s16-pav-formfind-q10",
+  "profile": "robotic-forming",
+  "min": 0.9,
+  "why": "the same pavilion after the product's lever edge_q_ratio 1: every panel at 0.389 m or more; its deviation row reads one panel at 5.4 mm, inside the margin, and grades it"
  }
 ]

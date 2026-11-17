@@ -3,6 +3,9 @@
 //   { op: 'set', path, value }            { op: 'del', path }
 //   { op: 'mul', path, by }               { op: 'add', path, by, step? }   (step adds index x step across the matches)
 //   { op: 'filter', path, where: {k: v} } { op: 'thin', path, every }      (both act on the array at path)
+//   { op: 'bulge', path, by }   (fs-judge24, review s16 v/mut.mjs: path names an n x m grid of points; node (i, j) moves along
+//                               the grid's own normal, cross(g[i+1][j] - g[i-1][j], g[i][j+1] - g[i][j-1]) with indices held to
+//                               the grid, by `by` x sin(pi i / (n - 1)) x sin(pi j / (m - 1)), so the border stays where it was)
 const tokens = path => path.split('.').flatMap(part => { const m = part.match(/^([^\[]*)((?:\[[^\]]+\])*)$/);
   return [...(m[1] ? [m[1]] : []), ...[...m[2].matchAll(/\[([^\]]+)\]/g)].map(x => (x[1] === '*' ? '*' : Number(x[1])))]; });
 function targets(root, path) {
@@ -27,8 +30,15 @@ export function applyOps(doc, ops = []) {
       else if (o.op === 'add') parent[key] = value + o.by + index * (o.step ?? 0);
       else if (o.op === 'filter') parent[key] = value.filter(item => Object.entries(o.where).every(([k, v]) => item[k] === v));
       else if (o.op === 'thin') parent[key] = value.filter((_, n) => n % o.every === 0);
+      else if (o.op === 'bulge') parent[key] = bulge(value, o.by);
       else throw Error(`unknown case op ${o.op}`);
     });
   }
   return out;
+}
+function bulge(g, h) {
+  const n = g.length, m = g[0].length, sub = (a, b) => a.map((x, k) => x - b[k]);
+  const N = g.map((r, i) => r.map((_, j) => { const a = sub(g[Math.min(i + 1, n - 1)][j], g[Math.max(i - 1, 0)][j]), b = sub(g[i][Math.min(j + 1, m - 1)], g[i][Math.max(j - 1, 0)]);
+    const c = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...c); return c.map(x => x * (1 / l)); }));
+  return g.map((r, i) => r.map((q, j) => q.map((x, k) => x + N[i][j][k] * (h * Math.sin(Math.PI * i / (n - 1)) * Math.sin(Math.PI * j / (m - 1))))));
 }

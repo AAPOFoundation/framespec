@@ -23,8 +23,8 @@
   },
   {
    "file": "../export/product/ff-corners-k1-preview.html",
-   "sha256": "4c755b12b8526fce86691f42e135065b354d466343b990134e1906f6fe204c7b",
-   "source": "The same export's preview.html, into which review s8 seeded its presentation faults; fixtures/judge10-audit.mjs regenerates every seeded page from it with the reviewer's own edits."
+   "sha256": "3fd26097520e82c2e0dc3098c992a0cf0712161122ac598d688b52668739aa5b",
+   "source": "The same export's preview.html, into which review s8 seeded its presentation faults; fixtures/judge10-audit.mjs regenerates every seeded page from it with the reviewer's own edits. fs-judge24: its two 0.5291 figures (the score line and the data total) changed to 0.5069, the judge's total for the document since fs-judge24 (fs-judge24.provenance.json); the export as saved had sha256 4c755b12b8526fce86691f42e135065b354d466343b990134e1906f6fe204c7b."
   }
  ]
 }

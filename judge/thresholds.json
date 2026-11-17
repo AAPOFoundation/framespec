@@ -162,14 +162,18 @@
   "panel-bend-radius": {
    "weight": 3,
    "params": {
-    "bad_ratio": 0.5
-   }
+    "bad_ratio": 0.5,
+    "margin": 0.1
+   },
+   "note": "fs-judge24 (review s16 finding 2; Fable recommendation under the owner's delegation, reversible): the forming radius is a hard limit. A panel whose curvature exceeds 1 / least by more than margin (radius under least / 1.1, 0.273 m on the robotic 0.3 m) scores 0, so the row is at most 0.4 and the critical factor at most 0.76: the design is below the bar. Between least / 1.1 and least the ramp to bad_ratio grades it as before. The margin is the reading's own error, measured: lib/geom.mjs bendRadius reads closed forms within 1.0 % (sphere), 0.9 % (cylinder) and 3.1 % (hyperbolic paraboloid) of their radius on the 5 x 5 grids every product panel carries (all 3,436 double panels of the 79 recipe and pilot exports swept by fs-judge24), within 6 % on a 3 x 3 grid of a sphere or cylinder; a node moved by the 0.5 mm record limit (rationalise.grid_share_of_tolerance) changes the 3-point sagitta of a 0.25 m node spacing at 0.3 m by under 1 %. A tenth covers both, and is the share of a limit the record limit and the between-sample bound already take as unresolved (rationalise.grid_share_of_tolerance, bound_share_of_tolerance 0.1). The limit itself is unchanged."
   },
   "panel-surface-deviation": {
    "weight": 3,
    "params": {
-    "bad_ratio": 4
-   }
+    "bad_ratio": 4,
+    "margin": 0.1
+   },
+   "note": "fs-judge24 (review s16 finding 1; Fable recommendation under the owner's delegation, reversible): the surface tolerance is a hard limit. A panel read more than (1 + margin) x the tolerance off the surface (5.5 mm on 5 mm) scores 0, so the row is at most 0.4 and the critical factor at most 0.76: the design is below the bar at any panel count. Between the tolerance and 1.1 x it the ramp to bad_ratio grades it as before. The margin is what the judge already takes as unresolved in a deviation: a recorded node counts as on the surface within 0.1 x the tolerance (rationalise.grid_share_of_tolerance, the 0.5 mm record limit) and surface-deviation's between-sample bound is held to 0.1 x it (bound_share_of_tolerance); the closest-point search itself converges within 2e-5 m (lib/cage.mjs CLOSE_STEP). The tolerance itself is unchanged."
   },
   "panel-coverage": {
    "weight": 3,
