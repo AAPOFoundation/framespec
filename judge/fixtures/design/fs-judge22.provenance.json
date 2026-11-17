@@ -1,0 +1,20 @@
+{
+ "note": "fs-judge22 evidence. Product exports at main 85b2a21 (pr/fs-judge22 worktree, .agent-work/judge22/build-docs.mjs and build-direct.mjs), saved as static fixtures with no runtime product import; only `id` was renamed. Profile robotic-forming, CHS88.9x4.0 ribs at 3 m and purlins at 1.5 m, AL5005-3.0-1500x3000, joint 0.01 m.",
+ "fixtures": [
+  {
+   "file": "base/cage-s15-guide-box.json",
+   "sha256": "21d8758f21893b6c350fc538c713152043df09968dfcf6e078c6eca0af3a31ad",
+   "source": "The guide's cage recipe ({\"kind\":\"cage\",\"box_m\":[6,4,3],\"divisions\":[3,2,1],\"remove\":[\"bottom-*\"]}) through Free's calls with ribs 3 m and purlins 1.5 m (the cage-skin test's guide box): 144 panels, 0.978 robotic-forming before fs-judge22. Review s15's 'open cube' mutants are made on it."
+  },
+  {
+   "file": "base/cage-s15-torus.json",
+   "sha256": "172590430bf5a189a356e87155204f875842cddad029bbd8170aecd89be601e8",
+   "source": "The closed torus {\"kind\":\"cage\",\"torus_m\":[4,1],\"divisions\":[6,4]} through the same calls (the cage-skin test's ring): 288 panels, 0.9779 before fs-judge22."
+  },
+  {
+   "file": "base/cage-s15-side-opening.json",
+   "sha256": "c83653e78445c5e745985a581f832d7f5ee2c6c6709a677bfa52da6236053319",
+   "source": "Review s15 finding 3's side-opening box {\"kind\":\"cage\",\"box_m\":[8,5,3],\"divisions\":[4,3,2],\"remove\":[\"bottom-*\",\"y0-1-0\",\"y0-2-0\"]} with the guide's spacings, built by packages/core/src/design.ts buildDoc and the json export, since the tool table refuses it on the call budget (65 s estimated). 348 panels (306 double, 42 flat); P265 is the panel at the opening corner. Below the bar on member-clearance (review s15 finding 4, product)."
+  }
+ ]
+}

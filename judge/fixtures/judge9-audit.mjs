@@ -59,13 +59,16 @@ export async function judge9Audit() {
     return fits > 3 * 36 * 4; });
   await test('greedy-clusters', () => all.picks.length === 9 && all.picks.every(p => p.panels.length === 4));
   for (const [id, list] of Object.entries(rationaliseCases(all))) await test(`cases-in-sync:${id}`, () => { const saved = readJson(join(JUDGE, 'fixtures', 'design', id + '.cases.json'));
-    return same(JSON.parse(JSON.stringify(list)), (id === 'panel-class-allowed' || id === '_suite') ? saved.filter(c => c.id.startsWith('rationalise-')) : saved); });
-  // Reach: no document without the contract, among every saved base and absurd design, gets anything but n/a from the six rows.
+    // fs-judge22: the cage seam cases (bases cage-*) are written by hand beside the builder's, as panel-class-allowed's and the suite's
+    return same(JSON.parse(JSON.stringify(list)), (id === 'panel-class-allowed' || id === '_suite') ? saved.filter(c => c.id.startsWith('rationalise-')) : saved.filter(c => !String(c.base).startsWith('cage-'))); });
+  // Reach: no document without the contract, among every saved base and absurd design, gets anything but n/a from the six rows;
+  // fs-judge22: except divergence and kink-angle on a cage with panels, which read every cage panel (lib/rationalise.mjs seamDesign).
+  const seamOnCage = (c, doc) => (c.id === 'divergence' || c.id === 'kink-angle') && doc.surface?.kind === 'cage' && (doc.panels?.items ?? []).length > 0;
   const checks = await Promise.all(RATIONALISE_CHECKS.map(async id => (await import(`../checks/design/${id}.mjs`)).default)), ctxs = ['conventional-2026', 'robotic-forming'].map(profile => loadContext({ data: join(JUDGE, 'fixtures', 'data'), profile }));
   await test('n/a-without-the-contract', async () => { let seen = 0;
     for (const dir of ['base', 'absurd']) for (const name of readdirSync(join(JUDGE, 'fixtures', 'design', dir)).filter(n => n.endsWith('.json') && n !== 'index.json' && !/^(rationalise-|r\d-)/.test(n))) {
       const doc = readJson(join(JUDGE, 'fixtures', 'design', dir, name)); if (rationalised(doc)) return false;
-      for (const ctx of ctxs) for (const c of checks) { seen++; if ((await runCheck(c, doc, ctx)).status !== 'n/a') return false; } }
+      for (const ctx of ctxs) for (const c of checks) { if (seamOnCage(c, doc)) continue; seen++; if ((await runCheck(c, doc, ctx)).status !== 'n/a') return false; } }
     return seen > 600; });
   return out;
 }

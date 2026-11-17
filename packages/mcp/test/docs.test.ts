@@ -10,11 +10,12 @@ import { definitions, instructions, load } from '../src/tools/index.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
-const guide = read('docs/AGENT-GUIDE.md'), reference = read('docs/DESIGN-DOC.md');
+const guide = read('docs/AGENT-GUIDE.md'), reference = read('docs/DESIGN-DOC.md'), recipeDoc = read('docs/RECIPES.md');
 const jobs = JSON.parse(read('judge/jobs.json'));
 const thresholds = JSON.parse(read('judge/thresholds.json'));
 const blocks = (text: string): any[] => [...text.matchAll(/^```json\n([\s\S]*?)^```/gm)].map(m => JSON.parse(m[1]));
-const recipes = blocks(guide).filter(Array.isArray);
+// The per-kind recipes (vault, shell, cone, free, the two form-found, the cage) live in docs/RECIPES.md; the guide keeps the pointer and the contract.
+const recipes = blocks(recipeDoc).filter(Array.isArray), totalLines = recipeDoc.match(/^Totals: .+$/gm)!;
 const scratch = join(root, '.agent-work/fs-guide');
 mkdirSync(scratch, { recursive: true });
 const run = mkdtempSync(join(scratch, 'docs-tests-'));
@@ -34,7 +35,7 @@ async function document(ws: string, design?: string) {
 }
 
 test('all JSON fences parse, and the four reference recipes are exact copies of the locked jobs', () => {
-  for (const text of [guide, reference, read('README.md')]) {
+  for (const text of [guide, reference, recipeDoc, read('README.md')]) {
     const fences = [...text.matchAll(/^```(\w*)\n([\s\S]*?)^```/gm)];
     for (const [, language, body] of fences) {
       if (/^[\s]*[\[{]/.test(body)) assert.equal(language, 'json');
@@ -44,6 +45,8 @@ test('all JSON fences parse, and the four reference recipes are exact copies of 
   assert.equal(recipes.length, 6);
   assert.deepEqual(recipes.slice(0, 4), jobs.jobs.map((j: any) => j.steps));
   assert.ok(recipes.slice(4).every(r => r[0][1].surface.kind === 'formfind'));
+  assert.equal(totalLines.length, 7, 'one Totals line per recipe, the cage last');
+  assert.equal(blocks(guide).filter(Array.isArray).length, 0, 'the guide holds no recipe');
 });
 
 for (const [index, job] of jobs.jobs.entries()) test(`${job.id}: guide calls reproduce every documented result and finish accepted`, async () => {
@@ -54,7 +57,7 @@ for (const [index, job] of jobs.jobs.entries()) test(`${job.id}: guide calls rep
   assert.equal(card.bar, thresholds.suites.design.accept); assert.equal(card.limited_by, null);
   assert.deepEqual(results.map((r: any) => (r.score ?? r).accepted === 'yes'), [false, false, true, true, true]);
   const totals = results.map((r: any) => (r.score ?? r).total.toFixed(4)).join(', ');
-  const reported = guide.match(/^Totals: .+$/gm)![index];
+  const reported = totalLines[index]!;
   assert.ok(reported.includes(`Totals: ${totals}.`), reported);
   assert.ok(reported.includes(`Frame: ${frame.members} members, ${frame.unique_types} types, ${frame.mass_kg.toFixed(2)} kg.`));
   assert.ok(reported.includes(`Panels: ${panels.panels}, ${panels.unique_types} type`));
@@ -70,7 +73,7 @@ for (const [index, job] of jobs.jobs.entries()) test(`${job.id}: guide calls rep
 for (const index of [4, 5]) test(`formfind recipe ${index - 3}: live measurements, downstream stages and repeat exports`, async () => {
   const recipe = recipes[index], { ws, results } = await replay(recipe);
   const totals = results.map((r: any) => (r.score ?? r).total.toFixed(4)).join(', ');
-  assert.equal(guide.match(/^Totals: .+$/gm)![index], `Totals: ${totals}.`);
+  assert.equal(totalLines[index], `Totals: ${totals}.`);
   const doc = await document(ws), measurements = doc.measurements;
   assert.deepEqual(doc.spec.surface, recipe[0][1].surface);
   assert.deepEqual(measurements.plan_size_m, [6, 6]);
@@ -130,7 +133,7 @@ test('backticked tool and argument names in the guide exist in definitions, incl
     for (const child of Object.values(node)) visit(child);
   };
   definitions.forEach(d => visit(d.inputSchema));
-  const prose = guide.replace(/^```[\s\S]*?^```/gm, '');
+  const prose = [guide, recipeDoc].map(text => text.replace(/^```[\s\S]*?^```/gm, '')).join('\n');
   const mentions = [...prose.matchAll(/`([^`]+)`/g)].map(m => m[1]);
   assert.ok(mentions.length > 30);
   for (const name of mentions) assert.ok(names.has(name), `unknown documented name: ${name}`);
@@ -147,8 +150,8 @@ test('every design check is documented once with its actual weight and critical 
   }
 });
 
-test('README and both guides retain the exact notice, and all documents stay within their budgets', () => {
-  for (const path of ['README.md', 'docs/AGENT-GUIDE.md', 'docs/DESIGN-DOC.md']) assert.ok(read(path).includes(NOTICE), path);
+test('README, both guides and the recipes retain the exact notice, and all documents stay within their budgets', () => {
+  for (const path of ['README.md', 'docs/AGENT-GUIDE.md', 'docs/DESIGN-DOC.md', 'docs/RECIPES.md']) assert.ok(read(path).includes(NOTICE), path);
   for (const [path, limit] of [['README.md', 120], ['docs/AGENT-GUIDE.md', 220], ['docs/DESIGN-DOC.md', 160], ['AGENTS.md', 40]] as const) {
     assert.ok(read(path).trimEnd().split('\n').length <= limit, path);
   }
@@ -158,6 +161,14 @@ test('README and both guides retain the exact notice, and all documents stay wit
     assert.ok(read(path).split('\n').length <= budgets[path][0], `${path} lint lines`);
     assert.ok(Buffer.byteLength(read(path)) <= budgets[path][1], `${path} lint bytes`);
   }
+});
+
+test('the guide points to the recipes document, and the recipes document has its own size limit with room to grow', () => {
+  assert.match(guide, /docs\/RECIPES\.md/); assert.ok(guide.includes('Recipes (vault, shell, cone, free, two form-found, cage) are in docs/RECIPES.md'));
+  // Recipes: 8,192 bytes and 60 lines against 4,306 bytes and 46 lines at fs-guide2; the guide keeps at least 800 of its 10,240 bytes free.
+  assert.ok(Buffer.byteLength(recipeDoc) <= 8192, `docs/RECIPES.md ${Buffer.byteLength(recipeDoc)} bytes`);
+  assert.ok(recipeDoc.trimEnd().split('\n').length <= 60, 'docs/RECIPES.md lines');
+  assert.ok(Buffer.byteLength(guide) <= 10240 - 800, `docs/AGENT-GUIDE.md leaves ${10240 - Buffer.byteLength(guide)} bytes`);
 });
 
 test('the independent vault fragment scores above 0.5 with intact geometry and the declared coverage limit', async () => {
