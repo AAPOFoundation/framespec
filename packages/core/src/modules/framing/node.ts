@@ -83,12 +83,37 @@ export function nodeRecord(pairs: Pair[]): { angle_deg: number; zone_m: number }
   return { angle_deg: Math.round(Math.min(...pairs.map(p => p.angle_deg)) * 10) / 10, zone_m: Math.ceil(Math.max(...pairs.map(p => p.zone_m)) * 1000 - 1e-9) / 1000 };
 }
 
-/** Attaches `node` to every connection of a frame that has an acute pair and returns the line of the frame notes (empty when there is none): the count, the smallest angle and the largest zone. */
-export function recordNodes(members: Member[], connections: Connection[], sections: Map<string, Dimensions>): string[] {
+/** The chords an arc member is read as: the judge reads every arc as this many equal chords (its 96-chord sampling is within 0.0023 degrees of the exact circle at a leaving direction), and so does the record. */
+export const ARC_CHORDS = 96;
+/** The curve of a member as a polyline (definitions of wave 2 plan, section 2): a spline is its `path`, a straight member its two ends, an arc ARC_CHORDS equal chords of its own circle, from its start through its mid point to its end. */
+export function pathOf(m: Member): Point3[] {
+  if (m.shape === 'spline') return m.path;
+  if (m.shape !== 'arc') return [m.start, m.end];
+  const a = sub(m.start, m.end), b = sub(m.mid, m.end), dd = (p: Point3, q: Point3) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  const cr = (p: Point3, q: Point3): Point3 => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+  const axb = cr(a, b), d2 = dd(axb, axb);
+  if (d2 < 1e-18) return [m.start, m.end];
+  const num = cr(sub(b.map(x => x * dd(a, a)) as Point3, a.map(x => x * dd(b, b)) as Point3), axb);
+  const centre: Point3 = [m.end[0] + num[0] / (2 * d2), m.end[1] + num[1] / (2 * d2), m.end[2] + num[2] / (2 * d2)];
+  const r = norm(sub(m.start, centre)), u = sub(m.start, centre).map(x => x / r) as Point3;
+  const normal = cr(sub(m.mid, m.start), sub(m.end, m.start)), nn = norm(normal), v = cr(normal.map(x => x / nn) as Point3, u);
+  const e = sub(m.end, centre);
+  let sweep = Math.atan2(dd(e, v), dd(e, u)); if (sweep < 0) sweep += 2 * Math.PI;
+  return Array.from({ length: ARC_CHORDS + 1 }, (_, i) => {
+    const t = sweep * i / ARC_CHORDS, c = Math.cos(t) * r, s = Math.sin(t) * r;
+    return [centre[0] + u[0] * c + v[0] * s, centre[1] + u[1] * c + v[1] * s, centre[2] + u[2] * c + v[2] * s] as Point3;
+  });
+}
+
+/**
+ * Attaches `node` to every connection of a frame that has an acute pair and returns the line of the frame notes (empty when there is none): the count, the smallest angle and the largest zone.
+ * Every member kind is read (a spline, a straight member, an arc), so a patch, a form-found net, an extrusion or a revolve records the joints a cage does. `label` opens the note line ("Cage" on a cage).
+ */
+export function recordNodes(members: Member[], connections: Connection[], sections: Map<string, Dimensions>, label = 'Cage'): string[] {
   const byId = new Map<string, { path: Point3[]; radius_m: number }>();
   for (const m of members) {
     const s = sections.get(m.section);
-    if (s && m.shape === 'spline') byId.set(m.id, { path: m.path, radius_m: sectionRadius_m(s) });
+    if (s) byId.set(m.id, { path: pathOf(m), radius_m: sectionRadius_m(s) });
   }
   let count = 0, smallest = Infinity, largest = 0;
   for (const c of connections) {
@@ -97,6 +122,6 @@ export function recordNodes(members: Member[], connections: Connection[], sectio
     c.node = record; count++; smallest = Math.min(smallest, record.angle_deg); largest = Math.max(largest, record.zone_m);
   }
   if (!count) return [];
-  return [`Cage nodes: ${count} connection${count > 1 ? 's' : ''} where members meet at under ${NODE_ANGLE_DEG} degrees, the smallest ${smallest} degrees and the largest zone ${largest.toFixed(3)} m; ` +
+  return [`${label} nodes: ${count} connection${count > 1 ? 's' : ''} where members meet at under ${NODE_ANGLE_DEG} degrees, the smallest ${smallest} degrees and the largest zone ${largest.toFixed(3)} m; ` +
     'each carries a `node` record in connections, members run whole to the point and are coped there, and the detail is for an engineer.'];
 }

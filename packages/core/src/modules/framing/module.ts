@@ -5,6 +5,7 @@ import { swept } from './swept.ts';
 import { patch } from './patch.ts';
 import { reportCrown } from './crown-report.ts';
 import { cageFrame, cageLayout } from './cage.ts';
+import { recordNodes } from './node.ts';
 import type { CageOptions } from './cage.ts';
 import { SAMPLE_LIMIT, sampleMessage } from '../../budget.ts';
 export type { Frame, Rules, Surface } from './types.ts';
@@ -72,6 +73,8 @@ function frame(input: Surface, rules: Rules, options: Options = {}): Frame {
   finish(result, stock_m);
   if (result.layout.crowns.length) result.notes.push(`Crown ring radius ${options.crown_radius_m ?? 0.3} m; ` +
     (options.crown_radius_m === undefined ? 'no sheet limit supplied; fallback 0.3 m.' : 'from sheet and ring-section rules.'));
+  // Joints at which two members leave the point under 60 degrees apart carry a `node` record (node.ts), as on a cage; the connections are final only after finish, and the members stay whole.
+  result.notes.push(...recordNodes(result.members, result.connections, new Map(sections.map(row => [row.name, row] as const)), 'Frame'));
   return result;
 }
 /** The cells a cage's faces are cut into, from the spacings alone (no frame): what panels_set lays out on a cage with no frame_set. */
