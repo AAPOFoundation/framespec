@@ -83,3 +83,17 @@ Fixtures: `base/cage-s15-guide-box.json`, `cage-s15-torus.json` and `cage-s15-si
 ## fs-judge23: member ends on a cage
 
 `load-path` now reads every member end on every surface kind (`lib/frame.mjs memberEnds`): an end joins when it lies within the 0.01 m node tolerance of another member's curve (a spline's path, an arc exactly), a support, or a recorded connection naming the member and a second, distinct member through that point. The limit surface is not a join. On the guide's box, rib `E12-13` trimmed 150 mm short of irregular corner vertex 12 along its path, with `connection-10` rewritten without it, had been accepted; it now fails on load-path (cases `bad-cage-rib-trimmed*` and suite `cage-rib-trimmed*-robotic`). A rib that stops short of an irregular vertex must end on another member there or be named in a connection with one; the contract names no cantilevered member, so none is exempt.
+
+## fs-judge25: acute joints by meeting angle, recorded nodes
+
+Wave2-plan.md section 2 (decisions D1 to D3, Fable recommendations under the owner's delegation, reversible) and review s16 finding 3. A node is a recorded acute joint, not a trimmed hub: members keep their full length and end at the node's point, so `load-path`, `memberEnds` and every other row read the same geometry. `member-clearance` reads, at every shared joint, the pair angle (`lib/frame.mjs pairAngle`: the leaving directions of each member at d0 = ra + rb, a spline read through its path points, an arc through its 96 chords) and exempts:
+
+| Pair angle at the joint | Exempt radius |
+|---|---|
+| 60 degrees or more, or unread | ra + rb + tol, as before |
+| 30 to 60, and a connection naming both members carries `node: {angle_deg, zone_m}` that agrees with the judge | (ra + rb) / (2 sin(theta/2)) + tol |
+| under 60 otherwise (no agreeing record, or under 30) | min(ra + rb, wa + wb) + tol, wa and wb the oriented outside widths at the joint |
+
+The last line is the s16 addition: the sphere no longer depends on section shape, so the SHS pavilion `pav2s`, accepted at 0.927 only because its circumscribed radius gave a 0.151 m sphere, falls below the bar unless it declares its nodes (base `cage-s16-pav2s`, seeded fault 13), and with honest records it clears. A record agrees when `angle_deg` is within 1 degree of the judge's smallest pair angle at the connection, that angle is at most 61, and `zone_m` lies from the judge's largest pair zone less 1 mm to the largest zone any angle within the tolerance gives (read at max(theta - 1, 30)) plus 1 mm; a false record scores the row 0. Thresholds: `frame.node_min_angle_deg` (30, recalled, not sourced), `frame.node_angle_tol_deg`, `frame.node_zone_tol_m`, explained in `frame.node_note`.
+
+Fixtures: `fixtures/build-cage.mjs` gains `nodeRecord` and `withNodes`, a path-point reader coded apart from the row (bisection on the path, acos of the dot product), and seven framed cages written through `withNodes` (`cage-side-opening-framed` at 4 cells, `cage-branch-framed`, `cage-branch-creased-framed`, `cage-x-n6-framed`, `cage-x-L-opening-framed`, `cage-x-n12-framed`, `cage-x-n7-framed` at 4 cells), six of which carry records (`cage-branch-framed` has no pair under 60 degrees; its smallest is 69.4); `cage-skylight-framed` is unchanged and its records are case ops. Review s16's `pav2` (CHS) and `pav2s` (SHS) are bases (`fs-judge25.provenance.json`).

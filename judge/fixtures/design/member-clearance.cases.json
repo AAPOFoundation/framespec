@@ -40,5 +40,2411 @@
   "kind": "good",
   "base": "review7-cap10-20-SHS100",
   "score": 1
+ },
+ {
+  "id": "node-straight-31-honest",
+  "kind": "good",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.714334601,
+       1.03007615,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 31,
+       "zone_m": 0.177
+      }
+     }
+    ]
+   }
+  ],
+  "score": 1,
+  "why": "fs-judge25: CHS 88.9 straight pair at 31 degrees with its honest record {'angle_deg': 31, 'zone_m': 0.177}; zone (0.0889)/(2 sin(31/2)) + 0.01 = 0.176331 m, rounded up"
+ },
+ {
+  "id": "node-straight-45-honest",
+  "kind": "good",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.414213562,
+       1.414213562,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45,
+       "zone_m": 0.127
+      }
+     }
+    ]
+   }
+  ],
+  "score": 1,
+  "why": "fs-judge25: CHS 88.9 straight pair at 45 degrees with its honest record {'angle_deg': 45, 'zone_m': 0.127}; zone (0.0889)/(2 sin(45/2)) + 0.01 = 0.126153 m, rounded up"
+ },
+ {
+  "id": "node-straight-59-honest",
+  "kind": "good",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.03007615,
+       1.714334601,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 59,
+       "zone_m": 0.101
+      }
+     }
+    ]
+   }
+  ],
+  "score": 1,
+  "why": "fs-judge25: CHS 88.9 straight pair at 59 degrees with its honest record {'angle_deg': 59, 'zone_m': 0.101}; zone (0.0889)/(2 sin(59/2)) + 0.01 = 0.100268 m, rounded up"
+ },
+ {
+  "id": "node-record-59.8-judge-60.3",
+  "kind": "good",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       0.990917337,
+       1.737263029,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 59.8,
+       "zone_m": 0.1
+      }
+     }
+    ]
+   }
+  ],
+  "score": 1,
+  "why": "fs-judge25: a record of 59.8 degrees where the judge reads 60.3 lies inside the 1 degree tolerance; at 60 degrees or more the radius is today's, so nothing widens"
+ },
+ {
+  "id": "fault4-record-45-on-90",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       0.0,
+       2.0,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45,
+       "zone_m": 0.127
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25 seeded fault 4: a record claiming 45 degrees on a 90 degree joint is false",
+  "fix": "records a node at 45"
+ },
+ {
+  "id": "fault5-straight-25-honest-record",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.812615574,
+       0.845236523,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 25,
+       "zone_m": 0.099
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25 seeded fault 5: a straight pair at 25 degrees, under the 30 degree least node angle, with an honest record gets no wider zone and overlaps",
+  "evidence": {
+   "false_nodes": 0
+  }
+ },
+ {
+  "id": "fault5-straight-29-honest-record",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.749239414,
+       0.96961924,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 29,
+       "zone_m": 0.099
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25 seeded fault 5: a straight pair at 29 degrees, under the 30 degree least node angle, with an honest record gets no wider zone and overlaps",
+  "evidence": {
+   "false_nodes": 0
+  }
+ },
+ {
+  "id": "fault6-leaves-45-runs-alongside-60mm",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "spline",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0.06,
+       0
+      ],
+      "path": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0.06,
+        0.06,
+        0
+       ],
+       [
+        2,
+        0.06,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 42.4,
+       "zone_m": 0.133
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25 seeded fault 6: B leaves at 45 degrees and runs alongside A 60 mm away; read at d0 = 0.0889 m its direction is atan2(0.06, 0.065599) = 42.448 degrees, the honest record {'angle_deg': 42.4, 'zone_m': 0.133}; beyond the zone the centrelines are 60 mm apart against 88.9 mm",
+  "evidence": {
+   "false_nodes": 0
+  }
+ },
+ {
+  "id": "fault7-named-member-not-through-node",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.414213562,
+       1.414213562,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "C",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0.5,
+       0.05,
+       0
+      ],
+      "end": [
+       2,
+       0.05,
+       0
+      ],
+      "length_m": 1.5
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B",
+       "C"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45,
+       "zone_m": 0.127
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25 seeded fault 7: C is named on the node but lies 0.5 m from its point, so it shares no joint with A and its 50 mm approach is read in full",
+  "evidence": {
+   "false_nodes": 0,
+   "first": [
+    "A",
+    "C"
+   ]
+  }
+ },
+ {
+  "id": "fault9-node-and-overlap-1m-away",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       3,
+       0,
+       0
+      ],
+      "length_m": 3.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "spline",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.6,
+       0.05,
+       0
+      ],
+      "path": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0.5,
+        0.5,
+        0
+       ],
+       [
+        1.0,
+        0.05,
+        0
+       ],
+       [
+        1.6,
+        0.05,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45,
+       "zone_m": 0.127
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25 seeded fault 9: A and B meet at an honest 45 degree node and run 50 mm apart from 1 m to 1.6 m along A",
+  "evidence": {
+   "false_nodes": 0
+  }
+ },
+ {
+  "id": "fault10-doubles-back-inside-zone",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       -2,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 4.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "spline",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       -0.508844818,
+       -0.084580749,
+       0
+      ],
+      "path": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0.070710678,
+        0.070710678,
+        0
+       ],
+       [
+        -0.508844818,
+        -0.084580749,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45,
+       "zone_m": 0.127
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25 seeded fault 10: B leaves at 45 degrees, turns through 150 degrees 0.1 m out (inside the 0.127 m zone) and crosses A at x = -0.1932 m, 0.1932 m from the joint",
+  "evidence": {
+   "false_nodes": 0
+  }
+ },
+ {
+  "id": "fault11-record-55-judge-62",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       0.938943126,
+       1.765895186,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 55,
+       "zone_m": 0.107
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25 seeded fault 11: a record of 55 degrees where the judge reads 62 is false (more than 1 degree off, and above 61)",
+  "fix": "records a node at 55"
+ },
+ {
+  "id": "fault12-zone-20mm-under",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.414213562,
+       1.414213562,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45.0,
+       "zone_m": 0.107
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25 seeded fault 12: zone_m 0.107 m, 20 mm under the judge's 0.126153 m at an honest 45 degrees",
+  "fix": "records a node at 45"
+ },
+ {
+  "id": "fault1-skylight-acute-no-record",
+  "kind": "bad",
+  "base": "cage-skylight-framed",
+  "score": 0,
+  "evidence": {
+   "nodes": 0,
+   "false_nodes": 0,
+   "smallest_angle_deg": 47.2
+  },
+  "fix": "carries no node record",
+  "why": "fs-judge25 seeded fault 1: the framed skylight with its acute opening-corner joints (47.2 degrees) and no record fails as before (pinned)"
+ },
+ {
+  "id": "node-skylight-records",
+  "kind": "good",
+  "base": "cage-skylight-framed",
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections[104].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[107].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[113].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[116].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   }
+  ],
+  "score": 1,
+  "why": "fs-judge25: the same skylight with honest records (4 nodes, 47.2 to 47.2 degrees, from the builder's path-point reader) clears",
+  "evidence": {
+   "largest_zone_m": 0.12101203666908601,
+   "smallest_angle_deg": 47.2,
+   "nodes": 4,
+   "false_nodes": 0
+  }
+ },
+ {
+  "id": "fault2-skylight-angle-5-high",
+  "kind": "bad",
+  "base": "cage-skylight-framed",
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections[104].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[107].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[113].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[116].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "add",
+    "path": "connections[*].node.angle_deg",
+    "by": 5
+   }
+  ],
+  "score": 0,
+  "fix": "the judge reads 47.2073 degrees and a zone of 0.121 to 0.1233 m",
+  "why": "fs-judge25 seeded fault 2: every angle_deg recorded 5 degrees high"
+ },
+ {
+  "id": "fault2-skylight-angle-5-low",
+  "kind": "bad",
+  "base": "cage-skylight-framed",
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections[104].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[107].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[113].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[116].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "add",
+    "path": "connections[*].node.angle_deg",
+    "by": -5
+   }
+  ],
+  "score": 0,
+  "fix": "records a node at",
+  "why": "fs-judge25 seeded fault 2: every angle_deg recorded 5 degrees low"
+ },
+ {
+  "id": "fault3-skylight-zone-1m",
+  "kind": "bad",
+  "base": "cage-skylight-framed",
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections[104].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[107].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[113].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[116].node",
+    "value": {
+     "angle_deg": 47.2,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[*].node.zone_m",
+    "value": 1
+   }
+  ],
+  "score": 0,
+  "fix": "zone of 1 m",
+  "why": "fs-judge25 seeded fault 3: zone_m recorded as 1 m"
+ },
+ {
+  "id": "node-cage-side-opening-framed",
+  "kind": "good",
+  "base": "cage-side-opening-framed",
+  "score": 1,
+  "why": "fs-judge25: the judge's own framed cage with honest records (6 nodes, 39.8 to 57.8 degrees) clears"
+ },
+ {
+  "id": "node-cage-branch-framed",
+  "kind": "good",
+  "base": "cage-branch-framed",
+  "score": 1,
+  "why": "fs-judge25: the judge's own framed cage with honest records (0 nodes, Infinity to -Infinity degrees) clears"
+ },
+ {
+  "id": "node-cage-branch-creased-framed",
+  "kind": "good",
+  "base": "cage-branch-creased-framed",
+  "score": 1,
+  "why": "fs-judge25: the judge's own framed cage with honest records (4 nodes, 47.3 to 47.3 degrees) clears"
+ },
+ {
+  "id": "node-cage-x-n6-framed",
+  "kind": "good",
+  "base": "cage-x-n6-framed",
+  "score": 1,
+  "why": "fs-judge25: the judge's own framed cage with honest records (1 nodes, 41.6 to 41.6 degrees) clears"
+ },
+ {
+  "id": "node-cage-x-L-opening-framed",
+  "kind": "good",
+  "base": "cage-x-L-opening-framed",
+  "score": 1,
+  "why": "fs-judge25: the judge's own framed cage with honest records (5 nodes, 43.7 to 47.2 degrees) clears"
+ },
+ {
+  "id": "node-side-opening-no-records",
+  "kind": "bad",
+  "base": "cage-side-opening-framed",
+  "ops": [
+   {
+    "op": "del",
+    "path": "connections[*].node"
+   }
+  ],
+  "score": 0,
+  "evidence": {
+   "nodes": 0
+  },
+  "why": "fs-judge25: the side-opening box without its records: its acute joints are undeclared and overlap"
+ },
+ {
+  "id": "fault8-x-n12-honest-records",
+  "kind": "bad",
+  "base": "cage-x-n12-framed",
+  "score": 0,
+  "evidence": {
+   "false_nodes": 0
+  },
+  "why": "fs-judge25 seeded fault 8: twelve-edge vertices framed with honest records; pairs under 30 degrees get no wider zone"
+ },
+ {
+  "id": "fault8-x-n7-4-cells-honest-records",
+  "kind": "bad",
+  "base": "cage-x-n7-framed",
+  "score": 0,
+  "evidence": {
+   "false_nodes": 0
+  },
+  "why": "fs-judge25 seeded fault 8: x-n7 at 4 cells with honest records; a pair running alongside with no shared joint still clashes"
+ },
+ {
+  "id": "node-s15-side-opening-records",
+  "kind": "good",
+  "base": "cage-s15-side-opening",
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections[3].node",
+    "value": {
+     "angle_deg": 57.8,
+     "zone_m": 0.102
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[11].node",
+    "value": {
+     "angle_deg": 56.8,
+     "zone_m": 0.104
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[13].node",
+    "value": {
+     "angle_deg": 41.3,
+     "zone_m": 0.137
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[15].node",
+    "value": {
+     "angle_deg": 57.8,
+     "zone_m": 0.102
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[19].node",
+    "value": {
+     "angle_deg": 56.8,
+     "zone_m": 0.104
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[21].node",
+    "value": {
+     "angle_deg": 41.3,
+     "zone_m": 0.137
+    }
+   }
+  ],
+  "score": 1,
+  "why": "fs-judge25: the product export of review s15's side-opening box with records added by the builder (6 nodes, 41.3 to 57.8 degrees)"
+ },
+ {
+  "id": "s16-pav2-chs-no-record",
+  "kind": "bad",
+  "base": "cage-s16-pav2",
+  "score": 0,
+  "why": "review s16 finding 3: the CHS 88.9 pavilion with its 41 degree joints undeclared fails, as at 4c81a4a"
+ },
+ {
+  "id": "node-s16-pav2-chs-records",
+  "kind": "good",
+  "base": "cage-s16-pav2",
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections[3].node",
+    "value": {
+     "angle_deg": 57.9,
+     "zone_m": 0.102
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[12].node",
+    "value": {
+     "angle_deg": 41.3,
+     "zone_m": 0.137
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[14].node",
+    "value": {
+     "angle_deg": 57.9,
+     "zone_m": 0.102
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[19].node",
+    "value": {
+     "angle_deg": 41.3,
+     "zone_m": 0.137
+    }
+   }
+  ],
+  "score": 1,
+  "why": "fs-judge25: the same CHS pavilion with honest records (4 nodes, 41.3 to 57.9 degrees)"
+ },
+ {
+  "id": "fault13-s16-pav2s-shs-no-record",
+  "kind": "bad",
+  "base": "cage-s16-pav2s",
+  "score": 0,
+  "fix": "carries no node record",
+  "why": "fs-judge25 seeded fault 13 (review s16 finding 3): the SHS 100 pavilion on the same layout with no node records; accepted at 0.927 only because the exempt sphere was the circumscribed radius (0.151 m), it now gets min(ra + rb, wa + wb) + tol = 0.11 m and fails as an undeclared acute overlap"
+ },
+ {
+  "id": "node-s16-pav2s-shs-records",
+  "kind": "good",
+  "base": "cage-s16-pav2s",
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections[3].node",
+    "value": {
+     "angle_deg": 56.7,
+     "zone_m": 0.141
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[12].node",
+    "value": {
+     "angle_deg": 41.3,
+     "zone_m": 0.211
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[14].node",
+    "value": {
+     "angle_deg": 56.7,
+     "zone_m": 0.141
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[19].node",
+    "value": {
+     "angle_deg": 41.3,
+     "zone_m": 0.211
+    }
+   }
+  ],
+  "score": 1,
+  "why": "fs-judge25: the same SHS pavilion with honest records (4 nodes, 41.3 to 56.7 degrees, every pair at 30 degrees or more)"
+ },
+ {
+  "id": "node-on-one-member-connection",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.414213562,
+       1.414213562,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45,
+       "zone_m": 0.127
+      }
+     },
+     {
+      "id": "J2",
+      "members": [
+       "A"
+      ],
+      "at": [
+       2,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45,
+       "zone_m": 0.127
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25: a node record on a connection naming one member states an acute joint that is not there; false",
+  "evidence": {
+   "false_nodes": 1
+  }
+ },
+ {
+  "id": "node-on-connection-without-a-point",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.414213562,
+       1.414213562,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45,
+       "zone_m": 0.127
+      }
+     },
+     {
+      "id": "J2",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45,
+       "zone_m": 0.127
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25: a node record on a connection whose point has two coordinates; false",
+  "evidence": {
+   "false_nodes": 1
+  }
+ },
+ {
+  "id": "node-where-no-member-passes",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.414213562,
+       1.414213562,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45,
+       "zone_m": 0.127
+      }
+     },
+     {
+      "id": "J2",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       5,
+       5,
+       5
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45,
+       "zone_m": 0.127
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25: a node record on a connection 7 m from both members it names; the judge reads no pair through its point; false",
+  "evidence": {
+   "false_nodes": 1
+  },
+  "fix": "no pair of its members through it"
+ },
+ {
+  "id": "record-25-claims-30-degree-zone",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.812615574,
+       0.845236523,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 25.0,
+       "zone_m": 0.182
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25: at 25 degrees no angle within the 1 degree tolerance reaches 30, so the zone is 0.0989 m; a record claiming the 30 degree zone 0.182 m is false",
+  "evidence": {
+   "false_nodes": 1
+  }
+ },
+ {
+  "id": "record-60.6-judge-61.5",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       0.954317521,
+       1.757634225,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 60.6,
+       "zone_m": 0.099
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25: the judge reads 61.5 degrees, above 60 + 1, so no record there is true even within 1 degree of the reading",
+  "evidence": {
+   "false_nodes": 1
+  }
+ },
+ {
+  "id": "fault9-node-and-overlap-1m-away-polyline",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "spline",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       3,
+       0,
+       0
+      ],
+      "path": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0.5,
+        0,
+        0
+       ],
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        1.5,
+        0,
+        0
+       ],
+       [
+        3,
+        0,
+        0
+       ]
+      ]
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "spline",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.6,
+       0.05,
+       0
+      ],
+      "path": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0.5,
+        0.5,
+        0
+       ],
+       [
+        1.0,
+        0.05,
+        0
+       ],
+       [
+        1.6,
+        0.05,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45,
+       "zone_m": 0.127
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25 seeded fault 9 on polylines: every chord of the 1 m overlap has both ends outside the node's zone",
+  "evidence": {
+   "false_nodes": 0
+  }
+ },
+ {
+  "id": "shs-brace-52-undeclared",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "brace",
+      "section": "SHS100x100x5.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "brace",
+      "section": "SHS100x100x5.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.231322951,
+       1.576021507,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved"
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25 (review s16 finding 3, roll unknown): two SHS 100 braces at 52 degrees, no record; the sphere was 0.151 m (circumscribed) and passed, now min(0.1414, 0.1) + 0.01 = 0.11 m and the half-diagonal widths outside it overlap",
+  "fix": "carries no node record"
+ },
+ {
+  "id": "shs-brace-52-honest-record",
+  "kind": "good",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "brace",
+      "section": "SHS100x100x5.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "brace",
+      "section": "SHS100x100x5.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.231322951,
+       1.576021507,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 52.0,
+       "zone_m": 0.172
+      }
+     }
+    ]
+   }
+  ],
+  "score": 1,
+  "why": "fs-judge25: the same braces with an honest record; zone 0.1414 / (2 sin 26 deg) + 0.01 = 0.171303 m"
+ },
+ {
+  "id": "record-zone-150mm-at-45",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.414213562,
+       1.414213562,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45.0,
+       "zone_m": 0.15
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge25: at an honest 45 degrees the largest zone any angle within 1 degree gives is the zone at 44 degrees, 0.0889 / (2 sin 22 deg) + 0.01 = 0.128656 m; a record of 0.150 m is false",
+  "evidence": {
+   "false_nodes": 1
+  }
+ },
+ {
+  "id": "shs-brace-60.5-undeclared",
+  "kind": "good",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "brace",
+      "section": "SHS100x100x5.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "brace",
+      "section": "SHS100x100x5.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       0.98484712,
+       1.740711392,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved"
+     }
+    ]
+   }
+  ],
+  "score": 1,
+  "why": "fs-judge25: at 60 degrees or more the radius is today's ra + rb + tol (0.151 m for two SHS 100), record or not; at 60.5 degrees the braces clear there and would not at the undeclared-acute 0.11 m"
+ },
+ {
+  "id": "chs-straight-59-undeclared",
+  "kind": "good",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.03007615,
+       1.714334601,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved"
+     }
+    ]
+   }
+  ],
+  "score": 1,
+  "why": "fs-judge25: an undeclared CHS 88.9 pair at 59 degrees keeps today's radius (w = r for a CHS, so min(ra + rb, wa + wb) + tol = 0.0989 m) and clears as before"
  }
 ]

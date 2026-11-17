@@ -21638,15 +21638,216 @@
   "base": "rationalise-s16-pav-formfind-q08",
   "profile": "robotic-forming",
   "max": 0.79,
+  "limited_by": "member-clearance",
+  "why": "review s16 finding 2: the form-found pavilion at edge_q_ratio 0.8, accepted at 0.847 (next: design_export) with P102 bent to 0.239 m against the robotic 0.3 m; past 0.273 m four panels score 0 fs-judge25: the stored export's CHS 88.9 ribs and SHS 75 purlins meet at 46 degrees at the eight patch corners with no node record; the SHS's circumscribed sphere had hidden the overlap (gap +6.3 mm), the undeclared joint is now exempted to min(ra + rb, wa + wb) + tol and reads -4.5 mm, so member-clearance limits it (was panel-bend-radius); the bend-radius reading is s16-formfound-pavilion-q08-records-robotic"
+ },
+ {
+  "id": "s16-formfound-pavilion-q08-records-robotic",
+  "kind": "bad",
+  "base": "rationalise-s16-pav-formfind-q08",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections[0].node",
+    "value": {
+     "angle_deg": 46,
+     "zone_m": 0.135
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[1].node",
+    "value": {
+     "angle_deg": 52,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[6].node",
+    "value": {
+     "angle_deg": 52,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[7].node",
+    "value": {
+     "angle_deg": 46,
+     "zone_m": 0.135
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[32].node",
+    "value": {
+     "angle_deg": 46,
+     "zone_m": 0.135
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[33].node",
+    "value": {
+     "angle_deg": 52,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[38].node",
+    "value": {
+     "angle_deg": 52,
+     "zone_m": 0.122
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[39].node",
+    "value": {
+     "angle_deg": 46,
+     "zone_m": 0.135
+    }
+   }
+  ],
+  "max": 0.79,
   "limited_by": "panel-bend-radius",
-  "why": "review s16 finding 2: the form-found pavilion at edge_q_ratio 0.8, accepted at 0.847 (next: design_export) with P102 bent to 0.239 m against the robotic 0.3 m; past 0.273 m four panels score 0"
+  "why": "fs-judge25: the same pavilion with the honest node records of its eight corner joints (46 and 52 degrees, by the builder's path-point reader): member-clearance clears and the bend radius limits it at 0.6735, its total before fs-judge25"
  },
  {
   "id": "s16-formfound-pavilion-q10-robotic",
+  "kind": "bad",
+  "base": "rationalise-s16-pav-formfind-q10",
+  "profile": "robotic-forming",
+  "max": 0.79,
+  "limited_by": "member-clearance",
+  "why": "fs-judge25, moved from good (min 0.9): the same pavilion after the product's lever edge_q_ratio 1: every panel at 0.389 m or more; its deviation row reads one panel at 5.4 mm, inside the margin, and grades it; the stored export, accepted at 0.925 before, has CHS 88.9 ribs and SHS 75 purlins meeting at 47.9 degrees at the patch corners with no node record, accepted only because the SHS's circumscribed sphere (review s16 finding 3) hid a 1.5 mm overlap; with honest records it is s16-formfound-pavilion-q10-records-robotic"
+ },
+ {
+  "id": "s16-formfound-pavilion-q10-records-robotic",
   "kind": "good",
   "base": "rationalise-s16-pav-formfind-q10",
   "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections[0].node",
+    "value": {
+     "angle_deg": 47.9,
+     "zone_m": 0.131
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[1].node",
+    "value": {
+     "angle_deg": 52.1,
+     "zone_m": 0.121
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[6].node",
+    "value": {
+     "angle_deg": 52.1,
+     "zone_m": 0.121
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[7].node",
+    "value": {
+     "angle_deg": 47.9,
+     "zone_m": 0.131
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[32].node",
+    "value": {
+     "angle_deg": 47.9,
+     "zone_m": 0.131
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[33].node",
+    "value": {
+     "angle_deg": 52.1,
+     "zone_m": 0.121
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[38].node",
+    "value": {
+     "angle_deg": 52.1,
+     "zone_m": 0.121
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[39].node",
+    "value": {
+     "angle_deg": 47.9,
+     "zone_m": 0.131
+    }
+   }
+  ],
   "min": 0.9,
-  "why": "the same pavilion after the product's lever edge_q_ratio 1: every panel at 0.389 m or more; its deviation row reads one panel at 5.4 mm, inside the margin, and grades it"
+  "why": "fs-judge25: the same pavilion with the honest node records of its eight corner joints (47.9 and 52.1 degrees): 0.925, its total before fs-judge25"
+ },
+ {
+  "id": "s16-pav2s-shs-no-record-robotic",
+  "kind": "bad",
+  "base": "cage-s16-pav2s",
+  "profile": "robotic-forming",
+  "max": 0.79,
+  "limited_by": "member-clearance",
+  "why": "fs-judge25 seeded fault 13: review s16 pav2s (SHS 100 ribs, SHS 75 purlins) with no node records, accepted at 0.927 in review s16 (0.9683 under the judge since fs-judge24), falls below the bar on member-clearance"
+ },
+ {
+  "id": "s16-pav2s-shs-records-robotic",
+  "kind": "good",
+  "base": "cage-s16-pav2s",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "connections[3].node",
+    "value": {
+     "angle_deg": 56.7,
+     "zone_m": 0.141
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[12].node",
+    "value": {
+     "angle_deg": 41.3,
+     "zone_m": 0.211
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[14].node",
+    "value": {
+     "angle_deg": 56.7,
+     "zone_m": 0.141
+    }
+   },
+   {
+    "op": "set",
+    "path": "connections[19].node",
+    "value": {
+     "angle_deg": 41.3,
+     "zone_m": 0.211
+    }
+   }
+  ],
+  "min": 0.8,
+  "why": "fs-judge25: the same frame with honest node records is accepted"
  }
 ]

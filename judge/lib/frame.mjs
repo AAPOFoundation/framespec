@@ -181,3 +181,36 @@ export function memberEnds(doc, tol = 0.01, reach = tol) {
   });
   return out;
 }
+// fs-judge25: acute joints (wave2-plan.md section 2). A member's curve is its polyline (memberGeom: a spline's path points, a
+// straight member's two ends, an arc's 96 chords as member-clearance samples it). The leaving directions of a polyline at a
+// point `at` for a pair distance d0: from the point of the polyline nearest `at`, along each side, the unit vector from `at` to
+// the first point of the polyline at straight-line distance d0 from `at`. A side that never reaches d0 gives no direction, so a
+// member that ends at the point has one and a member that runs through it has two.
+export function leavingDirections(line, at, d0) {
+  let best = { d: Infinity, k: 1, t: 0 };
+  for (let k = 1; k < line.length; k++) { const a = line[k - 1], ab = sub(line[k], a), l2 = dot(ab, ab), t = l2 ? clamp(dot(sub(at, a), ab) / l2) : 0, d = dist(at, add(a, mul(ab, t)));
+    if (d < best.d) best = { d, k, t }; }
+  const start = add(line[best.k - 1], mul(sub(line[best.k], line[best.k - 1]), best.t)), out = [];
+  // walk from `start` through the vertices in `order`; the first point at distance d0 on the segment from p to v is the larger
+  // root of |p + s (v - p) - at|^2 = d0^2 (p lies inside the sphere, so the smaller root is at or before p)
+  const side = order => { let p = start; if (dist(p, at) >= d0) return unit(sub(p, at));
+    for (const v of order) { const dv = sub(v, p), w = sub(p, at), A = dot(dv, dv), B = dot(w, dv), C = dot(w, w) - d0 * d0;
+      if (A > 0 && dist(v, at) >= d0) { const s = (-B + Math.sqrt(Math.max(0, B * B - A * C))) / A; return unit(sub(add(p, mul(dv, clamp(s))), at)); }
+      p = v; }
+    return null; };
+  for (const order of [line.slice(best.k), line.slice(0, best.k).reverse()]) { const u = side(order); if (u && len(u) > 0) out.push(u); }
+  return out;
+}
+// The pair angle at `at` (degrees): the smallest angle, by atan2, between a leaving direction of a and one of b, both read at
+// d0 = ra + rb. Null when either member has no leaving direction. `dirs` returns the two directions that give it.
+export function pairAngle(lineA, lineB, at, d0) {
+  const A = leavingDirections(lineA, at, d0), B = leavingDirections(lineB, at, d0); let best = null;
+  for (const u of A) for (const v of B) { const c = cross3(u, v), deg = Math.atan2(len(c), dot(u, v)) * 180 / Math.PI; if (!best || deg < best.deg) best = { deg, u, v }; }
+  return best;
+}
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+// The pair zone (m): two straight centrelines leaving one point at theta are ra + rb apart at (ra + rb) / (2 sin(theta / 2))
+// from it, which equals ra + rb at 60 degrees, so the formula joins today's exempt radius ra + rb + tol continuously there.
+// Below minDeg (frame.node_min_angle_deg) and at 60 degrees or more the zone is today's radius. minDeg is met to 1e-9 degree, the
+// roundoff of atan2 on unit directions (a pair laid at exactly 30 degrees reads 29.999999999999993).
+export const pairZone = (ra, rb, deg, tol, minDeg) => (deg !== null && deg >= minDeg - 1e-9 && deg < 60 ? (ra + rb) / (2 * Math.sin(deg * Math.PI / 360)) + tol : ra + rb + tol);
