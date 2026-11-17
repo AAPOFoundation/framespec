@@ -103,7 +103,7 @@ Generated exports additionally include notes (string array), frame.layout (stati
 
 ## Complete vault fragment
 
-This contains the first two ribs (four arc pieces), two purlins and two panels of the 6 m span, 2.4 m rise, 9 m long vault, rounded to six decimal places in the stated units. It scores 0.5289 under conventional-2026 at the initial bar 0.8, limited by panel-coverage; it deliberately represents only part of the roof. It is a complete JSON document, not a complete building.
+This contains the first two ribs (four arc pieces), two purlins and two panels of the 6 m span, 2.4 m rise, 9 m long vault, rounded to six decimal places in the stated units. It scores 0.5120 under conventional-2026 at the initial bar 0.8, limited by panel-coverage; it deliberately represents only part of the roof. It is a complete JSON document, not a complete building.
 
 ```json
 {
