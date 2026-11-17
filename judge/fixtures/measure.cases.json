@@ -17660,6 +17660,43 @@
    ],
    "expect": 0.4100970508005519,
    "derivation": "fs-judge20. n = 3: A_3 = 1 - 1/2 + (1/2) sqrt(17) = 2.5615528; (A_3 + 4) / 16 = 0.41009705."
+  },
+  {
+   "id": "cage-skin-cache-per-document",
+   "fn": "cageSkinCache",
+   "args": [
+    {
+     "kind": "cage",
+     "box_m": [
+      6,
+      4,
+      3
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ]
+    },
+    {
+     "kind": "cage",
+     "box_m": [
+      9,
+      6,
+      3
+     ],
+     "divisions": [
+      3,
+      2,
+      1
+     ]
+    }
+   ],
+   "expect": {
+    "compared": 336,
+    "differing": 0
+   },
+   "derivation": "fs-judge21. The skin keeps each document's local refinement in its own cache (keyed by level-2 face and quadrant path). Two boxes of the same topology and different sizes are read through their caches, the first then the second, at 2^-k (k = 4, 10, ..., 40) along the diagonal from each of the 8 irregular corners of each box's faces: 24 face corners x 7 steps = 168 points per box, 336 in all, and every component of every point and derivative equals the same skin read without a cache (Object.is). Selftest sentinel cage-skin-cache-key reads the second box through the first box's cache and requires a difference."
   }
  ]
 }

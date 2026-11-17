@@ -294,6 +294,9 @@ export async function selftest({ fast = false } = {}) {
   sentinel('cage-rows-not-applicable', (await Promise.all(cageChecks.map(c => c.run({ root: empty }, { ...ctx, params: thresholds.checks[c.id].params, thresholds })))).every(r => r === null));
   const sideIds = mc.cases.find(c => c.id === 'cage-extrude-side-ids'), renamed = sideIds && CAGE_MEASURES.cageFaces(...sideIds.args).map(f => ({ ...f, id: f.id.replace('.e1.', '.e0.') }));
   sentinel('cage-replay-id-case', !!sideIds && measure(sideIds, mc.tolerance) && !matches(renamed, sideIds.expect, 1e-9));
+  // fs-judge21: the seeded fault in the skin's refinement cache: two documents sharing one cache must not read the same as their own
+  const cacheCase = mc.cases.find(c => c.id === 'cage-skin-cache-per-document'), sharedCache = cacheCase && CAGE_MEASURES.cageSkinCache(...cacheCase.args, { shared: true });
+  sentinel('cage-skin-cache-key', !!cacheCase && measure(cacheCase, mc.tolerance) && sharedCache.compared === cacheCase.expect.compared && sharedCache.differing > 0);
   sentinel('measure-machinery', !measure({ fn: 'sagitta', args: [5, 6], expect: 1.001 }, 1e-9) && !measure({ fn: 'sagitta', args: [5, 6], expect: { throws: '.' } }, 1e-9) && !measure({ fn: 'section', args: [{ family: 'TEE' }], expect: 1 }, 1e-9) && !measure({ fn: 'section', args: [{ family: 'TEE' }], expect: { throws: 'no such text' } }, 1e-9));
   // 5. the other stage tools
   let mutants = { rejected: 0, of: 0 };

@@ -294,19 +294,38 @@ export function principal(d) {
   const K = (L * N - M * M) / w, H = (E * N - 2 * F * M + G * L) / (2 * w), r = Math.sqrt(Math.max(0, H * H - K));
   return { gauss_per_m2: K, k1_per_m: H - r, k2_per_m: H + r };
 }
-export function evaluate(mesh0, f0, s, t, { rules = RULES, window = windowOf, cut = CUT, maxLevel = 64 } = {}) {
-  let local = around(mesh0, mesh0.F[f0]), mesh = local.mesh, f = local.faceOf(f0), u = s, v = t, O = [0, 0], J = [[1, 0], [0, 1]];
+// fs-judge21: `memo` (a Map the caller owns, one per cage document) keeps the descent as a tree keyed by `key` (the face; f0 by
+// default) and the quadrant path: each node holds a level's neighbourhood, its adjacency, the classes of its corners, its window
+// and its refinement, all pure functions of the node's mesh, so a repeated evaluation near one vertex reads them instead of
+// refining the neighbourhood again. Everything that depends on (s, t) (the corner test, u, v, O, J, the bicubic and toFace) is
+// still computed on every call in the same order, so a cached evaluation is the uncached one to the bit. A memo belongs to the
+// mesh it was first used with: the caller never hands one memo two documents (selftest measure case cage-skin-cache-per-document, sentinel cage-skin-cache-key).
+// Replaced rules or windows (the mutants) never use it.
+export const EVAL_MEMO_NODES = 20000;
+const nodeOf = (mesh, f) => ({ mesh, f, adj: null, info: [], reg: undefined, W: undefined, r: null, kids: [] });
+export function evaluate(mesh0, f0, s, t, { rules = RULES, window = windowOf, cut = CUT, maxLevel = 64, memo = null, key = f0 } = {}) {
+  const keep = memo !== null && rules === RULES && window === windowOf;
+  let node = null;
+  if (keep) { if ((memo.nodes ?? 0) >= EVAL_MEMO_NODES) { memo.clear(); memo.nodes = 0; } node = memo.get(key); if (!node) { const local = around(mesh0, mesh0.F[f0]); node = nodeOf(local.mesh, local.faceOf(f0)); memo.set(key, node); memo.nodes = (memo.nodes ?? 0) + 1; } }
+  let local = node ? null : around(mesh0, mesh0.F[f0]), mesh = node ? node.mesh : local.mesh, f = node ? node.f : local.faceOf(f0), u = s, v = t, O = [0, 0], J = [[1, 0], [0, 1]];
   for (let L = 0; L <= maxLevel; L++) {
-    const adj = adjacency(mesh), cyc = mesh.F[f];
+    const adj = node ? (node.adj ??= adjacency(mesh)) : adjacency(mesh), cyc = mesh.F[f];
     for (let c = 0; c < 4; c++) if (Math.max(Math.abs(u - CORNERS[c][0]), Math.abs(v - CORNERS[c][1])) * 2 ** -L <= cut) {
-      const info = vertexInfo(mesh, adj, cyc[c]); if (info.cls !== 'irregular') continue;
-      return { p: maskPoint(mesh, cyc[c], adj), n: maskNormal(mesh, cyc[c], adj), irregular: { edges: info.n, sharp: info.k }, mesh, at: cyc[c] };
+      const info = node ? (node.info[c] ??= vertexInfo(mesh, adj, cyc[c])) : vertexInfo(mesh, adj, cyc[c]); if (info.cls !== 'irregular') continue;
+      if (!node) return { p: maskPoint(mesh, cyc[c], adj), n: maskNormal(mesh, cyc[c], adj), irregular: { edges: info.n, sharp: info.k }, mesh, at: cyc[c] };
+      const m = (node.mask ??= [])[c] ??= { p: maskPoint(mesh, cyc[c], adj), n: maskNormal(mesh, cyc[c], adj) };
+      return { p: [...m.p], n: m.n && [...m.n], irregular: { edges: info.n, sharp: info.k }, mesh, at: cyc[c] };
     }
-    const reg = faceRegular(mesh, adj, f);
-    if (reg) { const W = window(mesh, adj, f, reg); if (W) { const d = toFace(bspline(W, u, v), J), nn = cross(d.su, d.sv); return { ...d, n: mul(nn, 1 / len(nn)) }; } }
-    const r = refine(mesh, new Set(cyc), rules), q = QUAD(u, v), cf = r.child.get(f * 4 + q);
+    const reg = node ? (node.reg === undefined ? (node.reg = faceRegular(mesh, adj, f)) : node.reg) : faceRegular(mesh, adj, f);
+    if (reg) { const W = node ? (node.W === undefined ? (node.W = window(mesh, adj, f, reg)) : node.W) : window(mesh, adj, f, reg); if (W) { const d = toFace(bspline(W, u, v), J), nn = cross(d.su, d.sv); return { ...d, n: mul(nn, 1 / len(nn)) }; } }
+    const q = QUAD(u, v);
     O = [O[0] + J[0][0] * CORNERS[q][0] + J[0][1] * CORNERS[q][1], O[1] + J[1][0] * CORNERS[q][0] + J[1][1] * CORNERS[q][1]];
     J = mat(J, ROT[q]).map(row => row.map(x => x / 2)); [u, v] = CHILD[q](u, v);
+    if (node) { let kid = node.kids[q];
+      if (!kid) { const r = (node.r ??= refine(mesh, new Set(cyc), rules)), cf = r.child.get(f * 4 + q), loc = around({ P: r.P, F: r.F, crease: r.crease }, r.F[cf]);
+        kid = node.kids[q] = nodeOf(loc.mesh, loc.faceOf(cf)); memo.nodes++; if (node.kids.filter(Boolean).length === 4) node.r = null; }
+      node = kid; mesh = node.mesh; f = node.f; continue; }
+    const r = refine(mesh, new Set(cyc), rules), cf = r.child.get(f * 4 + q);
     local = around({ P: r.P, F: r.F, crease: r.crease }, r.F[cf]); mesh = local.mesh; f = local.faceOf(cf);
   }
   throw Error('cage evaluation did not reach a regular face');
@@ -547,6 +566,16 @@ export const CAGE_MEASURES = {
     r.mesh.F.forEach((_, f) => { const W = windowOf(r.mesh, r.adj, f); if (!W) throw Error('cageVolumeCheck: a face is not regular');
       for (const [x, wx] of G5) for (const [y, wy] of G5) { const d = bspline(W, (x + 1) / 2, (y + 1) / 2); V += wx * wy / 4 * dot(d.p, cross(d.su, d.sv)) / 3; } });
     const e = volumeOf(r.cage); return { within: Math.abs(e.extrapolated - V) <= 1e-5 * V, ratios: e.ratios.every(q => q > 0.15 && q <= 0.3) }; },
+  // fs-judge21: two documents' skins read through their caches, a first, then b, each point (2^-k from every irregular corner of
+  // every face, k = 4 to 40 by 6, with the derivatives) against the same skin read with no cache, Object.is on every component.
+  // The rows read cageSkin; `shared` is the seeded fault: b read through a's cache, which must not come out the same.
+  cageSkinCache: (a, b, { shared = false } = {}) => {
+    const memo = new Map(), [KA, KB] = shared ? [skinOf(a, memo), skinOf(b, memo)] : [cageSkin(a), cageSkin(b)], same = (x, y) => x.every((c, i) => Object.is(c, y[i]));
+    let compared = 0, differing = 0;
+    for (const [K, R] of [[KA, skinOf(a, null)], [KB, skinOf(b, null)]]) K.cage.faces.forEach((face, f) => face.v.forEach((v, c) => {
+      if (vertexInfo(K.mesh, K.adj, v).cls !== 'irregular') return;
+      for (let k = 4; k <= 40; k += 6) { const [s, t] = corner01(c, 2 ** -k), x = K.pointD(f, s, t), y = R.pointD(f, s, t); compared++; if (!same(x.p, y.p) || !same(x.ss, y.ss) || !same(x.st, y.st)) differing++; } }));
+    return { compared, differing }; },
 };
 
 // ---------- the judge's own document measurements (contract section 5), read by the design rows cage-honest and
@@ -564,10 +593,11 @@ export const CAGE_FLAT_PER_M = 1e-9;
 const STEPS = [2, 3, 4, 5, 6], TREND = { tightening: 0.5, flattening: 2 };
 const corner01 = (c, h) => CORNERS[c].map(x => (x ? 1 - h : h));
 const kmax = k => Math.max(Math.abs(k.k1_per_m), Math.abs(k.k2_per_m)), kmin = k => Math.min(Math.abs(k.k1_per_m), Math.abs(k.k2_per_m));
-// The evaluator of one face of a refined mesh: its window where it is regular, else local refinement on its own neighbourhood.
-function faceEval(m, adj, f) {
+// The evaluator of one face of a refined mesh: its window where it is regular, else local refinement on its own neighbourhood,
+// through `memo` (fs-judge21: the document's descent tree, keyed by this face) when one is given.
+function faceEval(m, adj, f, memo = null) {
   const reg = faceRegular(m, adj, f), W = reg && windowOf(m, adj, f, reg); if (W) return (u, v) => bspline(W, u, v);
-  const local = around(m, m.F[f]), lf = local.faceOf(f); return (u, v) => evaluate(local.mesh, lf, u, v);
+  const local = around(m, m.F[f]), lf = local.faceOf(f), opts = memo ? { memo, key: f } : undefined; return (u, v) => evaluate(local.mesh, lf, u, v, opts);
 }
 export function trendOf(radii) {
   const a = radii[0], b = radii.at(-1); if (!(a > 0) || !(b > 0)) return 'steady';
@@ -584,7 +614,7 @@ export const tightnessOf = e => Math.min(...e.radius_m.map(r => r ?? Infinity));
 function measureNow(surface) {
   const cage = buildCage(surface), mesh = meshOf(cage), adj = adjacency(mesh), topo = topology(cage), live = [...adj.vf.keys()].sort((a, b) => a - b);
   const box = pts => [0, 1, 2].map(i => Math.min(...pts.map(p => p[i]))).concat([0, 1, 2].map(i => Math.max(...pts.map(p => p[i])))), pair = b => [b.slice(0, 3), b.slice(3)];
-  const levels = refineTo(mesh, 2), m2 = levels[2], a2 = adjacency(m2), evals = m2.F.map((_, f) => faceEval(m2, a2, f));
+  const levels = refineTo(mesh, 2), m2 = levels[2], a2 = adjacency(m2), memo = new Map(), evals = m2.F.map((_, f) => faceEval(m2, a2, f, memo));
   let area = 0;
   evals.forEach(ev => { for (const [x, wx] of G5) for (const [y, wy] of G5) { const d = ev((x + 1) / 2, (y + 1) / 2); area += wx * wy / 4 * len(cross(d.su, d.sv)); } });
   // bounds: six objectives (axis, sign); per objective the three best faces by their 5 x 5 samples, then the pattern search
@@ -638,10 +668,15 @@ const skinMemo = new Map();
 export function cageSkin(surface) {
   const key = JSON.stringify(cageInputs(surface)); let K = skinMemo.get(key); if (K) return K;
   if (skinMemo.size >= 8) skinMemo.clear();
+  K = skinOf(surface); skinMemo.set(key, K); return K;
+}
+// One document's skin, not kept: `memo` is the document's own descent tree (fs-judge21), made here for each document; null
+// evaluates without one (the reference the selftest compares the cached skin with), and a memo passed in is the seeded fault.
+export function skinOf(surface, memo = new Map()) {
   const cage = buildCage(cageInputs(surface)), mesh = meshOf(cage), adj = adjacency(mesh), m2 = refineTo(mesh, 2)[2], a2 = adjacency(m2), sub2 = new Map(), evs = new Map();
   m2.F.forEach((_, q) => { const o = m2.origin[q], C = o.corners, lo = [Math.min(...C.map(c => c[0])), Math.min(...C.map(c => c[1]))]; sub2.set(`${o.face}:${Math.round(lo[0] * 4)}:${Math.round(lo[1] * 4)}`, q); });
   // a level-2 face at an original irregular vertex is read by local refinement, which is slow: its values are kept by parameter
-  const evalOf = q => { if (!evs.has(q)) { const reg = faceRegular(m2, a2, q), ev = faceEval(m2, a2, q), seen = new Map();
+  const evalOf = q => { if (!evs.has(q)) { const reg = faceRegular(m2, a2, q), ev = faceEval(m2, a2, q, memo), seen = new Map();
       evs.set(q, reg ? ev : (u, v) => { const k = u + ',' + v; let r = seen.get(k); if (!r) { if (seen.size > 20000) seen.clear(); r = ev(u, v); seen.set(k, r); } return r; }); }
     return evs.get(q); };
   const point = (f, s, t) => { const i = Math.min(3, Math.max(0, Math.floor(s * 4))), j = Math.min(3, Math.max(0, Math.floor(t * 4))), q = sub2.get(`${f}:${i}:${j}`), C = m2.origin[q].corners;
@@ -651,23 +686,30 @@ export function cageSkin(surface) {
     if (withD && !r.su) return { p: r.p, ss: [0, 0, 0], st: [0, 0, 0] };   // at an irregular corner the masks give no derivatives: the pattern search takes over
     return withD ? { p: r.p, ss: add(mul(r.su, 16 * e1[0]), mul(r.sv, 16 * e3[0])), st: add(mul(r.su, 16 * e1[1]), mul(r.sv, 16 * e3[1])) } : r.p; };
   let withD = false; const pointD = (f, s, t) => { withD = true; try { return point(f, s, t); } finally { withD = false; } };
-  K = { cage, mesh, adj, ids: new Map(cage.faces.map((f, i) => [f.id, i])), point, pointD, samples: new Map() }; skinMemo.set(key, K); return K;
+  return { cage, mesh, adj, ids: new Map(cage.faces.map((f, i) => [f.id, i])), point, pointD, samples: new Map() };
 }
 const clampRect = (r, s, t) => [Math.min(r[2], Math.max(r[0], s)), Math.min(r[3], Math.max(r[1], t))];
 // Gauss-Newton on |S - p|^2 in the face's parameters, clamped to the rectangle, from the start; then the pattern search below
 // from where it ends (with a step of ten times the last Newton step), which settles a clamped or slow case and gives the bound.
-function search(K, f, p, start, rect, step) {
+function search(K, f, p, start, rect, step, grow = false) {
   let [s, t] = clampRect(rect, ...start), last = step;
   for (let n = 0; n < 12; n++) { const r = K.pointD(f, s, t), e = sub(p, r.p), a = dot(r.ss, r.ss), b = dot(r.ss, r.st), c = dot(r.st, r.st), det = a * c - b * b; if (!(det > 0)) break;
     const gs = dot(r.ss, e), gt = dot(r.st, e), ds = (c * gs - b * gt) / det, dt = (a * gt - b * gs) / det, [x, y] = clampRect(rect, s + ds, t + dt);
     last = Math.max(Math.abs(x - s), Math.abs(y - t)); s = x; t = y; if (last < CLOSE_STEP) break; }
-  return pattern(K, f, p, [s, t], rect, Math.min(step, Math.max(10 * last, 8 * CLOSE_STEP)));
+  return pattern(K, f, p, [s, t], rect, Math.min(step, Math.max(10 * last, 8 * CLOSE_STEP)), grow);
 }
-function pattern(K, f, p, start, rect, step) {
-  let [s, t] = clampRect(rect, ...start), d = len(sub(K.point(f, s, t), p)), h = step;
-  for (let n = 0; n < 2000 && h > CLOSE_STEP; n++) { let moved = false;
-    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const [x, y] = clampRect(rect, s + a * h, t + b * h), e = len(sub(K.point(f, x, y), p)); if (e < d) { d = e; s = x; t = y; moved = true; } }
-    if (!moved) h /= 2; }
+// fs-judge21: in the search over the whole skin (`grow`, cageClosest with no face), a search that keeps moving the same way at the
+// same step for RUN_DOUBLES sweeps doubles its step. That run is a crawl along the edge of a face the Gauss-Newton start was clamped
+// on, at about 8e-7 a sweep, near an irregular vertex whose edges differ in length: the closest point lies on the next face, the
+// projected Newton step along the edge falls under CLOSE_STEP before reaching the edge's own minimum, and the search ran to its
+// 2000-sweep cap (528 of 5148 searches on the closed 6 x 4 x 3 box, none of them the nearest face). A search that makes no such
+// run takes the same path as before; the face-limited search (panel deviation) is unchanged.
+export const RUN_DOUBLES = 16;
+function pattern(K, f, p, start, rect, step, grow = false) {
+  let [s, t] = clampRect(rect, ...start), d = len(sub(K.point(f, s, t), p)), h = step, run = 0, way = -1;
+  for (let n = 0; n < 2000 && h > CLOSE_STEP; n++) { let moved = -1;
+    [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b], k) => { const [x, y] = clampRect(rect, s + a * h, t + b * h), e = len(sub(K.point(f, x, y), p)); if (e < d) { d = e; s = x; t = y; moved = k; } });
+    if (moved < 0) { h /= 2; run = 0; way = -1; } else if (grow) { run = moved === way ? run + 1 : 1; way = moved; if (run >= RUN_DOUBLES) { h *= 2; run = 0; } } }
   return { d, f, s, t };
 }
 // The closest point of the skin to p: within face `face` (an index) and its parameter rectangle `rect` [s0, t0, s1, t1] when
@@ -680,7 +722,7 @@ export function cageClosest(surface, p, { face = null, rect = [0, 0, 1, 1], hint
     let b = null; for (const x of K.samples.get(f)) { if (x.s < rect[0] || x.s > rect[2] || x.t < rect[1] || x.t > rect[3]) continue; const d = len(sub(x.p, p)); if (!b || d < b.d) b = { d, f, s: x.s, t: x.t }; }
     if (b) starts.push(b); else starts.push({ d: Infinity, f, s: (rect[0] + rect[2]) / 2, t: (rect[1] + rect[3]) / 2 }); }
   starts.sort((a, b) => a.d - b.d);
-  return starts.slice(0, 3).map(b => search(K, b.f, p, [b.s, b.t], rect, 1 / 16)).reduce((a, b) => (b.d < a.d ? b : a));
+  return starts.slice(0, 3).map(b => search(K, b.f, p, [b.s, b.t], rect, 1 / 16, face === null)).reduce((a, b) => (b.d < a.d ? b : a));
 }
 // The skin's edges: every boundary edge of the cage as the polyline of its limit points (eight steps), grouped by boundary loop,
 // the loops ordered by their lowest point (the first holds the lowest boundary point, contract section 6 `perimeter`).
