@@ -4,6 +4,26 @@ import { memberGeom, panelCorners } from '../lib/geom.mjs';
 import { scoreDesign } from '../lib/score.mjs';
 import { previewProblems } from '../lib/preview.mjs';
 import { applyOps } from '../lib/cases.mjs';
+import { readFileSync } from 'node:fs';
+// fs-judge28: the cage a cage document's preview embeds (CAGE-CONTRACT-NOTES.md, Preview cage form), built here from the
+// recorded cage with its own count of edges and faces per vertex, not through lib/cage.mjs vertexInfo, which the row uses.
+export function fixtureCage(cage) {
+  const faces = cage.faces.map(f => [...f.v]), key = (a, b) => (a < b ? a + ',' + b : b + ',' + a), creased = new Set((cage.sharp ?? []).map(([a, b]) => key(a, b)));
+  const onEdge = new Map(), around = new Map(), faceCount = new Map();
+  for (const cyc of faces) cyc.forEach((v, i) => { const w = cyc[(i + 1) % 4]; onEdge.set(key(v, w), (onEdge.get(key(v, w)) ?? 0) + 1);
+    for (const [a, b] of [[v, w], [w, v]]) { if (!around.has(a)) around.set(a, new Set()); around.get(a).add(b); }
+    faceCount.set(v, (faceCount.get(v) ?? 0) + 1); });
+  const irregular = [...around.keys()].sort((a, b) => a - b).filter(v => {
+    const near = [...around.get(v)], sharp = near.filter(w => onEdge.get(key(v, w)) === 1 || creased.has(key(v, w))), open = near.some(w => onEdge.get(key(v, w)) === 1), n = near.length, nf = faceCount.get(v);
+    if (!sharp.length && n === 4 && nf === 4) return false;   // smooth, four edges
+    if (sharp.length === 2 && open && n === 3 && nf === 2) return false;   // on a straight run of boundary
+    // on a straight run of crease: the two creased edges are opposite, never the two edges of one face at v
+    if (sharp.length === 2 && !open && n === 4 && nf === 4) return faces.some(cyc => { const i = cyc.indexOf(v); return i >= 0 && [cyc[(i + 1) % 4], cyc[(i + 3) % 4]].every(w => sharp.includes(w)); });
+    return true;
+  });
+  return { vertices: cage.vertices.map(p => [...p]), faces, sharp: (cage.sharp ?? []).map(e => [...e]), irregular };
+}
+const CAGE_CONTROL = '<label><input id="cage" type="checkbox" checked>Cage</label>';
 const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 export function fixtureHtml(data, notice = 'Preliminary. Not certified. Not a strength check.', encoding, verdict) {
   const payload = structuredClone(data);
@@ -18,7 +38,8 @@ export function fixtureHtml(data, notice = 'Preliminary. Not certified. Not a st
   const embedded = encoding ? { encoding: 'gzip-base64', payload: gzipSync(JSON.stringify(payload)).toString('base64') } : payload;
   return '<!doctype html><html><head><style>body{font:14px system-ui}</style></head><body>' +
     `<p>Profile: ${escape(data.profile)} · Total score: ${data.total.toFixed(4)}${verdict ? ` · Bar: ${verdict.bar.toFixed(4)} · ${verdict.accepted ? 'Accepted' : 'Below'}` : ''}</p><p>${escape(notice)}</p>` +
-    `<script id="preview-data" type="application/json">${JSON.stringify(embedded).replaceAll('<', '\\u003c')}</script><script>const ready = true;</script></body></html>`;
+    (data.cage ? CAGE_CONTROL : '') +
+    `<script id="preview-data" type="application/json">${JSON.stringify(embedded).replaceAll('<', '\\u003c')}</script><script>const ready = true;${data.cage ? ' const wire = data => data.cage;' : ''}</script></body></html>`;
 }
 const guards = new Map(), bases = new Map();
 function guardHtml(members = 20000, panels = 50000) {
@@ -56,6 +77,9 @@ export async function previewFixture(doc, ctx, c) {
   }
   const { verdict } = bases.get(key);
   let data = structuredClone(bases.get(key).data);
+  if (doc.surface?.kind === 'cage' && doc.surface.cage) data.cage = fixtureCage(doc.surface.cage);
+  // the cage of another design (fs-judge28 seeded fault): a base's recorded cage in this preview
+  if (c.cage_from) data.cage = fixtureCage(JSON.parse(readFileSync(new URL(`./design/base/${c.cage_from}.json`, import.meta.url), 'utf8')).surface.cage);
   if (c.duplicate_panel) data.panels.push(structuredClone(data.panels[0]));
   if (c.foreign_members) data.members.forEach(m => { m.points = m.points.map(p => [p[0] + 0.3, p[1], p[2]]); });
   if (c.half_members) data.members = data.members.slice(0, data.members.length / 2);

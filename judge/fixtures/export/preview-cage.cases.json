@@ -1,0 +1,812 @@
+[
+ {
+  "id": "good-open-box",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "score": 1,
+  "why": "the open box (bottom removed): four irregular corners of the opening, no crease"
+ },
+ {
+  "id": "good-torus",
+  "kind": "good",
+  "base": "cage-torus-framed",
+  "score": 1,
+  "why": "a closed torus: no irregular vertex, irregular is []"
+ },
+ {
+  "id": "good-branch-creased",
+  "kind": "good",
+  "base": "cage-branch-creased-framed",
+  "score": 1,
+  "why": "the creased branch: 20 sharp edges, 16 irregular vertices"
+ },
+ {
+  "id": "good-branch-gzip",
+  "kind": "good",
+  "base": "cage-branch-creased-framed",
+  "score": 1,
+  "encoding": "gzip",
+  "why": "the cage inside the gzip payload"
+ },
+ {
+  "id": "good-branch-delta",
+  "kind": "good",
+  "base": "cage-branch-creased-framed",
+  "score": 1,
+  "encoding": "delta",
+  "why": "members and panels quantised and delta-encoded; the cage stays in metres"
+ },
+ {
+  "id": "good-label-for",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "score": 1,
+  "replace": [
+   "<label><input id=\"cage\" type=\"checkbox\" checked>Cage</label>",
+   "<input id=\"cage\" type=\"checkbox\"><label for=\"cage\">Cage</label>"
+  ],
+  "why": "the control labelled by a label element naming it"
+ },
+ {
+  "id": "good-vertex-half-micrometre",
+  "kind": "good",
+  "base": "cage-branch-creased-framed",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "add",
+    "path": "cage.vertices[35][2]",
+    "by": 5e-07
+   }
+  ],
+  "why": "inside tolerance_m (a writer rounding to micrometres)"
+ },
+ {
+  "id": "bad-cage-absent",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "del",
+    "path": "cage"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "absent",
+    "control",
+    "copies"
+   ]
+  },
+  "why": "seeded fault 1: no cage embedded (today's product page for a cage design: no cage key, no control, no read of .cage)"
+ },
+ {
+  "id": "bad-cage-empty",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "cage",
+    "value": {}
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "vertices",
+    "faces",
+    "sharp",
+    "irregular"
+   ]
+  },
+  "why": "seeded fault 1: the control and the cage key, with nothing embedded"
+ },
+ {
+  "id": "bad-cage-of-another-design",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "cage_from": "cage-torus-framed",
+  "evidence": {
+   "failed": [
+    "vertices",
+    "faces",
+    "irregular"
+   ]
+  },
+  "why": "seeded fault 2: the torus cage in the open box preview"
+ },
+ {
+  "id": "bad-vertex-five-mm",
+  "kind": "bad",
+  "base": "cage-branch-creased-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "add",
+    "path": "cage.vertices[35][2]",
+    "by": 0.005
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "vertices"
+   ],
+   "vertex_worst_m": 0.005
+  },
+  "why": "seeded fault 3: one vertex (the last of the extrusion) moved 5 mm"
+ },
+ {
+  "id": "bad-vertex-five-mm-delta",
+  "kind": "bad",
+  "base": "cage-branch-creased-framed",
+  "score": 0,
+  "encoding": "delta",
+  "preview_ops": [
+   {
+    "op": "add",
+    "path": "cage.vertices[0][0]",
+    "by": 0.005
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "vertices"
+   ]
+  },
+  "why": "seeded fault 3 on a delta-encoded page"
+ },
+ {
+  "id": "bad-face-reversed",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "cage.faces[0]",
+    "value": [
+     12,
+     16,
+     17,
+     13
+    ]
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "faces"
+   ]
+  },
+  "why": "seeded fault 4: the first face cycle reversed"
+ },
+ {
+  "id": "bad-control-missing",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "replace": [
+   "<label><input id=\"cage\" type=\"checkbox\" checked>Cage</label>",
+   ""
+  ],
+  "evidence": {
+   "failed": [
+    "control"
+   ]
+  },
+  "why": "seeded fault 5: no Cage control"
+ },
+ {
+  "id": "bad-control-hidden",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "replace": [
+   "<label><input id=\"cage\" type=\"checkbox\" checked>Cage</label>",
+   "<details><summary>More</summary><label><input id=\"cage\" type=\"checkbox\" checked>Cage</label></details>"
+  ],
+  "evidence": {
+   "failed": [
+    "control"
+   ]
+  },
+  "why": "the control inside a closed details element"
+ },
+ {
+  "id": "bad-control-mislabelled",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "replace": [
+   "<label><input id=\"cage\" type=\"checkbox\" checked>Cage</label>",
+   "<label><input id=\"cage\" type=\"checkbox\" checked>Wireframe</label>"
+  ],
+  "evidence": {
+   "failed": [
+    "control"
+   ]
+  },
+  "why": "a checkbox with the id but another label"
+ },
+ {
+  "id": "bad-control-disabled",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "replace": [
+   "<input id=\"cage\" type=\"checkbox\" checked>",
+   "<input id=\"cage\" type=\"checkbox\" checked disabled>"
+  ],
+  "evidence": {
+   "failed": [
+    "control"
+   ]
+  },
+  "why": "a control that cannot be used"
+ },
+ {
+  "id": "bad-sharp-not-embedded",
+  "kind": "bad",
+  "base": "cage-branch-creased-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "del",
+    "path": "cage.sharp"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "sharp"
+   ]
+  },
+  "why": "seeded fault 6: the creased branch without its sharp list"
+ },
+ {
+  "id": "bad-sharp-empty",
+  "kind": "bad",
+  "base": "cage-branch-creased-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "cage.sharp",
+    "value": []
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "sharp"
+   ]
+  },
+  "why": "seeded fault 6: an empty sharp list on a creased cage"
+ },
+ {
+  "id": "bad-sharp-key-missing-uncreased",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "del",
+    "path": "cage.sharp"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "sharp"
+   ]
+  },
+  "why": "the key is required, [] when the document has no crease"
+ },
+ {
+  "id": "bad-irregular-unmarked",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "cage.irregular",
+    "value": []
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "irregular"
+   ]
+  },
+  "why": "seeded fault 7: the open box with its four irregular corners unmarked"
+ },
+ {
+  "id": "bad-irregular-unmarked-branch",
+  "kind": "bad",
+  "base": "cage-branch-creased-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "del",
+    "path": "cage.irregular[0]"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "irregular"
+   ]
+  },
+  "why": "seeded fault 7: one of the branch irregular vertices unmarked"
+ },
+ {
+  "id": "bad-irregular-spurious",
+  "kind": "bad",
+  "base": "cage-torus-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "cage.irregular",
+    "value": [
+     0
+    ]
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "irregular"
+   ]
+  },
+  "why": "a marker on a regular vertex of the torus"
+ },
+ {
+  "id": "bad-second-copy-data-block",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "replace": [
+   "</body>",
+   "<script id=\"cage-data\" type=\"application/json\">{\"vertices\":[[-4.25,-3,0],[-1.25,-3,0],[1.75,-3,0],[4.75,-3,0],[-4.25,0,0],[-1.25,0,0],[1.75,0,0],[4.75,0,0],[-4.25,3,0],[-1.25,3,0],[1.75,3,0],[4.75,3,0],[-4.25,-3,3],[-1.25,-3,3],[1.75,-3,3],[4.75,-3,3],[-4.25,0,3],[-1.25,0,3],[1.75,0,3],[4.75,0,3],[-4.25,3,3],[-1.25,3,3],[1.75,3,3],[4.75,3,3]],\"faces\":[[12,13,17,16],[13,14,18,17],[14,15,19,18],[16,17,21,20],[17,18,22,21],[18,19,23,22],[0,12,16,4],[4,16,20,8],[3,7,19,15],[7,11,23,19],[0,1,13,12],[1,2,14,13],[2,3,15,14],[8,20,21,9],[9,21,22,10],[10,22,23,11]],\"sharp\":[],\"irregular\":[]}</script></body>"
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "seeded fault 8: the cage embedded, and a second, different copy (moved 0.25 m) in its own data block for the runtime to draw"
+ },
+ {
+  "id": "bad-second-copy-in-payload",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "cage_view",
+    "value": {
+     "vertices": [
+      [
+       -4.25,
+       -3,
+       0
+      ],
+      [
+       -1.25,
+       -3,
+       0
+      ],
+      [
+       1.75,
+       -3,
+       0
+      ],
+      [
+       4.75,
+       -3,
+       0
+      ],
+      [
+       -4.25,
+       0,
+       0
+      ],
+      [
+       -1.25,
+       0,
+       0
+      ],
+      [
+       1.75,
+       0,
+       0
+      ],
+      [
+       4.75,
+       0,
+       0
+      ],
+      [
+       -4.25,
+       3,
+       0
+      ],
+      [
+       -1.25,
+       3,
+       0
+      ],
+      [
+       1.75,
+       3,
+       0
+      ],
+      [
+       4.75,
+       3,
+       0
+      ],
+      [
+       -4.25,
+       -3,
+       3
+      ],
+      [
+       -1.25,
+       -3,
+       3
+      ],
+      [
+       1.75,
+       -3,
+       3
+      ],
+      [
+       4.75,
+       -3,
+       3
+      ],
+      [
+       -4.25,
+       0,
+       3
+      ],
+      [
+       -1.25,
+       0,
+       3
+      ],
+      [
+       1.75,
+       0,
+       3
+      ],
+      [
+       4.75,
+       0,
+       3
+      ],
+      [
+       -4.25,
+       3,
+       3
+      ],
+      [
+       -1.25,
+       3,
+       3
+      ],
+      [
+       1.75,
+       3,
+       3
+      ],
+      [
+       4.75,
+       3,
+       3
+      ]
+     ],
+     "faces": [
+      [
+       12,
+       13,
+       17,
+       16
+      ],
+      [
+       13,
+       14,
+       18,
+       17
+      ],
+      [
+       14,
+       15,
+       19,
+       18
+      ],
+      [
+       16,
+       17,
+       21,
+       20
+      ],
+      [
+       17,
+       18,
+       22,
+       21
+      ],
+      [
+       18,
+       19,
+       23,
+       22
+      ],
+      [
+       0,
+       12,
+       16,
+       4
+      ],
+      [
+       4,
+       16,
+       20,
+       8
+      ],
+      [
+       3,
+       7,
+       19,
+       15
+      ],
+      [
+       7,
+       11,
+       23,
+       19
+      ],
+      [
+       0,
+       1,
+       13,
+       12
+      ],
+      [
+       1,
+       2,
+       14,
+       13
+      ],
+      [
+       2,
+       3,
+       15,
+       14
+      ],
+      [
+       8,
+       20,
+       21,
+       9
+      ],
+      [
+       9,
+       21,
+       22,
+       10
+      ],
+      [
+       10,
+       22,
+       23,
+       11
+      ]
+     ],
+     "sharp": [],
+     "irregular": []
+    }
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "seeded fault 8: a second copy beside the cage in the payload"
+ },
+ {
+  "id": "bad-second-copy-in-script",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "replace": [
+   "const ready = true;",
+   "const ready = true; const drawn = [[0,1,2],[1,2,2],[2,3,2],[3,4,2],[4,5,2],[5,6,2],[6,7,2],[7,8,2],[8,9,2],[9,10,2],[10,11,2],[11,12,2]];"
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "seeded fault 8: a coordinate list of twelve vertices written into the runtime"
+ },
+ {
+  "id": "bad-script-never-reads-cage",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "replace": [
+   " const wire = data => data.cage;",
+   ""
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "the runtime never reads the embedded cage"
+ },
+ {
+  "id": "good-eight-triple-palette",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "score": 1,
+  "replace": [
+   "const ready = true;",
+   "const ready = true; const palette = [[0,1,2],[1,2,3],[2,3,4],[3,4,5],[4,5,6],[5,6,7],[6,7,8],[7,8,9]];"
+  ],
+  "why": "a runtime list of exactly eight triples (the product's palettes) is not a coordinate copy"
+ },
+ {
+  "id": "good-nodes-key",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "cage.nodes",
+    "value": [
+     "connection-1"
+    ]
+   }
+  ],
+  "why": "cage.nodes (recorded-node markers, fs-cage-view) is admitted and not judged"
+ },
+ {
+  "id": "good-replayed-cage",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "score": 1,
+  "judged_ops": [
+   {
+    "op": "del",
+    "path": "surface.cage"
+   }
+  ],
+  "why": "a cage document without a recorded cage is read against the replay of its inputs"
+ },
+ {
+  "id": "bad-nine-triple-list",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "replace": [
+   "const ready = true;",
+   "const ready = true; const drawn = [[0,1,2],[1,2,3],[2,3,4],[3,4,5],[4,5,6],[5,6,7],[6,7,8],[7,8,9],[9,9,9]];"
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "nine triples in the runtime: the boundary of the coordinate-list rule"
+ },
+ {
+  "id": "bad-packed-number-run",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "replace": [
+   "const ready = true;",
+   "const ready = true; const packed = '0.0,0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5';"
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "twelve comma-separated numbers in a runtime string"
+ },
+ {
+  "id": "bad-packed-base64",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "replace": [
+   "const ready = true;",
+   "const ready = true; const packed = 'QUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJDQUJD';"
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "a 64-character base64 token in the runtime"
+ },
+ {
+  "id": "bad-cage-extra-key",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "cage.points",
+    "value": [
+     1
+    ]
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "a key inside cage other than the five the form admits"
+ },
+ {
+  "id": "bad-control-duplicate-id",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "replace": [
+   "<label><input id=\"cage\" type=\"checkbox\" checked>Cage</label>",
+   "<label><input id=\"cage\" type=\"checkbox\" checked>Cage</label><span id=\"cage\"></span>"
+  ],
+  "evidence": {
+   "failed": [
+    "control"
+   ]
+  },
+  "why": "two elements carry id=cage"
+ },
+ {
+  "id": "bad-control-not-checkbox",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "replace": [
+   "<label><input id=\"cage\" type=\"checkbox\" checked>Cage</label>",
+   "<label><input id=\"cage\" type=\"text\">Cage</label>"
+  ],
+  "evidence": {
+   "failed": [
+    "control"
+   ]
+  },
+  "why": "the id on an input that is not a checkbox"
+ },
+ {
+  "id": "bad-vertices-one-short",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "del",
+    "path": "cage.vertices[23]"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "vertices"
+   ],
+   "vertex_worst_m": null
+  },
+  "why": "the vertex list one entry short"
+ }
+]

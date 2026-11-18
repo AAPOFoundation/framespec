@@ -108,3 +108,41 @@ Fixtures: `fixtures/build-cage.mjs` gains `nodeRecord` and `withNodes`, a path-p
 | `panel-support` | two opposite edges carried, an edge carried when both corners lie on members | also every panel side on a frame line carried by a member running along it (within 30 degrees, at every border node or five points of a straight side); a side is on a frame line when the frame runs on along its line just past one of its ends (a quarter of its chord, at most 0.25 m); one such side holds the row at 0.4. The reading is each panel's own, so the preview's bisecting census finds the same count | review s16 finding 6: purlin top-1-0:s1 deleted was accepted at 0.974, now 0.729 (panel-support 0.389, four sides). Chosen over reading spacing against `frame.rules`, which a mutant can rewrite with the deletion and which varies by face on a cage. Not read on a form-found surface (frames there cross panel seams at shallow angles: 16 and 20 such sides on honest exports; read from spec.surface.kind, since the checks see the fitted patch) |
 | `cage-curvature-flagged` | each figure ramped from its tolerance to 10 x it | past its tolerance by more than `margin` (0.1 of it) the figure scores 0 | review s16 judge gaps: min_radius_m +4.5 % accepted at 0.819, -4 % at 0.842; both now 0.574. Margin basis: the judge's radius agrees with central differences to 1e-4 relative (re-measured, 2.8e-5 to 1.0e-4 at h = 1e-4) and honest exports read within 4.8e-6 |
 
+
+## Preview cage form (fs-judge28)
+
+Contract section 7 asks `preview.html` to embed the cage, draw it over the skin with a control labelled "Cage", and mark irregular vertices, without fixing the form. The `preview-cage` row of the export suite (`checks/export/preview-cage.mjs`, reader `lib/preview.mjs previewCage`) reads the form below. It is n/a unless the judged document's `surface.kind` is `cage`, so nothing here applies to other designs, whose previews keep no `cage` key and no Cage control.
+
+**Where.** One key `cage` at the top level of the existing preview-data object (inside the gzip payload when the page uses `encoding: "gzip-base64"`), beside `members` and `panels`:
+
+```json
+"cage": {"vertices": [[x, y, z], ...],
+         "faces": [[a, b, c, d], ...],
+         "sharp": [[a, b], ...],
+         "irregular": [v, ...]}
+```
+
+| Key | Content | Read against |
+|---|---|---|
+| `vertices` | every entry of the document's `surface.cage.vertices`, in order, unused vertices included (indices are never renumbered) | each coordinate within `tolerance_m` (1e-6 m) of the document's |
+| `faces` | the cycle `v` of every face of `surface.cage.faces`, in the document's order (the live faces; ids follow from the order) | exactly, cycle start and direction included |
+| `sharp` | `surface.cage.sharp` as recorded: creased edges `[a, b]` with a < b, sorted; boundary edges are not listed | exactly; the key is required, `[]` when the document has none |
+| `irregular` | the indices of the live vertices whose class is `irregular` (contract section 3, `lib/cage.mjs vertexInfo` on the document's cage), ascending; these are the vertices the page marks | exactly; `[]` on a cage with none (the torus) |
+
+The reference is the document's recorded `surface.cage` (cage-honest, critical, holds it to the replay of the inputs); a cage document without one is read against the replay (`buildCage`).
+
+**Encoding.** The cage's vertices are always plain metres, whatever `coordinate_encoding` the page uses: the quantised delta encoding (`quantum_m`) applies to `members[].points` and `panels[].points` only, and `readPreview` decodes those alone. At 400 faces the cage is a few kilobytes, and kept exact it compares within 1e-6 m (a writer that rounds to micrometres stays inside; JSON round-trips a double exactly, so an honest copy reads 0). The seeded 5 mm move is 5,000 times that.
+
+**Markers.** The irregular-vertex markers are drawn from `cage.irregular`, indices into `cage.vertices`, never from a list of positions. A second marker style at recorded nodes (`connections[].node`, fs-cage-view) may be added as `cage.nodes`, a list of connection ids; it is not judged in this wave and is the only other key the row admits inside `cage`.
+
+**The control in the static tree** (`lib/preview.mjs staticTree`, as the other rows read the page). Exactly one element carries `id="cage"`; it is an `<input type="checkbox">`, without `disabled`, outside every hidden context (`hidden`, `popover`, a closed `details` or `dialog`, `template`, `noscript` and the rest of `HIDDEN_CONTEXT`), and labelled "Cage": either it sits inside a `<label>` whose shown text is exactly `Cage`, or one `<label for="cage">` has that text. The product's nav already writes `<label><input id="frame" type="checkbox" checked>Frame</label>`; `<label><input id="cage" type="checkbox" checked>Cage</label>` beside it is the form. Whether it is checked at load is not judged.
+
+**One copy.** The judge never runs the page, so "drawn from the embedded cage" is read statically:
+
+1. the page holds no data block besides `preview-data`: every other `<script>` has no `type` attribute or `type="text/javascript"`;
+2. inside the payload no other key is named `cage`, `vertices`, `faces`, `sharp` or `irregular`, and no array of three or more numeric triples stands anywhere except `cage.vertices`, `members[].points` and `panels[].points`;
+3. the executable script text (non-data scripts and `on*` attributes) reads `.cage` at least once and holds no list of more than eight numeric triples (today's runtime has two palettes of exactly eight), no run of twelve or more comma-separated numbers, and no token of 64 or more base64 characters.
+
+What a static reading cannot see: a runtime that reads `data.cage` and then draws other geometry computed from it (moved, mirrored or rebuilt), or that hides the wireframe by style. Those are for the reviewer, who opens the page in a browser in both colour modes and at phone width (wave2-plan.md section 4, fs-cage-view).
+
+**Scoring.** The row scores 1 when the embedded cage, the markers, the control and the one-copy rule all hold, and 0 otherwise; the evidence names each failed part (`absent`, `vertices`, `faces`, `sharp`, `irregular`, `control`, `copies`). Weight 3 in the export suite, not critical (whether it should be is the orchestrator's). The six other preview rows read a cage preview as before; `preview-geometry` reads a cage panel's corners against S_face at its uv corners (`lib/cage.mjs panelFace`, as `lib/surface.mjs patchCornerDeviation` does), where it read every cage panel as unmatched before fs-judge28.
