@@ -1395,5 +1395,341 @@
    }
   ],
   "why": "fs-judge30: top-1-0:s1 as two pieces meeting end to end at its middle path point (a stock split); the pieces cover every side without a gap"
+ },
+ {
+  "id": "bad-fj31-drum-joint-ring-deleted",
+  "kind": "bad",
+  "base": "drum-good",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[83]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[82]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[81]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[80]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[79]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[78]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[77]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[76]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[75]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[74]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[73]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[72]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[71]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[70]"
+   },
+   {
+    "op": "del",
+    "path": "frame.counts"
+   }
+  ],
+  "why": "fs-judge31 (review s19 finding 2): the drum's wall-to-roof ring deleted whole with frame.counts removed; the 14 seams on the profile joint (a tangent break of 62 degrees) stand on no member and no member runs past their ends",
+  "max": 0.2,
+  "evidence": {
+   "uncarried_sides": 14,
+   "on_edge": 0,
+   "on_fold": 14
+  }
+ },
+ {
+  "id": "bad-fj31-cone-base-ring-deleted",
+  "kind": "bad",
+  "base": "cone-good",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[46]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[43]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[40]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[37]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[34]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[31]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[28]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[25]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[22]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[19]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[16]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[13]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[10]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[7]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[4]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[1]"
+   }
+  ],
+  "why": "fs-judge31 (review s19 finding 2): the cone's base ring deleted whole; every base side of the bottom panels lies on the skin's edge with no member along it (the conservative reading: a support is a point, not a wall under the sheet)",
+  "max": 0.2,
+  "evidence": {
+   "uncarried_sides": 16,
+   "on_edge": 16,
+   "on_fold": 0
+  }
+ },
+ {
+  "id": "bad-fj31-four-edges-supported-edge-rib-deleted",
+  "kind": "bad",
+  "base": "formfind-four-edges",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[0]"
+   },
+   {
+    "op": "del",
+    "path": "frame.counts"
+   }
+  ],
+  "why": "fs-judge31 (review s19 finding 2): the form-found net's edge rib on the supported edge u0 deleted with frame.counts removed; the six panel sides on that skin edge have no member along them",
+  "max": 0.2,
+  "evidence": {
+   "uncarried_sides": 6,
+   "on_edge": 6,
+   "on_fold": 0
+  }
+ },
+ {
+  "id": "bad-fj31-cage-base-loop-deleted",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[17]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[15]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[13]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[11]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[9]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[7]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[5]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[3]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[1]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[0]"
+   },
+   {
+    "op": "del",
+    "path": "frame.counts"
+   }
+  ],
+  "why": "fs-judge31 (review s19 finding 2): the guide box's base loop (its ten members on the skin's boundary) deleted with frame.counts removed; every panel's base side lies on the skin's edge with no member along it (before fs-judge31 accepted at 0.98)",
+  "max": 0.2,
+  "evidence": {
+   "uncarried_sides": 30,
+   "on_edge": 30,
+   "on_fold": 0
+  }
+ },
+ {
+  "id": "bad-fj31-cage-crease-members-deleted",
+  "kind": "bad",
+  "base": "cage-branch-creased-framed",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[67]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[66]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[65]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[64]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[63]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[62]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[61]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[60]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[54]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[53]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[51]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[49]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[46]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[45]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[44]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[42]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[40]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[38]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[37]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[36]"
+   }
+  ],
+  "why": "fs-judge31 (review s19 finding 2): every member along the cage's declared creases deleted; the panel sides on the crease lines (lib/cage.mjs cageCreaseLines) have no member along them",
+  "max": 0.2,
+  "evidence": {
+   "uncarried_sides": 80,
+   "on_edge": 0,
+   "on_fold": 80
+  }
+ },
+ {
+  "id": "good-fj31-drum-with-its-joint-ring",
+  "kind": "good",
+  "base": "drum-good",
+  "score": 1,
+  "evidence": {
+   "uncarried_sides": 0
+  },
+  "why": "fs-judge31: the drum as built, its wall-to-roof ring on the profile joint (a fold of 62 degrees, lib/skin.mjs foldLines): every seam on the fold has the ring along it, and the base edge has the base ring"
  }
 ]

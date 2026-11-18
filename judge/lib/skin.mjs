@@ -5,7 +5,7 @@ import { cross, dist, dot, len, memberGeom, panelGeom, pointLineDist, profileSeg
 import { patchPoint } from './patch.mjs';
 import { segSeg } from './frame.mjs';
 import { netCrossings } from './intersections.mjs';
-import { cageClosest, cageCrossing, cageEdgeLoops, cageSkin } from './cage.mjs';
+import { cageClosest, cageCreaseLines, cageCrossing, cageEdgeLoops, cageSkin } from './cage.mjs';
 const TAU = 2 * Math.PI, OFF = (3 - Math.sqrt(5)) / 2;
 // Points [x, z] along the profile, n chords to an arc; and the profile point at length s from its start.
 export function profilePoints(segments, n = 24) {
@@ -49,6 +49,26 @@ export function edgeLines(surface) {
   if (surface.kind === 'extrude') { const L = surface.length_m; return [pts.map(q => [q[0], 0, q[1]]), pts.map(q => [q[0], L, q[1]]), [[a[0], 0, a[1]], [a[0], L, a[1]]], [[b[0], 0, b[1]], [b[0], L, b[1]]]]; }
   const turn = (surface.sweep_deg ?? 360) * Math.PI / 180, ring = q => Array.from({ length: 97 }, (_, k) => [q[0] * Math.cos(turn * k / 96), q[0] * Math.sin(turn * k / 96), q[1]]), out = [a, b].filter(q => q[0] > 1e-9).map(ring);
   if (turn < TAU - 1e-9) out.push(pts.map(q => [q[0], 0, q[1]]), pts.map(q => [q[0] * Math.cos(turn), q[0] * Math.sin(turn), q[1]]));
+  return out;
+}
+// fs-judge31 (review s19 finding 2): the folds the surface itself defines, as polylines: on a cage its declared creases
+// (lib/cage.mjs cageCreaseLines); on a profile surface every joint of the profile at which the tangent turns by more than
+// `kinkDeg` (frame.kink_deg, the angle past which the judge already reads two members as two lines), carried round the axis
+// as a parallel of 97 points (a revolve) or along y as a straight line (an extrusion); a patch has none (it is smooth). Never
+// the dihedral between panels' mean planes: an honest cage's rounded corners turn up to 36 degrees between neighbouring
+// panels and are not folds, and honest smooth skins carry bare seams of 9 to 10 degrees (review s19 section 3a).
+export function foldLines(surface, kinkDeg) {
+  if (surface.kind === 'cage') return cageCreaseLines(surface);
+  if (surface.kind !== 'revolve' && surface.kind !== 'extrude') return [];
+  const segments = profileSegments(surface), cosK = Math.cos(kinkDeg * Math.PI / 180), out = [];
+  const tangent = (g, end) => { if (g.type === 'line') { const l = Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]); return [(g.b[0] - g.a[0]) / l, (g.b[1] - g.a[1]) / l]; }
+    const t = g.t0 + (end ? g.sweep : 0), sg = Math.sign(g.sweep) || 1; return [-Math.sin(t) * sg, Math.cos(t) * sg]; };
+  const joints = []; for (let i = 1; i < segments.length; i++) joints.push([segments[i - 1], segments[i]]);
+  const first = segments[0], last = segments.at(-1); if (segments.length > 1 && Math.hypot(first.a[0] - last.b[0], first.a[1] - last.b[1]) < 1e-9) joints.push([last, first]);
+  const turn = (surface.sweep_deg ?? 360) * Math.PI / 180;
+  for (const [g, h] of joints) { const u = tangent(g, true), v = tangent(h, false); if (u[0] * v[0] + u[1] * v[1] >= cosK) continue; const q = h.a;
+    if (surface.kind === 'extrude') out.push([[q[0], 0, q[1]], [q[0], surface.length_m, q[1]]]);
+    else if (q[0] > 1e-9) out.push(Array.from({ length: 97 }, (_, k) => [q[0] * Math.cos(turn * k / 96), q[0] * Math.sin(turn * k / 96), q[1]])); }
   return out;
 }
 export const edgeDist = (surface, p, lines = edgeLines(surface)) => Math.min(...lines.map(l => pointLineDist(p, l)));

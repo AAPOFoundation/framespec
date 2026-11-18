@@ -412,5 +412,411 @@
   "kind": "good",
   "base": "review-wall-tall",
   "score": 1
+ },
+ {
+  "id": "bad-fj31-portal-head-10m",
+  "kind": "graded",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame",
+    "value": {
+     "members": [
+      {
+       "id": "J1",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        0,
+        0,
+        0
+       ],
+       "end": [
+        0,
+        0,
+        2.5
+       ]
+      },
+      {
+       "id": "K1",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "arc",
+       "start": [
+        0,
+        0,
+        2.5
+       ],
+       "mid": [
+        0.1464466094067262,
+        0,
+        2.853553390593274
+       ],
+       "end": [
+        0.5,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "H",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        0.5,
+        0,
+        3
+       ],
+       "end": [
+        9.5,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "K2",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "arc",
+       "start": [
+        9.5,
+        0,
+        3
+       ],
+       "mid": [
+        9.853553390593273,
+        0,
+        2.853553390593274
+       ],
+       "end": [
+        10,
+        0,
+        2.5
+       ]
+      },
+      {
+       "id": "J2",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        10,
+        0,
+        2.5
+       ],
+       "end": [
+        10,
+        0,
+        0
+       ]
+      }
+     ],
+     "supports": [
+      {
+       "at": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "at": [
+        10,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "score": 0.6123926634090069,
+  "evidence": {
+   "beams": 0,
+   "arch_parts": 1,
+   "over": 1,
+   "worst": "H",
+   "span_m": 9.999,
+   "deflection_mm": 55.5,
+   "allowed_mm": 40
+  },
+  "why": "fs-judge31 (review s19 finding 1): a portal on CHS88.9x4.0, posts 2.5 m, knees of radius 0.5 m (quarter arcs, tangent, so posts, knees and head are one line), a 9 m straight head between knees, feet 10 m apart and supported. The whole line rises 3 m over its 10 m chord (0.3), an arch, which until fs-judge31 left no beam row (n/a). Its near-straight part is the head from knee to knee: within the rise allowance (0.05 of the chord, 0.5 m) it may run down the whole knee, so its chord is the 10 m between the posts less where it ends on the knee sample points, 9.999 m (lib/frame.mjs nearStraightParts). Self-weight only (no line alongside, tributary 0; role rib, so no purlin floor): w = 8.38 kg/m x 9.81 / 1000 = 0.0822 kN/m; 5 w L^4 / (384 E I) = 5 x 0.0822 x 9999^4 / (384 x 200000 x 963000) = 55.5 mm against 9999 / 250 = 40.0 mm, ratio 1.388, ramp(1.388, 2, 1) = 0.612; the posts are vertical parts and are not assessed."
+ },
+ {
+  "id": "good-fj31-portal-head-4m",
+  "kind": "good",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[28]",
+    "value": {
+     "id": "J1",
+     "role": "rib",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      1,
+      -4,
+      0
+     ],
+     "end": [
+      1,
+      -4,
+      2.5
+     ]
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[29]",
+    "value": {
+     "id": "K1",
+     "role": "rib",
+     "section": "CHS88.9x4.0",
+     "shape": "arc",
+     "start": [
+      1,
+      -4,
+      2.5
+     ],
+     "mid": [
+      1.1464466094067263,
+      -4,
+      2.853553390593274
+     ],
+     "end": [
+      1.5,
+      -4,
+      3
+     ]
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[30]",
+    "value": {
+     "id": "H",
+     "role": "rib",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      1.5,
+      -4,
+      3
+     ],
+     "end": [
+      4.5,
+      -4,
+      3
+     ]
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[31]",
+    "value": {
+     "id": "K2",
+     "role": "rib",
+     "section": "CHS88.9x4.0",
+     "shape": "arc",
+     "start": [
+      4.5,
+      -4,
+      3
+     ],
+     "mid": [
+      4.853553390593274,
+      -4,
+      2.853553390593274
+     ],
+     "end": [
+      5,
+      -4,
+      2.5
+     ]
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[32]",
+    "value": {
+     "id": "J2",
+     "role": "rib",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      5,
+      -4,
+      2.5
+     ],
+     "end": [
+      5,
+      -4,
+      0
+     ]
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.supports[8]",
+    "value": {
+     "at": [
+      1,
+      -4,
+      0
+     ]
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.supports[9]",
+    "value": {
+     "at": [
+      5,
+      -4,
+      0
+     ]
+    }
+   }
+  ],
+  "score": 1,
+  "evidence": {
+   "beams": 24,
+   "arch_parts": 5,
+   "over": 0
+  },
+  "why": "fs-judge31: the vault-good frame with a portal 4 m wide set 4 m off its end (a 3 m head between knees of radius 0.5 m, CHS88.9x4.0): the head part (chord 3.75 m), with the vault end rib 4 m away alongside (tributary 2 m, half the distance), deflects 10.4 mm against 15 mm, and the vault reads as before (its four ribs give four arch parts, the portal one; the worst named stays the vault purlin U1-1, since no part lowers the row). A frame whose only beams are passing parts leaves the row n/a."
+ },
+ {
+  "id": "bad-fj31-portal-head-12m",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame",
+    "value": {
+     "members": [
+      {
+       "id": "J1",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        0,
+        0,
+        0
+       ],
+       "end": [
+        0,
+        0,
+        2.5
+       ]
+      },
+      {
+       "id": "K1",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "arc",
+       "start": [
+        0,
+        0,
+        2.5
+       ],
+       "mid": [
+        0.1464466094067262,
+        0,
+        2.853553390593274
+       ],
+       "end": [
+        0.5,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "H",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        0.5,
+        0,
+        3
+       ],
+       "end": [
+        11.5,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "K2",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "arc",
+       "start": [
+        11.5,
+        0,
+        3
+       ],
+       "mid": [
+        11.853553390593273,
+        0,
+        2.853553390593274
+       ],
+       "end": [
+        12,
+        0,
+        2.5
+       ]
+      },
+      {
+       "id": "J2",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        12,
+        0,
+        2.5
+       ],
+       "end": [
+        12,
+        0,
+        0
+       ]
+      }
+     ],
+     "supports": [
+      {
+       "at": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "at": [
+        12,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "evidence": {
+   "arch_parts": 1,
+   "over": 1,
+   "worst": "H"
+  },
+  "why": "fs-judge31 (review s19 finding 1): the self-weight portal of bad-fj31-portal-head-10m made 12 m wide (an 11 m head between knees, review s19's pavilion width): the head part, chord 12 m, deflects 115.1 mm against 48 mm, a ratio past bad_ratio 2, so the row is 0. The whole line is an arch (rise 3 m over 12 m) and the row was n/a before fs-judge31."
  }
 ]
