@@ -10,7 +10,8 @@ import { context } from './context.ts';
 // What a reply says about a row that a change of the design clears: the levers that were built and read again (fs-fix20), the clash note of a cage frame, and the fix text of a row.
 /**
  * A change of a cage's own inputs that was built (frame only; no panels are laid) and read again by the judge's rows (fs-fix23, review s17 findings 2 and 3). `clears` holds when member-clearance reads 1 on the
- * rebuilt frame and no other critical row that read above 0 on the design as it stands falls to 0; `remains` says what is left when it does not. `min` is the smallest `node` angle of the rebuilt frame (null: none).
+ * rebuilt frame and no other critical row that read above 0 on the design as it stands falls to 0; `remains` says what is left when it does not. `min` is the smallest pair angle under 60 degrees of the rebuilt frame,
+ * at a joint that carries no record as at one that does (null: none; `smallestAngle`).
  */
 type Candidate = { what: string; plain: string; min: number | null; clears: boolean; remains: string | null };
 const remedies = new Map<string, Candidate[]>();
@@ -105,7 +106,7 @@ export async function remedyChanges(doc: DesignDoc, card?: any): Promise<Found |
         const made = buildDoc({ ...frameOnly, surface: { ...surface, ...option.surface } } as Spec, reg), cost = seconds(made, reg, 0) ?? 0;
         if (factor * (spent + cost) > CAGE_REMEDY_S) { stopped = true; break; }
         built++; spent += cost;
-        const angles = made.connections.filter(c => c.node).map(c => c.node!.angle_deg), min = angles.length ? Math.min(...angles) : null, result = await readCandidate(made, min, ctx, critical, was);
+        const min = smallestAngle(made, catalog), result = await readCandidate(made, min, ctx, critical, was);
         tried.push({ what: option.what, plain: option.plain, min, clears: result.clears, remains: result.remains });
       } catch { /* a change the surface refuses is not a candidate */ }
     }
@@ -118,6 +119,17 @@ export async function remedyChanges(doc: DesignDoc, card?: any): Promise<Found |
 }
 /** The earlier name of remedyChanges (it ran for a pair under 30 degrees only), kept for the scripts that import it. */
 export const acuteRemedies = remedyChanges;
+/**
+ * The smallest pair angle of a frame under NODE_ANGLE_DEG, to 0.1 degree, read as its `node` records read it (the pairs at every connection) but also at a connection whose zone
+ * cannot hold, which carries no record (framing/node.ts nodeRecord); null when no pair is under it.
+ */
+function smallestAngle(doc: DesignDoc, catalog: { section(name: string): any }): number | null {
+  const read = new Map<string, { path: Point3[]; radius_m: number }>();
+  for (const m of doc.frame.members) { const dims = catalog.section(m.section); if (dims) read.set(m.id, { path: pathOf(m), radius_m: sectionRadius_m(dims) }); }
+  let least: number | null = null;
+  for (const c of doc.connections) for (const p of jointPairs(c, read)) if (p.angle_deg !== null && p.angle_deg < NODE_ANGLE_DEG && (least === null || p.angle_deg < least)) least = p.angle_deg;
+  return least === null ? null : Math.round(least * 10) / 10;
+}
 /** The joints that two members share, as the clash note reads them (the pairs the judge reads at a connection naming both), the smallest angle first; none for a pair with no shared joint. */
 async function jointsOf(doc: DesignDoc, a: string, b: string): Promise<{ c: Connection; p: Pair & { angle_deg: number } }[]> {
   const catalog = (await registry()).get('catalog').api!, read = new Map<string, { path: Point3[]; radius_m: number }>();
@@ -128,7 +140,7 @@ async function jointsOf(doc: DesignDoc, a: string, b: string): Promise<{ c: Conn
   return doc.connections.filter(c => c.members.includes(a) && c.members.includes(b)).flatMap(c => jointPairs(c, read).map(p => ({ c, p: p as Pair & { angle_deg: number } })))
     .filter(({ p }) => p.angle_deg !== null).sort((x, y) => x.p.angle_deg - y.p.angle_deg);
 }
-/** How a named change is said: its inputs and the smallest `node` angle of the frame it gives (a frame with no joint under 60 degrees reads "60 degrees or more"). */
+/** How a named change is said: its inputs and the smallest pair angle of the frame it gives (a frame with no joint under 60 degrees reads "60 degrees or more"). */
 export const said = (t: Pick<Candidate, 'what' | 'min'>) => `${t.what} (smallest angle of the frame ${t.min === null ? `${NODE_ANGLE_DEG} degrees or more` : `${t.min} degrees`})`;
 /**
  * The note a frame carries for the clash its joint records cannot clear (review s15 finding 4; wave 2 plan, section 2; fs-node2: every frame kind records its joints, a patch, a form-found net, an

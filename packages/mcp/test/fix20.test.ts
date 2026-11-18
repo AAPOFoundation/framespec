@@ -57,8 +57,9 @@ test('a cage whose corners are clear carries no clearance note: the guide box ke
 });
 
 // fs-node, second pass: a pair under 30 degrees is told only the changes that were built from the design's own inputs and read again; five forms of the 6 x 4 x 3 m box, each measured at two frame spacings.
+// measured: the least angle of a recorded node. fs-fix25: a joint whose zone the judge would break (the 30.4 degree joint of [3,2,1] at rib 1.5, a member comes within 27.8 degrees of its partner inside the zone, read on main) is no longer recorded, so the least record there is 37.3 degrees.
 const FIVE: [string, number[], string[], number[]][] = [
-  ['[3,2,1] y0-1-0', [3, 2, 1], ['bottom-*', 'y0-1-0'], [25.9, 30.4]], ['[3,2,2] y0-1-0', [3, 2, 2], ['bottom-*', 'y0-1-0'], [41.3, 38.5]], ['[4,3,2] y0-1-0', [4, 3, 2], ['bottom-*', 'y0-1-0'], [43.5, 41]],
+  ['[3,2,1] y0-1-0', [3, 2, 1], ['bottom-*', 'y0-1-0'], [25.9, 37.3]], ['[3,2,2] y0-1-0', [3, 2, 2], ['bottom-*', 'y0-1-0'], [41.3, 38.5]], ['[4,3,2] y0-1-0', [4, 3, 2], ['bottom-*', 'y0-1-0'], [43.5, 41]],
   ['[3,2,2] y0-1-0 y0-1-1', [3, 2, 2], ['bottom-*', 'y0-1-0', 'y0-1-1'], [25.8, 24.4]], ['[2,2,1] y0-0-0', [2, 2, 1], ['bottom-*', 'y0-0-0'], [25.2, 26.9]],
 ];
 test('the five opening forms each get the note their measurement gives, and every change a note names, applied, gives a frame on which the judge reads member-clearance as 1', async () => {
