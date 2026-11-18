@@ -7,11 +7,18 @@
 // mutant that deletes the purlin and rewrites purlin_spacing_m in the same edit evades a spacing check, and on a cage the spacing
 // varies by face and near irregular vertices, while a side with no member under it is read from geometry alone. A panel with
 // such a side counts as unsupported and, as one loose member does in load-path, holds the row at or under aggregation.mean
-// (0.4): the row is critical, so the total is at most 0.76 of the mean, under the bar at any panel count. Not read on a
-// form-found surface, where the frame is laid along the net's own lines and crosses panel seams at shallow angles (two honest
-// form-found exports read 16 and 20 such sides). The checks see a form-found document as its fitted patch (lib/score.mjs), so its
-// recorded spec.surface.kind names it; a patch whose spec claims a form-found surface only returns to the reading before fs-judge26.
-// Over every other fixture, recipe and pilot export none is read except dome-validator, the review's bad dome (32 sides).
+// (0.4): the row is critical, so the total is at most 0.76 of the mean, under the bar at any panel count. Over every fixture,
+// recipe and pilot export none is read except dome-validator, the review's bad dome (32 sides), and the two form-found
+// documents below.
+// fs-judge27: read on every surface. fs-judge26 skipped form-found surfaces, keyed on surface.kind or spec.surface.kind (the
+// checks see a scored form-found document as its fitted patch, lib/score.mjs), so a patch document whose spec claimed a
+// form-found surface skipped the rule. The 16 and 20 sides of the two form-found documents that read any (judge10-ff-corners-k1
+// and pilot free-B-012111 garden-shell, both corner-supported nets) are real: each is the inner side of a strip panel along a
+// free edge, 1.27 to 1.42 m long, standing 0.11 to 0.12 m off the edge member, nearly parallel to it, over three quarters of its
+// length, and joining the other free edge's member where the two converge at a supported corner; every such panel already has
+// a corner off every member (24 of 30 and 16 of 30 panels unsupported, the row 0 before and after). The other 43 form-found
+// documents (fixtures, recipes rebuilt through main, pilot exports, review s17's pavilion) read none. So the exclusion is gone
+// and there is no key left to claim.
 import { ramp, label } from '../../lib/api.mjs';
 import { memberGeom, panelCorners, pointLineDist } from '../../lib/geom.mjs';
 import { crownOf } from '../../lib/skin.mjs';
@@ -24,7 +31,7 @@ export default { id: 'panel-support', run(d, ctx) {
   // carried exactly when all four corners are on the frame.
   const rows = crownOf(d, ctx.thresholds.frame).items.map(p => ({ id: p.id, carried: panelCorners(p).every(on) }));
   if (!rows.length) return null;
-  const sides = d.surface?.kind === 'formfind' || d.spec?.surface?.kind === 'formfind' ? [] : uncarriedSides(d, crownOf(d, ctx.thresholds.frame).items, tol), open = new Set(sides.map(x => x.panel));
+  const sides = uncarriedSides(d, crownOf(d, ctx.thresholds.frame).items, tol), open = new Set(sides.map(x => x.panel));
   for (const r of rows) if (open.has(r.id)) r.carried = false;
   const bad = rows.filter(r => !r.carried), mix = ctx.thresholds.aggregation, share = ramp(bad.length / rows.length, 0.2, 0);
   return { score: sides.length ? Math.min(share, mix.mean * (1 - bad.length / rows.length)) : share, evidence: { panels: rows.length, unsupported: bad.length, first: label(bad[0]?.id ?? null, 80), uncarried_sides: sides.length, ...(sides.length ? { first_side: `${label(sides[0].panel, 80)} side ${sides[0].side}` } : {}) },
