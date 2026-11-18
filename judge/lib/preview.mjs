@@ -7,6 +7,7 @@ import { crownOf } from './skin.mjs';
 import support from '../checks/design/panel-support.mjs';
 import minimum from '../checks/design/panel-min-size.mjs';
 import deviation from '../checks/design/panel-surface-deviation.mjs';
+import { adjacency, buildCage, cageInputs, meshOf, panelFace, vertexInfo } from './cage.mjs';
 export function readPreview(html) {
   if (typeof html !== 'string') throw Error('preview.html is missing');
   // The data block is selected from the parsed tree by its own id and type attributes (fs-judge11, review s9 A01: a regular
@@ -409,6 +410,12 @@ export function previewGeometry(doc, data, tolerance) {
   const pairs = (a, b) => a.length === b.length && a.length > 0 ? Math.max(...a.map((p, i) => dist(p, b[i]))) : Infinity;
   const onSurface = p => {
     const c = panelCorners(p), s = doc.surface;
+    // fs-judge28: a cage panel's corners against S_face at its uv corners (contract section 6), as patchCornerDeviation reads them;
+    // before, every cage panel read as unmatched here.
+    if (s.kind === 'cage') {
+      const { K, f, uv } = panelFace(s, p), [u0, v0, u1, v1] = uv;
+      return pairs(c, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(at => K.point(f, ...at)));
+    }
     if (s.kind === 'patch' || s.kind === 'formfind') {
       if (!Array.isArray(p.uv) || p.uv.length !== 4) return Infinity;
       const [u0, v0, u1, v1] = p.uv;
@@ -451,3 +458,61 @@ export async function previewProblems(doc, ctx) {
   return out;
 }
 export const volatilePreview = html => /\b(?:timestamp|generated_at|created_at|random_token)\b|\b\d{4}-\d\d-\d\d[T ][0-2]\d:\d\d|\bDate\s*\(|\b(?:Date\s*\.|new\s+Date|Math\s*\.\s*random|randomUUID|randomBytes|getRandomValues|performance\s*\.\s*now)\b/.test(html);
+// fs-judge28: the cage embedded in a cage document's preview (contract section 7; the form is settled in CAGE-CONTRACT-NOTES.md,
+// "Preview cage form"). What the page should embed: the document's recorded cage (the replay when none is recorded), its live
+// faces as cycles in order, its sharp list and the ascending indices of its irregular live vertices.
+export function cageExpected(surface) {
+  const read = cage => { const mesh = meshOf(cage), adj = adjacency(mesh);
+    const irregular = [...adj.vf.keys()].sort((a, b) => a - b).filter(v => vertexInfo(mesh, adj, v).cls === 'irregular');
+    return { vertices: cage.vertices, faces: cage.faces.map(f => f.v), sharp: cage.sharp ?? [], irregular }; };
+  try { if (Array.isArray(surface.cage?.vertices) && Array.isArray(surface.cage?.faces)) return read(surface.cage); } catch { /* a malformed record is read through the replay */ }
+  return read(buildCage(cageInputs(surface)));
+}
+const CAGE_KEYS = new Set(['vertices', 'faces', 'sharp', 'irregular', 'nodes']);
+const NUM = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?`, TRIPLE = String.raw`\[\s*${NUM}\s*,\s*${NUM}\s*,\s*${NUM}\s*\]`;
+const TRIPLE_RUN = new RegExp(String.raw`${TRIPLE}(?:\s*,\s*${TRIPLE})*`, 'g'), TRIPLE_ONE = new RegExp(TRIPLE, 'g');
+const NUMBER_RUN = new RegExp(String.raw`(?<![\w.])${NUM}(?:\s*,\s*${NUM}){11,}`), BASE64_RUN = /[A-Za-z0-9+/]{64,}/;
+const isTriple = p => Array.isArray(p) && p.length === 3 && p.every(x => typeof x === 'number');
+const sameInts = (a, b) => Array.isArray(a) && a.length === b.length && a.every((x, i) => Array.isArray(b[i]) ? sameInts(x, b[i]) : x === b[i]);
+// { failed: [part, ...], evidence }. Parts: absent (no readable cage), vertices, faces, sharp, irregular, control, copies.
+export function previewCage(html, doc, tolerance) {
+  const failed = new Set(), evidence = {};
+  let data; try { data = readPreview(html); } catch (error) { return { failed: ['absent'], evidence: { invalid: String(error.message).slice(0, 160) } }; }
+  const want = cageExpected(doc.surface), got = data.cage;
+  evidence.expected = { vertices: want.vertices.length, faces: want.faces.length, sharp: want.sharp.length, irregular: want.irregular.length };
+  if (!got || typeof got !== 'object' || Array.isArray(got)) failed.add('absent');
+  else {
+    const extra = Object.keys(got).filter(k => !CAGE_KEYS.has(k)); if (extra.length) { failed.add('copies'); evidence.extra_keys = extra.slice(0, 4); }
+    let worst = Infinity;
+    if (Array.isArray(got.vertices) && got.vertices.length === want.vertices.length && got.vertices.every(p => isTriple(p) && p.every(Number.isFinite)))
+      worst = Math.max(0, ...got.vertices.map((p, i) => Math.max(...p.map((x, k) => Math.abs(x - want.vertices[i][k])))));
+    evidence.vertex_worst_m = Number.isFinite(worst) ? worst : null;
+    if (!(worst <= tolerance)) failed.add('vertices');
+    if (!sameInts(got.faces, want.faces)) failed.add('faces');
+    if (!sameInts(got.sharp, want.sharp)) failed.add('sharp');
+    if (!sameInts(got.irregular, want.irregular)) failed.add('irregular');
+  }
+  // the control: one checkbox with id "cage", enabled, shown, labelled "Cage"
+  const all = staticTree(html), byId = all.filter(el => el.attrs.id === 'cage'), el = byId[0];
+  const named = l => l && l.tag === 'label' && readable(l.content) === 'Cage' && !hiddenContext(l);
+  let label = null; for (let e = el?.parent; e && e.tag !== '#root'; e = e.parent) if (e.tag === 'label') { label = e; break; }
+  const forLabels = all.filter(l => l.tag === 'label' && (l.attrs.for ?? '').trim() === 'cage');
+  const control = byId.length === 1 && el.tag === 'input' && (el.attrs.type ?? '').trim().toLowerCase() === 'checkbox' && !('disabled' in el.attrs) && !hiddenContext(el)
+    && (named(label) || (forLabels.length === 1 && named(forLabels[0])));
+  if (!control) failed.add('control');
+  // one copy: no second data block; no second cage-shaped value in the payload; the scripts read .cage and carry no coordinate lists
+  const block = all.find(e => e.tag === 'script' && e.attrs.id === 'preview-data'), copies = [];
+  if (all.some(e => e.tag === 'script' && e !== block && 'type' in e.attrs && !/^\s*(?:text\/javascript)?\s*$/i.test(e.attrs.type))) copies.push('second data block');
+  const walk = (v, path) => {
+    if (Array.isArray(v)) { if (v.filter(isTriple).length >= 3 && !/^(?:cage\.vertices|members\[\]\.points|panels\[\]\.points)$/.test(path)) copies.push('triples at ' + path); v.forEach(x => walk(x, path + '[]')); }
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) {
+      const at = path ? path + '.' + k : k; if ((k === 'cage' && at !== 'cage') || (CAGE_KEYS.has(k) && k !== 'nodes' && at !== 'cage.' + k)) copies.push('key ' + at); walk(x, at); }
+  };
+  walk(data, '');
+  const scripts = [...all.filter(e => e.tag === 'script' && !isData(e)).map(e => e.text), ...all.flatMap(e => Object.entries(e.attrs).filter(([k]) => /^on/.test(k)).map(([, v]) => v))].join('\n');
+  if (!/\.\s*cage\b/.test(scripts)) copies.push('script never reads .cage');
+  if ([...scripts.matchAll(TRIPLE_RUN)].some(m => m[0].match(TRIPLE_ONE).length > 8)) copies.push('script holds a coordinate list');
+  if (NUMBER_RUN.test(scripts) || BASE64_RUN.test(scripts)) copies.push('script holds packed numbers');
+  if (copies.length) { failed.add('copies'); evidence.copies = copies.slice(0, 4); }
+  return { failed: [...failed], evidence };
+}

@@ -22,7 +22,7 @@
 // Exit:  0 the instrument is intact (sentinels and oracles hold); the kill rate is printed and is a score, not a gate.
 //        3 instrument fault: a sentinel failed or an oracle disagrees with itself. No score from this judge can be used.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JUDGE, aggregate, blend, label, loadChecks, loadContext, median, profileIds, ramp, readJson, round, runCheck, textRow } from './lib/api.mjs';
@@ -45,11 +45,12 @@ import { scoreDesign } from './lib/score.mjs';
 import { mutantsOf } from './mutate.mjs';
 import { buildCone, buildDome, CONE, DOME } from './fixtures/builders.mjs';
 import { chainOracle, netOracle } from './fixtures/formfind-measures.mjs';
-import { previewFixture } from './fixtures/preview-fixtures.mjs';
+import { fixtureCage, previewFixture } from './fixtures/preview-fixtures.mjs';
 import { formFixtureErrors } from './fixtures/build-formfind.mjs';
 import { solveFdm, solveForceGraph } from './lib/fdm.mjs';
 import { pointPatchDistance, patchHeight } from './lib/formfind.mjs';
 import { previewSuite } from './lib/preview-suite.mjs';
+import { cageExpected } from './lib/preview.mjs';
 import { auditFixture } from './fixtures/preview-audit.mjs';
 import { judge7Audit } from './fixtures/judge7-audit.mjs';
 import { judge8Audit } from './fixtures/judge8-audit.mjs';
@@ -251,6 +252,16 @@ export async function selftest({ fast = false } = {}) {
   const previewBad = await previewSuite({ ...previewGood, again: previewGood.again + ' ' }, previewCtx);
   sentinel('preview-critical', previewBad.factor === previewCtx.thresholds.suites.export.critical_floor && previewBad.limited_by === 'preview-determinism');
   sentinel('preview-suite-good', (await previewSuite(previewGood, previewCtx)).total === 1);
+  // fs-judge28: preview-cage is n/a off a cage, and a cage page judged against a non-cage document is n/a too; on the open box, the
+  // torus and the creased branch the whole export suite reads 1 with preview-cage applied (the six other rows read cage pages);
+  // the fixture's own count of irregular vertices agrees with the row's (lib/cage.mjs vertexInfo) on every cage base.
+  const cageRow = exports.find(c => c.id === 'preview-cage'), boxPage = await previewFixture(docOf({ base: 'cage-open-bottom-framed' }), previewCtx, {});
+  sentinel('preview-cage-not-applicable', (await runCheck(cageRow, previewGood, previewCtx)).status === 'n/a' && (await runCheck(cageRow, { ...boxPage, doc: docOf({ base: 'vault-good' }) }, previewCtx)).status === 'n/a');
+  for (const base of fast ? ['cage-open-bottom-framed'] : ['cage-open-bottom-framed', 'cage-torus-framed', 'cage-branch-creased-framed']) {
+    const suite = await previewSuite(await previewFixture(docOf({ base }), previewCtx, {}), previewCtx);
+    sentinel(`preview-cage-suite-good:${base}`, suite.total === 1 && suite.rows.find(r => r.id === 'preview-cage').status === 'ok');
+  }
+  sentinel('preview-cage-irregular-two-routes', readdirSync(join(JUDGE, 'fixtures', 'design', 'base')).filter(f => f.startsWith('cage-')).every(f => { const s = readJson(join(JUDGE, 'fixtures', 'design', 'base', f)).surface; return JSON.stringify(fixtureCage(s.cage)) === JSON.stringify(cageExpected(s)); }));
   for (const [mode, expected, deficit, note] of [['good', 1, 0, '2 preview pairs and guard size'], ['unequal', 0.25, 0.75, 'second/preview-determinism']]) {
     const audited = await auditFixture(mode);
     rows.push({ check: 'export:audit', case: mode, kind: mode === 'good' ? 'good' : 'bad', score: audited.score,

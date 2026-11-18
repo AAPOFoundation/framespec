@@ -537,5 +537,76 @@
    }
   ],
   "why": "All sampled corners match, but five points cannot form complete rows of two columns."
+ },
+ {
+  "id": "good-cage-torus",
+  "kind": "good",
+  "base": "cage-torus-framed",
+  "score": 1,
+  "evidence": {
+   "matched": 576,
+   "elements": 576,
+   "mismatched": 0
+  },
+  "why": "fs-judge28: a cage document's panels read against S_face at their uv corners (lib/cage.mjs panelFace); before, every one of the 384 panels read as unmatched"
+ },
+ {
+  "id": "good-cage-branch-creased",
+  "kind": "good",
+  "base": "cage-branch-creased-framed",
+  "score": 1,
+  "why": "fs-judge28: the creased branch, panels on the extrusion's faces"
+ },
+ {
+  "id": "bad-cage-panel-node-five-mm",
+  "kind": "bad",
+  "base": "cage-torus-framed",
+  "max": 0.9999,
+  "preview_ops": [
+   {
+    "op": "add",
+    "path": "panels[0].points[0][2]",
+    "by": 0.005
+   }
+  ],
+  "evidence": {
+   "worst_m": 0.005
+  },
+  "why": "fs-judge28: a cage panel's corner node drawn 5 mm off"
+ },
+ {
+  "id": "bad-cage-panel-off-skin",
+  "kind": "bad",
+  "base": "cage-torus-framed",
+  "max": 0.9999,
+  "preview_ops": [
+   {
+    "op": "add",
+    "path": "panels[0].points[0][2]",
+    "by": 0.005
+   }
+  ],
+  "judged_ops": [
+   {
+    "op": "add",
+    "path": "panels.items[0].grid[0][0][2]",
+    "by": 0.005
+   }
+  ],
+  "why": "fs-judge28: the document's own panel corner 5 mm off the limit surface at its uv corner, drawn as recorded"
+ },
+ {
+  "id": "bad-cage-panel-wrong-face",
+  "kind": "bad",
+  "base": "cage-torus-framed",
+  "max": 0.9999,
+  "judged_ops": [
+   {
+    "op": "set",
+    "path": "panels.items[0].face",
+    "value": "ring-3-2"
+   }
+  ],
+  "why": "fs-judge28: a panel naming another face than the one it lies on"
  }
 ]

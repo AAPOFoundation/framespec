@@ -432,6 +432,13 @@
     "panels": 50000
    }
   },
+  "preview-cage": {
+   "weight": 3,
+   "params": {
+    "tolerance_m": 1e-06
+   },
+   "note": "fs-judge28, contract section 7: a cage document's preview embeds the document's cage once (vertices within tolerance_m, faces, sharp and irregular exactly), with the Cage control; n/a on every other surface kind. tolerance_m (placeholder): JSON round-trips a double exactly, so an honest copy reads 0; 1e-6 m admits a writer that rounds to micrometres and is 1/5000 of the seeded 5 mm move. Weight as preview-geometry; not critical (the orchestrator's decision). Form: CAGE-CONTRACT-NOTES.md, Preview cage form (fs-judge28)."
+  },
   "crown-cap": {
    "weight": 3,
    "params": {
@@ -1283,7 +1290,7 @@
     ],
     "min_tests": 8
    },
-   "note": "stage9-plan.md package 5b. The cage rows read all seven reference cages, including the extruded branch and its creased form. The tests row runs the package's own test files: the whole tree under one 120 s spawn times out on this machine (fs-mcp, fs-guide and fs-ab read tests 0 with 0 passed before fs-judge18)."
+   "note": "wave2-plan.md section 4, fs-cage-ops (extrude and crease; stage9-plan.md package 5b before it). The cage rows read all seven reference cages, including the extruded branch and its creased form. The tests row runs the package's own test files: the whole tree under one 120 s spawn times out on this machine (fs-mcp, fs-guide and fs-ab read tests 0 with 0 passed before fs-judge18)."
   },
   "fs-cage-view": {
    "stage": "S9",
@@ -1329,7 +1336,7 @@
     ],
     "min_tests": 8
    },
-   "note": "stage9-plan.md package 6, the profile of fs-export. Its acceptance rows (preview-cage and the six existing preview rows on three cage designs) are the export suite, which fs-judge21 extends. The tests row runs the package's own test files: the whole tree under one 120 s spawn times out on this machine (fs-mcp, fs-guide and fs-ab read tests 0 with 0 passed before fs-judge18)."
+   "note": "wave2-plan.md section 4, fs-cage-view (the cage in the preview; stage9-plan.md package 6 before it). Its acceptance rows are the export suite (check-run.mjs --suite export, lib/preview-suite.mjs): preview-cage, added by fs-judge28, and the six existing preview rows at full score on the guide's box, the torus and the branching trunk; the embedded form is CAGE-CONTRACT-NOTES.md 'Preview cage form (fs-judge28)'. The tests row runs the package's own test files: the whole tree under one 120 s spawn times out on this machine (fs-mcp, fs-guide and fs-ab read tests 0 with 0 passed before fs-judge18)."
   },
   "fs-node": {
    "stage": "S9",
