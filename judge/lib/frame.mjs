@@ -91,10 +91,16 @@ export function frameModel(doc, { tol = 0.01, kink_deg = 30 } = {}) {
   // fs-judge33 (review s20 finding 1): what holds each end of a stretch. A support there, or a line of a lower level touching there,
   // can take an arch's thrust ('support', 'lower line'); an end held only because it meets a line of its own or a higher level
   // ('line end'), or a line held nowhere ('carried end'), is held vertically and nothing more is read into it.
+  // fs-judge35 (review s21 finding 2): a line of a lower level takes the thrust only where that line has a support at the contact
+  // ('lower line'). Away from its supports ('lower line, off support') it holds the end vertically and the end is a roller: the
+  // lower line could take the thrust only by bending sideways out of its own plane, which nothing reads (review s21 measured
+  // corner-supported free patches whose interior lines were pinned on their edge arches at 0.00 against 2.5 to 5.1 by fe3d with
+  // bolted crossings). No credit is given for a declared joint type or a stiffness of the lower line.
   const near = (a, b, total, closed) => Math.abs(a - b) <= tol || (closed && Math.abs(Math.abs(a - b) - total) <= tol);
   for (const L of lines) for (const st of L.stretches) st.ends = [st.from, st.to].map(s => { const at = L.closed ? ((s % L.total) + L.total) % L.total : s; return { s,
     by: L.supports.some(x => near(x, at, L.total, L.closed)) ? 'support'
-      : L.contacts.some(c => lines[c.other].level < L.level && near(c.s, at, L.total, L.closed)) ? 'lower line'
+      : L.contacts.some(c => lines[c.other].level < L.level && near(c.s, at, L.total, L.closed) && lines[c.other].supports.some(x => near(x, c.so, lines[c.other].total, lines[c.other].closed))) ? 'lower line'
+      : L.contacts.some(c => lines[c.other].level < L.level && near(c.s, at, L.total, L.closed)) ? 'lower line, off support'
       : L.held.length ? 'line end' : 'carried end' }; });
   // fs-judge33 (review s20 section 4): a line that ends on another, where that other holds it (the ending line is of the same or a
   // higher level), hands it the reaction of its end stretch. Each stretch lists the ends landing strictly inside it (`landing`:

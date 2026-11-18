@@ -1321,5 +1321,503 @@
    "allowed_mm": 48
   },
   "why": "fs-judge33: replaces bad-fj31-portal-head-12m (fs-judge31's self-weight 12 m portal, now read 33.4 mm against 48 mm on its pinned feet, which review s20's independent fe2d.mjs also reads, 33.4 mm: a true pass that fs-judge31's part rule refused at 115 mm). The same portal with its members labelled purlin and frame.rules.purlin_spacing_m 3 m, so it carries a 3 m strip: in its plane on pinned feet it deflects 435.2 mm against 48 mm (fe2d.mjs: 435.3 mm), past bad_ratio 2."
+ },
+ {
+  "id": "bad-fj35-vault-rib-past-limit",
+  "kind": "bad",
+  "base": "rationalise-s21-va4",
+  "why": "fs-judge35 (review s21 finding 1): review s21's va4, saved unchanged (base/rationalise-s21-va4.json, fs-judge35.provenance.json): the RECIPES.md vault form at span 10 m, rise 5 m, length 9 m with SHS75x75x4.0 ribs at 3 m, accepted by the product and by check-run at 0.851. The inner ribs rib-2-1 and rib-3-1 stand on supports at both feet with no line landing on them; under fixture data they read 48.4 mm against chord / 250 = 40 mm (1.21; 52.3 mm, 1.31, under data/, review s21; fe3d 1.43 bolted and 1.23 rigid). The graded ramp scored them 0.79 each and the row 0.870, which accepted the design; past its limit such a stretch now scores 0, so the row is 0.4 x mean + 0.6 x 0 = 0.384.",
+  "evidence": {
+   "worst": "rib-2-1",
+   "ends": "pinned on a support and pinned on a support",
+   "footed_over": 2,
+   "deflection_mm": 48.4,
+   "allowed_mm": 40
+  },
+  "fix": "as an arch of 10\\.00 m on pinned feet"
+ },
+ {
+  "id": "bad-fj35-vault-rib-just-past-limit",
+  "kind": "bad",
+  "base": "rationalise-s21-va5",
+  "why": "fs-judge35 (review s21 finding 1): review s21's va5 (span 13 m, rise 6.5 m, SHS100x100x5.0 ribs at 3 m; base/rationalise-s21-va5.json) with its declared roof live load raised from 0.25 to 0.28 kPa (a document may declare more), which takes the inner ribs, on supports at both feet with nothing landing, to 52.5 mm against 52 mm (ratio 1.0105 under fixture data). No margin: one past its limit scores 0 and the row is 0.387 (0.994 before fs-judge35). The pair to good-fj35-vault-rib-just-within-limit.",
+  "ops": [
+   {
+    "op": "set",
+    "path": "loads.roof_live_kpa",
+    "value": 0.28
+   }
+  ],
+  "evidence": {
+   "worst": "rib-2-1",
+   "footed_over": 2,
+   "deflection_mm": 52.5,
+   "allowed_mm": 52
+  }
+ },
+ {
+  "id": "good-fj35-vault-rib-just-within-limit",
+  "kind": "good",
+  "base": "rationalise-s21-va5",
+  "ops": [
+   {
+    "op": "set",
+    "path": "loads.roof_live_kpa",
+    "value": 0.27
+   }
+  ],
+  "why": "fs-judge35 (review s21 finding 1): base/rationalise-s21-va5.json with the roof live load at 0.27 kPa: the inner ribs read 0.9856 of their limit, so nothing is past it and the row reads 1. The pair to bad-fj35-vault-rib-just-past-limit: the hard limit sits at ratio 1, not below it.",
+  "evidence": {
+   "over": 0
+  },
+  "score": 1
+ },
+ {
+  "id": "good-fj35-vault-ribs-within-limit",
+  "kind": "good",
+  "base": "rationalise-s21-v12100",
+  "why": "fs-judge35 (review s21 finding 1): review s21's v12100 (span 12 m, rise 6 m, SHS100x100x5.0 ribs at 3 m; base/rationalise-s21-v12100.json), accepted at 0.9126 before and after: its inner ribs stand on supports at both feet with nothing landing and read 0.74 of their limit under fixture data (0.79 under data/; fe3d 0.88 bolted), so the hard limit does not touch them and the row reads 1. The known-good the review names.",
+  "evidence": {
+   "over": 0
+  },
+  "score": 1
+ },
+ {
+  "id": "graded-fj35-roller-arch-keeps-ramp",
+  "kind": "graded",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame",
+    "value": {
+     "members": [
+      {
+       "id": "A1",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "arc",
+       "start": [
+        0,
+        0,
+        3
+       ],
+       "mid": [
+        3,
+        0,
+        3.6
+       ],
+       "end": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "A2",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "arc",
+       "start": [
+        0,
+        2,
+        3
+       ],
+       "mid": [
+        3,
+        2,
+        3.6
+       ],
+       "end": [
+        6,
+        2,
+        3
+       ]
+      },
+      {
+       "id": "E1",
+       "role": "rib",
+       "section": "SHS100x100x5.0",
+       "shape": "straight",
+       "start": [
+        0,
+        -0.5,
+        3
+       ],
+       "end": [
+        0,
+        2.5,
+        3
+       ]
+      },
+      {
+       "id": "E2",
+       "role": "rib",
+       "section": "SHS100x100x5.0",
+       "shape": "straight",
+       "start": [
+        6,
+        -0.5,
+        3
+       ],
+       "end": [
+        6,
+        2.5,
+        3
+       ]
+      }
+     ],
+     "supports": [
+      {
+       "at": [
+        0,
+        -0.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        0,
+        2.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        -0.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        2.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        0,
+        0,
+        3
+       ]
+      },
+      {
+       "at": [
+        0,
+        2,
+        3
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "why": "fs-judge35 (review s21 finding 1): bad-fj33-arch-roller-end with CHS88.9x4.0 arcs: A1 and A2 stand on supports at x = 0 and end on the level-0 edge beam E2 at x = 6, a roller (no thrust), and read 36.5 mm against 24 mm (1.52). The hard limit is only for arch stretches on supports at both feet with nothing landing; a roller-read stretch over-reads the frame (review s21: an accepted pavilion's roof line at 1.25 by the judge against 0.27 by fe3d), so it keeps the graded ramp and the row stays at 0.5837, as before fs-judge35.",
+  "score": 0.5837
+ },
+ {
+  "id": "bad-fj35-arch-on-edge-beams-off-support",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame",
+    "value": {
+     "members": [
+      {
+       "id": "A1",
+       "role": "rib",
+       "section": "SHS50x50x3.0",
+       "shape": "arc",
+       "start": [
+        0,
+        0,
+        3
+       ],
+       "mid": [
+        3,
+        0,
+        3.6
+       ],
+       "end": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "A2",
+       "role": "rib",
+       "section": "SHS50x50x3.0",
+       "shape": "arc",
+       "start": [
+        0,
+        2,
+        3
+       ],
+       "mid": [
+        3,
+        2,
+        3.6
+       ],
+       "end": [
+        6,
+        2,
+        3
+       ]
+      },
+      {
+       "id": "E1",
+       "role": "rib",
+       "section": "SHS100x100x5.0",
+       "shape": "straight",
+       "start": [
+        0,
+        -0.5,
+        3
+       ],
+       "end": [
+        0,
+        2.5,
+        3
+       ]
+      },
+      {
+       "id": "E2",
+       "role": "rib",
+       "section": "SHS100x100x5.0",
+       "shape": "straight",
+       "start": [
+        6,
+        -0.5,
+        3
+       ],
+       "end": [
+        6,
+        2.5,
+        3
+       ]
+      }
+     ],
+     "supports": [
+      {
+       "at": [
+        0,
+        -0.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        0,
+        2.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        -0.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        2.5,
+        3
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "why": "fs-judge35 (review s21 finding 2): two shallow arcs A1 and A2 (SHS50x50x3.0, chord 6 m, rise 0.6 m) with no support of their own end on the edge beams E1 and E2 (SHS100x100x5.0, 3 m, supported only at their own ends, y = -0.5 and 2.5). The edges are level 0 and the arcs level 1, so before fs-judge35 both arc ends were pinned on 'a line of a lower level' and the row read 1 (the arcs' thrust taken by the edges bending sideways, which nothing reads). A lower line now takes thrust only at its own support: here neither end does, so the analysis holds the arc pin-roller and reads 152.6 mm against 24 mm, the figure review s20's fe2d.mjs gives for this arc pin-roller at this load (bad-fj33-arch-roller-end; .agent-work/s/fe2dcase.mjs of fs-judge33).",
+  "evidence": {
+   "worst": "A1",
+   "ends": "pinned on a line of a lower level away from its supports and a roller on a line of a lower level away from its supports",
+   "deflection_mm": 152.6,
+   "allowed_mm": 24
+  },
+  "fix": "with a roller end \\(no thrust\\)"
+ },
+ {
+  "id": "good-fj35-arch-on-edge-beams-at-support",
+  "kind": "good",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame",
+    "value": {
+     "members": [
+      {
+       "id": "A1",
+       "role": "rib",
+       "section": "SHS50x50x3.0",
+       "shape": "arc",
+       "start": [
+        0,
+        0,
+        3
+       ],
+       "mid": [
+        3,
+        0,
+        3.6
+       ],
+       "end": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "A2",
+       "role": "rib",
+       "section": "SHS50x50x3.0",
+       "shape": "arc",
+       "start": [
+        0,
+        2,
+        3
+       ],
+       "mid": [
+        3,
+        2,
+        3.6
+       ],
+       "end": [
+        6,
+        2,
+        3
+       ]
+      },
+      {
+       "id": "E1",
+       "role": "rib",
+       "section": "SHS100x100x5.0",
+       "shape": "straight",
+       "start": [
+        0,
+        -0.5,
+        3
+       ],
+       "end": [
+        0,
+        2.5,
+        3
+       ]
+      },
+      {
+       "id": "E2",
+       "role": "rib",
+       "section": "SHS100x100x5.0",
+       "shape": "straight",
+       "start": [
+        6,
+        -0.5,
+        3
+       ],
+       "end": [
+        6,
+        2.5,
+        3
+       ]
+      }
+     ],
+     "supports": [
+      {
+       "at": [
+        0,
+        -0.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        0,
+        2.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        -0.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        2.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        0,
+        0,
+        3
+       ]
+      },
+      {
+       "at": [
+        0,
+        2,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        2,
+        3
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "why": "fs-judge35 (review s21 finding 2): bad-fj35-arch-on-edge-beams-off-support with supports under the four arc feet, where the arcs meet the edge beams: the ends stand on supports and take the thrust, 0.8 mm against 24 mm, and the row reads its beams alone at 1.",
+  "evidence": {
+   "over": 0
+  },
+  "score": 1
+ },
+ {
+  "id": "bad-fj35-free-patch-on-corners",
+  "kind": "bad",
+  "base": "rationalise-s21-fr10",
+  "profile": "robotic-forming",
+  "why": "fs-judge35 (review s21 finding 2): review s21's fr10, saved unchanged (base/rationalise-s21-fr10.json): the RECIPES.md Free patch at 10 x 10 m (CHS88.9x4.0 at 1.2 m, default supports: low, the four corners), accepted by the product and check-run at 0.926. Every interior rib and purlin ends on an edge line held only at the corners; fs-judge33 pinned those ends and read the lines at 0.00 (the row n/a). Away from the edges' supports the ends are now rollers: purlin-5 reads 320.3 mm against 40 mm under fixture data and the row 0.08 (fe3d with bolted crossings: 5.14 times the limit at the crown, review s21).",
+  "evidence": {
+   "worst": "purlin-5",
+   "deflection_mm": 320.3,
+   "allowed_mm": 40
+  },
+  "fix": "with a roller end \\(no thrust\\)"
+ },
+ {
+  "id": "good-fj35-free-patch-on-perimeter",
+  "kind": "good",
+  "base": "rationalise-s21-fr10p",
+  "profile": "robotic-forming",
+  "why": "fs-judge35 (review s21 finding 2): review s21's fr10p (base/rationalise-s21-fr10p.json), fr10 with supports: perimeter: every interior line ends on a support, takes its thrust there, and the row reads 1 (accepted at 0.9269 before and after; fe3d 0.01 bolted).",
+  "evidence": {
+   "over": 0
+  },
+  "score": 1
  }
 ]

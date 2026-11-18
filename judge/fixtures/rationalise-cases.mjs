@@ -8,6 +8,12 @@ const C = 'conventional-2026', R = 'robotic-forming', G = 'rationalise-greedy', 
 const scale = by => ['surface.control[*][*][*]', 'panels.items[*].grid[*][*][*]', 'panels.moulds[*].shape.control[*][*][*]', 'panels.items[*].pose[*][3]'].map(path => ({ op: 'mul', path, by }));
 const corners = ['P1', 'P6', 'P31', 'P36'];
 export function rationaliseCases({ greedy, faults: F }) {
+  // fs-judge35 (review s21 finding 2): the free-job bases stand on their four corners, and their interior lines end on edge lines
+  // away from the edges' supports, so they are now rollers and the frame is refused (the Free recipe's consequence). The whole-total
+  // cases on these bases are about panels, so they stand the same patch on its perimeter (a support at every member end, as the
+  // product's supports: perimeter writes it; review s21's freep, accepted at 0.9787): the seeded faults are unchanged.
+  const perimeter = base => { const seen = new Map(); for (const m of readJson(join(JUDGE, 'fixtures', 'design', 'base', base + '.json')).frame.members) for (const q of [m.start, m.end]) seen.set(q.join(','), q); return [{ op: 'set', path: 'frame.supports', value: [...seen.values()].map(at => ({ at })) }]; };
+  const onPerimeter = c => ([O, G, 'rationalise-s14-gentle'].includes(c.base) && c.profile === R ? { ...c, ops: [...perimeter(c.base), ...(c.ops ?? [])] } : c);
   const at = id => greedy.panels.items.findIndex(p => p.id === id), mi = id => greedy.panels.moulds.findIndex(m => m.id === greedy.panels.items[at(id)].mould);
   const coldCorners = corners.flatMap(id => [{ op: 'set', path: `panels.items[${at(id)}].process`, value: 'cold-bent' }, { op: 'set', path: `panels.items[${at(id)}].mould`, value: null }, { op: 'del', path: `panels.items[${at(id)}].pose` }]);
   const allRobotic = [{ op: 'set', path: 'panels.items[*].process', value: 'robotic' }, { op: 'set', path: 'panels.items[*].mould', value: null }, { op: 'del', path: 'panels.items[*].pose' }];
@@ -173,7 +179,7 @@ export function rationaliseCases({ greedy, faults: F }) {
       { id: 'rationalise-grids-follow-robotic', kind: 'bad', base: O, profile: R, ops: F.gridFollows.ops, max: 0.79, why: 'review s9 finding 1b: the 9 mm seam with grids moved with their poses was accepted at 0.910; paired on the surface it is below the bar' },
       { id: 'rationalise-bump-robotic', kind: 'bad', base: O, profile: R, ops: F.bump.ops, max: 0.79, why: 'review s9 finding 1a: a mould 65 mm off the surface between the old samples was accepted at 0.979' },
       { id: 'rationalise-pose-turned-robotic', kind: 'bad', base: G, profile: R, ops: F.turned.ops, max: 0.79, limited_by: 'divergence', why: 'one pose turned 2 degrees: the panel stands 18 mm off its mould; the critical mould-reuse row at 0.39 scales the mean by 0.6 + 0.4 x 0.39 = 0.76, below the 0.8 bar; fs-judge17: its four borders open up to 18 mm, so the divergence row (0.4 x 56/60 = 0.3733, unchanged) is critical too and, lower, now limits the total (0.6 + 0.4 x 0.3733 = 0.749)' },
-      ...ownSeam.suite, ...onSurface.suite, ...s14.suite],
+      ...ownSeam.suite, ...onSurface.suite, ...s14.suite].map(onPerimeter),
     'panel-class-allowed': [good('rationalise-greedy-conventional', G, C, 'every double panel moulded, a process conventional-2026 offers; whether it can be made is the rationalisation rows\' to judge'),
       bad('rationalise-robotic-under-conventional', G, C, allRobotic, 'robotic forming is not a process conventional-2026 offers, so the double panels stay outside its classes', { score: 0 })],
   };

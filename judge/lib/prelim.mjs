@@ -15,9 +15,10 @@
 //             the two points that bound the stretch, under the same load over the same width, read against chord / ratio and
 //             the same stress limit. fs-judge31's near-straight parts (a crown read as a beam simply supported where nothing
 //             supports it) are gone.
-//   thrust    the analysis takes an end that stands on a support, or on a line of a lower level, as pinned: it holds the arch's
-//             thrust (the footing assumption, stated in the rows' evidence and fix text; review s20 measured free shells and
-//             portals this way). An end held only because it meets a line of its own or a higher level (the grillage reading
+//   thrust    the analysis takes an end that stands on a support, or on a line of a lower level where that line has a support,
+//             as pinned: it holds the arch's thrust (the footing assumption, stated in the rows' evidence and fix text; review s20
+//             measured free shells and portals this way). fs-judge35 (review s21 finding 2): an end on a line of a lower level away
+//             from that line's supports is a roller; the lower line would hold the thrust only by bending out of its own plane. An end held only because it meets a line of its own or a higher level (the grillage reading
 //             holds nothing else there), or a line held nowhere, takes no thrust and is read as a roller, which is the
 //             conservative reading: a horizontal restraint can only stiffen the stretch, and without it a stretch carries its
 //             load in bending as a beam would. Where neither end takes thrust one end is pinned and the other a roller (no
@@ -95,7 +96,7 @@ export function beams(d, ctx) {
     // fs-judge33: an arch stretch, analysed in its plane (lib/inplane.mjs)
     const n = Math.min(800, Math.max(200, Math.ceil(st.length / 0.05))), path = stretchPath(st.line, st.from, st.to, n, ld.points.map(p => p.s));
     if (path.pts.length < 3) continue;
-    const thrust = st.ends.map(e => e.by === 'support' || e.by === 'lower line');
+    const thrust = st.ends.map(e => e.by === 'support' || e.by === 'lower line');   // not 'lower line, off support' (fs-judge35)
     const ends = st.kind === 'cantilever' ? (st.free === st.from ? ['free', 'fixed'] : ['fixed', 'free']) : thrust.some(Boolean) ? thrust.map(x => (x ? 'pin' : 'roller')) : ['pin', 'roller'];
     const nodeOf = x => { let best = 0; path.s.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(path.s[best] - x)) best = i; }); return best; };
     let r; try { r = inPlaneSolve(developed(path.pts), { E, I: s.ix, A: s.area, q: kpa * ld.uniform, w: self, points: ld.points.map(p => ({ node: nodeOf(p.s), P: p.P * 1000 })), ends }); } catch { continue; }
@@ -105,7 +106,7 @@ export function beams(d, ctx) {
 }
 // The footing assumption of an arch row, in words: in full for the rows' evidence, short for the fix text (at most 240 bytes).
 export const archEndsShort = b => (b.kind === 'cantilever' ? 'fixed at its held end' : b.assumed.every(a => a === 'pin') ? 'on pinned feet (footings hold its thrust)' : 'with a roller end (no thrust)');
-export const archEnds = b => (b.kind === 'cantilever' ? 'fixed at its held end' : b.assumed.map((a, k) => `${a === 'pin' ? 'pinned' : 'a roller'} on ${b.ends[k] === 'support' ? 'a support' : b.ends[k] === 'lower line' ? 'a line of a lower level' : b.ends[k] === 'line end' ? 'a line of its own level' : 'nothing (a line held nowhere)'}`).join(' and '));
+export const archEnds = b => (b.kind === 'cantilever' ? 'fixed at its held end' : b.assumed.map((a, k) => `${a === 'pin' ? 'pinned' : 'a roller'} on ${b.ends[k] === 'support' ? 'a support' : b.ends[k] === 'lower line' ? 'a line of a lower level at its support' : b.ends[k] === 'lower line, off support' ? 'a line of a lower level away from its supports' : b.ends[k] === 'line end' ? 'a line of its own level' : 'nothing (a line held nowhere)'}`).join(' and '));
 export function arches(d, ctx) {
   const min = ctx.thresholds.frame.arch_min_rise_ratio, out = [];
   for (const st of stretches(d, frameOpts(ctx))) { if (st.rise_ratio < min) continue; const s = weakest(st, ctx); if (!s) continue;
