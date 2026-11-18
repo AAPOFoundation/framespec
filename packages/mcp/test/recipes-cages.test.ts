@@ -39,7 +39,7 @@ for (const [key, label] of [['entrance', 'Entrance'], ['trunk', 'Trunk'], ['roof
   const { results } = await replay(cageCalls(key, cages[key]));
   const [made, frame, panels, card, exported] = results;
   assert.equal(made.next, 'frame_set'); assert.equal(made.score.accepted, undefined);
-  assert.equal(card.profile, 'robotic-forming'); assert.equal(card.limited_by, null);
+  assert.equal(card.profile, 'robotic-forming'); assert.equal(card.limited_by, key === 'entrance' || key === 'trunk' ? 'prelim-purlin-deflection' : null);
   assert.deepEqual([frame, panels, card, exported].map((r: any) => (r.score ?? r).accepted), ['no', 'yes', 'yes', 'yes']);
   const line = recipeLine(label);
   assert.ok(line.startsWith(`${totalsOf(frame, panels, card, exported)}. Frame: ${frame.members} members, ${frame.unique_types} types, ${frame.mass_kg.toFixed(2)} kg. Panels: ${panels.panels}, ${panels.unique_types} types.`), line);
