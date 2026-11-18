@@ -55,8 +55,8 @@ export function supportReport(doc: DesignDoc, card: any) {
 export const score = async (doc: DesignDoc) => {
   const card = await scored(doc), summary = scoreSummary(card);
   // The row that limits a form-found design's total is shown with its fix even where three rows score lower (review s15 finding 5: the pilot's limiting row was the bend radius of a free edge; the second
-  // pilot's was the deflection of a purlin held at its ends only). A lever re-run for it (bendLever, supportLever) is named in that fix.
-  const lead = doc.surface.kind === 'formfind' ? ['panel-bend-radius', 'prelim-purlin-deflection'] : [];
+  // pilot's was the deflection of a purlin held at its ends only; fs-fix27: a cage's purlin rows likewise). A lever re-run for it (bendLever, supportLever, purlinLever) is named in that fix.
+  const lead = doc.surface.kind === 'formfind' ? ['panel-bend-radius', 'prelim-purlin-deflection'] : doc.surface.kind === 'cage' ? ['prelim-purlin-deflection', 'prelim-purlin-bending'] : [];
   const limiting = lead.includes(card.limited_by) && !summary.worst.some((r: any) => r.id === card.limited_by) ? card.rows.find((r: any) => r.id === card.limited_by) : undefined;
   const worst = limiting ? [...summary.worst.slice(0, 2), { id: limiting.id, score: limiting.score, fix: limiting.fix ?? limiting.evidence?.error }] : summary.worst;
   const levers = await leversOf(doc, card, worst.map((r: any) => r.id));
