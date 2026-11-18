@@ -1731,5 +1731,105 @@
    "uncarried_sides": 0
   },
   "why": "fs-judge31: the drum as built, its wall-to-roof ring on the profile joint (a fold of 62 degrees, lib/skin.mjs foldLines): every seam on the fold has the ring along it, and the base edge has the base ring"
+ },
+ {
+  "id": "bad-fj33-drum25-joint-ring-deleted",
+  "kind": "bad",
+  "base": "drum25-good",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[63]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[62]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[61]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[60]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[59]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[58]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[57]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[56]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[55]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[54]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[53]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[52]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[51]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[50]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[49]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[48]"
+   },
+   {
+    "op": "del",
+    "path": "frame.counts"
+   },
+   {
+    "op": "set",
+    "path": "frame.rules.purlin_spacing_m",
+    "value": 3.5
+   },
+   {
+    "op": "set",
+    "path": "spec.frame.purlin_spacing_m",
+    "value": 3.5
+   }
+  ],
+  "max": 0.2,
+  "evidence": {
+   "on_fold": 16
+  },
+  "why": "fs-judge33 (review s20 finding 2): review s20's drum25 (v/calls/drum25.json: the drum profile with its roof at 25 degrees to the wall, exported through the product at 0.9991; the base keeps the export without its rationalisation record, panels.moulds and the panels' process, so the rationalise rows stay n/a on it as on every base) with the 16 pieces of its wall-to-roof ring ring-2 deleted, frame.counts removed and the recorded purlin spacing raised to the measured 3.5 m (review s20's fold25b.mjs), accepted at 0.9989 before fs-judge33: the joint turns 25 degrees, under frame.kink_deg, so it was no fold and the seams across it stood on no member. Read against frame.fold_deg (15 degrees) the joint is a fold and its 16 seams have no member along them."
+ },
+ {
+  "id": "good-fj33-drum25-with-its-joint-ring",
+  "kind": "good",
+  "base": "drum25-good",
+  "score": 1,
+  "evidence": {
+   "uncarried_sides": 0
+  },
+  "why": "fs-judge33: drum25 as exported, ring-2 on the 25 degree joint: every seam on the fold has the ring along it."
  }
 ]

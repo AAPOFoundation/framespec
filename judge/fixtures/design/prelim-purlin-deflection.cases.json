@@ -414,138 +414,6 @@
   "score": 1
  },
  {
-  "id": "bad-fj31-portal-head-10m",
-  "kind": "graded",
-  "base": "vault-good",
-  "ops": [
-   {
-    "op": "set",
-    "path": "frame",
-    "value": {
-     "members": [
-      {
-       "id": "J1",
-       "role": "rib",
-       "section": "CHS88.9x4.0",
-       "shape": "straight",
-       "start": [
-        0,
-        0,
-        0
-       ],
-       "end": [
-        0,
-        0,
-        2.5
-       ]
-      },
-      {
-       "id": "K1",
-       "role": "rib",
-       "section": "CHS88.9x4.0",
-       "shape": "arc",
-       "start": [
-        0,
-        0,
-        2.5
-       ],
-       "mid": [
-        0.1464466094067262,
-        0,
-        2.853553390593274
-       ],
-       "end": [
-        0.5,
-        0,
-        3
-       ]
-      },
-      {
-       "id": "H",
-       "role": "rib",
-       "section": "CHS88.9x4.0",
-       "shape": "straight",
-       "start": [
-        0.5,
-        0,
-        3
-       ],
-       "end": [
-        9.5,
-        0,
-        3
-       ]
-      },
-      {
-       "id": "K2",
-       "role": "rib",
-       "section": "CHS88.9x4.0",
-       "shape": "arc",
-       "start": [
-        9.5,
-        0,
-        3
-       ],
-       "mid": [
-        9.853553390593273,
-        0,
-        2.853553390593274
-       ],
-       "end": [
-        10,
-        0,
-        2.5
-       ]
-      },
-      {
-       "id": "J2",
-       "role": "rib",
-       "section": "CHS88.9x4.0",
-       "shape": "straight",
-       "start": [
-        10,
-        0,
-        2.5
-       ],
-       "end": [
-        10,
-        0,
-        0
-       ]
-      }
-     ],
-     "supports": [
-      {
-       "at": [
-        0,
-        0,
-        0
-       ]
-      },
-      {
-       "at": [
-        10,
-        0,
-        0
-       ]
-      }
-     ]
-    }
-   }
-  ],
-  "score": 0.6123926634090069,
-  "evidence": {
-   "beams": 0,
-   "arch_parts": 1,
-   "over": 1,
-   "worst": "H",
-   "span_m": 9.999,
-   "deflection_mm": 55.5,
-   "allowed_mm": 40
-  },
-  "why": "fs-judge31 (review s19 finding 1): a portal on CHS88.9x4.0, posts 2.5 m, knees of radius 0.5 m (quarter arcs, tangent, so posts, knees and head are one line), a 9 m straight head between knees, feet 10 m apart and supported. The whole line rises 3 m over its 10 m chord (0.3), an arch, which until fs-judge31 left no beam row (n/a). Its near-straight part is the head from knee to knee: within the rise allowance (0.05 of the chord, 0.5 m) it may run down the whole knee, so its chord is the 10 m between the posts less where it ends on the knee sample points, 9.999 m (lib/frame.mjs nearStraightParts). Self-weight only (no line alongside, tributary 0; role rib, so no purlin floor): w = 8.38 kg/m x 9.81 / 1000 = 0.0822 kN/m; 5 w L^4 / (384 E I) = 5 x 0.0822 x 9999^4 / (384 x 200000 x 963000) = 55.5 mm against 9999 / 250 = 40.0 mm, ratio 1.388, ramp(1.388, 2, 1) = 0.612; the posts are vertical parts and are not assessed."
- },
- {
   "id": "good-fj31-portal-head-4m",
   "kind": "good",
   "base": "vault-good",
@@ -686,13 +554,644 @@
   "score": 1,
   "evidence": {
    "beams": 24,
-   "arch_parts": 5,
-   "over": 0
+   "over": 0,
+   "arches_analysed": 5
   },
-  "why": "fs-judge31: the vault-good frame with a portal 4 m wide set 4 m off its end (a 3 m head between knees of radius 0.5 m, CHS88.9x4.0): the head part (chord 3.75 m), with the vault end rib 4 m away alongside (tributary 2 m, half the distance), deflects 10.4 mm against 15 mm, and the vault reads as before (its four ribs give four arch parts, the portal one; the worst named stays the vault purlin U1-1, since no part lowers the row). A frame whose only beams are passing parts leaves the row n/a."
+  "why": "fs-judge31: the vault-good frame with a portal 4 m wide set 4 m off its end (a 3 m head between knees of radius 0.5 m, CHS88.9x4.0): the head part (chord 3.75 m), with the vault end rib 4 m away alongside (tributary 2 m, half the distance), deflects 10.4 mm against 15 mm, and the vault reads as before (its four ribs give four arch parts, the portal one; the worst named stays the vault purlin U1-1, since no part lowers the row). A frame whose only beams are passing parts leaves the row n/a. fs-judge33: the parts are gone; the four vault ribs and the portal are arches analysed in their plane (arches_analysed 5), all within their limits."
  },
  {
-  "id": "bad-fj31-portal-head-12m",
+  "id": "bad-fj33-head-carries-landing-lines",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame",
+    "value": {
+     "members": [
+      {
+       "id": "H",
+       "role": "rib",
+       "section": "SHS50x50x3.0",
+       "shape": "straight",
+       "start": [
+        0,
+        0,
+        3
+       ],
+       "end": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "R1",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        1,
+        0,
+        3
+       ],
+       "end": [
+        1,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R2",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        2,
+        0,
+        3
+       ],
+       "end": [
+        2,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R3",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        3,
+        0,
+        3
+       ],
+       "end": [
+        3,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R4",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        4,
+        0,
+        3
+       ],
+       "end": [
+        4,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R5",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        5,
+        0,
+        3
+       ],
+       "end": [
+        5,
+        4,
+        3
+       ]
+      }
+     ],
+     "supports": [
+      {
+       "at": [
+        0,
+        0,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "at": [
+        1,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        2,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        3,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        4,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        5,
+        4,
+        3
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "evidence": {
+   "landing": 5,
+   "worst": "H",
+   "kind": "span",
+   "span_m": 6,
+   "deflection_mm": 321.1,
+   "allowed_mm": 24
+  },
+  "why": "fs-judge33 (review s20 section 4): a 6 m head H between two supports with five roof lines (CHS88.9x4.0, 4 m, each on a support at its far end) ending on it at x = 1 to 5 m; nothing runs alongside H, so its own tributary is 0 and before fs-judge33 it carried its self-weight alone (17.6 mm against 24 mm, passed). Each line hands H the reaction of its span by the lever rule: (q t 4 + g 4) / 2 with q = 0.329461 kPa (0.25 live + 0.079461 sheet dead load), g = 0.08216 kN/m (CHS88.9x4.0), t the line's tributary (0.5 m for the outer two, 1 m for the inner three): 0.49378 and 0.82324 kN. Largest moment of the five loads on the simply supported 6 m span, at mid-span: R_A = 10.37184 / 6 = 1.72864 kN, M = 1.72864 x 3 - 0.82324 - 2 x 0.49378 = 3.37512 kN m; the uniform load with that moment is 8 M / L^2 = 0.75003 kN/m. On SHS50x50x3.0 (I = (50^4 - 44^4) / 12 = 208492 mm4, self-weight 0.04343 kN/m): w = 0.79346 N/mm, 5 w L^4 / (384 E I) = 321.1 mm against 24 mm."
+ },
+ {
+  "id": "good-fj33-head-carries-landing-lines",
+  "kind": "good",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame",
+    "value": {
+     "members": [
+      {
+       "id": "H",
+       "role": "rib",
+       "section": "SHS150x150x6.0",
+       "shape": "straight",
+       "start": [
+        0,
+        0,
+        3
+       ],
+       "end": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "R1",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        1,
+        0,
+        3
+       ],
+       "end": [
+        1,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R2",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        2,
+        0,
+        3
+       ],
+       "end": [
+        2,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R3",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        3,
+        0,
+        3
+       ],
+       "end": [
+        3,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R4",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        4,
+        0,
+        3
+       ],
+       "end": [
+        4,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R5",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        5,
+        0,
+        3
+       ],
+       "end": [
+        5,
+        4,
+        3
+       ]
+      }
+     ],
+     "supports": [
+      {
+       "at": [
+        0,
+        0,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "at": [
+        1,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        2,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        3,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        4,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        5,
+        4,
+        3
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "score": 1,
+  "evidence": {
+   "over": 0
+  },
+  "why": "fs-judge33 (review s20 section 4): a 6 m head H between two supports with five roof lines (CHS88.9x4.0, 4 m, each on a support at its far end) ending on it at x = 1 to 5 m; nothing runs alongside H, so its own tributary is 0 and before fs-judge33 it carried its self-weight alone (17.6 mm against 24 mm, passed). Each line hands H the reaction of its span by the lever rule: (q t 4 + g 4) / 2 with q = 0.329461 kPa (0.25 live + 0.079461 sheet dead load), g = 0.08216 kN/m (CHS88.9x4.0), t the line's tributary (0.5 m for the outer two, 1 m for the inner three): 0.49378 and 0.82324 kN. Largest moment of the five loads on the simply supported 6 m span, at mid-span: R_A = 10.37184 / 6 = 1.72864 kN, M = 1.72864 x 3 - 0.82324 - 2 x 0.49378 = 3.37512 kN m; the uniform load with that moment is 8 M / L^2 = 0.75003 kN/m. On SHS150x150x6.0 (I = (150^4 - 138^4) / 12 = 11.968e6 mm4, self-weight 0.2655 kN/m): w = 1.01553 N/mm, 5 w L^4 / (384 E I) = 7.2 mm against 24 mm; the roof lines (4 m, width 1 m) read 7.1 mm against 16 mm."
+ },
+ {
+  "id": "bad-fj33-arch-roller-end",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame",
+    "value": {
+     "members": [
+      {
+       "id": "A1",
+       "role": "rib",
+       "section": "SHS50x50x3.0",
+       "shape": "arc",
+       "start": [
+        0,
+        0,
+        3
+       ],
+       "mid": [
+        3,
+        0,
+        3.6
+       ],
+       "end": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "A2",
+       "role": "rib",
+       "section": "SHS50x50x3.0",
+       "shape": "arc",
+       "start": [
+        0,
+        2,
+        3
+       ],
+       "mid": [
+        3,
+        2,
+        3.6
+       ],
+       "end": [
+        6,
+        2,
+        3
+       ]
+      },
+      {
+       "id": "E1",
+       "role": "rib",
+       "section": "SHS100x100x5.0",
+       "shape": "straight",
+       "start": [
+        0,
+        -0.5,
+        3
+       ],
+       "end": [
+        0,
+        2.5,
+        3
+       ]
+      },
+      {
+       "id": "E2",
+       "role": "rib",
+       "section": "SHS100x100x5.0",
+       "shape": "straight",
+       "start": [
+        6,
+        -0.5,
+        3
+       ],
+       "end": [
+        6,
+        2.5,
+        3
+       ]
+      }
+     ],
+     "supports": [
+      {
+       "at": [
+        0,
+        -0.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        0,
+        2.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        -0.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        2.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        0,
+        0,
+        3
+       ]
+      },
+      {
+       "at": [
+        0,
+        2,
+        3
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "evidence": {
+   "worst": "A1",
+   "ends": "pinned on a support and a roller on a line of its own level",
+   "deflection_mm": 152.6,
+   "allowed_mm": 24
+  },
+  "fix": "as an arch of 6\\.00 m with a roller end \\(no thrust\\)",
+  "why": "fs-judge33 (review s20 finding 1): two shallow arcs A1 and A2 (SHS50x50x3.0, chord 6 m, rise 0.6 m, 2 m apart, so width 1 m each) stand on supports at x = 0 and end at x = 6 on the edge beam E2, which stands on supports of its own: the arcs and E2 are all level 0, so the arcs' far ends are held only where they meet a line of their own level, which takes no thrust. The in-plane analysis reads that end as a roller: the arc carries its load as a simply supported beam would, 152.6 mm against chord / 250 = 24 mm. Independent figure: review s20's fe2d.mjs (its own solver) on A1 at the same load, pin-roller: 152.6 mm (.agent-work/s/fe2dcase.mjs of fs-judge33). Before fs-judge33 the arcs were arches read by span over depth alone and their near-straight crown parts, so this reading is new."
+ },
+ {
+  "id": "good-fj33-arch-pinned-feet",
+  "kind": "good",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame",
+    "value": {
+     "members": [
+      {
+       "id": "A1",
+       "role": "rib",
+       "section": "SHS50x50x3.0",
+       "shape": "arc",
+       "start": [
+        0,
+        0,
+        3
+       ],
+       "mid": [
+        3,
+        0,
+        3.6
+       ],
+       "end": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "A2",
+       "role": "rib",
+       "section": "SHS50x50x3.0",
+       "shape": "arc",
+       "start": [
+        0,
+        2,
+        3
+       ],
+       "mid": [
+        3,
+        2,
+        3.6
+       ],
+       "end": [
+        6,
+        2,
+        3
+       ]
+      },
+      {
+       "id": "E1",
+       "role": "rib",
+       "section": "SHS100x100x5.0",
+       "shape": "straight",
+       "start": [
+        0,
+        -0.5,
+        3
+       ],
+       "end": [
+        0,
+        2.5,
+        3
+       ]
+      },
+      {
+       "id": "E2",
+       "role": "rib",
+       "section": "SHS100x100x5.0",
+       "shape": "straight",
+       "start": [
+        6,
+        -0.5,
+        3
+       ],
+       "end": [
+        6,
+        2.5,
+        3
+       ]
+      }
+     ],
+     "supports": [
+      {
+       "at": [
+        0,
+        -0.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        0,
+        2.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        -0.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        2.5,
+        3
+       ]
+      },
+      {
+       "at": [
+        0,
+        0,
+        3
+       ]
+      },
+      {
+       "at": [
+        0,
+        2,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        2,
+        3
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "score": 1,
+  "evidence": {
+   "over": 0
+  },
+  "why": "fs-judge33 (review s20 finding 1): bad-fj33-arch-roller-end with supports under both feet of each arc: the feet take the thrust, the in-plane analysis reads 0.8 mm against 24 mm (pinned feet), and the row reads its beams alone. fs-judge31's part rule read the crown of such an arc (rise over chord 0.1) as a beam simply supported where nothing supports it, the mechanism of review s20's falsely refused free shells."
+ },
+ {
+  "id": "bad-fj33-portal-head-12m-purlin-floor",
   "kind": "bad",
   "base": "vault-good",
   "max": 0.05,
@@ -704,7 +1203,7 @@
      "members": [
       {
        "id": "J1",
-       "role": "rib",
+       "role": "purlin",
        "section": "CHS88.9x4.0",
        "shape": "straight",
        "start": [
@@ -720,7 +1219,7 @@
       },
       {
        "id": "K1",
-       "role": "rib",
+       "role": "purlin",
        "section": "CHS88.9x4.0",
        "shape": "arc",
        "start": [
@@ -741,7 +1240,7 @@
       },
       {
        "id": "H",
-       "role": "rib",
+       "role": "purlin",
        "section": "CHS88.9x4.0",
        "shape": "straight",
        "start": [
@@ -757,7 +1256,7 @@
       },
       {
        "id": "K2",
-       "role": "rib",
+       "role": "purlin",
        "section": "CHS88.9x4.0",
        "shape": "arc",
        "start": [
@@ -778,7 +1277,7 @@
       },
       {
        "id": "J2",
-       "role": "rib",
+       "role": "purlin",
        "section": "CHS88.9x4.0",
        "shape": "straight",
        "start": [
@@ -808,15 +1307,19 @@
         0
        ]
       }
-     ]
+     ],
+     "rules": {
+      "purlin_spacing_m": 3
+     }
     }
    }
   ],
   "evidence": {
-   "arch_parts": 1,
-   "over": 1,
-   "worst": "H"
+   "worst": "H",
+   "ends": "pinned on a support and pinned on a support",
+   "deflection_mm": 435.2,
+   "allowed_mm": 48
   },
-  "why": "fs-judge31 (review s19 finding 1): the self-weight portal of bad-fj31-portal-head-10m made 12 m wide (an 11 m head between knees, review s19's pavilion width): the head part, chord 12 m, deflects 115.1 mm against 48 mm, a ratio past bad_ratio 2, so the row is 0. The whole line is an arch (rise 3 m over 12 m) and the row was n/a before fs-judge31."
+  "why": "fs-judge33: replaces bad-fj31-portal-head-12m (fs-judge31's self-weight 12 m portal, now read 33.4 mm against 48 mm on its pinned feet, which review s20's independent fe2d.mjs also reads, 33.4 mm: a true pass that fs-judge31's part rule refused at 115 mm). The same portal with its members labelled purlin and frame.rules.purlin_spacing_m 3 m, so it carries a 3 m strip: in its plane on pinned feet it deflects 435.2 mm against 48 mm (fe2d.mjs: 435.3 mm), past bad_ratio 2."
  }
 ]
