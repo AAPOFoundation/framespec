@@ -29,6 +29,7 @@ import { dist, dot, len, memberGeom, sub } from './geom.mjs';
 import { frameModel, segSeg } from './frame.mjs';
 import { patchPoint } from './patch.mjs';
 import { boundsOf, boxIndex, segmentRecords } from './spatial.mjs';
+import { cageSkin } from './cage.mjs';
 const familyOf = role => (role === 'rib' || role === 'rafter' ? 'rib' : role === 'purlin' || role === 'ring' ? 'purlin' : null);
 const COS30 = Math.cos(Math.PI / 6);
 const cache = new WeakMap();
@@ -83,6 +84,31 @@ function alongCentre(doc, P, tol) {
   }
   return out;
 }
+// fs-judge31 (review s19 finding 3): on a cage, the widest cell across a face mid-line, measured from the members. The product
+// records as its purlin spacing the widest cell of any cage edge or face mid-line (frame/cage.ts cell_m), which the parallel-bay
+// reading above under-reads (entrance 0.667 m against a record of 0.931 m), so until fs-judge31 the record was the only figure
+// for that bay and a document could lower it to hide the width. Here each live face's two mid-lines (s = 0.5 and t = 0.5 on the
+// limit surface, 240 chords each) are read for the members crossing them (closest approach within `reach`, at more than 30
+// degrees, as along the centre isolines of a patch), whatever their label: the cell lines and the face's edge members; the gap
+// between consecutive crossings is a cell. The largest over every face is returned (null on any other kind, or with no gap).
+export function cageCellBay(doc, { tol = 0.01 } = {}) {
+  if (doc.surface?.kind !== 'cage') return null; let K; try { K = cageSkin(doc.surface); } catch { return null; }
+  let per = cellCache.get(doc); if (!per) cellCache.set(doc, per = new Map()); if (per.has(tol)) return per.get(tol);
+  const P = pieces(doc), N = 240, reach = 5 * tol, recs = segmentRecords(P.map(p => p.line), reach), query = boxIndex(recs), curves = [], CORNER = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  K.mesh.F.forEach((_, f) => { const id = K.cage.faces[f]?.id ?? String(f); curves.push([x => K.point(f, x, 0.5), `${id} mid-line t`], [x => K.point(f, 0.5, x), `${id} mid-line s`]); });
+  for (const [, on] of K.adj.edges) { const { f, k } = on[0], A = CORNER[k], B = CORNER[(k + 1) % 4]; curves.push([x => K.point(f, A[0] + (B[0] - A[0]) * x, A[1] + (B[1] - A[1]) * x), `${K.cage.faces[f]?.id ?? f} edge ${k}`]); }
+  let best = null;
+  for (const [at, where] of curves) {
+    const C = Array.from({ length: N + 1 }, (_, i) => at(i / N)), cum = [0]; for (let i = 1; i <= N; i++) cum.push(cum[i - 1] + dist(C[i - 1], C[i]));
+    const near = new Map();
+    for (let i = 1; i <= N; i++) for (const r of query(boundsOf([C[i - 1], C[i]], reach))) { const rec = recs[r], x = segSeg(C[i - 1], C[i], rec.a, rec.b); if (!(x.d <= reach)) continue;
+      const ab = sub(C[i], C[i - 1]), cd = sub(rec.b, rec.a); if (!(len(ab) > 0 && len(cd) > 0) || Math.abs(dot(ab, cd)) / (len(ab) * len(cd)) > COS30) continue;   // across, not alongside
+      const s = cum[i - 1] + (cum[i] - cum[i - 1]) * x.s, h = near.get(rec.member); if (!h || x.d < h.d) near.set(rec.member, { d: x.d, s, id: P[rec.member].m.id }); }
+    const hits = [...near.values()].sort((x, y) => x.s - y.s || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0)), s = []; for (const h of hits) if (!(s.length && h.s - s.at(-1).s <= 4 * tol)) s.push(h);
+    for (let i = 1; i < s.length; i++) { const gap = s[i].s - s[i - 1].s; if (!best || gap > best.gap) best = { gap, on: where, from: s[i - 1].id, to: s[i].id }; } }
+  per.set(tol, best); return best;
+}
+const cellCache = new WeakMap();
 const largest = list => list.reduce((a, g) => (!a || g.gap > a.gap ? g : a), null);
 export function frameSpacing(doc, { tol = 0.01 } = {}) {
   let per = cache.get(doc); if (!per) cache.set(doc, per = new Map()); if (per.has(tol)) return per.get(tol);

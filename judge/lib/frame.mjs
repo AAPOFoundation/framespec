@@ -99,7 +99,58 @@ function stretchOf(L, cut, pieces) {
   let rise = 0; const ab = sub(b, a), l2 = dot(ab, ab);
   for (const p of pts) { const t = l2 ? clamp(dot(sub(p, a), ab) / l2) : 0; rise = Math.max(rise, p[2] - (a[2] + ab[2] * t)); }
   const midS = wrap((lo + hi) / 2), mid = pointAt(L, midS);
-  return { kind: cut.kind, length: hi - lo, chord, rise, rise_ratio: chord > 0 ? rise / chord : 0, mid: mid.at, dir: mid.dir, id: pieces[L.seg[mid.k - 1]].m.id, members: [...through].map(i => pieces[i].m) };
+  return { kind: cut.kind, length: hi - lo, chord, rise, rise_ratio: chord > 0 ? rise / chord : 0, mid: mid.at, dir: mid.dir, id: pieces[L.seg[mid.k - 1]].m.id, members: [...through].map(i => pieces[i].m), from: lo, to: hi, free: cut.kind === 'cantilever' ? cut.to : null };
+}
+// fs-judge31 (review s19 finding 1): the near-straight parts of an arch stretch. A cage's opening loop runs up one jamb, round
+// the knee, across the head and down the other jamb as one line, and that stretch rises above its chord by half of it, so the
+// whole was read as an arch, held to span over depth, and the head was never read in bending: a 12 m pavilion whose 10.71 m
+// CHS88.9 head deflects at least 73 mm against 43 mm with both ends fixed was accepted at 0.873. A part of an arch stretch whose
+// own rise over its own chord (vertical rise, as for a stretch) is under `min` (frame.arch_min_rise_ratio) is what the judge
+// calls a beam anywhere else, so it is read as one too, held at its ends: the longest such part, then the longest in what lies
+// on either side of it, and so on, so a jamb longer than its head does not hide the head (a vertical jamb is then a part the
+// beam rows leave unassessed, as any vertical stretch). The arch reading of the whole stretch is kept beside it.
+// Where the parts are looked for: the line's own vertices inside the stretch and 96 equal steps of it, so a part's ends lie on
+// those points (a part is under-read by at most one step at each end, which shortens it: for the 12 m pavilion's 18.59 m loop
+// stretch a step is 0.19 m against the 10.71 m head). On a circular arc of radius R a sub-arc turning 2a about a point where
+// the arc slopes at phi stands tan(a / 2) / 2 of its chord off it, and the vertical rise is that times cos(phi): at the crown a
+// part turns at most 4 atan(2 min), 0.3973 R at min 0.05 (review s19's estimate), and on the flanks it is longer by the slope.
+// Measured: the vault's 3.075 m ribs read parts of chord 2.12 m (0.69 R) at 56 degrees, 1.29 m at 21 to 24, 1.12 m at the crown
+// (what the flanks leave) and 0.26 m; the shell's 2.47 m at 50 degrees is its longest; the beam rows load a sloping part by
+// cos^2 of its slope, so none of these comes near a limit (sweep in fs-judge31's hand-off).
+// A part on a cantilevered arch that reaches the free end is a cantilever from its other end; any other part is a span. A part's
+// length, for the beam rows, is its chord, the distance between the ends it is held at: within the rise allowance a part may run
+// down a jamb or a wall at either end of a head (0.05 of the chord each way at most), which adds length along the member and
+// nothing to the span (on the 6 x 6 m trunk's plinth roof the part runs 6.77 m along its line over a 6.0 m chord; along the
+// line its deflection would read 1.6 times the chord's). On a near-straight part of a smooth curve the two differ by under 1 %.
+export function nearStraightParts(L, st, min, steps = 96) {
+  const lo = st.from, hi = st.to, wrap = s => (L.closed ? ((s % L.total) + L.total) % L.total : s), ss = [];
+  for (let k = 0; k <= steps; k++) ss.push(lo + (hi - lo) * k / steps);
+  for (let k = 1; k < L.pts.length; k++) for (const turn of L.closed ? [0, L.total] : [0]) { const s = L.cum[k] + turn; if (s > lo && s < hi) ss.push(s); }
+  ss.sort((a, b) => a - b); const S = ss.filter((s, k) => k === 0 || s - ss[k - 1] > 1e-9), P = S.map(s => pointAt(L, wrap(s)).at);
+  const flat = (i, j) => { const a = P[i], b = P[j], ab = sub(b, a), l2 = dot(ab, ab), chord = Math.sqrt(l2); if (!(chord > 0)) return false;
+    for (let k = i + 1; k < j; k++) { const t = clamp(dot(sub(P[k], a), ab) / l2); if (P[k][2] - (a[2] + ab[2] * t) >= min * chord) return false; } return true; };
+  const out = [];
+  const walkIdx = (i0, j0) => { if (j0 <= i0) return; let bi = -1, bj = -1;
+    for (let i = i0; i < j0; i++) { if (bi >= 0 && S[j0] - S[i] <= S[bj] - S[bi]) break;
+      for (let j = j0; j > i; j--) { if (bi >= 0 && S[j] - S[i] <= S[bj] - S[bi]) break; if (flat(i, j)) { bi = i; bj = j; break; } } }
+    if (bi < 0) return; out.push([bi, bj]); walkIdx(i0, bi); walkIdx(bj, j0); };
+  walkIdx(0, S.length - 1);
+  return out.sort((x, y) => x[0] - y[0]).map(([i, j]) => ({ from: S[i], to: S[j], chord: dist(P[i], P[j]) }));
+}
+// Every near-straight part of every arch stretch, as a stretch of its own (kind, length along the line, chord, mid point and
+// direction there, the member at the mid point as its id, the members it runs through, its tributary width measured as for any
+// stretch, the line's level), with `of`, the id of the arch stretch it belongs to.
+export function archParts(doc, opts, min) {
+  const model = frameModel(doc, opts), key = `parts:${min}`; if (model[key]) return model[key]; const out = [];
+  for (const L of model.lines) for (const st of L.stretches) { if (!(st.rise_ratio >= min)) continue;
+    for (const p of nearStraightParts(L, st, min)) { if (!(p.to - p.from > model.tol)) continue;
+      const wrap = s => (L.closed ? ((s % L.total) + L.total) % L.total : s), through = new Set(), n = 16;
+      for (let k = 1; k <= n; k++) through.add(L.seg[pointAt(L, wrap(p.from + (p.to - p.from) * k / n)).k - 1]);
+      for (let k = 1; k < L.pts.length; k++) for (const turn of L.closed ? [0, L.total] : [0]) { const s = L.cum[k] + turn; if (s > p.from && s < p.to) through.add(L.seg[k - 1]); }
+      const mid = pointAt(L, wrap((p.from + p.to) / 2)), free = st.free !== null && Math.abs(p.from - st.free) <= model.tol || st.free !== null && Math.abs(p.to - st.free) <= model.tol;
+      const part = { kind: free ? 'cantilever' : 'span', length: p.chord, along: p.to - p.from, chord: p.chord, mid: mid.at, dir: mid.dir, id: model.pieces[L.seg[mid.k - 1]].m.id, members: [...through].map(i => model.pieces[i].m), of: st.id, level: L.level, line: L };
+      part.tributary = tributary(model.lines, L, part, model.tol); out.push(part); } }
+  model[key] = out; return out;
 }
 function tributary(lines, L, st, tol) {
   const sides = [];
@@ -305,7 +356,7 @@ function sidesOf(p) {
     const t = (a + b) / 2; return [x, [r * Math.cos(t), r * Math.sin(t), x[2]], y]; }; return [ring(c[0], c[1]), straight(c[1], c[2]), ring(c[2], c[3]), straight(c[3], c[0])]; }
   return c.map((x, i) => straight(x, c[(i + 1) % 4]));
 }
-export function uncarriedSides(doc, panels, tol, { alongDeg = SIDE_ALONG, reach = 0.25, gap = COVER_GAP } = {}) {
+export function uncarriedSides(doc, panels, tol, { alongDeg = SIDE_ALONG, reach = 0.25, gap = COVER_GAP, edges = [], folds = [] } = {}) {
   const lines = []; for (const m of doc.frame?.members ?? []) { try { lines.push(memberGeom(m, 48).line); } catch { /* doc-wellformed */ } }
   const recs = segmentRecords(lines, tol), query = boxIndex(recs), cosA = Math.cos(alongDeg * Math.PI / 180);
   const along = (q, dir) => query({ lo: q, hi: q }).some(k => { const { a, b } = recs[k], ab = sub(b, a), l2 = dot(ab, ab);
@@ -323,10 +374,22 @@ export function uncarriedSides(doc, panels, tol, { alongDeg = SIDE_ALONG, reach 
       if (!near) continue; const sa = project(pts, cum, a).s, sb = project(pts, cum, b).s; spans.push([Math.min(sa, sb), Math.max(sa, sb)]); }
     spans.sort((x, y) => x[0] - y[0]); let reach = 0; for (const [x, y] of spans) { if (x - reach > gap) return false; reach = Math.max(reach, y); }
     return total - reach <= gap; };
+  // fs-judge31 (review s19 finding 2): two more kinds of side are frame lines whatever the frame does past their ends: a side on
+  // the skin's own edge (every point of it within `tol` of `edges`, lib/skin.mjs edgeLines) and a side on a fold the surface
+  // itself defines (within `tol` of `folds`, lib/skin.mjs foldLines: a profile joint whose tangent turns past frame.kink_deg, a
+  // cage's declared crease). With frame.counts absent, review s19 deleted the drum's wall-to-roof ring and its 16 seams folding
+  // 63 degrees stood on no member and were accepted at 0.9989: the rafter lines are cut at the kink, so no member runs on past a
+  // seam's end. A sheet edge on the skin's edge is read the same way where supports stand under that edge (the conservative
+  // reading of the review's ambiguity): a support is a point the frame stands on, not a wall the sheet bears on, so a sheet edge
+  // with no member along it is unsupported between them (the cone without its base ring, 16 sides; the four-edges net without its
+  // supported edge rib, 6). Each side carries `on`: 'line' (the frame runs on past an end), 'edge' or 'fold'.
+  const onAll = (pts, set) => set.length > 0 && pts.every(q => set.some(l => pointLineDist(q, l) <= tol));
   const out = [];
   for (const p of panels) sidesOf(p).forEach((pts, k) => { if (pts.length < 2 || pts.some((q, i) => i && !(dist(q, pts[i - 1]) > 0))) return;
     if (pts.every((q, i) => along(q, sub(pts[Math.min(i + 1, pts.length - 1)], pts[Math.max(i - 1, 0)]))) && covered(pts)) return;
     const r = Math.min(reach, dist(pts[0], pts.at(-1)) / 4), past = (end, prev) => { const d = sub(end, prev); return along(add(end, mul(d, r / len(d))), d); };
-    if (past(pts[0], pts[1]) || past(pts.at(-1), pts.at(-2))) out.push({ panel: p.id, side: k }); });
+    if (past(pts[0], pts[1]) || past(pts.at(-1), pts.at(-2))) out.push({ panel: p.id, side: k, on: 'line' });
+    else if (onAll(pts, edges)) out.push({ panel: p.id, side: k, on: 'edge' });
+    else if (onAll(pts, folds)) out.push({ panel: p.id, side: k, on: 'fold' }); });
   return out;
 }

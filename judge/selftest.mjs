@@ -28,9 +28,9 @@ import { fileURLToPath } from 'node:url';
 import { JUDGE, aggregate, blend, label, loadChecks, loadContext, median, profileIds, ramp, readJson, round, runCheck, textRow } from './lib/api.mjs';
 import { arc3, dist, memberGeom, panelCorners, panelGeom, pointSegDist, profileSegments, sagitta, surfaceArea, surfaceDist } from './lib/geom.mjs';
 import { sectionProps } from './lib/section.mjs';
-import { arcDist, frameModel, leavingDirections, memberContacts, memberEnds, pairAngle, pairZone, project, segSeg } from './lib/frame.mjs';
-import { areaWithin, census, crownCap, crownOf, crownOpening, patternKey, samePattern, selfCrossing } from './lib/skin.mjs';
-import { arches, beams, roofLoad } from './lib/prelim.mjs';
+import { arcDist, archParts, frameModel, leavingDirections, memberContacts, memberEnds, pairAngle, pairZone, project, segSeg } from './lib/frame.mjs';
+import { areaWithin, census, crownCap, crownOf, crownOpening, foldLines, patternKey, samePattern, selfCrossing } from './lib/skin.mjs';
+import { arches, beams, purlinFloor, roofLoad } from './lib/prelim.mjs';
 import { deviationOf, readSurface } from './lib/surface.mjs';
 import { developedBox } from './lib/developed.mjs';
 import { netCrossings } from './lib/intersections.mjs';
@@ -115,7 +115,8 @@ const MEASURES = { arc3, member: memberGeom, pointSegDist, profile: profileSegme
   arcDist: (a, b, c, p) => arcDist(arc3(a, b, c), p), ends: (doc, tol, reach) => memberEnds(doc, tol, reach).map(e => [e.id, e.end, e.free, e.by, e.d]),
   selfCrossing: s => { const r = selfCrossing(s); return { crosses: r.crossings > 0, net_back: r.net_back }; }, census, crownOpening, areaWithin, patternKey, samePattern,
   crownCap: (doc, tol) => crownCap(doc, tol)?.id ?? null, crownOf: (doc, frame) => { const c = crownOf(doc, frame); return { ring: c.ring, cap: c.cap?.id ?? null, items: c.items.length }; },
-  roofLoad: doc => roofLoad(doc, ctxOf()), beams: doc => beams(doc, ctxOf()).map(b => [b.id, b.kind, b.length, b.width, b.w]).sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1)), arches: doc => arches(doc, ctxOf()).map(a => [a.id, a.kind, a.span, a.depth]),
+  roofLoad: doc => roofLoad(doc, ctxOf()), purlinFloor: (base, ops) => purlinFloor(applyOps(readJson(join(JUDGE, 'fixtures', 'design', 'base', base + '.json')), ops), ctxOf()),
+  archParts: (doc, min, atLeast) => archParts(doc, { tol: 0.01, kink_deg: 30 }, min).filter(p => p.length >= atLeast).map(p => [p.id, p.kind, p.length]), foldLines: (surface, deg) => foldLines(surface, deg).map(l => [l[0], l.at(-1)]), beams: doc => beams(doc, ctxOf()).map(b => [b.id, b.kind, b.length, b.width, b.w]).sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1)), arches: doc => arches(doc, ctxOf()).map(a => [a.id, a.kind, a.span, a.depth]),
   fdmChain: chainOracle, fdmNet: netOracle, faceClosest, ownGrid: (g, x) => ownGridProjector(g)(x),
   fdm: solveFdm, forceGraph: solveForceGraph, formFixtures: formFixtureErrors, pointPatchDistance, patchHeight,
   section: sectionProps, median, round, blend: list => blend(list), profileIds: () => profileIds(data), ...CAGE_MEASURES,

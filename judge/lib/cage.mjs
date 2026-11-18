@@ -761,6 +761,14 @@ export function cageEdgeLoops(surface) {
     const line = Array.from({ length: 9 }, (_, q) => K.point(x.f, A[0] + (B[0] - A[0]) * q / 8, A[1] + (B[1] - A[1]) * q / 8)); if (!loops.has(r)) loops.set(r, []); loops.get(r).push(line); }
   return [...loops.values()].sort((a, b) => Math.min(...a.flat().map(p => p[2])) - Math.min(...b.flat().map(p => p[2])));
 }
+// fs-judge31 (review s19 finding 2): the cage's declared creases inside the skin (an edge of two or more faces in the crease set),
+// as limit polylines of 9 points each, as cageEdgeLoops gives the boundary: the folds the surface itself defines.
+export function cageCreaseLines(surface) {
+  const K = cageSkin(surface), out = [];
+  for (const [k, on] of K.adj.edges) { if (on.length < 2 || !K.mesh.crease.has(k)) continue; const { f, k: e } = on[0], A = CORNERS[e], B = CORNERS[(e + 1) % 4];
+    out.push(Array.from({ length: 9 }, (_, q) => K.point(f, A[0] + (B[0] - A[0]) * q / 8, A[1] + (B[1] - A[1]) * q / 8))); }
+  return out;
+}
 // The live face index of a panel's `face` and its checked `uv` rectangle, or a thrown reason.
 export function panelFace(surface, panel) {
   const K = cageSkin(surface), f = K.ids.get(panel?.face); if (f === undefined) throw Error(`panel ${panel?.id}: on a cage a panel needs face, a live face id`);

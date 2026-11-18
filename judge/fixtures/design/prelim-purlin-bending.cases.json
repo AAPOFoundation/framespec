@@ -316,5 +316,136 @@
   "kind": "good",
   "base": "review-wall-tall",
   "score": 1
+ },
+ {
+  "id": "bad-fj31-purlin-portal-head-12m",
+  "kind": "bad",
+  "base": "vault-good",
+  "max": 0.05,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame",
+    "value": {
+     "members": [
+      {
+       "id": "J1",
+       "role": "purlin",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        0,
+        0,
+        0
+       ],
+       "end": [
+        0,
+        0,
+        2.5
+       ]
+      },
+      {
+       "id": "K1",
+       "role": "purlin",
+       "section": "CHS88.9x4.0",
+       "shape": "arc",
+       "start": [
+        0,
+        0,
+        2.5
+       ],
+       "mid": [
+        0.1464466094067262,
+        0,
+        2.853553390593274
+       ],
+       "end": [
+        0.5,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "H",
+       "role": "purlin",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        0.5,
+        0,
+        3
+       ],
+       "end": [
+        11.5,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "K2",
+       "role": "purlin",
+       "section": "CHS88.9x4.0",
+       "shape": "arc",
+       "start": [
+        11.5,
+        0,
+        3
+       ],
+       "mid": [
+        11.853553390593273,
+        0,
+        2.853553390593274
+       ],
+       "end": [
+        12,
+        0,
+        2.5
+       ]
+      },
+      {
+       "id": "J2",
+       "role": "purlin",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        12,
+        0,
+        2.5
+       ],
+       "end": [
+        12,
+        0,
+        0
+       ]
+      }
+     ],
+     "supports": [
+      {
+       "at": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "at": [
+        12,
+        0,
+        0
+       ]
+      }
+     ],
+     "rules": {
+      "purlin_spacing_m": 3
+     }
+    }
+   }
+  ],
+  "evidence": {
+   "arch_parts": 1,
+   "over": 1,
+   "worst": "H"
+  },
+  "why": "fs-judge31 (review s19 finding 1): the 12 m portal with its members labelled purlin and frame.rules.purlin_spacing_m 3 m (the record adds to the purlin floor, lib/prelim.mjs purlinFloor): the head part, chord 12 m, carries a 3 m strip and reaches 889.1 MPa against 315 MPa, a ratio past bad_ratio 1.5, so the row is 0. The whole line is an arch and the row was n/a before fs-judge31."
  }
 ]

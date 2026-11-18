@@ -25,7 +25,7 @@
 // compares the recorded spacing and counts with the members (lib/spacing.mjs).
 import { ramp, label } from '../../lib/api.mjs';
 import { memberGeom, panelCorners, pointLineDist } from '../../lib/geom.mjs';
-import { crownOf } from '../../lib/skin.mjs';
+import { crownOf, edgeLines, foldLines } from '../../lib/skin.mjs';
 import { uncarriedSides } from '../../lib/frame.mjs';
 export default { id: 'panel-support', run(d, ctx) {
   const items = d.panels?.items ?? []; if (!items.length) return null;
@@ -35,9 +35,15 @@ export default { id: 'panel-support', run(d, ctx) {
   // carried exactly when all four corners are on the frame.
   const rows = crownOf(d, ctx.thresholds.frame).items.map(p => ({ id: p.id, carried: panelCorners(p).every(on) }));
   if (!rows.length) return null;
-  const sides = uncarriedSides(d, crownOf(d, ctx.thresholds.frame).items, tol), open = new Set(sides.map(x => x.panel));
+  // fs-judge31: the skin's edges and folds; a form-found surface is read as its fitted patch, as lib/score.mjs gives it to the rows
+  const skin = d.surface?.kind === 'formfind' && Array.isArray(d.surface.control) ? { kind: 'patch', control: d.surface.control } : d.surface;
+  let edges = [], folds = []; try { edges = edgeLines(skin); folds = foldLines(skin, ctx.thresholds.frame.kink_deg); } catch { /* doc-wellformed reads the surface */ }
+  const sides = uncarriedSides(d, crownOf(d, ctx.thresholds.frame).items, tol, { edges, folds }), open = new Set(sides.map(x => x.panel)), cornerBad = new Set(rows.filter(r => !r.carried).map(r => r.id));
   for (const r of rows) if (open.has(r.id)) r.carried = false;
+  // fs-judge31: an edge or fold side leads the fix only on a panel whose corners are all on the frame; where every such panel already
+  // has a corner off it, the corners' fix comes first, as before fs-judge31 (a frame-line side leads as it did)
+  const lead = sides.find(x => x.on === 'line' || !cornerBad.has(x.panel));
   const bad = rows.filter(r => !r.carried), mix = ctx.thresholds.aggregation, share = ramp(bad.length / rows.length, 0.2, 0);
-  return { score: sides.length ? Math.min(share, mix.mean * (1 - bad.length / rows.length)) : share, evidence: { panels: rows.length, unsupported: bad.length, first: label(bad[0]?.id ?? null, 80), uncarried_sides: sides.length, ...(sides.length ? { first_side: `${label(sides[0].panel, 80)} side ${sides[0].side}` } : {}) },
-    fix: sides.length ? `${label(sides[0].panel)} has a side on a frame line with no member along it, and ${sides.length - 1} more sides; run the member along the whole line (rerun frame_set)` : bad.length ? `${label(bad[0].id)} and ${bad.length - 1} more lack two carried edges; every seam needs a frame line behind it (a purlin line at each joint between profile arcs), or reduce rib_spacing_m or purlin_spacing_m to carry the panel seams` : '' };
+  return { score: sides.length ? Math.min(share, mix.mean * (1 - bad.length / rows.length)) : share, evidence: { panels: rows.length, unsupported: bad.length, first: label(bad[0]?.id ?? null, 80), uncarried_sides: sides.length, ...(sides.some(x => x.on !== 'line') ? { on_edge: sides.filter(x => x.on === 'edge').length, on_fold: sides.filter(x => x.on === 'fold').length } : {}), ...(sides.length ? { first_side: `${label(sides[0].panel, 80)} side ${sides[0].side}` } : {}) },
+    fix: lead ? `${label(lead.panel)} has a side on ${{ line: 'a frame line', edge: "the skin's edge", fold: 'a fold of the skin' }[lead.on]} with no member along it, and ${sides.length - 1} more sides; run the member along the whole line (rerun frame_set)` : bad.length ? `${label(bad[0].id)} and ${bad.length - 1} more lack two carried edges; every seam needs a frame line behind it (a purlin line at each joint between profile arcs), or reduce rib_spacing_m or purlin_spacing_m to carry the panel seams` : '' };
 } };
