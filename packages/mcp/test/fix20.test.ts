@@ -74,8 +74,8 @@ test('the five opening forms each get the note their measurement gives, and ever
     assert.ok(note, `${name} at rib ${rib}: ${notes.join(' | ')}`); seen.push(note);
     if (name === '[2,2,1] y0-0-0' && i === 0) {
       // (at the finer spacing of the second round the same change does clear the row, and the loop below holds it to the judge's reading)
-      // review s17 finding 2: one more division along the height reads 31 degrees and no longer names a change, since an alongside pair remains on the rebuilt frame (member-clearance reads 0 there)
-      assert.match(note, /Each change built from the design's own inputs and read again leaves member-clearance at 0 \(one more division along z \(the height\): clears the angle \(smallest 3[01](\.\d)? degrees\); an alongside pair remains[;)].*so none is named\.$/, note);
+      // review s17 finding 2: one more division along the height reads 31 degrees and no longer names a change, since a pair still overlaps beyond a joint's zone on the rebuilt frame (member-clearance reads 0 there; the judge's first pair, E0-3 and x0-0-0:s1, shares a recorded joint whose members come within 29.7 degrees, under the 30 degree least node angle)
+      assert.match(note, /Each change built from the design's own inputs and read again leaves member-clearance at 0 \(one more division along z \(the height\): clears the angle \(smallest 3[01](\.\d)? degrees\); a pair overlaps beyond a joint's zone[;)].*so none is named\.$/, note);
       assert.doesNotMatch(note, /apply one in design_new/);
       const made = buildDoc({ ...spec, surface: { ...spec.surface, divisions: [2, 2, 2] } }, reg), judged = await runCheck(clearance, made, ctx);
       assert.equal(judged.score, 0, `${name} at rib ${rib}: [2,2,2] is not a remedy`); assert.equal(judged.evidence.first.length, 2);
