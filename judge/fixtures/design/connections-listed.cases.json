@@ -163,5 +163,497 @@
     "every": 2
    }
   ]
+ },
+ {
+  "id": "bad-s18-reference-free-rib-4-deleted",
+  "kind": "bad",
+  "base": "reference-free",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[3]"
+   },
+   {
+    "op": "del",
+    "path": "connections[27]"
+   },
+   {
+    "op": "del",
+    "path": "connections[26]"
+   },
+   {
+    "op": "del",
+    "path": "connections[25]"
+   },
+   {
+    "op": "del",
+    "path": "connections[24]"
+   },
+   {
+    "op": "del",
+    "path": "connections[23]"
+   },
+   {
+    "op": "del",
+    "path": "connections[22]"
+   },
+   {
+    "op": "del",
+    "path": "connections[21]"
+   }
+  ],
+  "why": "fs-judge30, review s18 finding 1: rib-4 deleted end to end with its connections; every panel corner stays on a purlin crossing and the document was accepted at 0.9145. The members now measure a 2.028 m rib bay on the centre isoline against the recorded 1.116 m (and the asked 1.2 m bound), and six ribs against seven",
+  "score": 0,
+  "evidence": {
+   "record_wrong": 3,
+   "record_first": "frame.rules.rib_spacing_m"
+  }
+ },
+ {
+  "id": "bad-s18-reference-free-purlin-4-deleted",
+  "kind": "bad",
+  "base": "reference-free",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[10]"
+   },
+   {
+    "op": "del",
+    "path": "connections[45]"
+   },
+   {
+    "op": "del",
+    "path": "connections[38]"
+   },
+   {
+    "op": "del",
+    "path": "connections[31]"
+   },
+   {
+    "op": "del",
+    "path": "connections[24]"
+   },
+   {
+    "op": "del",
+    "path": "connections[17]"
+   },
+   {
+    "op": "del",
+    "path": "connections[10]"
+   },
+   {
+    "op": "del",
+    "path": "connections[3]"
+   }
+  ],
+  "why": "fs-judge30, review s18 finding 1: purlin-4 deleted end to end with its connections (accepted at 0.974 with its records, 0.9145 without): a 2.028 m purlin bay on the centre isoline against 1.116 m, and six purlin lines against seven",
+  "score": 0,
+  "evidence": {
+   "record_wrong": 3,
+   "record_first": "frame.rules.purlin_spacing_m"
+  }
+ },
+ {
+  "id": "bad-s18-reference-free-rib-4-rules-rewritten",
+  "kind": "bad",
+  "base": "reference-free",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[3]"
+   },
+   {
+    "op": "del",
+    "path": "connections[27]"
+   },
+   {
+    "op": "del",
+    "path": "connections[26]"
+   },
+   {
+    "op": "del",
+    "path": "connections[25]"
+   },
+   {
+    "op": "del",
+    "path": "connections[24]"
+   },
+   {
+    "op": "del",
+    "path": "connections[23]"
+   },
+   {
+    "op": "del",
+    "path": "connections[22]"
+   },
+   {
+    "op": "del",
+    "path": "connections[21]"
+   },
+   {
+    "op": "set",
+    "path": "frame.rules.rib_spacing_m",
+    "value": 2.03
+   }
+  ],
+  "why": "fs-judge30: rib-4 deleted and frame.rules.rib_spacing_m rewritten to the measured bay; spec.frame still asks for at most 1.2 m and frame.counts still records seven ribs",
+  "score": 0,
+  "evidence": {
+   "record_wrong": 2,
+   "record_first": "spec.frame.rib_spacing_m"
+  }
+ },
+ {
+  "id": "good-record-only-s18-reference-free-rib-4-recorded-as-built",
+  "kind": "good",
+  "base": "reference-free",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[3]"
+   },
+   {
+    "op": "del",
+    "path": "connections[27]"
+   },
+   {
+    "op": "del",
+    "path": "connections[26]"
+   },
+   {
+    "op": "del",
+    "path": "connections[25]"
+   },
+   {
+    "op": "del",
+    "path": "connections[24]"
+   },
+   {
+    "op": "del",
+    "path": "connections[23]"
+   },
+   {
+    "op": "del",
+    "path": "connections[22]"
+   },
+   {
+    "op": "del",
+    "path": "connections[21]"
+   },
+   {
+    "op": "set",
+    "path": "frame.rules.rib_spacing_m",
+    "value": 2.03
+   },
+   {
+    "op": "set",
+    "path": "spec.frame.rib_spacing_m",
+    "value": 2.03
+   },
+   {
+    "op": "set",
+    "path": "frame.counts.ribs",
+    "value": 6
+   }
+  ],
+  "why": "fs-judge30: rib-4 deleted and the rules, the spec bound and the count rewritten to the frame as built: the record is true, so this share reads 1. A known-good of this row's record share only: the design itself is fs-judge30's open item 1 (accepted at 0.9741 with every record rewritten; a panel seam with no member behind it)",
+  "score": 1,
+  "evidence": {
+   "record_wrong": 0
+  }
+ },
+ {
+  "id": "bad-s18-free-recipe-rib-4-deleted",
+  "kind": "bad",
+  "base": "rationalise-s16-free-recipe",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[3]"
+   },
+   {
+    "op": "del",
+    "path": "connections[27]"
+   },
+   {
+    "op": "del",
+    "path": "connections[26]"
+   },
+   {
+    "op": "del",
+    "path": "connections[25]"
+   },
+   {
+    "op": "del",
+    "path": "connections[24]"
+   },
+   {
+    "op": "del",
+    "path": "connections[23]"
+   },
+   {
+    "op": "del",
+    "path": "connections[22]"
+   },
+   {
+    "op": "del",
+    "path": "connections[21]"
+   }
+  ],
+  "why": "fs-judge30, review s18 finding 1: the Free recipe (product build) without rib-4, accepted at 0.918 in review s18: a 2.232 m bay on the centre isoline against the recorded 1.116 m",
+  "score": 0,
+  "evidence": {
+   "record_wrong": 3,
+   "record_first": "frame.rules.rib_spacing_m"
+  }
+ },
+ {
+  "id": "bad-vault-rib-r2-deleted",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[1]"
+   },
+   {
+    "op": "del",
+    "path": "connections[44]"
+   },
+   {
+    "op": "del",
+    "path": "connections[43]"
+   },
+   {
+    "op": "del",
+    "path": "connections[38]"
+   },
+   {
+    "op": "del",
+    "path": "connections[37]"
+   },
+   {
+    "op": "del",
+    "path": "connections[32]"
+   },
+   {
+    "op": "del",
+    "path": "connections[31]"
+   },
+   {
+    "op": "del",
+    "path": "connections[26]"
+   },
+   {
+    "op": "del",
+    "path": "connections[25]"
+   },
+   {
+    "op": "del",
+    "path": "connections[20]"
+   },
+   {
+    "op": "del",
+    "path": "connections[19]"
+   },
+   {
+    "op": "del",
+    "path": "connections[14]"
+   },
+   {
+    "op": "del",
+    "path": "connections[13]"
+   },
+   {
+    "op": "del",
+    "path": "connections[8]"
+   },
+   {
+    "op": "del",
+    "path": "connections[7]"
+   },
+   {
+    "op": "del",
+    "path": "connections[2]"
+   },
+   {
+    "op": "del",
+    "path": "connections[1]"
+   }
+  ],
+  "why": "fs-judge30: the vault without rib R2: a 6 m bay along every purlin against the recorded 3 m",
+  "score": 0,
+  "evidence": {
+   "record_wrong": 1
+  }
+ },
+ {
+  "id": "bad-vault-purlin-line-u4-deleted",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[15]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[14]"
+   },
+   {
+    "op": "del",
+    "path": "frame.members[13]"
+   },
+   {
+    "op": "del",
+    "path": "connections[23]"
+   },
+   {
+    "op": "del",
+    "path": "connections[22]"
+   },
+   {
+    "op": "del",
+    "path": "connections[21]"
+   },
+   {
+    "op": "del",
+    "path": "connections[20]"
+   },
+   {
+    "op": "del",
+    "path": "connections[19]"
+   },
+   {
+    "op": "del",
+    "path": "connections[18]"
+   }
+  ],
+  "why": "fs-judge30: the vault without purlin line U4 (every piece): a 2.371 m bay along every rib against the recorded 1.186 m",
+  "score": 0,
+  "evidence": {
+   "record_wrong": 1
+  }
+ },
+ {
+  "id": "bad-dome-rafter-deleted",
+  "kind": "bad",
+  "base": "review-dome-r14",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[12]"
+   },
+   {
+    "op": "del",
+    "path": "connections[452]"
+   },
+   {
+    "op": "del",
+    "path": "connections[450]"
+   },
+   {
+    "op": "del",
+    "path": "connections[383]"
+   },
+   {
+    "op": "del",
+    "path": "connections[381]"
+   },
+   {
+    "op": "del",
+    "path": "connections[314]"
+   },
+   {
+    "op": "del",
+    "path": "connections[312]"
+   },
+   {
+    "op": "del",
+    "path": "connections[245]"
+   },
+   {
+    "op": "del",
+    "path": "connections[243]"
+   },
+   {
+    "op": "del",
+    "path": "connections[176]"
+   },
+   {
+    "op": "del",
+    "path": "connections[174]"
+   },
+   {
+    "op": "del",
+    "path": "connections[107]"
+   },
+   {
+    "op": "del",
+    "path": "connections[105]"
+   },
+   {
+    "op": "del",
+    "path": "connections[38]"
+   },
+   {
+    "op": "del",
+    "path": "connections[36]"
+   }
+  ],
+  "why": "fs-judge30: the dome without rafter rafter-13 (every piece): twice the 1.366 m rafter bay along the base ring",
+  "score": 0,
+  "evidence": {
+   "record_wrong": 3
+  }
+ },
+ {
+  "id": "bad-formfind-pavilion-rib-3-deleted",
+  "kind": "bad",
+  "base": "rationalise-s16-pav-formfind-q08",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[2]"
+   },
+   {
+    "op": "del",
+    "path": "connections[23]"
+   },
+   {
+    "op": "del",
+    "path": "connections[22]"
+   },
+   {
+    "op": "del",
+    "path": "connections[21]"
+   },
+   {
+    "op": "del",
+    "path": "connections[20]"
+   },
+   {
+    "op": "del",
+    "path": "connections[19]"
+   },
+   {
+    "op": "del",
+    "path": "connections[18]"
+   },
+   {
+    "op": "del",
+    "path": "connections[17]"
+   },
+   {
+    "op": "del",
+    "path": "connections[16]"
+   }
+  ],
+  "why": "fs-judge30: the form-found pavilion without its middle rib: twice its rib bay on the centre isoline (its edge bays already read twice the centre bay honestly, which is why patches are read on the centre isolines)",
+  "score": 0,
+  "evidence": {
+   "record_wrong": 3
+  }
  }
 ]
