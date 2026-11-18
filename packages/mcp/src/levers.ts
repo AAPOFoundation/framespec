@@ -124,6 +124,13 @@ export function teachingFix(doc: DesignDoc, row: any, levers: Levers = {}): stri
   if (row.id === 'panel-bend-radius' && row.score < 1 && doc.surface.kind === 'formfind') {
     return levers['panel-bend-radius'] ?? row.fix.replace(/: flatten the curve, or end the panels at a crown ring of at least that radius$/, '; panel width does not change a curve of the surface: flatten the form (lower rise_m)');
   }
+  // A cage's panels are its frame's cells: a panel is narrower where the frame spacing is closer or the cage has more divisions, and the judge's
+  // "narrower panels or a curved panel kind" names a change that does not exist there (fs-fix26, review s18 finding 2).
+  if (row.id === 'panel-surface-deviation' && row.score < 1 && doc.surface.kind === 'cage') {
+    const cells = ': a cage panel is one cell of the frame, so lower rib_spacing_m and purlin_spacing_m in frame_set for smaller cells, '
+      + 'or raise divisions in design_new (replace true) and run frame_set again';
+    return row.fix.replace(/: use narrower panels across the curve or a curved panel kind/, cells);
+  }
   if (row.id === 'panel-support' && row.score < 1 && doc.surface.kind === 'revolve') {
     return `${row.fix}; seams along rafters need closer rib_spacing_m`;
   }

@@ -146,7 +146,7 @@ test('entrance rule: an opening that runs the full wall height reads member-clea
   assert.match(frame.notes.find((n: string) => n.startsWith('Member clearance')), /25\.6 degrees apart.*divisions \[3,2,3\] to \[3,2,4\]/);
   const changed = await replay(cageCalls('entrance-4', { ...full, divisions: [3, 2, 4] }));
   const next = changed.results[3];
-  assert.ok(recipeLine('Entrance').includes(`that cage then fails ${next.limited_by} at ${next.total}`), `${next.limited_by} ${next.total}`);
+  assert.equal(next.accepted, 'yes'); assert.ok(recipeLine('Entrance').includes(`that cage then reads ${next.total} and is accepted`), `${next.limited_by} ${next.total}`);
 });
 
 test('trunk, roof and region recipes: the stated contrasts are the live ones', async () => {

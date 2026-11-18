@@ -12,7 +12,7 @@ import { developed } from './ruled.ts';
 export type CageDeps = { cage(surface: unknown): { faces: { id: string; v: number[] }[] }; point(surface: unknown, face: string, at: [number, number]): Point3;
   normal(surface: unknown, face: string, at: [number, number]): Point3 };
 export type CellFailure = { dir: 's' | 't'; why: 'tolerance' | 'sheet' };
-/** The share of the surface tolerance a cell may use: the judge measures closest points, these samples the normal component, which agree to 0.1 mm. */
+/** The share of the surface tolerance a cell may use. */
 const SHARE = 0.9, FLAT_M = 1e-9, clamp = (x: number) => Math.min(1, Math.max(0, x));
 
 function cell(surface: unknown, deps: CageDeps, face: string, uv: UV) {
@@ -43,12 +43,79 @@ function planar(grid: Point3[][]): boolean {
   return sides.every(([a, b, line]) => line.every(x => offLine(x, a, b) <= FLAT_M));
 }
 
+/**
+ * fs-fix26 (review s18 finding 2): the judge reads a panel's bilinear samples against the skin by closest point, and `gridDeviation` reads the normal component at the sample's parameter
+ * point. The two agree to 0.1 mm for a sample that lies over its own cell, and differ for one that stands off sideways past the edge of its face: the jamb side of a cell beside an opening
+ * bows in the face plane, a normal component reads 0.6 mm of it and the judge 11.4 mm (rem324 P130). `standOff` reads those samples (the edge midpoints and bilinear centres of the grid,
+ * the judge's own at its two-division reading) by the distance to the nearest point of the face and, when that point lies on the face's border, of the faces that share a vertex with it.
+ * A sample within `limit` of the point at its own parameters is within `limit` of the skin, so only the rest are searched; every design whose samples all pass is read as before.
+ */
+const STEP = 1e-5, EDGE = 1e-9, dist = (a: Point3, b: Point3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+type Near = { d: number; border: boolean };
+/** The nearest point of one face to `p` by projected Gauss-Newton from `from` (parameters on the face), and whether it lies on the face's border. */
+function nearOnFace(p: Point3, point: (u: number, v: number) => Point3, from: [number, number]): Near {
+  let [u, v] = from, q = point(u, v), d = dist(p, q);
+  for (let k = 0; k < 40; k++) {
+    const [u0, u1, v0, v1] = [Math.max(0, u - STEP), Math.min(1, u + STEP), Math.max(0, v - STEP), Math.min(1, v + STEP)], a = point(u0, v), b = point(u1, v), c = point(u, v0), e = point(u, v1);
+    const su = a.map((x, i) => (b[i]! - x) / (u1 - u0)), sv = c.map((x, i) => (e[i]! - x) / (v1 - v0)), r = p.map((x, i) => x - q[i]!);
+    const [uu, uv, vv] = [su.reduce((s, x) => s + x * x, 0), su.reduce((s, x, i) => s + x * sv[i]!, 0), sv.reduce((s, x) => s + x * x, 0)];
+    const [ru, rv] = [su.reduce((s, x, i) => s + x * r[i]!, 0), sv.reduce((s, x, i) => s + x * r[i]!, 0)], det = uu * vv - uv * uv;
+    if (!(det > 1e-18 * (uu + vv) * (uu + vv))) break;
+    let [du, dv] = [(vv * ru - uv * rv) / det, (uu * rv - uv * ru) / det];
+    // A parameter held on the border by a step that points out of the face is fixed there, and the other is solved alone: the nearest point of a border is not the border end of the full step.
+    const [holdU, holdV] = [(u <= 0 && du < 0) || (u >= 1 && du > 0), (v <= 0 && dv < 0) || (v >= 1 && dv > 0)];
+    if (holdU && holdV) break;
+    if (holdU) { du = 0; dv = rv / vv; } else if (holdV) { dv = 0; du = ru / uu; }
+    let w = 1, moved = false;
+    for (let h = 0; h < 8; h++, w /= 2) {
+      const [nu, nv] = [Math.min(1, Math.max(0, u + w * du)), Math.min(1, Math.max(0, v + w * dv))], nq = point(nu, nv), nd = dist(p, nq);
+      if (nd < d - 1e-13) { moved = Math.hypot(nu - u, nv - v) > 1e-11; [u, v, q, d] = [nu, nv, nq, nd]; break; }
+    }
+    if (!moved) break;
+  }
+  return { d, border: u < EDGE || v < EDGE || u > 1 - EDGE || v > 1 - EDGE };
+}
+/** The nearest point of a whole face to `p`: a coarse grid of starts, then the best three refined. */
+function nearOnWhole(p: Point3, point: (u: number, v: number) => Point3): number {
+  const starts: [number, number, number][] = [];
+  for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) starts.push([dist(p, point(i / 8, j / 8)), i / 8, j / 8]);
+  starts.sort((x, y) => x[0] - y[0]);
+  return Math.min(...starts.slice(0, 3).map(([, u, v]) => nearOnFace(p, point, [u, v]).d));
+}
+/**
+ * The largest distance from the skin of the edge midpoints and bilinear centres of `grid`. With `limit` the reading stops at the first sample over it (a sample within `limit` of the point at its
+ * own parameters is within `limit` of the skin and is not searched), so the figure returned is then the first one over `limit`, or the largest when none is; with no `limit` every sample is searched.
+ */
+export function standOff(surface: unknown, deps: CageDeps, face: string, grid: Point3[][], uv: UV, limit = -1): number {
+  const [a, b, c, d] = uv, n = grid.length - 1, m = grid[0]!.length - 1, own = (u: number, v: number) => deps.point(surface, face, [clamp(u), clamp(v)]);
+  const cage = deps.cage(surface), ring = () => { const mine = new Set(cage.faces.find(f => f.id === face)!.v); return cage.faces.filter(f => f.id !== face && f.v.some(x => mine.has(x))); };
+  let around: ReturnType<typeof ring> | undefined, worst = 0;
+  const read = (x: number, y: number, sample: Point3): number => {
+    const u = a + (c - a) * x / n, v = b + (d - b) * y / m, off = dist(sample, own(u, v));
+    if (limit >= 0 && off <= limit) return 0;
+    const near = nearOnFace(sample, own, [clamp(u), clamp(v)]);
+    if (limit >= 0 && near.d <= limit) return near.d;
+    if (!near.border) return near.d;
+    let least = Math.min(near.d, nearOnWhole(sample, own));
+    if (limit >= 0 && least <= limit) return least;
+    around ??= ring();
+    for (const f of around) least = Math.min(least, nearOnWhole(sample, (s, t) => deps.point(surface, f.id, [clamp(s), clamp(t)])));
+    return least;
+  };
+  const mean = (...ps: Point3[]) => ps[0]!.map((_, k) => ps.reduce((sum, p) => sum + p[k]!, 0) / ps.length) as Point3;
+  const look = (x: number, y: number, ...ps: Point3[]) => { worst = Math.max(worst, read(x, y, mean(...ps))); return limit >= 0 && worst > limit; };
+  for (let j = 0; j <= m; j++) for (let i = 0; i < n; i++) if (look(i + 0.5, j, grid[i]![j]!, grid[i + 1]![j]!)) return worst;
+  for (let i = 0; i <= n; i++) for (let j = 0; j < m; j++) if (look(i, j + 0.5, grid[i]![j]!, grid[i]![j + 1]!)) return worst;
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) if (look(i + 0.5, j + 0.5, grid[i]![j]!, grid[i + 1]![j]!, grid[i + 1]![j + 1]!, grid[i]![j + 1]!)) return worst;
+  return worst;
+}
+
 /** The cells of one face that cannot stand at (na, nb): off the surface by more than the tolerance, or too big for the sheet (`fit`, in either orientation). */
 export function cageCheck(surface: unknown, deps: CageDeps, f: number, na: number, nb: number, tolerance_m: number, fit?: Fit): CellFailure[] {
   const face = deps.cage(surface).faces[f]!.id, out: CellFailure[] = [], bound = fit && [fit.width_m, fit.length_m].sort((x, y) => x - y);
   for (let i = 0; i < na; i++) for (let j = 0; j < nb; j++) {
     const uv: UV = [i / na, j / nb, (i + 1) / na, (j + 1) / nb], { grid, at, normal } = cell(surface, deps, face, uv), pattern = gridPattern(grid), dir = pattern.width_m >= pattern.length_m ? 's' : 't';
-    if (!planar(grid) && gridDeviation(grid, uv, at, normal) > SHARE * tolerance_m) out.push({ dir, why: 'tolerance' });
+    if (!planar(grid) && (gridDeviation(grid, uv, at, normal) > SHARE * tolerance_m || standOff(surface, deps, face, grid, uv, SHARE * tolerance_m) > SHARE * tolerance_m)) out.push({ dir, why: 'tolerance' });
     else if (bound) {
       const size = developed(pattern, fit!.joint_m), [lo, hi] = [size.width_m, size.length_m].sort((x, y) => x - y);
       if (lo > bound[0]! + 1e-9 || hi > bound[1]! + 1e-9) out.push({ dir, why: 'sheet' });
