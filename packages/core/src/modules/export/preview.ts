@@ -10,6 +10,7 @@ import { panelMesh } from './preview-geometry.ts';
 import { panelTypes } from './schedule.ts';
 import { webgl } from './preview-webgl.ts';
 import { runtime } from './preview-runtime.ts';
+import { cageControl, cageParts, cageRuntime, cageStyle, cageWebgl } from './preview-cage.ts';
 
 export type PreviewInfo = { total: number; problems: Problems; bar?: number; accepted?: boolean };
 export function preview(doc: DesignDoc, curve: PreviewCurve, info: PreviewInfo): File {
@@ -17,10 +18,11 @@ export function preview(doc: DesignDoc, curve: PreviewCurve, info: PreviewInfo):
   const verdict = decision ? ` · Bar: ${decision.bar.toFixed(4)} · ${decision.accepted ? 'Accepted' : 'Below'}` : ' · Acceptance not supplied';
   const groups = panelTypes(doc), types = [...groups.keys()];
   const labels = new Map([...groups.values()].flatMap((panels, index) => panels.map(p => [p.id, index] as const)));
+  const cage = cageParts(doc);
   const data = { version: 1, name: doc.id, profile: doc.profile, total: info.total, quantum_m: 0, coordinate_encoding: 'metres', types,
     members: doc.frame.members.map(m => ({ id: m.id, points: memberPoints(m, curve) })),
     panels: doc.panels.items.map(p => ({ id: p.id, type: labels.get(p.id)!, problem: info.problems[p.id] ?? 0,
-      ...panelMesh(p, doc, curve) })) };
+      ...panelMesh(p, doc, curve) })), ...(cage ? { cage: cage.cage, node_marks: cage.node_marks } : {}) };
   let json = JSON.stringify(data);
   if (Buffer.byteLength(json) > 7_500_000) {
     data.quantum_m = 0.00001;
@@ -50,12 +52,12 @@ label{display:inline-flex;align-items:center;gap:5px;min-height:40px}input{width
 .notice{border-top:1px solid var(--edge);padding-top:12px;max-width:1000px}.help{font-size:12px;opacity:.8}
 @media(prefers-color-scheme:dark){:root{--paper:#10161c;--ink:#e0e9e4;--edge:#374751;--card:#202d35}}
 @media(max-width:480px){header,footer{padding:12px 14px}nav{padding:8px 14px;gap:6px}h1{font-size:20px}#view{height:48vh}}
-</style></head><body>
+${cage ? cageStyle : ''}</style></head><body>
 <header><div class="eyebrow">Framespec / Geometry review</div><h1>${xml(doc.id)}</h1>
 <p class="meta">Profile: ${xml(doc.profile ?? 'unspecified')} · Total score: ${info.total.toFixed(4)}${verdict}</p></header>
 <nav aria-label="Preview controls"><button id="reset" type="button">Reset view</button>
 <button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="zoom-out" type="button" aria-label="Zoom out">−</button>
-<label><input id="frame" type="checkbox" checked>Frame</label><label><input id="panels" type="checkbox" checked>Panels</label>
+<label><input id="frame" type="checkbox" checked>Frame</label><label><input id="panels" type="checkbox" checked>Panels</label>${cage ? cageControl : ''}
 <label>Colour <select id="mode"><option value="type">Panel type</option><option value="problem">Problem</option></select></label></nav>
 <main><canvas id="view" tabindex="0" aria-label="Rotatable 3D geometry. Arrow keys orbit, plus and minus zoom, zero resets.">
 Enable JavaScript and WebGL to rotate this geometry.</canvas></main><footer>
@@ -64,7 +66,7 @@ Enable JavaScript and WebGL to rotate this geometry.</canvas></main><footer>
 <p class="notice">${xml(doc.notice)} <strong>Preliminary; not a strength check.</strong></p>
 <noscript>Enable JavaScript to show the 3D preview.</noscript></footer>
 <script id="preview-data" type="application/json">${json}</script>
-<script>${webgl}${runtime}</script></body></html>\n`;
+<script>${cage ? cageWebgl : webgl}${cage ? cageRuntime : runtime}</script></body></html>\n`;
   if (Buffer.byteLength(text) > 8_000_000) throw new Error('export.preview: geometry exceeds the 8 MB preview budget after quantisation');
   return { name: 'preview.html', text };
 }
