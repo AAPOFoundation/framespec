@@ -22031,5 +22031,55 @@
   "max": 0.79,
   "limited_by": "cage-curvature-flagged",
   "why": "fs-judge26, review s16 judge gaps: accepted at 0.842"
+ },
+ {
+  "id": "fj27-guide-purlin-deleted-spec-claims-formfind-robotic",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[41]"
+   },
+   {
+    "op": "set",
+    "path": "connections[66].members",
+    "value": [
+     "E13-17",
+     "top-0-0:s1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[71].members",
+    "value": [
+     "E14-18",
+     "top-2-0:s1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[100].members",
+    "value": [
+     "top-1-0:t1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[101].members",
+    "value": [
+     "top-1-0:t2"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "spec.surface.kind",
+    "value": "formfind"
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "panel-support",
+  "why": "fs-judge27: the s16 purlin deletion with the spec rewritten to claim a form-found surface, which fs-judge26's exclusion read and accepted at 0.974"
  }
 ]

@@ -580,9 +580,9 @@
   "evidence": {
    "panels": 30,
    "unsupported": 24,
-   "uncarried_sides": 0
+   "uncarried_sides": 16
   },
-  "why": "fs-judge26: the form-found exclusion holds when only surface.kind names the form-found surface (spec.surface.kind removed); the fixture's own 24 corner-unsupported panels keep it bad, and its 16 sides on frame lines are not read",
+  "why": "fs-judge27: only surface.kind names the form-found surface (spec.surface.kind removed); the exclusion of fs-judge26 is gone, and its 16 sides on frame lines are read (each the inner side of a strip panel along a free edge, 0.11 to 0.12 m off the edge member); its own 24 corner-unsupported panels already held it bad",
   "ops": [
    {
     "op": "del",
@@ -599,9 +599,9 @@
   "evidence": {
    "panels": 30,
    "unsupported": 24,
-   "uncarried_sides": 0
+   "uncarried_sides": 16
   },
-  "why": "fs-judge26: the form-found exclusion holds when only spec.surface.kind names it, as the checks see a scored form-found document (its fitted patch); its 16 sides on frame lines are not read",
+  "why": "fs-judge27: only spec.surface.kind names it (surface.kind patch, as the checks see a scored form-found document): the same 16 sides are read, so a claim in the spec changes nothing",
   "ops": [
    {
     "op": "set",
@@ -609,5 +609,56 @@
     "value": "patch"
    }
   ]
+ },
+ {
+  "id": "bad-cage-purlin-deleted-spec-claims-formfind",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[41]"
+   },
+   {
+    "op": "set",
+    "path": "connections[66].members",
+    "value": [
+     "E13-17",
+     "top-0-0:s1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[71].members",
+    "value": [
+     "E14-18",
+     "top-2-0:s1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[100].members",
+    "value": [
+     "top-1-0:t1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[101].members",
+    "value": [
+     "top-1-0:t2"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "spec.surface.kind",
+    "value": "formfind"
+   }
+  ],
+  "why": "fs-judge27 (fs-judge26 hand-off, still open): the guide box with purlin top-1-0:s1 deleted and its spec rewritten to claim a form-found surface; fs-judge26's exclusion skipped the rule on that claim and the document was accepted at 0.974. With no exclusion the four sides are read (0.729, below)",
+  "evidence": {
+   "unsupported": 4,
+   "uncarried_sides": 4
+  }
  }
 ]

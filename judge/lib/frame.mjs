@@ -212,6 +212,69 @@ export function pairAngle(lineA, lineB, at, d0) {
   return best;
 }
 const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+// fs-judge27 (review s17 finding 1): where a pair meets. A connection's point may stand up to `tol` off each member, and read
+// from such a point the leaving directions open: from a point s off the bisector of two straight members at theta, each
+// direction at d0 turns away from its partner by asin(s sin(theta / 2) / d0) (the point's offset from the member over d0), up
+// to 2 asin(tol / d0) for the pair, 12.9 degrees for two CHS 88.9 (d0 0.0889 m), which lifted review s17's 26 degree pair to
+// 30.6. The meeting is the members' own: the closest pair of points of the two curves (pa on A, pb on B) in the stretch where
+// they run within 2 tol of each other that holds the point (seeded from the segments within 2 tol of the point: a member named
+// by the connection is within tol of it, so its two nearest segments stand within 2 tol of one another; a pair member-clearance
+// joins through two records within tol of each other is within 2 tol of either point). Each member's directions are then read from its own point (pa for A,
+// pb for B), so a member pulled back along its own axis (its end off the partner, still within tol) reads its own direction
+// and not one tilted by the gap; the zone is centred at m, the middle of pa and pb. `at` only chooses which meeting, where two
+// members meet more than once. Within that stretch the least distance wins, ties (collinear runs) going to the pair nearest
+// `at`. A stretch within 2 tol joins two meetings only where the members run that close between them, which no pair of
+// sections clears (two centrelines 20 mm apart overlap for any section in the catalogue), so it is a clash in any reading.
+// Where `at` lies on both curves to 1e-9 m (roundoff of the point arithmetic, as the pruning's mu in member-clearance), the
+// curves meet there and `at` itself is returned, so a record written at the joint reads exactly as before fs-judge27.
+const segPt = (p, a, b) => segSeg(p, p, a, b).d;
+export function meetingPoint(lineA, lineB, at, tol) {
+  const near = line => { let d = Infinity; for (let k = 1; k < line.length; k++) d = Math.min(d, segPt(at, line[k - 1], line[k])); return d; };
+  if (near(lineA) <= 1e-9 && near(lineB) <= 1e-9) return { pa: at, pb: at, m: at, d: 0 };
+  const nA = lineA.length - 1, nB = lineB.length - 1, seen = new Set(), queue = [];
+  const seed = (line, n) => { const out = []; for (let k = 0; k < n; k++) if (segPt(at, line[k], line[k + 1]) <= 2 * tol) out.push(k); return out; };
+  for (const i of seed(lineA, nA)) for (const j of seed(lineB, nB)) { seen.add(i * nB + j); queue.push([i, j]); }
+  let best = null;
+  while (queue.length) { const [i, j] = queue.pop(), a0 = lineA[i], a1 = lineA[i + 1], b0 = lineB[j], b1 = lineB[j + 1], r = segSeg(a0, a1, b0, b1);
+    const pa = add(a0, mul(sub(a1, a0), r.s)), pb = add(b0, mul(sub(b1, b0), r.t)), far = dist(pa, at) + dist(pb, at);
+    if (!best || r.d < best.d - 1e-12 || (Math.abs(r.d - best.d) <= 1e-12 && far < best.far)) best = { pa, pb, d: r.d, far };
+    if (!(r.d <= 2 * tol)) continue;
+    for (const di of [-1, 0, 1]) for (const dj of [-1, 0, 1]) { const x = i + di, y = j + dj; if (x < 0 || y < 0 || x >= nA || y >= nB || seen.has(x * nB + y)) continue; seen.add(x * nB + y); queue.push([x, y]); } }
+  if (!best) return { pa: at, pb: at, m: at, d: null };
+  return { pa: best.pa, pb: best.pb, m: mul(add(best.pa, best.pb), 0.5), d: best.d };
+}
+// fs-judge27 (review s17 judge gap; wave2-plan.md seeded fault 10 kept inside the sphere): what the zone may hold. The pair zone
+// R is sized for two members that leave the meeting at the pair angle and keep leaving; member-clearance skips every pair of
+// parts lying both inside the sphere. A member that turns back inside it towards its partner is caught only where it comes
+// within the oriented widths of the partner's part outside the sphere, which begins R from the meeting along the partner: so a
+// hook kept off the ball of radius ra + rb round the partner's point at R (a crossing at most R - (ra + rb), 0.93 (ra + rb) +
+// tol, along the partner) is hidden, where at a joint of 60 degrees or more its body outside ra + rb + tol would be read. The
+// zone therefore holds only while each member, from d0 out to R, stays at least the least node angle (frame.node_min_angle_deg)
+// from its partner as seen from the meeting: every point p of either member with d0 <= |p - m| <= R stands at least
+// |p - m| sin(minDeg) from the partner's curve. For straight members leaving at theta this is r sin(theta) >= r sin(minDeg) (or
+// r, past 90 degrees from a member that ends there), true exactly when theta >= minDeg, which the record's reading already
+// asks at d0; it extends the floor through the zone, so a member that within the zone comes nearer its partner than a straight
+// pair at the floor would is read as under the floor there. Points: every segment of either polyline divided at d0 / 16 and cut
+// where it meets the spheres d0 and R; where a member crosses its partner inside the shell, the sample nearest the crossing
+// on the shell's side lies within d0 / 16 of it, so its distance to the partner over its radius is at most 1/16, under
+// sin(minDeg) for any floor above 3.6 degrees. 1e-9 m is the roundoff allowance.
+// Returns null when the zone holds, otherwise { deg, at } for the least angle found.
+export function zoneBreak(lineA, lineB, m, d0, R, minDeg) {
+  const sinMin = Math.sin(minDeg * Math.PI / 180), step = d0 / 16; let worst = null;
+  for (const [X, Y] of [[lineA, lineB], [lineB, lineA]]) for (let k = 1; k < X.length; k++) { const a = X[k - 1], b = X[k], ab = sub(b, a), L = len(ab); if (!(L > 0)) continue;
+    const n = Math.max(1, Math.ceil(L / step)), ts = Array.from({ length: n + 1 }, (_, i) => i / n), w = sub(a, m), B2 = dot(w, ab), A2 = L * L;
+    for (const rad of [d0, R]) { const det = B2 * B2 - A2 * (dot(w, w) - rad * rad); if (det >= 0) for (const t of [(-B2 - Math.sqrt(det)) / A2, (-B2 + Math.sqrt(det)) / A2]) if (t > 0 && t < 1) ts.push(t); }
+    for (const t of ts) { const p = add(a, mul(ab, t)), r = dist(p, m); if (r < d0 - 1e-9 || r > R + 1e-9) continue;
+      const dY = pointLineDist(p, Y); if (dY >= r * sinMin - 1e-9) continue;
+      const deg = Math.asin(Math.min(1, dY / r)) * 180 / Math.PI; if (!worst || deg < worst.deg) worst = { deg, at: p }; } }
+  return worst;
+}
+// The pair angle read at a meeting: A's leaving directions from pa, B's from pb, each at d0 (pairAngle's reading otherwise).
+export function pairAngleAt(lineA, lineB, mp, d0) {
+  const A = leavingDirections(lineA, mp.pa, d0), B = leavingDirections(lineB, mp.pb, d0); let best = null;
+  for (const u of A) for (const v of B) { const c = cross3(u, v), deg = Math.atan2(len(c), dot(u, v)) * 180 / Math.PI; if (!best || deg < best.deg) best = { deg, u, v }; }
+  return best;
+}
 // The pair zone (m): two straight centrelines leaving one point at theta are ra + rb apart at (ra + rb) / (2 sin(theta / 2))
 // from it, which equals ra + rb at 60 degrees, so the formula joins today's exempt radius ra + rb + tol continuously there.
 // Below minDeg (frame.node_min_angle_deg) and at 60 degrees or more the zone is today's radius. minDeg is met to 1e-9 degree, the

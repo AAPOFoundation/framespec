@@ -37,6 +37,22 @@
 // The judge always applies its own zone, never the recorded one. Only a connection that names both members and carries the
 // agreeing record widens a pair's radius; a pair joined only through two nearby records is undeclared.
 //
+// fs-judge27 (review s17 finding 1 and judge gaps). Three readings change.
+// 1. Where the pair is read. Until fs-judge27 the angle, the zone's centre and the 60-degree and undeclared branches were read
+//    at c.at, which may stand up to node_tol_m off each member; moved along the bisector it opened a 26 degree pair to 30.6 and
+//    the zone was granted (and could lift an undeclared SHS pair across 60 degrees to the circumscribed sphere). Every pair is
+//    now read at the members' own meeting (lib/frame.mjs meetingPoint: the closest points of the two curves in the stretch
+//    within 2 tol that holds c.at; each member's leaving directions from its own point, the sphere centred between them), and
+//    c.at only chooses which meeting. Chosen over "false when c.at lies more than e from the meeting": that needs a new
+//    tolerance, and it leaves the record-less branches (the sphere's centre, 60 degrees, the undeclared radius) read at a point
+//    no record falsifies. On every honest document (225, 67,045 connection pairs) no pair under 61.5 degrees reads differently
+//    and no recorded node moves; 3,574 pairs on five revolve fixtures whose c.at stands up to 0.15 mm off read at most 0.0009
+//    degrees apart, all near 90.
+// 2. What the zone holds (lib/frame.mjs zoneBreak, derivation there): a granted zone holds only while each member, from d0 to R,
+//    stays at least node_min_angle_deg from its partner as seen from the meeting; otherwise the pair gets the undeclared radius,
+//    the evidence gains zones_broken and the fix names it.
+// 3. A node record with a key other than angle_deg and zone_m is false (NODE_KEYS below).
+//
 // Exact pruning (speed only; every result is the one the plain search gives). It holds for any exempt radius R per joint: A pair's search keeps its running gap G exactly
 // and changes it only by the same min() in the same order, so the original's own skips and its break decide as before.
 // It applies only where a width is a pure, finite function: a width never exceeds its circumscribed radius (CHS:
@@ -53,7 +69,7 @@
 // the plain search, because that search shares a per-point cache with other checks; so are rows whose width could throw.
 import { label } from '../../lib/api.mjs';
 import { add, sub, mul, dot, cross, len, dist, memberGeom, pointLineDist, profileSegments, surfaceDist } from '../../lib/geom.mjs';
-import { pairAngle, pairZone, segSeg } from '../../lib/frame.mjs';
+import { meetingPoint, pairAngleAt, pairZone, segSeg, zoneBreak } from '../../lib/frame.mjs';
 import { boundsOf, boxIndex } from '../../lib/spatial.mjs';
 import { closestPatch } from '../../lib/patch-search.mjs';
 import { patchPoint } from '../../lib/patch.mjs';
@@ -70,6 +86,10 @@ function exactKey(x) {
   throw Error('no exact key');
 }
 const SKIN=['rib','rafter','purlin','ring'];
+// fs-judge27 (review s17 section 3, judge gaps): a node record states two figures and nothing else. A key beyond them (a
+// `coped: true`, a `zone_mm`, an override) is a statement in a fabrication document that no row reads, so the record is false
+// as a whole, as one with a figure outside its bounds is. The product writes exactly these two (packages/core/src/model.ts).
+const NODE_KEYS=['angle_deg','zone_m'];
 const unit=v=>len(v)>1e-12?mul(v,1/len(v)):null;
 function normal(surface,p,segments,tol) {
   if(!surface)return null;
@@ -151,26 +171,32 @@ function search(d,rows,tol,profile,node) {
   // checked against them. The record agrees when angle_deg is within node.angle of the smallest pair angle, that angle is at most
   // 60 + node.angle, and zone_m lies from the largest pair zone less node.zone to the largest zone any pair angle within node.angle
   // gives (the zone falls as the angle rises, so that is the zone at max(angle - node.angle, node.min)) plus node.zone.
+  // fs-judge27 (review s17 finding 1): every pair is read at its own meeting (lib/frame.mjs meetingPoint), never at the
+  // connection's point, which only chooses the meeting; memoised per joint record and unordered pair.
+  const meets=new Map(),meet=(k,A,B)=>{const flip=B.id<A.id,[P,Q]=flip?[B,A]:[A,B],key=k+'|'+P.id+'|'+Q.id;let v=meets.get(key);
+    if(!v){const mp=meetingPoint(P.line,Q.line,jointRecords[k].at,tol);v={m:mp.m,p:pairAngleAt(P.line,Q.line,mp,P.radius+Q.radius)};meets.set(key,v);}
+    return {m:v.m,p:v.p&&(flip?{deg:v.p.deg,u:v.p.v,v:v.p.u}:v.p)};};
   let smallest=null,largestZone=null,falseNode=null,falseNodes=loose.length;
   if(loose.length)falseNode={id:loose[0].id,angle:loose[0].node?.angle_deg,zone:loose[0].node?.zone_m,deg:null};
-  for(const c of jointRecords) {
+  for(const [k,c] of jointRecords.entries()) {
     let deg=null,zone=null,upper=null;
     for(let x=0;x<c.ids.length;x++)for(let y=x+1;y<c.ids.length;y++) {
-      const A=rows[byId.get(c.ids[x])],B=rows[byId.get(c.ids[y])],p=pairAngle(A.line,B.line,c.at,A.radius+B.radius),t=p?p.deg:null;
+      const A=rows[byId.get(c.ids[x])],B=rows[byId.get(c.ids[y])],p=meet(k,A,B).p,t=p?p.deg:null;
       const lo=t===null?null:Math.max(t-node.angle,node.min),z=pairZone(A.radius,B.radius,t,tol,node.min),zu=t!==null&&lo<=t+node.angle?pairZone(A.radius,B.radius,lo,tol,node.min):z;
       if(t!==null&&(deg===null||t<deg))deg=t;zone=Math.max(zone??-Infinity,z);upper=Math.max(upper??-Infinity,zu);
     }
     if(deg!==null&&(smallest===null||deg<smallest))smallest=deg;
     if(c.node===undefined)continue;
-    const r=c.node,ok=r!==null&&typeof r==='object'&&Number.isFinite(r.angle_deg)&&Number.isFinite(r.zone_m)&&deg!==null
+    const r=c.node,ok=r!==null&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).every(k=>NODE_KEYS.includes(k))&&Number.isFinite(r.angle_deg)&&Number.isFinite(r.zone_m)&&deg!==null
       &&Math.abs(r.angle_deg-deg)<=node.angle&&deg<=60+node.angle&&r.zone_m>=zone-node.zone&&r.zone_m<=upper+node.zone;
     c.valid=ok;
     if(!ok){falseNodes++;falseNode??={id:c.id,angle:r?.angle_deg,zone:r?.zone_m,deg,lo:zone,hi:upper};}
   }
-  const covered=(a,b,q)=>jointRecords.some(r=>r.valid&&r.ids.includes(a)&&r.ids.includes(b)&&dist(r.at,q)<=tol);
+  // A record covers a pair when it names both and their meeting read from it is the joint's own meeting (within tol).
+  const covered=(A,B,q)=>jointRecords.some((r,k)=>r.valid&&r.ids.includes(A.id)&&r.ids.includes(B.id)&&dist(meet(k,A,B).m,q)<=tol);
   const jointQuery=boxIndex(jointRecords.map(c=>boundsOf([c.at],tol))),jointByMember=new Map();
   jointRecords.forEach((c,k)=>{for(const id of c.ids){const list=jointByMember.get(id)??[];list.push(k);jointByMember.set(id,list);}});
-  let pairs=0,first=null,firstAcute=null,minimum=Infinity;
+  let pairs=0,first=null,firstAcute=null,minimum=Infinity,turned=0,turn=null;   // turned: zones that do not hold (lib/frame.mjs zoneBreak)
   // Stream one member pair at a time. Retaining every overlapping chord pair
   // is quadratic memory on coincident/stressed fixtures, even with a hash.
   for(let i=0;i<rows.length;i++)for(const j of memberQuery(rows[i])) {
@@ -179,12 +205,14 @@ function search(d,rows,tol,profile,node) {
     let acute=null;
     for(const k of jointByMember.get(a.id)??[]) {const c=jointRecords[k];if(jointQuery(boundsOf([c.at])).some(j=>jointRecords[j].ids.includes(b.id)&&dist(c.at,jointRecords[j].at)<=tol)) {
       // fs-judge25: the exempt radius at this joint by the pair angle (header)
-      const p=pairAngle(a.line,b.line,c.at,a.radius+b.radius);let R=a.radius+b.radius+tol;
+      const {m:q,p}=meet(k,a,b);let R=a.radius+b.radius+tol;
       if(p&&p.deg<60) {
-        if(p.deg>=node.min-1e-9&&covered(a.id,b.id,c.at)){R=pairZone(a.radius,b.radius,p.deg,tol,node.min);largestZone=Math.max(largestZone??0,R);}
-        else{R=Math.min(a.radius+b.radius,jointWidth(a,p.u,p.v,c.at,d.surface,profile,tol)+jointWidth(b,p.v,p.u,c.at,d.surface,profile,tol))+tol;if(!acute||p.deg<acute.deg)acute={deg:p.deg,id:c.id};}
+        const Z=p.deg>=node.min-1e-9&&covered(a,b,q)?pairZone(a.radius,b.radius,p.deg,tol,node.min):null,broke=Z===null?null:zoneBreak(a.line,b.line,q,a.radius+b.radius,Z,node.min);
+        if(broke){turned++;turn??={id:c.id,deg:broke.deg,pair:[a.id,b.id]};}
+        if(Z!==null&&!broke){R=Z;largestZone=Math.max(largestZone??0,R);}
+        else{R=Math.min(a.radius+b.radius,jointWidth(a,p.u,p.v,q,d.surface,profile,tol)+jointWidth(b,p.v,p.u,q,d.surface,profile,tol))+tol;if(!acute||p.deg<acute.deg)acute={deg:p.deg,id:c.id};}
       }
-      joints.push({q:c.at,R});
+      joints.push({q,R});
     }}
     let gap=Infinity;const splitCache=new Map();
     const parts=s=>{if(!splitCache.has(s))splitCache.set(s,joints.length?splitOutside(s,joints):[s]);return splitCache.get(s);};
@@ -216,10 +244,10 @@ function search(d,rows,tol,profile,node) {
     minimum=Math.min(minimum,gap);if(gap < -1e-6){pairs++;if(!first){first=[a.id,b.id];firstAcute=acute;}}
   }
   const r1=x=>x===null?null:Math.round(x*10)/10,nodes=(d.connections??[]).filter(c=>c?.node!==undefined).length;
-  const evidence={pairs,first:first?.map(id=>label(id,80))??null,minimum_gap_m:Number.isFinite(minimum)?minimum:null,nodes,false_nodes:falseNodes,smallest_angle_deg:r1(smallest),largest_zone_m:largestZone};
+  const evidence={pairs,first:first?.map(id=>label(id,80))??null,minimum_gap_m:Number.isFinite(minimum)?minimum:null,nodes,false_nodes:falseNodes,smallest_angle_deg:r1(smallest),largest_zone_m:largestZone,...(turned?{zones_broken:turned}:{})};
   if(falseNode){const f=falseNode,n=x=>Number.isFinite(x)?+x.toFixed(4):'none';
     return {score:0,evidence,fix:`connection ${label(String(f.id),80)} records a node at ${n(f.angle)} degrees with a zone of ${n(f.zone)} m; the judge reads ${f.deg===null?'no pair of its members through it':`${n(f.deg)} degrees and a zone of ${n(f.lo)} to ${n(f.hi)} m`}: correct or remove the record`};}
   const pair=first?first.map(id=>label(id,80)).join(' and '):'';
-  const why=firstAcute?(firstAcute.deg<node.min?`; ${pair} meet at ${r1(firstAcute.deg)} degrees at connection ${label(String(firstAcute.id),80)}, under the ${node.min} degree least node angle`:`; ${pair} meet at ${r1(firstAcute.deg)} degrees at connection ${label(String(firstAcute.id),80)}, which carries no node record that agrees with the judge`):'';
+  const why=turn&&firstAcute?.id===turn.id?`; ${label(turn.pair[0],60)} and ${label(turn.pair[1],60)} come within ${r1(turn.deg)} degrees of each other inside the node zone at connection ${label(String(turn.id),80)}, under the ${node.min} degree least node angle, so the zone does not apply`:firstAcute?(firstAcute.deg<node.min?`; ${pair} meet at ${r1(firstAcute.deg)} degrees at connection ${label(String(firstAcute.id),80)}, under the ${node.min} degree least node angle`:`; ${pair} meet at ${r1(firstAcute.deg)} degrees at connection ${label(String(firstAcute.id),80)}, which carries no node record that agrees with the judge`):'';
   return {score:pairs?0:1,evidence,fix:pairs?'separate members outside their shared joint by their oriented outside section dimensions'+why:''};
 }
