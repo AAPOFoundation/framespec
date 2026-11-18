@@ -215,7 +215,8 @@
       "rib_section": "CHS88.9x4.0",
       "rib_spacing_m": 1.2,
       "purlin_section": "CHS88.9x4.0",
-      "purlin_spacing_m": 1.2
+      "purlin_spacing_m": 1.2,
+      "supports": "perimeter"
      }
     ],
     [

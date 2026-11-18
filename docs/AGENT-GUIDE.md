@@ -17,7 +17,7 @@ A tight bend or clash where two raised faces meet (vertices of six edges): extru
 Stock 12 m; edge 0.02 m/side; surface/support tolerance 0.005/0.05 m.
 Free profiles (robotic build):
 ```json
-{"profiles":{"conventional-2026":{"total":0.518,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9776,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
+{"profiles":{"conventional-2026":{"total":0.5221,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9787,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
 ```
 ## Cladding processes
 panels_set records a process on every panel: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent (outer-fibre strain, membrane |K|min(r^2/6,strip) + bending s kappa/2 over the panel, max 0.002), robotic or moulded (greedy shared moulds; conventional-2026 needs 2). Block rationalised: counts, fit, unformable, kink/divergence sampled and bounded (worst_*_bound_*).
@@ -76,16 +76,16 @@ Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest cr
 | cage-watertight | 3 C | Gap or missing face; panel every face |
 Preliminary: beams/cantilevers; arches span/depth. No buckling/thrust/wind/combinations. A grid shell (patch/formfind, every beam row n/a) depends on moment-rigid rib-purlin crossings, which the schedule notes state.
 ## Rationalise a free form
-Copy free's `spec`, replace `surface`, `design_new` with new `name`, `frame_set` both CHS88.9x4.0, ribs 3 m, purlins 1.2 m.
+Copy free's `spec` without `supports`, replace `surface`, `design_new` with new `name`, `frame_set` both CHS88.9x4.0, ribs 3 m, purlins 1.2 m.
 ```json
 {"kind":"extrude","arch":{"span_m":6,"rise_m":2.4},"length_m":6}
 ```
 |Stage|Member types|Panel types|Developable share|Steel kg/m2|Score|
 |-|-:|-:|-:|-:|-:|
-| Free recipe | 4 | 7 | 0 | 17.97 | 0.9776 |
+| Free recipe | 4 | 7 | 0 | 17.97 | 0.9787 |
 | Replace surface only | 2 | 1 | 1 | 16.45 | 0.9995 |
 | Widen ribs to 3 m | 2 | 1 | 1 | 12.26 | 0.9988 |
-All pass. Free: beam checks n/a; arch check 1. Both extrusions: all three preliminary checks 1. Final deflection: 2.6 mm against 12 mm.
+All pass. Free and both extrusions: all three preliminary checks 1. Free stands on its perimeter (`supports` perimeter); on corners alone the judge reads its arch ribs past their deflection limit and refuses it (0.7141). Final deflection: 2.6 mm against 12 mm.
 Form: tool.arg: what; fix. judge/jobs.json cases:
 |Case|Cause; remedy|
 |-|-|

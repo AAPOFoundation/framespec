@@ -28,10 +28,10 @@ async function document(ws: string, design?: string) {
   return JSON.parse(readFileSync(join(ws, output.files[0].path), 'utf8'));
 }
 
-// The entrance, trunk, roof and region cages (fs-guide3): the fence in docs/RECIPES.md is replayed as Free's five calls with the cage as the surface, ribs 3 m and purlins 1.5 m.
+// The entrance, trunk, roof and region cages (fs-guide3): the fence in docs/RECIPES.md is replayed as Free's five calls without `supports` (a patch's perimeter supports; a cage takes none) with the cage as the surface, ribs 3 m and purlins 1.5 m.
 const cages = blocks(recipeDoc).find((b: any) => !Array.isArray(b) && b.entrance) as Record<string, any>;
 const cageCalls = (name: string, surface: object, steps = 5) => (recipes[3] as any[]).slice(0, steps).map(([tool, args]: [string, any]) => [tool,
-  tool === 'design_new' ? { ...args, name, surface } : tool === 'frame_set' ? { ...args, rib_spacing_m: 3, purlin_spacing_m: 1.5 } : args]);
+  tool === 'design_new' ? { ...args, name, surface } : tool === 'frame_set' ? (({ supports, ...rest }) => ({ ...rest, rib_spacing_m: 3, purlin_spacing_m: 1.5 }))(args) : args]);
 const recipeLine = (label: string) => recipeDoc.match(new RegExp(`^${label}: (.+)$`, 'm'))![1];
 const totalsOf = (...replies: any[]) => replies.map(r => Number((r.score ?? r).total.toFixed(4))).join(', ');
 

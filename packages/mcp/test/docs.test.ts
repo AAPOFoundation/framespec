@@ -201,9 +201,10 @@ test('the worked rationalisation follows one change per step and reproduces type
   const { ws } = await replay(recipes[3]);
   const before = await document(ws);
   const surface = blocks(guide).find(b => b.kind === 'extrude');
-  await call(ws, 'design_new', { name: 'repeated-arc', spec: { ...before.spec, surface } });
+  const { supports, ...frame } = before.spec.frame; // an extrusion takes no supports: the guide says to copy free's spec without them
+  await call(ws, 'design_new', { name: 'repeated-arc', spec: { ...before.spec, surface, frame } });
   const repeated = await document(ws, 'repeated-arc');
-  await call(ws, 'frame_set', { design: 'repeated-arc', ...before.spec.frame, rib_spacing_m: 3 });
+  await call(ws, 'frame_set', { design: 'repeated-arc', ...frame, rib_spacing_m: 3 });
   const wider = await document(ws, 'repeated-arc');
   for (const [i, doc] of [before, repeated, wider].entries()) {
     const ctx = loadContext({ root, profile: doc.profile }), costs = drivers(doc, ctx), card = await scoreDesign(doc, ctx);
@@ -214,10 +215,10 @@ test('the worked rationalisation follows one change per step and reproduces type
     assert.equal(card.accepted, true);
     assert.equal(row('prelim-span-depth').score, 1);
     for (const id of ['prelim-purlin-deflection', 'prelim-purlin-bending']) {
-      assert.equal(row(id).score, i === 0 ? null : 1);
-      assert.equal(row(id).status, i === 0 ? 'n/a' : 'ok');
+      assert.equal(row(id).score, 1);
+      assert.equal(row(id).status, 'ok');
     }
-    assert.ok(guide.includes('Free: beam checks n/a; arch check 1. Both extrusions: all three preliminary checks 1.'));
+    assert.ok(guide.includes('Free and both extrusions: all three preliminary checks 1.'));
     if (i === 2) {
       const beam = row('prelim-purlin-deflection').evidence;
       assert.ok(guide.includes(`Final deflection: ${beam.deflection_mm} mm against ${beam.allowed_mm} mm.`));
