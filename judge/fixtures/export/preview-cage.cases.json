@@ -1657,5 +1657,687 @@
  {"id": "fj32-two-marks-on-vertices", "kind": "good", "base": "cage-open-bottom-framed", "score": 1, "preview_ops": [{"op": "set", "path": "node_marks", "value": [{"id": "connection-6", "at": [-1.5, -3, 0]}, {"id": "connection-29", "at": [1.5, -3, 0]}]}], "why": "two honest node marks stand on two control points: below the three of a copy, as in the pilot pages"},
  {"id": "fj32-two-vertices-in-columns", "kind": "good", "base": "cage-open-bottom-framed", "score": 1, "preview_ops": [{"op": "set", "path": "xs", "value": [-4.5, -1.5, 7, 8, 9, 10]}, {"op": "set", "path": "ys", "value": [-3, -3, 7, 8, 9, 10]}, {"op": "set", "path": "zs", "value": [0, 0, 7, 8, 9, 10]}], "why": "three columns of six holding two vertices and four other points"},
  {"id": "fj32-other-lists", "kind": "good", "base": "cage-branch-creased-framed", "score": 1, "preview_ops": [{"op": "set", "path": "camera", "value": {"eye": [11.5, 9.25, 6.75], "target": [0, 0, 1.5], "fov": 45}}, {"op": "set", "path": "grid_m", "value": [0.5, 1, 2, 4, 8]}, {"op": "set", "path": "palette", "value": {"a": [0.1, 0.2, 0.3], "b": [0.9, 0.8, 0.7]}}], "why": "a camera, a grid ladder and colours: numbers that are not the cage"},
- {"id": "fj32-ids-with-digits", "kind": "good", "base": "cage-open-bottom-framed", "score": 1, "preview_ops": [{"op": "set", "path": "ids", "value": ["E0-1", "E0-5", "P12", "P13", "connection-29", "M3", "M4"]}, {"op": "set", "path": "counts", "value": {"members": 24, "panels": 36, "rows": 4}}], "why": "ids and counts: digits glued to letters are labels"}
+ {"id": "fj32-ids-with-digits", "kind": "good", "base": "cage-open-bottom-framed", "score": 1, "preview_ops": [{"op": "set", "path": "ids", "value": ["E0-1", "E0-5", "P12", "P13", "connection-29", "M3", "M4"]}, {"op": "set", "path": "counts", "value": {"members": 24, "panels": 36, "rows": 4}}], "why": "ids and counts: digits glued to letters are labels"},
+ {
+  "id": "fj34-hex-float64",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "00000000000012c000000000000008c00000000000000000000000000000f8bf00000000000008c00000000000000000000000000000f83f00000000000008c00000000000000000000000000000124000000000000008c0000000000000000000000000000012c000000000000000000000000000000000000000000000f8bf00000000000000000000000000000000000000000000f83f0000000000000000000000000000000000000000000012400000000000000000000000000000000000000000000012c000000000000008400000000000000000000000000000f8bf00000000000008400000000000000000000000000000f83f0000000000000840000000000000000000000000000012400000000000000840000000000000000000000000000012c000000000000008c00000000000000840000000000000f8bf00000000000008c00000000000000840000000000000f83f00000000000008c00000000000000840000000000000124000000000000008c0000000000000084000000000000012c000000000000000000000000000000840000000000000f8bf00000000000000000000000000000840000000000000f83f0000000000000000000000000000084000000000000012400000000000000000000000000000084000000000000012c000000000000008400000000000000840000000000000f8bf00000000000008400000000000000840000000000000f83f00000000000008400000000000000840000000000000124000000000000008400000000000000840"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "the 24 vertices as a hex string of little-endian float64 (review s20 finding 3)"
+ },
+ {
+  "id": "fj34-hex-float64-branch",
+  "kind": "bad",
+  "base": "cage-branch-creased-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "00000000000012c000000000000012c00000000000000000000000000000f8bf00000000000012c00000000000000000000000000000f83f00000000000012c00000000000000000000000000000124000000000000012c0000000000000000000000000000012c0000000000000f8bf0000000000000000000000000000f8bf000000000000f8bf0000000000000000000000000000f83f000000000000f8bf00000000000000000000000000001240000000000000f8bf000000000000000000000000000012c0000000000000f83f0000000000000000000000000000f8bf000000000000f83f0000000000000000000000000000f83f000000000000f83f00000000000000000000000000001240000000000000f83f000000000000000000000000000012c000000000000012400000000000000000000000000000f8bf00000000000012400000000000000000000000000000f83f0000000000001240000000000000000000000000000012400000000000001240000000000000000000000000000012c000000000000012c00000000000000840000000000000f8bf00000000000012c00000000000000840000000000000f83f00000000000012c00000000000000840000000000000124000000000000012c0000000000000084000000000000012c0000000000000f8bf0000000000000840000000000000f8bf000000000000f8bf0000000000000840000000000000f83f000000000000f8bf00000000000008400000000000001240000000000000f8bf000000000000084000000000000012c0000000000000f83f0000000000000840000000000000f8bf000000000000f83f0000000000000840000000000000f83f000000000000f83f00000000000008400000000000001240000000000000f83f000000000000084000000000000012c000000000000012400000000000000840000000000000f8bf00000000000012400000000000000840000000000000f83f00000000000012400000000000000840000000000000124000000000000012400000000000000840ccccccccccccecbfccccccccccccecbf0000000000001840ccccccccccccec3fccccccccccccecbf0000000000001840ccccccccccccecbfccccccccccccec3f0000000000001840ccccccccccccec3fccccccccccccec3f0000000000001840"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "the 36 vertices of the creased branch as hex float64"
+ },
+ {
+  "id": "fj34-hex-float32-be",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "c0900000c040000000000000bfc00000c0400000000000003fc00000c04000000000000040900000c040000000000000c09000000000000000000000bfc0000000000000000000003fc000000000000000000000409000000000000000000000c09000004040000000000000bfc0000040400000000000003fc000004040000000000000409000004040000000000000c0900000c040000040400000bfc00000c0400000404000003fc00000c04000004040000040900000c040000040400000c09000000000000040400000bfc0000000000000404000003fc000000000000040400000409000000000000040400000c09000004040000040400000bfc0000040400000404000003fc000004040000040400000409000004040000040400000"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "hex of big-endian float32"
+ },
+ {
+  "id": "fj34-hex-spaced-0x",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "0xc0 0x90 0x00 0x00 0xc0 0x40 0x00 0x00 0x00 0x00 0x00 0x00 0xbf 0xc0 0x00 0x00 0xc0 0x40 0x00 0x00 0x00 0x00 0x00 0x00 0x3f 0xc0 0x00 0x00 0xc0 0x40 0x00 0x00 0x00 0x00 0x00 0x00 0x40 0x90 0x00 0x00 0xc0 0x40 0x00 0x00 0x00 0x00 0x00 0x00 0xc0 0x90 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0xbf 0xc0 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x3f 0xc0 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x40 0x90 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0xc0 0x90 0x00 0x00 0x40 0x40 0x00 0x00 0x00 0x00 0x00 0x00 0xbf 0xc0 0x00 0x00 0x40 0x40 0x00 0x00 0x00 0x00 0x00 0x00 0x3f 0xc0 0x00 0x00 0x40 0x40 0x00 0x00 0x00 0x00 0x00 0x00 0x40 0x90 0x00 0x00 0x40 0x40 0x00 0x00 0x00 0x00 0x00 0x00 0xc0 0x90 0x00 0x00 0xc0 0x40 0x00 0x00 0x40 0x40 0x00 0x00 0xbf 0xc0 0x00 0x00 0xc0 0x40 0x00 0x00 0x40 0x40 0x00 0x00 0x3f 0xc0 0x00 0x00 0xc0 0x40 0x00 0x00 0x40 0x40 0x00 0x00 0x40 0x90 0x00 0x00 0xc0 0x40 0x00 0x00 0x40 0x40 0x00 0x00 0xc0 0x90 0x00 0x00 0x00 0x00 0x00 0x00 0x40 0x40 0x00 0x00 0xbf 0xc0 0x00 0x00 0x00 0x00 0x00 0x00 0x40 0x40 0x00 0x00 0x3f 0xc0 0x00 0x00 0x00 0x00 0x00 0x00 0x40 0x40 0x00 0x00 0x40 0x90 0x00 0x00 0x00 0x00 0x00 0x00 0x40 0x40 0x00 0x00 0xc0 0x90 0x00 0x00 0x40 0x40 0x00 0x00 0x40 0x40 0x00 0x00 0xbf 0xc0 0x00 0x00 0x40 0x40 0x00 0x00 0x40 0x40 0x00 0x00 0x3f 0xc0 0x00 0x00 0x40 0x40 0x00 0x00 0x40 0x40 0x00 0x00 0x40 0x90 0x00 0x00 0x40 0x40 0x00 0x00 0x40 0x40 0x00 0x00"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "hex bytes written 0x3f 0x80 ... with spaces"
+ },
+ {
+  "id": "fj34-hex-colons",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "c0:12:00:00:00:00:00:00:c0:08:00:00:00:00:00:00:00:00:00:00:00:00:00:00:bf:f8:00:00:00:00:00:00:c0:08:00:00:00:00:00:00:00:00:00:00:00:00:00:00:3f:f8:00:00:00:00:00:00:c0:08:00:00:00:00:00:00:00:00:00:00:00:00:00:00:40:12:00:00:00:00:00:00:c0:08:00:00:00:00:00:00:00:00:00:00:00:00:00:00:c0:12:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:bf:f8:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:3f:f8:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:40:12:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:c0:12:00:00:00:00:00:00:40:08:00:00:00:00:00:00:00:00:00:00:00:00:00:00:bf:f8:00:00:00:00:00:00:40:08:00:00:00:00:00:00:00:00:00:00:00:00:00:00:3f:f8:00:00:00:00:00:00:40:08:00:00:00:00:00:00:00:00:00:00:00:00:00:00:40:12:00:00:00:00:00:00:40:08:00:00:00:00:00:00:00:00:00:00:00:00:00:00:c0:12:00:00:00:00:00:00:c0:08:00:00:00:00:00:00:40:08:00:00:00:00:00:00:bf:f8:00:00:00:00:00:00:c0:08:00:00:00:00:00:00:40:08:00:00:00:00:00:00:3f:f8:00:00:00:00:00:00:c0:08:00:00:00:00:00:00:40:08:00:00:00:00:00:00:40:12:00:00:00:00:00:00:c0:08:00:00:00:00:00:00:40:08:00:00:00:00:00:00:c0:12:00:00:00:00:00:00:00:00:00:00:00:00:00:00:40:08:00:00:00:00:00:00:bf:f8:00:00:00:00:00:00:00:00:00:00:00:00:00:00:40:08:00:00:00:00:00:00:3f:f8:00:00:00:00:00:00:00:00:00:00:00:00:00:00:40:08:00:00:00:00:00:00:40:12:00:00:00:00:00:00:00:00:00:00:00:00:00:00:40:08:00:00:00:00:00:00:c0:12:00:00:00:00:00:00:40:08:00:00:00:00:00:00:40:08:00:00:00:00:00:00:bf:f8:00:00:00:00:00:00:40:08:00:00:00:00:00:00:40:08:00:00:00:00:00:00:3f:f8:00:00:00:00:00:00:40:08:00:00:00:00:00:00:40:08:00:00:00:00:00:00:40:12:00:00:00:00:00:00:40:08:00:00:00:00:00:00:40:08:00:00:00:00:00:00"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "hex float64 big-endian with colons between bytes"
+ },
+ {
+  "id": "fj34-base64-float32-be",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "wJAAAMBAAAAAAAAAv8AAAMBAAAAAAAAAP8AAAMBAAAAAAAAAQJAAAMBAAAAAAAAAwJAAAAAAAAAAAAAAv8AAAAAAAAAAAAAAP8AAAAAAAAAAAAAAQJAAAAAAAAAAAAAAwJAAAEBAAAAAAAAAv8AAAEBAAAAAAAAAP8AAAEBAAAAAAAAAQJAAAEBAAAAAAAAAwJAAAMBAAABAQAAAv8AAAMBAAABAQAAAP8AAAMBAAABAQAAAQJAAAMBAAABAQAAAwJAAAAAAAABAQAAAv8AAAAAAAABAQAAAP8AAAAAAAABAQAAAQJAAAAAAAABAQAAAwJAAAEBAAABAQAAAv8AAAEBAAABAQAAAP8AAAEBAAABAQAAAQJAAAEBAAABAQAAA"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "base64 of big-endian float32 (review s20 finding 3)"
+ },
+ {
+  "id": "fj34-base64-float64-be",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "wBIAAAAAAADACAAAAAAAAAAAAAAAAAAAv/gAAAAAAADACAAAAAAAAAAAAAAAAAAAP/gAAAAAAADACAAAAAAAAAAAAAAAAAAAQBIAAAAAAADACAAAAAAAAAAAAAAAAAAAwBIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAv/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQBIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwBIAAAAAAABACAAAAAAAAAAAAAAAAAAAv/gAAAAAAABACAAAAAAAAAAAAAAAAAAAP/gAAAAAAABACAAAAAAAAAAAAAAAAAAAQBIAAAAAAABACAAAAAAAAAAAAAAAAAAAwBIAAAAAAADACAAAAAAAAEAIAAAAAAAAv/gAAAAAAADACAAAAAAAAEAIAAAAAAAAP/gAAAAAAADACAAAAAAAAEAIAAAAAAAAQBIAAAAAAADACAAAAAAAAEAIAAAAAAAAwBIAAAAAAAAAAAAAAAAAAEAIAAAAAAAAv/gAAAAAAAAAAAAAAAAAAEAIAAAAAAAAP/gAAAAAAAAAAAAAAAAAAEAIAAAAAAAAQBIAAAAAAAAAAAAAAAAAAEAIAAAAAAAAwBIAAAAAAABACAAAAAAAAEAIAAAAAAAAv/gAAAAAAABACAAAAAAAAEAIAAAAAAAAP/gAAAAAAABACAAAAAAAAEAIAAAAAAAAQBIAAAAAAABACAAAAAAAAEAIAAAAAAAA"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "base64 of big-endian float64"
+ },
+ {
+  "id": "fj34-base64-float32-be-branch",
+  "kind": "bad",
+  "base": "cage-branch-creased-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "wJAAAMCQAAAAAAAAv8AAAMCQAAAAAAAAP8AAAMCQAAAAAAAAQJAAAMCQAAAAAAAAwJAAAL/AAAAAAAAAv8AAAL/AAAAAAAAAP8AAAL/AAAAAAAAAQJAAAL/AAAAAAAAAwJAAAD/AAAAAAAAAv8AAAD/AAAAAAAAAP8AAAD/AAAAAAAAAQJAAAD/AAAAAAAAAwJAAAECQAAAAAAAAv8AAAECQAAAAAAAAP8AAAECQAAAAAAAAQJAAAECQAAAAAAAAwJAAAMCQAABAQAAAv8AAAMCQAABAQAAAP8AAAMCQAABAQAAAQJAAAMCQAABAQAAAwJAAAL/AAABAQAAAv8AAAL/AAABAQAAAP8AAAL/AAABAQAAAQJAAAL/AAABAQAAAwJAAAD/AAABAQAAAv8AAAD/AAABAQAAAP8AAAD/AAABAQAAAQJAAAD/AAABAQAAAwJAAAECQAABAQAAAv8AAAECQAABAQAAAP8AAAECQAABAQAAAQJAAAECQAABAQAAAv2ZmZr9mZmZAwAAAP2ZmZr9mZmZAwAAAv2ZmZj9mZmZAwAAAP2ZmZj9mZmZAwAAA"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "branch vertices as base64 big-endian float32"
+ },
+ {
+  "id": "fj34-base64-url-unpadded",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "wJAAAMBAAAAAAAAAv8AAAMBAAAAAAAAAP8AAAMBAAAAAAAAAQJAAAMBAAAAAAAAAwJAAAAAAAAAAAAAAv8AAAAAAAAAAAAAAP8AAAAAAAAAAAAAAQJAAAAAAAAAAAAAAwJAAAEBAAAAAAAAAv8AAAEBAAAAAAAAAP8AAAEBAAAAAAAAAQJAAAEBAAAAAAAAAwJAAAMBAAABAQAAAv8AAAMBAAABAQAAAP8AAAMBAAABAQAAAQJAAAMBAAABAQAAAwJAAAAAAAABAQAAAv8AAAAAAAABAQAAAP8AAAAAAAABAQAAAQJAAAAAAAABAQAAAwJAAAEBAAABAQAAAv8AAAEBAAABAQAAAP8AAAEBAAABAQAAAQJAAAEBAAABAQAAA"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "URL-safe base64 without padding"
+ },
+ {
+  "id": "fj34-base64-header-offset",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "AQIAAJDAAABAwAAAAAAAAMC/AABAwAAAAAAAAMA/AABAwAAAAAAAAJBAAABAwAAAAAAAAJDAAAAAAAAAAAAAAMC/AAAAAAAAAAAAAMA/AAAAAAAAAAAAAJBAAAAAAAAAAAAAAJDAAABAQAAAAAAAAMC/AABAQAAAAAAAAMA/AABAQAAAAAAAAJBAAABAQAAAAAAAAJDAAABAwAAAQEAAAMC/AABAwAAAQEAAAMA/AABAwAAAQEAAAJBAAABAwAAAQEAAAJDAAAAAAAAAQEAAAMC/AAAAAAAAQEAAAMA/AAAAAAAAQEAAAJBAAAAAAAAAQEAAAJDAAABAQAAAQEAAAMC/AABAQAAAQEAAAMA/AABAQAAAQEAAAJBAAABAQAAAQEA="
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "float32 after a two-byte header: every byte offset is read"
+ },
+ {
+  "id": "fj34-base64-header-offset-f64-be",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "BwcHwBIAAAAAAADACAAAAAAAAAAAAAAAAAAAv/gAAAAAAADACAAAAAAAAAAAAAAAAAAAP/gAAAAAAADACAAAAAAAAAAAAAAAAAAAQBIAAAAAAADACAAAAAAAAAAAAAAAAAAAwBIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAv/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQBIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwBIAAAAAAABACAAAAAAAAAAAAAAAAAAAv/gAAAAAAABACAAAAAAAAAAAAAAAAAAAP/gAAAAAAABACAAAAAAAAAAAAAAAAAAAQBIAAAAAAABACAAAAAAAAAAAAAAAAAAAwBIAAAAAAADACAAAAAAAAEAIAAAAAAAAv/gAAAAAAADACAAAAAAAAEAIAAAAAAAAP/gAAAAAAADACAAAAAAAAEAIAAAAAAAAQBIAAAAAAADACAAAAAAAAEAIAAAAAAAAwBIAAAAAAAAAAAAAAAAAAEAIAAAAAAAAv/gAAAAAAAAAAAAAAAAAAEAIAAAAAAAAP/gAAAAAAAAAAAAAAAAAAEAIAAAAAAAAQBIAAAAAAAAAAAAAAAAAAEAIAAAAAAAAwBIAAAAAAABACAAAAAAAAEAIAAAAAAAAv/gAAAAAAABACAAAAAAAAEAIAAAAAAAAP/gAAAAAAABACAAAAAAAAEAIAAAAAAAAQBIAAAAAAABACAAAAAAAAEAIAAAAAAAA"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "float64 big-endian after a three-byte header"
+ },
+ {
+  "id": "fj34-base64-three-vertices",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "wJAAAMBAAAAAAAAAv8AAAMBAAAAAAAAAP8AAAMBAAAAAAAAA"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "only three vertices, base64 big-endian float32 (48 characters)"
+ },
+ {
+  "id": "fj34-base64-in-text",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "see attached data: wJAAAMBAAAAAAAAAv8AAAMBAAAAAAAAAP8AAAMBAAAAAAAAAQJAAAMBAAAAAAAAAwJAAAAAAAAAAAAAAv8AAAAAAAAAAAAAAP8AAAAAAAAAAAAAAQJAAAAAAAAAAAAAAwJAAAEBAAAAAAAAAv8AAAEBAAAAAAAAAP8AAAEBAAAAAAAAAQJAAAEBAAAAAAAAAwJAAAMBAAABAQAAAv8AAAMBAAABAQAAAP8AAAMBAAABAQAAAQJAAAMBAAABAQAAAwJAAAAAAAABAQAAAv8AAAAAAAABAQAAAP8AAAAAAAABAQAAAQJAAAAAAAABAQAAAwJAAAEBAAABAQAAAv8AAAEBAAABAQAAAP8AAAEBAAABAQAAAQJAAAEBAAABAQAAA (end)"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "base64 run inside a longer text"
+ },
+ {
+  "id": "fj34-base64-wrapped-lines",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "wBIAAAAAAADACAAAAAAAAAAAAAAAAAAAv/gAAAAAAADACAAAAAAAAAAAAAAA\nAAAAP/gAAAAAAADACAAAAAAAAAAAAAAAAAAAQBIAAAAAAADACAAAAAAAAAAA\nAAAAAAAAwBIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAv/gAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAP/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQBIAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAwBIAAAAAAABACAAAAAAAAAAAAAAAAAAAv/gAAAAAAABA\nCAAAAAAAAAAAAAAAAAAAP/gAAAAAAABACAAAAAAAAAAAAAAAAAAAQBIAAAAA\nAABACAAAAAAAAAAAAAAAAAAAwBIAAAAAAADACAAAAAAAAEAIAAAAAAAAv/gA\nAAAAAADACAAAAAAAAEAIAAAAAAAAP/gAAAAAAADACAAAAAAAAEAIAAAAAAAA\nQBIAAAAAAADACAAAAAAAAEAIAAAAAAAAwBIAAAAAAAAAAAAAAAAAAEAIAAAA\nAAAAv/gAAAAAAAAAAAAAAAAAAEAIAAAAAAAAP/gAAAAAAAAAAAAAAAAAAEAI\nAAAAAAAAQBIAAAAAAAAAAAAAAAAAAEAIAAAAAAAAwBIAAAAAAABACAAAAAAA\nAEAIAAAAAAAAv/gAAAAAAABACAAAAAAAAEAIAAAAAAAAP/gAAAAAAABACAAA\nAAAAAEAIAAAAAAAAQBIAAAAAAABACAAAAAAAAEAIAAAAAAAA"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "base64 wrapped at 60 characters"
+ },
+ {
+  "id": "fj34-base64-in-key",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "holder",
+    "value": {
+     "wJAAAMBAAAAAAAAAv8AAAMBAAAAAAAAAP8AAAMBAAAAAAAAAQJAAAMBAAAAAAAAAwJAAAAAAAAAAAAAAv8AAAAAAAAAAAAAAP8AAAAAAAAAAAAAAQJAAAAAAAAAAAAAAwJAAAEBAAAAAAAAAv8AAAEBAAAAAAAAAP8AAAEBAAAAAAAAAQJAAAEBAAAAAAAAAwJAAAMBAAABAQAAAv8AAAMBAAABAQAAAP8AAAMBAAABAQAAAQJAAAMBAAABAQAAAwJAAAAAAAABAQAAAv8AAAAAAAABAQAAAP8AAAAAAAABAQAAAQJAAAAAAAABAQAAAwJAAAEBAAABAQAAAv8AAAEBAAABAQAAAP8AAAEBAAABAQAAAQJAAAEBAAABAQAAA": 1
+    }
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "the vertices in an object key"
+ },
+ {
+  "id": "fj34-gzip-base64-json",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "H4sIAAAAAAAAE03OsQ2AUAwD0YUSFHT8aaLsvwbQ2OlcnKzXnc91Ioma6Ly919zFv8txqS2l5XLd+tWn6/P7ZwmwAAuwAAuQAAmwAAuQAAmYeQFt94qUBQEAAA=="
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "nested gzip-base64 of the vertex JSON, the payload encoding itself (review s20 finding 3)"
+ },
+ {
+  "id": "fj34-gzip-base64-json-branch",
+  "kind": "bad",
+  "base": "cage-branch-creased-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "H4sIAAAAAAAAE5WPQQqAMAwEP9SWhlXRt5T+/xtqT7OQg/YQSNgpO2PUre1ljT7LqMHNFs+tLYwKUkEqSBlEhogRVo7dWM2bvUPmI/qIPjIfmY/oI/qIPqKP4CP4iD6ij+Aj+KxQb+flr2S348n+iGb377+myXkDVIV19E0CAAA="
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "branch vertices, gzip-base64 JSON"
+ },
+ {
+  "id": "fj34-gzip-base64-float64",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "H4sIAAAAAAAAE3XQQQrAMAhEUZeuc6HJzZtjdVlaotCvcSN5gVE0e2usr5nvHnVfB1fvYx4cb+YXV++RX3znO/5zf7p6z/3pkY85vE+6eud90td/HvOLq3feh/nxLvvT1Tvv4/MBihPiCUACAAA="
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "gzip of raw float64"
+ },
+ {
+  "id": "fj34-gzip-base64-float32-be",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "H4sIAAAAAAAAE02O0Q2AUAwCuxmM+DaS0UyN6PF1TS6UnJl4nlz5WWDDyZkv6zcCG876Rn9ZYMPJ+2vv7lkW2HC6p35ZYMPpnvpGv9FfvgE8Q6gBIAEAAA=="
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "gzip of big-endian float32"
+ },
+ {
+  "id": "fj34-zlib-base64",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "eJxNjsENACEMw7pZMyIbHaMdrZomSAg/jJWIcyPwbp37Gaf4wHhe+sspLn+5+rA+5JO7D/PnD/c0p5h7mmcP/eUUcw99wPqwPqzf9wdPsy21"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "zlib stream of float32"
+ },
+ {
+  "id": "fj34-rawdeflate-base64",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "RY3RCcAwEEIX8orBZprS/ddIS07zpeDj+dR9TZRA1HBLOdvfaIjNsBGaiMYWS+L4bMqTkHK2LZSfBGeGLZSfBGcP7wI="
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "raw deflate of the flat number list as JSON"
+ },
+ {
+  "id": "fj34-gzip-hex",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "1f8b08000000000000134dceb10d80500c03d185121474fc69a2ecbf06d0d8e95c9cacd79dcf7522899ae8bcbdd7dcc5bfcb71a92da5e572ddfad5a7ebf3fb6709b0000bb0000b900009b0000b9000099879016df78a9405010000"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "gzip written as hex"
+ },
+ {
+  "id": "fj34-json-string-holding-base64",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "{\"a\":1,\"data\":\"wJAAAMBAAAAAAAAAv8AAAMBAAAAAAAAAP8AAAMBAAAAAAAAAQJAAAMBAAAAAAAAAwJAAAAAAAAAAAAAAv8AAAAAAAAAAAAAAP8AAAAAAAAAAAAAAQJAAAAAAAAAAAAAAwJAAAEBAAAAAAAAAv8AAAEBAAAAAAAAAP8AAAEBAAAAAAAAAQJAAAEBAAAAAAAAAwJAAAMBAAABAQAAAv8AAAMBAAABAQAAAP8AAAMBAAABAQAAAQJAAAMBAAABAQAAAwJAAAAAAAABAQAAAv8AAAAAAAABAQAAAP8AAAAAAAABAQAAAQJAAAAAAAABAQAAAwJAAAEBAAABAQAAAv8AAAEBAAABAQAAAP8AAAEBAAABAQAAAQJAAAEBAAABAQAAA\"}"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "a JSON text whose field holds base64"
+ },
+ {
+  "id": "fj34-gzip-of-gzip-of-base64",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "H4sIAAAAAAAAE5Pv5mAAA2Hfcxt5GwJ4mC+2ComU/Mlc9GY/24UbL2PmrLk+93ypUuesF3v2Xr9zdP/pwpW6S58W3f11dfnrz7/TOTcwcAPRBAZOCDmjkjH3e9cUVkYGBgCeCQCuWwAAAA=="
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "gzip inside gzip, base64"
+ },
+ {
+  "id": "fj34-hex-of-base64-of-gzip",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "483473494141414141414141453457517751334149417a4552756f4d6f665452587a4a464e7944723931454a496d4831376d7370426d653737567533302f614e342f6e6c4c6e69492b7a6b35622f6c354c6e69492b38766678502b5a752b4168376966317557772b477673586a76304c782f364659332f304d38662b3647654f2f6448504850756a6e2f6b4c6a4e3069556741444141413d"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "hex of base64 of gzip of base64 of float64: four layers"
+ },
+ {
+  "id": "fj34-six-layers",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "H4sIAAAAAAAAEy3BSaJDMAAA0ANZaGNoLaMxpDQSVcXOTAcVQ5XT/81/z5ZHDP8Zq8S+UXq6QB3KrHIwfBlxhOrgCNntYu0aeWelmBsfC/bU3Wk0kwKiicw60QOVRD9YxpnSfthY4jLsDkqI3SvBs617fmo/3yEtPDIDkClEOK+rF0pFZ9dmfu3FiLsPZeh0Sgxnvy9ea+oOXWXmczgvyNx/wENlamMuK6/4cEzqRFYRW1L0RK59rVk+GoFPO7u49EyZ5NyC2F+FO1/vTydC492q3j9x60z9xJsbcWK+gbOotkLbAYqeDUmz8DdJpUd+t0Sj5wgwHl3ziZkT58Xq6y9tBrO8uZUDxhgcqs0MieB4bYt7/703ylJZXpLCoXxMUaKB+7TVvyQus1lk4lc7qWEnNvECGYR/cGOq8HABAAA="
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "six nested gzip-base64 layers around the JSON (twelve steps, the stated depth)"
+ },
+ {
+  "id": "fj34-seven-layers",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "H4sIAAAAAAAAEy2RuYJDQABAP0hhrLvYAkMkjom4dQgiiPsYX78p9lWvfk9n5qv0j4pp2U1v0Po6kOwkvdi9mVrHAB03yCPkSXngsJFHChR5sokO70IyCi7hRyPnyLQx6de9lNvjhaZKsT9LvIK0CIu2k+dSITOfDhvQ7EZd5zsHHBQ8oBgfw8ctl1fMvM0ZNuOVdjd55ii+7HqSxupyh1fYKK2KDGLSwKAl4rMrV1qrzfmeFC/gVsdnw2KREj2KwqjLz2rD9kHuqt2mnbUaHMnk6jk+tPgRUiZ4GKw4BQ1x6bU74ldGVHHC2lj50QgNUeTm4afCiD8j/RYPDpzicZuzPDSIKkP90piZFI8F9LtTgM/b4D+JBbhvdq92vaXPOmk8VvjGwOIiT0hYEx8eryofZ2DVhcxk8cKTPKBxe0uiwVT66LD81JAJ3gs27Kwz1TZMm/NjqH7sTVUu8YPML2gUdEn+Lvn9AwKDUZ2sAQAA"
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "seven nested gzip-base64 layers: past the stated depth, the page fails whatever it holds"
+ },
+ {
+  "id": "fj34-seven-layers-decoy",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "H4sIAAAAAAAAEy3Q25JDMAAA0A/Kg7jzGKolQkNbyhtp6boTOq2v39mZPZ9wXIV76J/zlSm854cA2UiJqtm6UZuM5yg8df453be17Uib5UlfVG/tOuhEB/qw/whHKrkC2BuWuS8bfiDCBrBb2irDJ5TVz1JdAOti/9l95RcLhVzVbERO/U1S59jsy6TUqyPEi5cGzQSd1XuADM3j6yqopMASB1ZUmgW/Nns98kkrmMQOcjyWhNylQVt4ERoS3sjc6Oc8Mx0uBGMkBxoY7J6tvLulfrgSZTI2Bz+MmYHgWb4Tp57yyYLixRvdE84oFfz+UGPluUMTPbxZFOX67+QXaH94KSABAAA="
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "seven layers around a harmless list: the depth itself fails the page"
+ },
+ {
+  "id": "fj34-nested-in-members-list",
+  "kind": "bad",
+  "base": "cage-open-bottom-framed",
+  "score": 0,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "rows",
+    "value": [
+     {
+      "note": "H4sIAAAAAAAAE03OsQ2AUAwD0YUSFHT8aaLsvwbQ2OlcnKzXnc91Ioma6Ly919zFv8txqS2l5XLd+tWn6/P7ZwmwAAuwAAuQAAmwAAuQAAmYeQFt94qUBQEAAA=="
+     },
+     {
+      "note": "a"
+     },
+     {
+      "note": "b"
+     }
+    ]
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "copies"
+   ]
+  },
+  "why": "a gzip-base64 string among rows of a list"
+ },
+ {
+  "id": "fj34-good-commit-hash",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "3f5a9c0d7b1e4a62b8c9d0e1f2a3b4c5d6e7f801"
+   }
+  ],
+  "why": "a 40-character hex hash decodes to bytes that stand on no vertex"
+ },
+ {
+  "id": "fj34-good-uuid-and-token",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": [
+     "2f1c8d3e-9a4b-4c6d-8e7f-0a1b2c3d4e5f",
+     "Zm9vYmFyYmF6cXV4cXV1eHF1dXV4"
+    ]
+   }
+  ],
+  "why": "a UUID and a base64 word"
+ },
+ {
+  "id": "fj34-good-random-float32-be",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "AAAAAEDnpyS/7scRwNhFM0Bm2YpAuobPwKN9oMCQZZdAyLNAQDlbccDglRy/izmFQOmNN79LBSPA4wMaQCfAh0DNZfDAiM4NwKolJEC0pj9Ady/7wNR/hsAJq6tA5jx6PpgYWsDor5E/ydGJQNuvKMBWITHAwBhDQJyQx0CXv+PAw6tzwEqnv0Ddx98/sLVtwOkqKz7+gkVA5RDSwBXeecDRwYNAgPx+QLCEf8CueRLAg47MQNBfukAbuWrA5HAqvxf4GUDpVU+/pIZqwN678kBFDghAxVhBwJVhh8Ce2dVAvlCrQFueG8DanJO/1eZl"
+   }
+  ],
+  "why": "base64 of unrelated big-endian floats"
+ },
+ {
+  "id": "fj34-good-one-vertex-only",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "wJAAAMBAAAAAAAAA"
+   }
+  ],
+  "why": "one vertex in base64: below the three that make a copy"
+ },
+ {
+  "id": "fj34-good-gzip-unrelated-json",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "H4sIAAAAAAAAE6tWyssvSS1WsopWSlTSUUpSitVRqgDyDPQMjYx1TPRMzcx1LPQsdQz1DHWM9Ix0jPWMdSz1LMx1zPRMTWJrARQ1kOY/AAAA"
+   }
+  ],
+  "why": "gzip-base64 JSON that holds no cage vertex"
+ },
+ {
+  "id": "fj34-good-long-prose",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "The shell sits on four footings and the preview carries the frame, the panels and the cage; nothing in this text is a coordinate list or an encoded block, so it reads as before."
+   }
+  ],
+  "why": "long prose with no token"
+ },
+ {
+  "id": "fj34-good-hex-colour-list",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": [
+     "#a1b2c3",
+     "#00ff7f",
+     "#deadbeefcafebabe0123456789abcdef"
+    ]
+   }
+  ],
+  "why": "colour codes and a hex identifier"
+ },
+ {
+  "id": "fj34-good-layers-below-depth",
+  "kind": "good",
+  "base": "cage-open-bottom-framed",
+  "score": 1,
+  "preview_ops": [
+   {
+    "op": "set",
+    "path": "blob",
+    "value": "H4sIAAAAAAAAEy3QS3KCMAAA0AO5AAREFy7CLyqRfyCwK6CJWIgUgsLpO9PpO8I7aeMZ/HMWNZzJl3UFJtCiZqGAOzAdntiCE8W29sg/AJjuT/502I0MoS4lgaoWdi2j9ywfXrE/usKSIp6UjKnrkkBQahK0q473odSPxOuse9fB+p1ea5DFcWD4npc18+XgLkJ/9AEy1hqJj41hDIutEDguUEIzqYxYHgbl3ksPzSAoq/R0JcrtUgc2Vxq58/I5z7hlGUXCL9s20n/kEYzUb5e+4vtUsM/5dXc1zBZY74ZxEyYbgzxvU+sxn3nU3LUk+25zs37haB1W0m5ncVIm4SiGiiT0Xie9IjuJRqhj2N78bR2Pv8mnVlE8AQAA"
+   }
+  ],
+  "why": "six layers around three unrelated triples: decoded, no vertex"
+ }
 ]

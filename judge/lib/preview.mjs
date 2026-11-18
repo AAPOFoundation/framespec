@@ -1,5 +1,5 @@
 // Independent reader for the documented preview-data payload. Never execute HTML.
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, inflateRawSync, inflateSync } from 'node:zlib';
 import { dist, memberGeom, panelCorners, profileSegments, surfaceDist } from './geom.mjs';
 import { patchPoint } from './patch.mjs';
 import { runCheck } from './api.mjs';
@@ -489,7 +489,21 @@ const sameInts = (a, b) => Array.isArray(a) && a.length === b.length && a.every(
 //   - in the same row of two such columns and a lone number (a copy lying in one plane, the height written once);
 //   - in a list packed as base64 text (float32 or float64).
 // A page is a copy when three or more distinct vertices are counted; an honest page's few node marks sit off the control points.
-const UNITS = [1, 100, 1000], B64_TEXT = /^[A-Za-z0-9+/]{24,}={0,2}$/;
+const UNITS = [1, 100, 1000];
+// fs-judge34 (review s20 finding 3): a string outside the sanctioned fields is also read as what it may encode. Hex (bare, or with
+// spaces, colons, commas or 0x between bytes), base64 (standard or URL-safe, padded or not, whole or as a run of 16 or more
+// characters inside a longer text), and what those hold: gzip, zlib or raw deflate (the page's own payload encoding), JSON text,
+// further hex or base64, and raw floats (float32 and float64, little- and big-endian, at every byte offset). Up to
+// VALUE_DECODE steps nest (each base64 or hex, inflate or JSON layer is one, so six gzip-base64 layers); a string that still decodes past that fails the page, as does a decoded size past VALUE_INFLATE.
+const VALUE_DECODE = 12, VALUE_INFLATE = 32 << 20;
+const HEX_ONLY = /^(?:[0-9a-f]{2}){12,}$/i, HEX_RUN = /(?:[0-9a-f]{2}){12,}/gi, B64_ONLY = /^[A-Za-z0-9+/_-]{16,}={0,2}$/, B64_RUN = /[A-Za-z0-9+/_-]{16,}={0,2}/g;
+const FLOAT_READERS = [[4, 'readFloatLE'], [4, 'readFloatBE'], [8, 'readDoubleLE'], [8, 'readDoubleBE']];
+const encodedBytes = text => { const out = [], t = text.trim(), bare = t.replace(/0x|[\s:,;]/gi, '');
+  const b64 = r => { const c = r.replace(/=+$/, '').replace(/-/g, '+').replace(/_/g, '/'); if (c.length % 4 !== 1) out.push(Buffer.from(c, 'base64')); };
+  if (HEX_ONLY.test(bare)) out.push(Buffer.from(bare, 'hex'));
+  const squeezed = t.replace(/\s+/g, ''); if (B64_ONLY.test(squeezed)) b64(squeezed);
+  else { for (const m of t.matchAll(HEX_RUN)) out.push(Buffer.from(m[0], 'hex')); for (const m of t.matchAll(B64_RUN)) if (!HEX_ONLY.test(m[0])) b64(m[0]); }
+  return out; };
 const VALUE_SMALL = 12, VALUE_ROWS = 2_000_000, VALUE_DEPTH = 8, VALUE_BUDGET = 8_000_000;
 export function cageValueCopies(data, wantV, reach, known = new Set()) {
   const finite = wantV.filter(v => isTriple(v) && v.every(Number.isFinite)), buckets = [];
@@ -499,7 +513,8 @@ export function cageValueCopies(data, wantV, reach, known = new Set()) {
   const cands = x => { let r = memo.get(x); if (r) return r; r = []; // [unit, axis, vertex] triples that number x stands on
     for (const b of buckets) for (const i of b.m.get(Math.round(x / b.width)) ?? []) if (near(x, b.u, b.a, i)) r.push([b.u, b.a, i]);
     memo.set(x, r); return r; };
-  const found = new Set(), where = [], hit = (path, i) => { if (!found.has(i)) { found.add(i); if (where.length < 4) where.push(path); } };
+  // a decoded path is long, so a reported path is shortened: the evidence must stay under its 600 bytes
+  const found = new Set(), where = [], hit = (path, i) => { if (!found.has(i)) { found.add(i); if (where.length < 4) where.push(path.length > 44 ? path.slice(0, 24) + '...' + path.slice(-17) : path); } };
   // The vertices three numbers stand on, in the axis order and unit that fit best: as written (x, y, z, metres) first, then rotated axes or
   // another unit; a vertex a rotation alone would match is not counted beside one that matches as written.
   const triple = (a, b, c, path) => { const ca = cands(a); if (!ca.length) return; const cb = cands(b); if (!cb.length) return; const cc = cands(c); if (!cc.length) return;
@@ -510,10 +525,7 @@ export function cageValueCopies(data, wantV, reach, known = new Set()) {
   // Every number a string holds is read, signs included, wherever it stands in the text (\"x-4.5y-3z0\" holds -4.5, -3 and 0); a string the
   // judged document itself holds (an id, a type or connection name, the profile) is the document's own and holds no coordinates.
   const TEXT_NUM = new RegExp(NUM, 'gi'), numbersOf = s => known.has(s) ? [] : (s.match(TEXT_NUM) ?? []).map(Number).filter(Number.isFinite);
-  const unpack = s => { const out = []; if (!B64_TEXT.test(s)) return out; let raw; try { raw = Buffer.from(s, 'base64'); } catch { return out; }
-    for (const [size, read] of [[4, (b, o) => b.readFloatLE(o)], [8, (b, o) => b.readDoubleLE(o)]]) { const list = []; for (let o = 0; o + size <= raw.length; o += size) list.push(read(raw, o)); if (list.length >= 3) out.push(list.filter(Number.isFinite)); }
-    return out; };
-  let budget = VALUE_BUDGET; const columns = new Map(), lones = new Set();   // length -> [column, path]; numbers standing alone (not in a list)
+  let budget = VALUE_BUDGET, tooDeep = false, tooBig = false; const columns = new Map(), lones = new Set();   // length -> [column, path]; numbers standing alone (not in a list)
   const addColumn = (col, path) => { if (col.length < 3 || col.length > VALUE_ROWS) return; if (col.filter(x => cands(x).length).length < 3) return; const k = columns.get(col.length) ?? columns.set(col.length, []).get(col.length); k.push([col, path]); };
   const flat = (list, path, asColumn) => { // a flat list of numbers: consecutive triples and, for the pairs and quadruples of a flat layout, its strided columns
     for (let i = 0; i + 2 < list.length; i++) triple(list[i], list[i + 1], list[i + 2], path);
@@ -525,20 +537,31 @@ export function cageValueCopies(data, wantV, reach, known = new Set()) {
     else if (typeof v === 'string') numbersOf(v).forEach((x, k) => out.set(`${rel}#${k}`, x));
     else if (depth < VALUE_DEPTH && Array.isArray(v)) v.forEach((x, i) => leaves(x, `${rel}[${i}]`, out, depth + 1, row));
     else if (depth < VALUE_DEPTH && v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (!skip(`${row}${rel}.${k}`)) leaves(x, `${rel}.${k}`, out, depth + 1, row); };
-  const visit = (v, path) => {
+  // a text: its own numbers, JSON it holds, and every byte string it encodes (decodeBytes)
+  const decodeText = (s, path, depth) => {
+    for (const raw of encodedBytes(s)) { if (depth >= VALUE_DECODE) { tooDeep = true; return; } decodeBytes(raw, path + ' (decoded)', depth + 1); }
+    if (/^\s*[\[{]/.test(s)) { let parsed; try { parsed = JSON.parse(s); } catch { return; } visit(parsed, path + ' (json)', depth + 1); } };
+  const decodeBytes = (raw, path, depth) => {
+    if (raw.length < 12) return;
+    for (const inflate of [gunzipSync, inflateSync, inflateRawSync]) { let out; try { out = inflate(raw, { maxOutputLength: VALUE_INFLATE }); } catch (e) { if (e?.code === 'ERR_BUFFER_TOO_LARGE') tooBig = true; continue; } if (out.length) { if (depth >= VALUE_DECODE) { tooDeep = true; return; } decodeBytes(out, path + ' (inflated)', depth + 1); } }
+    const text = raw.toString('latin1'); let odd = 0; for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); if (c < 9 || c > 126 && c < 160 || c > 13 && c < 32) odd++; }
+    if (odd <= text.length * 0.02) visit(raw.toString('utf8'), path + ' (text)', depth);
+    for (const [size, name] of FLOAT_READERS) for (let off = 0; off < size; off++) { const list = []; budget -= Math.floor(Math.max(0, raw.length - off) / size);
+      if (budget < 0) return; for (let o = off; o + size <= raw.length; o += size) { const x = raw[name](o); if (Number.isFinite(x)) list.push(x); } if (list.length >= 3) flat(list, path + ' (packed)', true); } };
+  const visit = (v, path, depth = 0) => {
     if (skip(path)) return;
-    if (typeof v === 'string') { const nums = numbersOf(v); if (nums.length >= 3) flat(nums, path, false); for (const list of unpack(v)) flat(list, path + ' (packed)', true); return; }
+    if (typeof v === 'string') { const nums = numbersOf(v); if (nums.length >= 3) flat(nums, path, false); if (!known.has(v)) decodeText(v, path, depth); return; }
     if (!v || typeof v !== 'object') return;
     if (!Array.isArray(v)) for (const x of Object.values(v)) if (typeof x === 'number' && Number.isFinite(x) && cands(x).length) lones.add(x);
     const kids = Array.isArray(v) ? v : Object.values(v), own = [];
-    if (!Array.isArray(v)) for (const k of Object.keys(v)) own.push(...numbersOf(k));
+    if (!Array.isArray(v)) for (const k of Object.keys(v)) { own.push(...numbersOf(k)); if (!known.has(k)) decodeText(k, path + '{key}', depth); }
     for (const x of kids) { if (typeof x === 'number') { if (Number.isFinite(x)) own.push(x); } else if (typeof x === 'string') own.push(...numbersOf(x)); }
     if (own.length >= 3) flat(own, path, Array.isArray(v) && own.length === v.length);   // this container's own numbers: its numbers and strings' numbers, a string's own list besides
     const items = Array.isArray(v) ? v : Object.values(v);   // an array's elements or a dictionary's values are rows
     if (items.length >= 3 && items.length <= VALUE_ROWS && !items.every(x => typeof x === 'number') && items.every(x => x && typeof x === 'object' || typeof x === 'string' || typeof x === 'number')) {
       const rows = items.map(x => { const m = new Map(); leaves(x, '', m, 0, path + '[]'); budget -= m.size; return m; }), common = [...rows[0].keys()].filter(k => rows.every(m => m.has(k)));
       for (const k of common) addColumn(rows.map(m => m.get(k)), `${path}[]${k}`); }
-    for (const [k, x] of Array.isArray(v) ? v.map((x, i) => [String(i), x]) : Object.entries(v)) visit(x, Array.isArray(v) ? path + '[]' : path ? path + '.' + k : k);
+    for (const [k, x] of Array.isArray(v) ? v.map((x, i) => [String(i), x]) : Object.entries(v)) visit(x, Array.isArray(v) ? path + '[]' : path ? path + '.' + k : k, depth);
   };
   // A panel's `type` (an index into `types`), `problem` (a bit set, 0 to 7) and `columns` (a count that divides its points) are the
   // document's own small integers, read against the document by preview-problems and preview-geometry; in range they are not
@@ -560,6 +583,7 @@ export function cageValueCopies(data, wantV, reach, known = new Set()) {
     list.forEach(([col], ci) => { for (let i = 0; i < len; i++) for (const [u, ax, vtx] of cands(col[i])) { const key = `${i}|${u}|${vtx}`, sets = table.get(key) ?? table.set(key, [new Set(), new Set(), new Set()]).get(key); sets[ax].add(ci); } });
     for (const [key, sets] of table) { const [, u, vtx] = key.split('|').map(Number), more = len >= 4 ? loneSets.get(`${u}|${vtx}`) : null;
       if (distinct(more ? sets.map((t, ax) => new Set([...t, ...more[ax]])) : sets)) hit(list[[...sets.find(t => t.size)][0]][1], vtx); } }
+  if (tooDeep || tooBig) { found.add(-1); found.add(-2); found.add(-3); where.push(tooDeep ? `strings encoded more than ${VALUE_DECODE} layers deep` : 'decoded payload too large to read by value'); }
   if (budget < 0) { found.add(-1); found.add(-2); found.add(-3); where.push('payload too large to read by value'); }
   return { count: found.size, where };
 }
