@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 node judge/selftest.mjs
 status=0
-node --test packages/core/test/*.test.ts packages/mcp/test/*.test.ts || status=$?
+node --test --test-concurrency=2 packages/core/test/*.test.ts packages/mcp/test/*.test.ts || status=$?
 node judge/lint.mjs || status=$?
 node judge/check-run.mjs --suite stage --package fs-mcp "$@" || status=$?
 exit "$status"

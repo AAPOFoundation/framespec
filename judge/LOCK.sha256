@@ -79,7 +79,7 @@ bffdf305969998a35cfe1982dce20ca6d65d3bf8a21569a8863e3c0778e5359b  code  judge:ch
 bf42b304986e072467e37a059c07c66d792b6646f5f6390f0f0c61d17cfcb323  code  judge:checks/stage/seeded-agreement.mjs
 47e9889eba9e1ee3f6ab0ca5abba93fe519089d29203e41f75f46666dd622b4d  code  judge:checks/stage/selftest-kill.mjs
 0f7c3dfe6287c8d9cc87576f997f228d40944cd4725e7be51c1221a9fcf68389  code  judge:checks/stage/taste.mjs
-70f6e7c9e60207a94cbc19db9c647d22415f60d203c4bb82b1565023d8f5653c  code  judge:checks/stage/tests.mjs
+471c402fa4f4524853cc28d1acaa8dfb6b80b56118a7e3752c733c731da8e9e2  code  judge:checks/stage/tests.mjs
 30f61c856b2e5ea9f69ced7e4e900a3538d9b14eaf187717c74500fa451055ea  code  judge:checks/stage/typecheck.mjs
 c5be3536b933e50c82da18687c1e83daa7704510f21946679d38c2bc396145bf  data  judge:fixtures/build-cage.mjs
 461e2c0ac3ed646eff01a883a2e1007fb2fc2a231794258adfdc697f8db16447  data  judge:fixtures/build-fixtures.mjs

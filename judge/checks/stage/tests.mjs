@@ -1,7 +1,7 @@
 // The product's own unit tests, as a share. A builder's tests are weak evidence (the builder marks its own work), so the
 // weight is low; the oracles carry the numbers. Fewer than `min_tests` executed scales the score down in proportion.
 // Each test file runs in its own `node --test` process under its own timeout (`timeout_ms_per_file`, fs-judge19), as many
-// at once as node --test itself would run, so one slow or hung file costs its own tests and no more. A file that times out
+// two at a time (owner, 18 Nov 2026: full parallel runs exhausted the 16 GB Mac's memory), so one slow or hung file costs its own tests and no more. A file that times out
 // prints no summary: it counts the top-level tests it reported, at least one, all as failed, and its process group is killed.
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
@@ -18,7 +18,7 @@ function runFile(file, timeout) {
       done({ file, pass: count(out, 'pass'), fail: count(out, 'fail') + count(out, 'cancelled'), late: false }); });
   });
 }
-export async function testsScore(paths, minTests, { timeout = 120000, jobs = Math.max(1, availableParallelism() - 1) } = {}) {
+export async function testsScore(paths, minTests, { timeout = 120000, jobs = Math.min(2, Math.max(1, availableParallelism() - 1)) } = {}) {
   const files = p => (statSync(p).isDirectory() ? readdirSync(p).sort().flatMap(n => (n === 'node_modules' ? [] : files(join(p, n)))) : /\.test\.(ts|mjs|js)$/.test(p) ? [p] : []);
   const present = paths.filter(p => existsSync(p)).flatMap(files); if (!present.length) return { score: 0, pass: 0, fail: 0, late: [], note: 'no test file found' };
   const results = [], queue = [...present];

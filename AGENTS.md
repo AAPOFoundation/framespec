@@ -28,6 +28,7 @@ A domain module imports nothing from another module's folder or from the registr
 
 - `./check.sh`: selftest, product tests, lint and fs-mcp stage score.
 - `node --test packages/mcp/test/docs.test.ts`: documentation recipes and contract checks.
+- Every `node --test` run carries `--test-concurrency=2`, and a full suite never starts while District Deck captures, Blender or Remotion renders run (owner, 18 Nov 2026: full parallel runs exhausted the 16 GB Mac's memory and two kernel panics followed).
 - `node judge/selftest.mjs`: require “instrument intact” before trusting scores.
 - `node judge/taste-rubric.mjs` and `node judge/invariants.mjs`: tool quality and invariants.
 - `node judge/lint.mjs`: repository rules.
