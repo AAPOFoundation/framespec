@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { call, document, jobsFile, workspace } from './helpers.ts';
 import { clashNotes } from '../src/levers.ts';
 import { buildDoc, registry } from '../../core/src/design.ts';
+import { loadContext, runCheck } from '../../../judge/lib/api.mjs';
+import { designChecks } from '../../../judge/lib/score.mjs';
 
 // fs-fix20 (review s15 findings 4 and 5): a clash of two ribs at an opening's corner is named in the frame_set note and not trimmed; a form-found surface whose free edge bends too tightly is told the lever that clears it.
 const FREE: [string, any][] = jobsFile.jobs.find((j: any) => j.id === 'free').steps;
@@ -42,7 +44,7 @@ test('the clash note names what a node cannot clear: a pair under 30 degrees at 
   b.start = at; b.end = at.map((x: number, i: number) => x + 3 * (Math.cos(k) * e[i] + Math.sin(k) * w[i] / wl)); b.path = [b.start, b.end];
   const [acute] = await clashNotes(moved, card(['E20-21', 'E21-35']));
   assert.match(acute, /^Member clearance: E20-21 and E21-35 leave cage vertex 21 (19\.[6-9]|20(\.[0-4])?) degrees apart, under the 30 degrees to which a recorded node's zone reaches, so they overlap beyond the joint, 13 mm at the deepest of 2 pairs; no member is shortened, and member-clearance reads 0 for this frame\. /);
-  assert.match(acute, /Built from the design's own inputs and read again, each of these gives a frame whose smallest joint angle is 30 degrees or more: divisions \[4,3,2\] to \[4,3,3\] \(smallest angle of the frame [\d.]+ degrees\)/);
+  assert.match(acute, /Built from the design's own inputs and read again \(frame only, no panels laid\), each of these gives a frame on which member-clearance reads 1 and no other critical row falls to 0: divisions \[4,3,2\] to \[4,3,3\] \(smallest angle of the frame [\d.]+ degrees\)/);
   assert.doesNotMatch(acute, /removing some of the faces|a smaller section|fewer divisions|SHS|box section/);
   assert.deepEqual(await clashNotes({ ...doc, surface: { kind: 'extrude' } } as never, card(['E20-21', 'E21-35'])), []);
 });
@@ -59,8 +61,8 @@ const FIVE: [string, number[], string[], number[]][] = [
   ['[3,2,1] y0-1-0', [3, 2, 1], ['bottom-*', 'y0-1-0'], [25.9, 30.4]], ['[3,2,2] y0-1-0', [3, 2, 2], ['bottom-*', 'y0-1-0'], [41.3, 38.5]], ['[4,3,2] y0-1-0', [4, 3, 2], ['bottom-*', 'y0-1-0'], [43.5, 41]],
   ['[3,2,2] y0-1-0 y0-1-1', [3, 2, 2], ['bottom-*', 'y0-1-0', 'y0-1-1'], [25.8, 24.4]], ['[2,2,1] y0-0-0', [2, 2, 1], ['bottom-*', 'y0-0-0'], [25.2, 26.9]],
 ];
-test('the five opening forms each get the note their measurement gives, and every change a note names, applied, gives a frame whose smallest angle is 30 degrees or more', async () => {
-  const reg = await registry(), seen: string[] = [];
+test('the five opening forms each get the note their measurement gives, and every change a note names, applied, gives a frame on which the judge reads member-clearance as 1', async () => {
+  const reg = await registry(), seen: string[] = [], ctx = loadContext({ root: new URL('../../../', import.meta.url).pathname, profile: 'robotic-forming' }), clearance = (await designChecks()).find((c: any) => c.id === 'member-clearance');
   for (const [i, [rib, purlin]] of [[3, 1.5], [1.5, 0.75]].entries()) for (const [name, divisions, remove, measured] of FIVE) {
     const spec = { id: 'x', profile: 'robotic-forming', surface: { kind: 'cage', box_m: [6, 4, 3], divisions, remove }, frame: { rib_section: 'CHS88.9x4.0', purlin_section: 'CHS88.9x4.0', rib_spacing_m: rib, purlin_spacing_m: purlin } } as any;
     const doc = buildDoc(spec, reg), nodes = doc.connections.filter(c => c.node), least = Math.min(...nodes.map(c => c.node!.angle_deg));
@@ -70,19 +72,30 @@ test('the five opening forms each get the note their measurement gives, and ever
     if (least >= 30) { assert.equal(notes.length, 0, `${name} at rib ${rib}: a node clears ${least} degrees`); continue; }
     const note = notes.find(n => new RegExp(`leave cage vertex \\d+ ${least.toFixed(1).replace('.', '\\.')}\\d? degrees apart`).test(n) || / degrees apart, under the 30 degrees/.test(n));
     assert.ok(note, `${name} at rib ${rib}: ${notes.join(' | ')}`); seen.push(note);
-    assert.match(note, /Built from the design's own inputs and read again, each of these gives a frame whose smallest joint angle is 30 degrees or more: /, note);
+    if (name === '[2,2,1] y0-0-0' && i === 0) {
+      // (at the finer spacing of the second round the same change does clear the row, and the loop below holds it to the judge's reading)
+      // review s17 finding 2: one more division along the height reads 31 degrees and no longer names a change, since an alongside pair remains on the rebuilt frame (member-clearance reads 0 there)
+      assert.match(note, /Each change built from the design's own inputs and read again leaves member-clearance at 0 \(one more division along z \(the height\): clears the angle \(smallest 3[01](\.\d)? degrees\); an alongside pair remains[;)].*so none is named\.$/, note);
+      assert.doesNotMatch(note, /apply one in design_new/);
+      const made = buildDoc({ ...spec, surface: { ...spec.surface, divisions: [2, 2, 2] } }, reg), judged = await runCheck(clearance, made, ctx);
+      assert.equal(judged.score, 0, `${name} at rib ${rib}: [2,2,2] is not a remedy`); assert.equal(judged.evidence.first.length, 2);
+      continue;
+    }
+    assert.match(note, /Built from the design's own inputs and read again \(frame only, no panels laid\), each of these gives a frame on which member-clearance reads 1 and no other critical row falls to 0: /, note);
     const named = [...note.matchAll(/(?:divisions (\[[\d,]+\]) to (\[[\d,]+\])|remove (\[[^\]]*\]) in place of \[[^\]]*\]) \(smallest angle of the frame ([\d.]+) degrees\)/g)];
     assert.ok(named.length >= 1, note);
     for (const [, from, to, left, said] of named) {
       const changed = to ? { divisions: JSON.parse(to) } : { remove: JSON.parse(left!) };
       const made = buildDoc({ ...spec, surface: { ...spec.surface, ...changed } }, reg), least2 = Math.min(60, ...made.connections.filter(c => c.node).map(c => c.node!.angle_deg));
       assert.ok(least2 >= 30 && Math.abs(least2 - Number(said)) < 0.05, `${name} at rib ${rib}: ${to ?? left} reads ${least2}, the note says ${said}`);
+      const judged = await runCheck(clearance, made, ctx);
+      assert.equal(judged.score, 1, `${name} at rib ${rib}: ${to ?? left} is named and the judge reads member-clearance ${judged.score}: ${judged.fix}`);
     }
   }
   assert.equal(seen.length, 5, 'five of the ten cases are under 30 degrees');
   const head = /^Member clearance: \S+ and \S+ leave (?:cage vertex \d+|the joint at \([^)]*\) m) 25\.9 degrees apart, under the 30 degrees to which a recorded node's zone reaches, so they overlap beyond the joint, 10 mm at the deepest of 1 pair; /;
   assert.match(seen[0]!, head);
-  assert.match(seen[0]!, /no member is shortened, and member-clearance reads 0 for this frame\. Built from the design's own inputs and read again, each of these gives a frame whose smallest joint angle is 30 degrees or more: /);
+  assert.match(seen[0]!, /no member is shortened, and member-clearance reads 0 for this frame\. Built from the design's own inputs and read again \(frame only, no panels laid\), each of these gives a frame on which member-clearance reads 1 and no other critical row falls to 0: /);
   assert.match(seen[0]!, /divisions \[3,2,1\] to \[3,2,2\] \(smallest angle of the frame 41\.3 degrees\); divisions \[3,2,1\] to \[3,3,1\] \(smallest angle of the frame 33\.4 degrees\); apply one in design_new \(replace true\), then frame_set again\.$/);
   assert.doesNotMatch(seen.join(' '), /removing some of the faces/);
 });

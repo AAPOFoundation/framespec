@@ -36,6 +36,21 @@ function torus(R: number, r: number, na: number, nb: number): Cage {
 }
 
 const common = (a: string, b: string) => { let n = 0; while (n < a.length && n < b.length && a[n] === b[n]) n++; return n; };
+/** A face id read as a place on its grid: the group and the two whole numbers (a side face `top-1-1.e1.0` reads as the face it hangs from); null for anything else, which keeps the older reading of a near miss. */
+const place = (id: string) => { const m = /^([A-Za-z0-9]+)-(\d+)-(\d+)(?:\..*)?$/.exec(id); return m ? { group: m[1]!, i: Number(m[2]), j: Number(m[3]) } : null; };
+/**
+ * The three live ids a selector with no match names (fs-fix23, review s17 finding 6). A selector that is a whole grid id of a group that still has live faces (`top-9-9`) names the live faces of that group
+ * nearest to it by grid distance (|di| + |dj|, ties in id order, so `top-9-9` on a 3 x 3 roof names top-2-2, top-1-2, top-2-1); any other selector (a prefix, a partial id, a group with no live face) keeps the
+ * ids that share the longest leading run of characters with it, as before.
+ */
+function nearestIds(live: string[], sel: string): string[] {
+  const want = sel.includes('*') ? null : place(sel), same = want ? live.filter(id => place(id)?.group === want.group) : [];
+  if (want && same.length) {
+    const far = (id: string) => { const p = place(id)!; return Math.abs(p.i - want.i) + Math.abs(p.j - want.j); };
+    return same.sort((a, b) => far(a) - far(b) || (a < b ? -1 : 1)).slice(0, 3);
+  }
+  return [...live].sort((a, b) => common(b, sel) - common(a, sel) || (a < b ? -1 : 1)).slice(0, 3);
+}
 /** Faces named by ids or by prefixes ending in `*` (any run of characters other than `.`); a selector with no live match names the nearest ids. */
 export function select(cage: Cage, selectors: unknown, key: string): Set<string> {
   if (!Array.isArray(selectors)) return fail(key, 'expected a list of face ids', 'give ids such as "top-0-0" or prefixes such as "bottom-*"');
@@ -44,7 +59,7 @@ export function select(cage: Cage, selectors: unknown, key: string): Set<string>
     if (typeof sel !== 'string' || !sel || sel.slice(0, -1).includes('*')) fail(key, `selector ${JSON.stringify(sel)?.slice(0, 40)} is not a face id or a prefix ending in *`, 'name faces by id, as listed in the cage');
     const star = sel.endsWith('*'), body = (star ? sel.slice(0, -1) : sel).replace(/[.*+?^${}()|[\]\\-]/g, '\\$&'), re = new RegExp('^' + body + (star ? '[^.]*' : '') + '$');
     const hit = live.filter(id => re.test(id));
-    if (!hit.length) fail(key, `selector "${sel.slice(0, 40)}" matches no live face`, `nearest live ids: ${[...live].sort((a, b) => common(b, sel) - common(a, sel) || (a < b ? -1 : 1)).slice(0, 3).join(', ')}`);
+    if (!hit.length) fail(key, `selector "${sel.slice(0, 40)}" matches no live face`, `nearest live ids: ${nearestIds(live, sel).join(', ')}`);
     hit.forEach(id => out.add(id));
   }
   return out;
@@ -108,6 +123,9 @@ function creases(cage: Cage, selectors: unknown): [number, number][] {
   for (const f of cage.faces) f.v.forEach((a, c) => { const key = edgeKey(a, f.v[(c + 1) % 4]!), list = owner.get(key) ?? []; list.push(inside.has(f.id)); owner.set(key, list); });
   const out: [number, number][] = [];
   for (const [key, list] of owner) if (list.length === 2 && list[0] !== list[1]) out.push(edgeEnds(key));
+  // A selection that names faces and leaves no such edge creases nothing (the faces left after `remove` form one body, so only a selection of every live face does):
+  // refused, since the cage would otherwise build with no fold and no word of it (review s17 finding 6).
+  if (!out.length && inside.size > 0) fail('crease', 'the selection leaves no edge with a selected face on one side and a live unselected face on the other', 'select some of the live faces, not all of them');
   return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }
 

@@ -52,7 +52,7 @@ test('each cage refusal reaches the agent as design_new.surface.<key> under 300 
     [{ kind: 'cage', box_m: [10, 6, 3], torus_m: [6, 2], divisions: [3, 2, 1] }, 'surface', /ambiguous or missing fields; use exactly one of box_m or torus_m/],
     [{ kind: 'cage', divisions: [3, 2, 1] }, 'surface', /exactly one of box_m or torus_m/],
     [{ ...BOX, cage: { vertices: [] } }, 'surface', /unknown argument surface\.cage/],
-    [{ ...BOX, extrude: [{ faces: ['top-9-9'], by_m: 2 }] }, 'surface.extrude', /matches no live face; nearest live ids: top-0-0, top-0-1, top-1-0$/],
+    [{ ...BOX, extrude: [{ faces: ['top-9-9'], by_m: 2 }] }, 'surface.extrude', /matches no live face; nearest live ids: top-2-1, top-1-1, top-2-0$/],
   ];
   for (const [surface, arg, pattern] of cases) {
     const plain = await fails(ws, 'design_new', { surface }), spec = await fails(ws, 'design_new', { spec: { surface } });
@@ -135,8 +135,10 @@ test('extrude and crease are refused by the schema with the argument path, and b
     [{ ...box, extrude: [{ faces: ['top-1-1'] }] }, /^design_new\.surface\.extrude\[0\]\.by_m: required argument/], [e({ scale: 5 }), /^design_new\.surface\.extrude\[0\]\.scale: number outside the allowed range; use a finite number from greater than 0 to 4/],
     [e({ by_m: 80 }), /^design_new\.surface\.extrude\[0\]\.by_m: number outside the allowed range; use a finite number from -50 to 50/], [e({ colour: 'red' }), /^design_new\.surface\.extrude\[0\]: unknown argument surface\.extrude\[0\]\.colour/],
     [{ ...box, extrude: [] }, /^design_new\.surface\.extrude: wrong number of entries; use 1 to 16 entries/], [{ ...box, crease: 'top-*' }, /^design_new\.surface\.crease: expected an array/],
-    [e({ by_m: 0 }), /^design_new\.surface\.extrude: entry 1: by_m must be nonzero within -50 to 50 m; give the offset in metres/], [e({ faces: ['top-7-7'] }), /^design_new\.surface\.extrude: selector "top-7-7" matches no live face; nearest live ids: top-0-0, top-0-1, top-0-2/],
+    [e({ by_m: 0 }), /^design_new\.surface\.extrude: entry 1: by_m must be nonzero within -50 to 50 m; give the offset in metres/], [e({ faces: ['top-7-7'] }), /^design_new\.surface\.extrude: selector "top-7-7" matches no live face; nearest live ids: top-2-2, top-1-2, top-2-1/],
     [e({ faces: ['top-0-0', 'top-2-2'] }), /^design_new\.surface\.extrude: entry 1: the faces are not joined by edges; extrude each joined group/], [{ ...box, crease: ['nothing'] }, /^design_new\.surface\.crease: selector "nothing" matches no live face/],
+    [{ ...box, crease: ['top-*', 'bottom-*', 'x*', 'y*'] }, /^design_new\.surface\.crease: the selection leaves no edge with a selected face on one side and a live unselected face on the other; select some of the live faces, not all of them$/],
+    [{ ...box, crease: ['bottom-9-9'] }, /^design_new\.surface\.crease: selector "bottom-9-9" matches no live face; nearest live ids: bottom-2-2, bottom-1-2, bottom-2-1$/],
     [{ ...box, divisions: [12, 12, 1], extrude: Array.from({ length: 16 }, (_, n) => ({ faces: [`top-${2 * (n % 6)}-${Math.floor(n / 6)}`, `top-${2 * (n % 6) + 1}-${Math.floor(n / 6)}`], by_m: 1 })) }, /^design_new\.surface\.extrude: the cage would hold 432 faces; keep it to 400 faces/],
   ];
   for (const [surface, pattern] of cases) {

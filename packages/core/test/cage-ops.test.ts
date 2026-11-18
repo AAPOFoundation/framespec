@@ -88,8 +88,22 @@ test('crease marks the edges with one face in the selection and one live face ou
 test('a boundary edge is sharp by rule and never listed; a crease on a face beside an opening lists only its edges against live faces', () => {
   const c = build({ ...BOX, remove: ['bottom-*'], crease: ['x0-*'] }).cage;
   assert.equal(c.sharp.length, 4);   // per x0 face the top edge and the outer vertical edge, against live faces; the bottom edges have one face, are sharp by rule and are not listed
-  const all = build({ ...BOX, crease: ['bottom-*', 'top-*', 'x0-*', 'x1-*', 'y0-*', 'y1-*'] }).cage;
-  assert.deepEqual(all.sharp, [], 'every face selected: no edge has a face outside');
+});
+
+// fs-fix23 (review s17 finding 6): a crease that leaves no edge with one face inside it and one live face outside it is refused in the teaching form, where it used to build with no fold and no word of it.
+test('a crease selection that leaves no edge with a selected face on one side and a live face on the other is refused; an empty list asks for nothing and builds', () => {
+  const refused = (surface: object) => { try { build(surface); } catch (e) { return (e as Error).message; } return 'built'; };
+  const WORDS = 'surface.crease: the selection leaves no edge with a selected face on one side and a live unselected face on the other; select some of the live faces, not all of them';
+  // every live face selected, by one prefix per group and by the first listed alone
+  assert.equal(refused({ ...BOX, crease: ['bottom-*', 'top-*', 'x0-*', 'x1-*', 'y0-*', 'y1-*'] }), WORDS);
+  assert.equal(refused({ ...BOX, crease: ['top-*', 'bottom-*', 'x*', 'y*'] }), WORDS);
+  // the live faces left after an opening are all the selection: no live face outside it
+  assert.equal(refused({ ...BOX, remove: ['bottom-*', 'top-*', 'x1-*', 'y0-*', 'y1-*'], crease: ['x0-*'] }), WORDS);
+  // a face of that wall alone has its neighbour in the wall and builds; the faces left after remove are one body, so a proper subset of them always has a border
+  assert.equal(build({ ...BOX, remove: ['bottom-*', 'top-*', 'x1-*', 'y0-*', 'y1-*'], crease: ['x0-0-0'] }).cage.sharp.length, 1);
+  // a creased region that has a live neighbour still builds
+  assert.equal(build({ ...BOX, remove: ['bottom-*'], crease: ['x0-*'] }).cage.sharp.length, 4);
+  assert.equal(build({ ...BOX, crease: [] }).cage.sharp.length, 0, 'an empty selection asks for no crease and builds as before');
 });
 
 test('every refusal is surface.<key>: what; fix, with the extrude key for the 400-face limit', () => {
@@ -98,11 +112,11 @@ test('every refusal is surface.<key>: what; fix, with the extrude key for the 40
     [x([]), 'extrude', /1 to 16 entries/], [x('top-0-0'), 'extrude', /1 to 16 entries/], [x(Array.from({ length: 17 }, () => ({ faces: ['top-1-1'], by_m: 1 }))), 'extrude', /1 to 16 entries/],
     [x([7]), 'extrude', /entry 1 is not an object/], [one({ by_m: 0 }), 'extrude', /by_m must be nonzero within -50 to 50/], [one({ by_m: 51 }), 'extrude', /by_m must be nonzero/],
     [one({ scale: 0 }), 'extrude', /scale must lie in \(0, 4\]/], [one({ scale: 4.5 }), 'extrude', /scale must lie/], [one({ scale: -1 }), 'extrude', /scale must lie/],
-    [one({ faces: ['top-9-9'] }), 'extrude', /matches no live face; nearest live ids: top-0-0, top-0-1, top-0-2$/], [one({ faces: 'top-1-1' }), 'extrude', /expected a list of face ids/],
+    [one({ faces: ['top-9-9'] }), 'extrude', /matches no live face; nearest live ids: top-2-2, top-1-2, top-2-1$/], [one({ faces: 'top-1-1' }), 'extrude', /expected a list of face ids/],
     [one({ faces: ['top-0-0', 'top-2-2'] }), 'extrude', /entry 1: the faces are not joined by edges/],
     [{ ...CUBE, extrude: [{ faces: ['x0-*', 'x1-*', 'y0-*', 'y1-*'], by_m: 1 }] }, 'extrude', /entry 1: the face normals cancel/],   // the four sides of a box are joined round it and their area vectors sum to zero
     [{ ...CUBE, extrude: [{ faces: ['top-*', 'bottom-*', 'x0-*', 'x1-*', 'y0-*', 'y1-*'], by_m: 1 }] }, 'extrude', /entry 1 selects the whole cage/],
-    [{ ...BOX3, crease: ['top-9-9'] }, 'crease', /matches no live face; nearest live ids: top-0-0/], [{ ...BOX3, crease: 'top-0-0' }, 'crease', /expected a list of face ids/],
+    [{ ...BOX3, crease: ['top-9-9'] }, 'crease', /matches no live face; nearest live ids: top-2-2, top-1-2, top-2-1$/], [{ ...BOX3, crease: 'top-0-0' }, 'crease', /expected a list of face ids/],
   ];
   for (const [surface, key, pattern] of cases) { const text = refusal(surface); assert.match(text, new RegExp(`^surface\\.${key}: .+; .+`), text); assert.match(text, pattern, text); }
   // a 12 x 12 x 1 box has 336 faces; sixteen extrusions of a two-face strip each add six sides (96): 432

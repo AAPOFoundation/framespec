@@ -8,7 +8,10 @@ import type { Connection, Member, Point3 } from '../../model.ts';
 export const NODE_TOL_M = 0.01, NODE_ANGLE_DEG = 60, NODE_MIN_ANGLE_DEG = 30;
 /** What the joint reading needs of a section: the catalogue row's dimensions. */
 export type Dimensions = { od_mm?: number; b_mm?: number; bf_mm?: number; d_mm?: number };
-export type Pair = { a: string; b: string; angle_deg: number; zone_m: number };
+/** A pair of members that both pass through a joint; `angle_deg` is null when one of them has no leaving direction there (it ends within d0 of the point), which definition 5 counts at d0 + NODE_TOL_M. */
+export type Pair = { a: string; b: string; angle_deg: number | null; zone_m: number };
+/** The least roundoff of atan2 on unit directions (a pair laid at exactly 30 degrees reads 29.999999999999993), met by the judge as well (lib/frame.mjs pairZone). */
+export const ANGLE_EPS_DEG = 1e-9;
 
 /** Definition 1: the circumscribed radius of a section in metres (CHS: half the outside diameter; otherwise half the diagonal of its box). */
 export function sectionRadius_m(s: Dimensions): number {
@@ -43,6 +46,9 @@ function firstAt(chain: Point3[], at: Point3, d0: number): Point3 | null {
 }
 const unit = (v: Point3): Point3 => { const n = norm(v); return [v[0] / n, v[1] / n, v[2] / n]; };
 
+/** Whether a path passes within NODE_TOL_M of `at` (the judge's own test of a member through a joint, pointLineDist <= node_tol_m). */
+export function passes(path: Point3[], at: Point3): boolean { return path.length >= 2 && nearest(path, at).d <= NODE_TOL_M + 1e-12; }
+
 /** Definition 3: the leaving directions of a path at `at` for the pair distance d0; none when the path does not pass within NODE_TOL_M of `at`. A member that ends there has one, one that runs through has two. */
 export function leaving(path: Point3[], at: Point3, d0: number): Point3[] {
   if (path.length < 2) return [];
@@ -61,26 +67,32 @@ export function pairAngle_deg(u: Point3[], v: Point3[]): number | null {
   }
   return best;
 }
-/** Definition 5: the exempt radius of a pair at a joint, d0 = ra + rb: d0 / (2 sin(theta / 2)) + NODE_TOL_M from NODE_MIN_ANGLE_DEG up to NODE_ANGLE_DEG, and d0 + NODE_TOL_M elsewhere (a pair under the minimum gets no wider zone). */
-export function pairZone_m(d0: number, angle_deg: number): number {
-  return angle_deg >= NODE_MIN_ANGLE_DEG && angle_deg < NODE_ANGLE_DEG ? d0 / (2 * Math.sin(angle_deg * Math.PI / 360)) + NODE_TOL_M : d0 + NODE_TOL_M;
+/**
+ * Definition 5: the exempt radius of a pair at a joint, d0 = ra + rb: d0 / (2 sin(theta / 2)) + NODE_TOL_M from NODE_MIN_ANGLE_DEG up to NODE_ANGLE_DEG, and d0 + NODE_TOL_M elsewhere (a pair under the
+ * minimum gets no wider zone, and a pair with no angle, null, is counted at d0 + NODE_TOL_M). The minimum is met to ANGLE_EPS_DEG, as the judge meets it (fix23, review s17 finding 5).
+ */
+export function pairZone_m(d0: number, angle_deg: number | null): number {
+  return angle_deg !== null && angle_deg >= NODE_MIN_ANGLE_DEG - ANGLE_EPS_DEG && angle_deg < NODE_ANGLE_DEG ? d0 / (2 * Math.sin(angle_deg * Math.PI / 360)) + NODE_TOL_M : d0 + NODE_TOL_M;
 }
 
-/** The pairs of a connection's members, each with its angle and zone; a pair is left out when either member has no direction at the point or does not pass through it. */
+/**
+ * The pairs of a connection's members that pass through its point, each with its angle and zone. A pair in which a member has no leaving direction (it ends within d0 of the point) has a null angle and the
+ * zone d0 + NODE_TOL_M, as the judge counts it in the record's largest zone; a member that does not pass through the point is left out (review s17 finding 5).
+ */
 export function jointPairs(connection: Pick<Connection, 'members' | 'at'>, byId: Map<string, { path: Point3[]; radius_m: number }>): Pair[] {
-  const out: Pair[] = [], ids = connection.members.filter(id => byId.has(id));
+  const out: Pair[] = [], ids = connection.members.filter(id => byId.has(id) && passes(byId.get(id)!.path, connection.at));
   for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
     const a = byId.get(ids[i]!)!, b = byId.get(ids[j]!)!, d0 = a.radius_m + b.radius_m;
     const angle = pairAngle_deg(leaving(a.path, connection.at, d0), leaving(b.path, connection.at, d0));
-    if (angle !== null) out.push({ a: ids[i]!, b: ids[j]!, angle_deg: angle, zone_m: pairZone_m(d0, angle) });
+    out.push({ a: ids[i]!, b: ids[j]!, angle_deg: angle, zone_m: pairZone_m(d0, angle) });
   }
   return out;
 }
-/** The record of a connection: its smallest pair angle (to 0.1 degree) and its largest pair zone (rounded up to the millimetre), or null when no pair is under NODE_ANGLE_DEG. */
+/** The record of a connection: its smallest pair angle (to 0.1 degree) and its largest pair zone (rounded up to the millimetre, a pair with no angle counted at d0 + NODE_TOL_M), or null when no pair is under NODE_ANGLE_DEG. */
 export function nodeRecord(pairs: Pair[]): { angle_deg: number; zone_m: number } | null {
-  const acute = pairs.filter(p => p.angle_deg < NODE_ANGLE_DEG);
-  if (!acute.length) return null;
-  return { angle_deg: Math.round(Math.min(...pairs.map(p => p.angle_deg)) * 10) / 10, zone_m: Math.ceil(Math.max(...pairs.map(p => p.zone_m)) * 1000 - 1e-9) / 1000 };
+  const angles = pairs.map(p => p.angle_deg).filter((x): x is number => x !== null);
+  if (!angles.some(x => x < NODE_ANGLE_DEG)) return null;
+  return { angle_deg: Math.round(Math.min(...angles) * 10) / 10, zone_m: Math.ceil(Math.max(...pairs.map(p => p.zone_m)) * 1000 - 1e-9) / 1000 };
 }
 
 /** The chords an arc member is read as: the judge reads every arc as this many equal chords (its 96-chord sampling is within 0.0023 degrees of the exact circle at a leaving direction), and so does the record. */
