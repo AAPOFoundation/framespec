@@ -22,11 +22,25 @@ function cell(surface: unknown, deps: CageDeps, face: string, uv: UV) {
     i === 0 && j === 4 ? corners[3] : at(a + (c - a) * i / 4, b + (d - b) * j / 4))));
   return { corners, grid, at, normal: (u: number, v: number) => deps.normal(surface, face, [clamp(u), clamp(v)]) };
 }
-/** True when every grid point lies on the plane of three corners and the corners' normal: a flat panel (a cell of a plane, as in a creased roof). */
+/** The distance of `x` from the straight line through `a` and `b` (the distance from `a` when they coincide). */
+function offLine(x: Point3, a: Point3, b: Point3): number {
+  const d = b.map((c, i) => c - a[i]!), w = x.map((c, i) => c - a[i]!), size = Math.hypot(...d);
+  if (size === 0) return Math.hypot(...w);
+  const cross = [d[1]! * w[2]! - d[2]! * w[1]!, d[2]! * w[0]! - d[0]! * w[2]!, d[0]! * w[1]! - d[1]! * w[0]!];
+  return Math.hypot(...cross) / size;
+}
+/**
+ * True when every grid point lies on the plane of three corners and the corners' normal, and each of the four sides runs straight between its corners: a flat panel (a cell of a plane, as in a creased roof).
+ * fs-fix22: a cell of a plane whose side lies along a crease is not flat when the crease bows in the plane (the limit curve of a creased edge rounds the corners it passes, up to 0.5 m at a base corner of an
+ * extrusion): its straight side would stand off the crease by the bow (7.6 to 50 mm on the four creased documents of fs-cage-ops, `divergence`, and the cell test skipped it, `panel-surface-deviation`).
+ * Such a cell is a grid panel whose sides follow the crease, so the cell test reads it and its neighbour shares its border nodes.
+ */
 function planar(grid: Point3[][]): boolean {
   const [p, q, r] = [grid[0]![0]!, grid[4]![0]!, grid[0]![4]!], u = q.map((x, i) => x - p[i]!), v = r.map((x, i) => x - p[i]!);
   const n = [u[1]! * v[2]! - u[2]! * v[1]!, u[2]! * v[0]! - u[0]! * v[2]!, u[0]! * v[1]! - u[1]! * v[0]!], size = Math.hypot(...n);
-  return size > 0 && grid.flat().every(x => Math.abs(x.reduce((sum, c, i) => sum + (c - p[i]!) * n[i]! / size, 0)) <= FLAT_M);
+  if (!(size > 0 && grid.flat().every(x => Math.abs(x.reduce((sum, c, i) => sum + (c - p[i]!) * n[i]! / size, 0)) <= FLAT_M))) return false;
+  const sides: [Point3, Point3, Point3[]][] = [[grid[0]![0]!, grid[4]![0]!, grid.map(row => row[0]!)], [grid[4]![0]!, grid[4]![4]!, grid[4]!], [grid[0]![4]!, grid[4]![4]!, grid.map(row => row[4]!)], [grid[0]![0]!, grid[0]![4]!, grid[0]!]];
+  return sides.every(([a, b, line]) => line.every(x => offLine(x, a, b) <= FLAT_M));
 }
 
 /** The cells of one face that cannot stand at (na, nb): off the surface by more than the tolerance, or too big for the sheet (`fit`, in either orientation). */
