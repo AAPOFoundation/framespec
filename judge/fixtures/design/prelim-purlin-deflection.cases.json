@@ -160,11 +160,11 @@
   "evidence": {
    "beams": 6,
    "over": 0,
-   "worst": "V2",
+   "worst": "V3",
    "kind": "span",
-   "span_m": 1.397,
-   "deflection_mm": 4.6,
-   "allowed_mm": 5.6,
+   "span_m": 1.459,
+   "deflection_mm": 5.7,
+   "allowed_mm": 5.8,
    "preliminary": true
   }
  },
@@ -179,7 +179,7 @@
    "worst": "V3",
    "kind": "cantilever",
    "span_m": 1.459,
-   "deflection_mm": 0.9,
+   "deflection_mm": 1.1,
    "allowed_mm": 11.7,
    "preliminary": true
   },
@@ -207,11 +207,11 @@
   "evidence": {
    "beams": 6,
    "over": 6,
-   "worst": "V2",
+   "worst": "V3",
    "kind": "cantilever",
-   "span_m": 1.397,
-   "deflection_mm": 44,
-   "allowed_mm": 11.2,
+   "span_m": 1.459,
+   "deflection_mm": 54.4,
+   "allowed_mm": 11.7,
    "preliminary": true
   },
   "why": "Independent gravity projection: q*b*cos²(theta) plus member weight*cos(theta), with theta at the tributary-width station. Then M=wL²/8 (span) or wL²/2 (cantilever), and delta=5wL⁴/(384EI) or wL⁴/(8EI). Updated evidence records the controlling stretch under this load.",
@@ -371,7 +371,7 @@
   "id": "graded-measured-width",
   "kind": "graded",
   "base": "vault-mid-defl",
-  "score": 0.556474,
+  "score": 0.4996376546506942,
   "ops": [
    {
     "op": "set",
@@ -391,11 +391,11 @@
   ],
   "evidence": {
    "beams": 8,
-   "over": 6,
-   "deflection_mm": 34,
+   "over": 8,
+   "deflection_mm": 34.2,
    "allowed_mm": 22.8
   },
-  "why": "vault-mid-defl (one 5.694 m bay) with the declared loads and spacing zeroed, so that the measured width is the only one: purlin lines stand 2 R sin(theta / 7) = 1.178285 m apart (the chord of the 1.185616 m arc bay), and the two eaves purlins carry half of that. Inner purlins: w = 0.329461 x 1.178285 + 0.087482 = 0.475680 N/mm, 34.000 mm against 22.776 mm, ratio 1.49280, score 0.50720; eaves purlins: 20.127 mm, ratio 0.884, score 1. 0.4 x (6 x 0.50720 + 2) / 8 + 0.6 x 0.50720 = 0.556474."
+  "why": "fs-judge30 (review s18 finding 1): vault-mid-defl (one 5.694 m bay) with the declared loads zeroed and frame.rules.purlin_spacing_m set to 0.001. The row no longer reads the recorded spacing: every purlin stretch carries at least the frame's measured purlin bay, 1.185616 m along the rib arc between purlin crossings (lib/spacing.mjs), so the eaves purlins, with a line on one side only, carry a whole bay as they do with the record intact, and the inner purlins carry the bay rather than its 1.178285 m chord. The figure is therefore graded-mid-span's: w = (0.25 + 0.079461) x 1.185616 + 8.9176 x 9.81 / 1000 = 0.478096 N/mm, 34.172 mm against 22.776 mm, ratio 1.50036, the same on all eight purlins. Until fs-judge30 the zeroed record let the eaves carry half the chord and the row read 0.556474 (0.4 x (6 x 0.50720 + 2) / 8 + 0.6 x 0.50720)."
  },
  {
   "id": "good-closed-dome",

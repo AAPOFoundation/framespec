@@ -67,10 +67,10 @@
   "evidence": {
    "beams": 6,
    "over": 0,
-   "worst": "V2",
+   "worst": "V3",
    "kind": "span",
-   "span_m": 1.203,
-   "stress_mpa": 4.4,
+   "span_m": 1.204,
+   "stress_mpa": 4.7,
    "allowed_mpa": 315,
    "preliminary": true
   },
@@ -223,10 +223,10 @@
   "evidence": {
    "beams": 6,
    "over": 0,
-   "worst": "V2",
+   "worst": "V1",
    "kind": "cantilever",
-   "span_m": 1.397,
-   "stress_mpa": 225.3,
+   "span_m": 1.294,
+   "stress_mpa": 265.7,
    "allowed_mpa": 315,
    "preliminary": true
   }

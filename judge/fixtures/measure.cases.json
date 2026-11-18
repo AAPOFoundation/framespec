@@ -10937,7 +10937,7 @@
      1.075864656
     ]
    ],
-   "derivation": "The joists labelled purlin and a declared purlin spacing of 3 m, wider than any measured: the purlins carry 3 m; the beams, not labelled purlin, keep their measured 2 m."
+   "derivation": "The joists labelled purlin and a declared purlin spacing of 3 m, wider than the measured 2 m purlin bay: the purlins carry 3 m (a record may add load, never subtract it, fs-judge30); the beams, not labelled purlin, keep their measured 2 m."
   },
   {
    "id": "beams-purlin-may-not-declare-a-narrower-strip",
@@ -11086,32 +11086,32 @@
      "J1",
      "span",
      4,
-     1,
-     0.416942656
+     2,
+     0.746403656
     ],
     [
      "J2",
      "span",
      4,
-     1.5,
-     0.581673156
+     2,
+     0.746403656
     ],
     [
      "J3",
      "cantilever",
      2,
-     0.5,
-     0.252212156
+     2,
+     0.746403656
     ],
     [
      "J3",
      "span",
      4,
-     0.5,
-     0.252212156
+     2,
+     0.746403656
     ]
    ],
-   "derivation": "A declared spacing of 1 mm changes nothing: the measured widths stand."
+   "derivation": "fs-judge30 (review s18 finding 1): a declared spacing of 1 mm changes nothing, and the purlins carry the measured 2 m purlin bay (the largest gap between purlin crossings on B1 and B2, y = 2 to 4), so J1 (measured 1 m), J2 (1.5 m) and J3 (0.5 m) carry 2 m. Until fs-judge30 they carried their own tributary widths, 1, 1.5 and 0.5 m, because only the record set the floor."
   },
   {
    "id": "arches-span-by-chord",

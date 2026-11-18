@@ -19,6 +19,10 @@
 // a corner off every member (24 of 30 and 16 of 30 panels unsupported, the row 0 before and after). The other 43 form-found
 // documents (fixtures, recipes rebuilt through main, pilot exports, review s17's pavilion) read none. So the exclusion is gone
 // and there is no key left to claim.
+// fs-judge30 (review s18 finding 4): a side counts as carried only where members run along its whole length, with no stretch over
+// 0.02 m uncovered (lib/frame.mjs uncarriedSides): 13 stubs of 0.12 or 0.03 m on the deleted purlin's path points had every
+// sample on a member and read 0 sides; they now read 6. A deleted line end to end is also read by connections-listed, which
+// compares the recorded spacing and counts with the members (lib/spacing.mjs).
 import { ramp, label } from '../../lib/api.mjs';
 import { memberGeom, panelCorners, pointLineDist } from '../../lib/geom.mjs';
 import { crownOf } from '../../lib/skin.mjs';

@@ -660,5 +660,740 @@
    "unsupported": 4,
    "uncarried_sides": 4
   }
+ },
+ {
+  "id": "bad-s18-purlin-replaced-by-stubs-120mm",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[41]",
+    "value": {
+     "id": "top-1-0:s1~0",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      -1.06,
+      -1.2345679012345678,
+      2.8518518518518516
+     ],
+     "end": [
+      -0.94,
+      -1.2345679012345678,
+      2.8518518518518525
+     ],
+     "length_m": 0.12,
+     "mass_kg": 1.005005542979866
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[101]",
+    "value": {
+     "id": "top-1-0:s1~1",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      -0.8933333333333333,
+      -1.234567901234568,
+      2.851851851851853
+     ],
+     "end": [
+      -0.7733333333333334,
+      -1.234567901234568,
+      2.851851851851853
+     ],
+     "length_m": 0.12,
+     "mass_kg": 1.005005542979866
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[102]",
+    "value": {
+     "id": "top-1-0:s1~2",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      -0.7266666666666668,
+      -1.234567901234568,
+      2.851851851851852
+     ],
+     "end": [
+      -0.6066666666666667,
+      -1.234567901234568,
+      2.851851851851852
+     ],
+     "length_m": 0.12,
+     "mass_kg": 1.005005542979866
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[103]",
+    "value": {
+     "id": "top-1-0:s1~3",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      -0.5599999999999999,
+      -1.2345679012345676,
+      2.851851851851852
+     ],
+     "end": [
+      -0.43999999999999995,
+      -1.2345679012345676,
+      2.851851851851852
+     ],
+     "length_m": 0.12,
+     "mass_kg": 1.005005542979866
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[104]",
+    "value": {
+     "id": "top-1-0:s1~4",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      -0.39333333333333326,
+      -1.234567901234568,
+      2.851851851851852
+     ],
+     "end": [
+      -0.27333333333333326,
+      -1.234567901234568,
+      2.851851851851852
+     ],
+     "length_m": 0.12,
+     "mass_kg": 1.005005542979866
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[105]",
+    "value": {
+     "id": "top-1-0:s1~5",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      -0.22666666666666663,
+      -1.234567901234568,
+      2.8518518518518516
+     ],
+     "end": [
+      -0.10666666666666663,
+      -1.234567901234568,
+      2.8518518518518516
+     ],
+     "length_m": 0.12,
+     "mass_kg": 1.005005542979866
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[106]",
+    "value": {
+     "id": "top-1-0:s1~6",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      -0.059999999999999894,
+      -1.234567901234568,
+      2.851851851851852
+     ],
+     "end": [
+      0.0600000000000001,
+      -1.234567901234568,
+      2.851851851851852
+     ],
+     "length_m": 0.12,
+     "mass_kg": 1.005005542979866
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[107]",
+    "value": {
+     "id": "top-1-0:s1~7",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      0.10666666666666685,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "end": [
+      0.22666666666666685,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "length_m": 0.12,
+     "mass_kg": 1.005005542979866
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[108]",
+    "value": {
+     "id": "top-1-0:s1~8",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      0.27333333333333326,
+      -1.2345679012345678,
+      2.8518518518518516
+     ],
+     "end": [
+      0.39333333333333326,
+      -1.2345679012345678,
+      2.8518518518518516
+     ],
+     "length_m": 0.12,
+     "mass_kg": 1.005005542979866
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[109]",
+    "value": {
+     "id": "top-1-0:s1~9",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      0.44,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "end": [
+      0.56,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "length_m": 0.12,
+     "mass_kg": 1.005005542979866
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[110]",
+    "value": {
+     "id": "top-1-0:s1~10",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      0.6066666666666667,
+      -1.2345679012345678,
+      2.8518518518518516
+     ],
+     "end": [
+      0.7266666666666666,
+      -1.2345679012345678,
+      2.8518518518518516
+     ],
+     "length_m": 0.12,
+     "mass_kg": 1.005005542979866
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[111]",
+    "value": {
+     "id": "top-1-0:s1~11",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      0.7733333333333334,
+      -1.234567901234568,
+      2.8518518518518525
+     ],
+     "end": [
+      0.8933333333333335,
+      -1.234567901234568,
+      2.8518518518518525
+     ],
+     "length_m": 0.12,
+     "mass_kg": 1.005005542979866
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[112]",
+    "value": {
+     "id": "top-1-0:s1~12",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      0.94,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "end": [
+      1.06,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "length_m": 0.12,
+     "mass_kg": 1.005005542979866
+    }
+   }
+  ],
+  "evidence": {
+   "uncarried_sides": 6,
+   "unsupported": 6
+  },
+  "why": "fs-judge30, review s18 finding 4 (v/stub.mjs): purlin top-1-0:s1 deleted and 13 straight stubs of 0.12 m centred on its path points along its tangent; every sample of the four sides on its line found a stub (row 1, 0 sides), and the gaps between stubs now leave each side uncovered: 6 sides (the plain deletion reads 4; the stubs also run on past the two middle panels' sides), row 0.383"
+ },
+ {
+  "id": "bad-s18-purlin-replaced-by-stubs-30mm",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[41]",
+    "value": {
+     "id": "top-1-0:s1~0",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      -1.015,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "end": [
+      -0.985,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "length_m": 0.03,
+     "mass_kg": 0.2512513857449665
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[101]",
+    "value": {
+     "id": "top-1-0:s1~1",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      -0.8483333333333334,
+      -1.234567901234568,
+      2.851851851851853
+     ],
+     "end": [
+      -0.8183333333333334,
+      -1.234567901234568,
+      2.851851851851853
+     ],
+     "length_m": 0.03,
+     "mass_kg": 0.2512513857449665
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[102]",
+    "value": {
+     "id": "top-1-0:s1~2",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      -0.6816666666666668,
+      -1.234567901234568,
+      2.851851851851852
+     ],
+     "end": [
+      -0.6516666666666667,
+      -1.234567901234568,
+      2.851851851851852
+     ],
+     "length_m": 0.03,
+     "mass_kg": 0.2512513857449665
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[103]",
+    "value": {
+     "id": "top-1-0:s1~3",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      -0.5149999999999999,
+      -1.2345679012345676,
+      2.851851851851852
+     ],
+     "end": [
+      -0.48499999999999993,
+      -1.2345679012345676,
+      2.851851851851852
+     ],
+     "length_m": 0.03,
+     "mass_kg": 0.2512513857449665
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[104]",
+    "value": {
+     "id": "top-1-0:s1~4",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      -0.3483333333333333,
+      -1.234567901234568,
+      2.851851851851852
+     ],
+     "end": [
+      -0.31833333333333325,
+      -1.234567901234568,
+      2.851851851851852
+     ],
+     "length_m": 0.03,
+     "mass_kg": 0.2512513857449665
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[105]",
+    "value": {
+     "id": "top-1-0:s1~5",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      -0.18166666666666664,
+      -1.234567901234568,
+      2.8518518518518516
+     ],
+     "end": [
+      -0.15166666666666662,
+      -1.234567901234568,
+      2.8518518518518516
+     ],
+     "length_m": 0.03,
+     "mass_kg": 0.2512513857449665
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[106]",
+    "value": {
+     "id": "top-1-0:s1~6",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      -0.014999999999999894,
+      -1.234567901234568,
+      2.851851851851852
+     ],
+     "end": [
+      0.015000000000000105,
+      -1.234567901234568,
+      2.851851851851852
+     ],
+     "length_m": 0.03,
+     "mass_kg": 0.2512513857449665
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[107]",
+    "value": {
+     "id": "top-1-0:s1~7",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      0.15166666666666684,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "end": [
+      0.18166666666666687,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "length_m": 0.03,
+     "mass_kg": 0.2512513857449665
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[108]",
+    "value": {
+     "id": "top-1-0:s1~8",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      0.31833333333333325,
+      -1.2345679012345678,
+      2.8518518518518516
+     ],
+     "end": [
+      0.3483333333333333,
+      -1.2345679012345678,
+      2.8518518518518516
+     ],
+     "length_m": 0.03,
+     "mass_kg": 0.2512513857449665
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[109]",
+    "value": {
+     "id": "top-1-0:s1~9",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      0.485,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "end": [
+      0.515,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "length_m": 0.03,
+     "mass_kg": 0.2512513857449665
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[110]",
+    "value": {
+     "id": "top-1-0:s1~10",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      0.6516666666666666,
+      -1.2345679012345678,
+      2.8518518518518516
+     ],
+     "end": [
+      0.6816666666666666,
+      -1.2345679012345678,
+      2.8518518518518516
+     ],
+     "length_m": 0.03,
+     "mass_kg": 0.2512513857449665
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[111]",
+    "value": {
+     "id": "top-1-0:s1~11",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      0.8183333333333335,
+      -1.234567901234568,
+      2.8518518518518525
+     ],
+     "end": [
+      0.8483333333333335,
+      -1.234567901234568,
+      2.8518518518518525
+     ],
+     "length_m": 0.03,
+     "mass_kg": 0.2512513857449665
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[112]",
+    "value": {
+     "id": "top-1-0:s1~12",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "shape": "straight",
+     "start": [
+      0.985,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "end": [
+      1.015,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "length_m": 0.03,
+     "mass_kg": 0.2512513857449665
+    }
+   }
+  ],
+  "evidence": {
+   "uncarried_sides": 6,
+   "unsupported": 6
+  },
+  "why": "fs-judge30, review s18 finding 4 (v/stub.mjs): purlin top-1-0:s1 deleted and 13 straight stubs of 0.03 m centred on its path points along its tangent; every sample of the four sides on its line found a stub (row 1, 0 sides), and the gaps between stubs now leave each side uncovered: 6 sides (the plain deletion reads 4; the stubs also run on past the two middle panels' sides), row 0.383"
+ },
+ {
+  "id": "good-s18-purlin-split-in-two-pieces",
+  "kind": "good",
+  "base": "cage-s15-guide-box",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[41]",
+    "value": {
+     "id": "top-1-0:s1a",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "length_m": 1.0,
+     "mass_kg": 8.375046191498884,
+     "shape": "spline",
+     "start": [
+      -1,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "end": [
+      1.0570971181733668e-16,
+      -1.234567901234568,
+      2.851851851851852
+     ],
+     "path": [
+      [
+       -1,
+       -1.2345679012345678,
+       2.851851851851852
+      ],
+      [
+       -0.8333333333333334,
+       -1.234567901234568,
+       2.851851851851853
+      ],
+      [
+       -0.6666666666666667,
+       -1.234567901234568,
+       2.851851851851852
+      ],
+      [
+       -0.49999999999999994,
+       -1.2345679012345676,
+       2.851851851851852
+      ],
+      [
+       -0.33333333333333326,
+       -1.234567901234568,
+       2.851851851851852
+      ],
+      [
+       -0.16666666666666663,
+       -1.234567901234568,
+       2.8518518518518516
+      ],
+      [
+       1.0570971181733668e-16,
+       -1.234567901234568,
+       2.851851851851852
+      ]
+     ],
+     "approval": "engineer",
+     "face": "top-1-0",
+     "line": {
+      "dir": "s",
+      "at": 0.3333333333333333
+     }
+    }
+   },
+   {
+    "op": "set",
+    "path": "frame.members[101]",
+    "value": {
+     "id": "top-1-0:s1b",
+     "role": "purlin",
+     "section": "CHS88.9x4.0",
+     "length_m": 0.9999999999999999,
+     "mass_kg": 8.375046191498882,
+     "shape": "spline",
+     "start": [
+      1.0570971181733668e-16,
+      -1.234567901234568,
+      2.851851851851852
+     ],
+     "end": [
+      1,
+      -1.2345679012345678,
+      2.851851851851852
+     ],
+     "path": [
+      [
+       1.0570971181733668e-16,
+       -1.234567901234568,
+       2.851851851851852
+      ],
+      [
+       0.16666666666666685,
+       -1.2345679012345678,
+       2.851851851851852
+      ],
+      [
+       0.33333333333333326,
+       -1.2345679012345678,
+       2.8518518518518516
+      ],
+      [
+       0.5,
+       -1.2345679012345678,
+       2.851851851851852
+      ],
+      [
+       0.6666666666666666,
+       -1.2345679012345678,
+       2.8518518518518516
+      ],
+      [
+       0.8333333333333335,
+       -1.234567901234568,
+       2.8518518518518525
+      ],
+      [
+       1,
+       -1.2345679012345678,
+       2.851851851851852
+      ]
+     ],
+     "approval": "engineer",
+     "face": "top-1-0",
+     "line": {
+      "dir": "s",
+      "at": 0.3333333333333333
+     }
+    }
+   }
+  ],
+  "why": "fs-judge30: top-1-0:s1 as two pieces meeting end to end at its middle path point (a stock split); the pieces cover every side without a gap"
  }
 ]

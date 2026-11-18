@@ -293,7 +293,7 @@ export const pairZone = (ra, rb, deg, tol, minDeg) => (deg !== null && deg >= mi
 // along (a joint between sheets inside a bay) is not a frame line and is not read here. The reading is the panel's and the frame's
 // alone, never another panel's, so a panel's verdict does not depend on which other panels are read (the preview's census
 // bisects the panels and must find the same count). Returns every side on a frame line that is not carried, as { panel, side }.
-const SIDE_ALONG = 30;
+const SIDE_ALONG = 30, COVER_GAP = 0.02;   // COVER_GAP: 2 x frame.node_tol_m (fs-judge30)
 function sidesOf(p) {
   const lerp = (x, y, t) => x.map((v, j) => v + (y[j] - v) * t), straight = (x, y) => [0, 1, 2, 3, 4].map(k => lerp(x, y, k / 4));
   const pt = q => Array.isArray(q) && q.length === 3 && q.every(Number.isFinite);
@@ -305,14 +305,27 @@ function sidesOf(p) {
     const t = (a + b) / 2; return [x, [r * Math.cos(t), r * Math.sin(t), x[2]], y]; }; return [ring(c[0], c[1]), straight(c[1], c[2]), ring(c[2], c[3]), straight(c[3], c[0])]; }
   return c.map((x, i) => straight(x, c[(i + 1) % 4]));
 }
-export function uncarriedSides(doc, panels, tol, { alongDeg = SIDE_ALONG, reach = 0.25 } = {}) {
+export function uncarriedSides(doc, panels, tol, { alongDeg = SIDE_ALONG, reach = 0.25, gap = COVER_GAP } = {}) {
   const lines = []; for (const m of doc.frame?.members ?? []) { try { lines.push(memberGeom(m, 48).line); } catch { /* doc-wellformed */ } }
   const recs = segmentRecords(lines, tol), query = boxIndex(recs), cosA = Math.cos(alongDeg * Math.PI / 180);
   const along = (q, dir) => query({ lo: q, hi: q }).some(k => { const { a, b } = recs[k], ab = sub(b, a), l2 = dot(ab, ab);
     if (!(l2 > 0) || Math.abs(dot(ab, dir)) < cosA * Math.sqrt(l2) * len(dir)) return false; const t = clamp(dot(sub(q, a), ab) / l2); return dist(q, add(a, mul(ab, t))) <= tol; });
+  // fs-judge30 (review s18 finding 4): the frame runs along the whole side, not only at its samples. Review s18 replaced the
+  // guide box's deleted purlin top-1-0:s1 by 13 straight stubs of 0.12, 0.06 or 0.03 m centred on its path points, and every
+  // sample of the four sides found a stub. A side is covered when the stretches of member running along it (each segment within
+  // tol of the side and within alongDeg of it, projected onto the side) leave no part of it longer than `gap` uncovered (2 x the
+  // frame's node tolerance, 0.02 m; not the support tolerance, which places a panel corner and is 0.05 m): pieces that meet end
+  // to end at a node cover it without a gap, as a purlin laid face by face does.
+  const covered = pts => { const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i])); const total = cum.at(-1), spans = [];
+    const lo = [0, 1, 2].map(k => Math.min(...pts.map(q => q[k])) - tol), hi = [0, 1, 2].map(k => Math.max(...pts.map(q => q[k])) + tol);
+    for (const r of query({ lo, hi })) { const { a, b } = recs[r], ab = sub(b, a), l2 = dot(ab, ab); if (!(l2 > 0)) continue; let near = false;
+      for (let i = 1; i < pts.length && !near; i++) { const sd = sub(pts[i], pts[i - 1]); if (!(dot(sd, sd) > 0) || Math.abs(dot(ab, sd)) < cosA * Math.sqrt(l2) * len(sd)) continue; if (segSeg(pts[i - 1], pts[i], a, b).d <= tol) near = true; }
+      if (!near) continue; const sa = project(pts, cum, a).s, sb = project(pts, cum, b).s; spans.push([Math.min(sa, sb), Math.max(sa, sb)]); }
+    spans.sort((x, y) => x[0] - y[0]); let reach = 0; for (const [x, y] of spans) { if (x - reach > gap) return false; reach = Math.max(reach, y); }
+    return total - reach <= gap; };
   const out = [];
   for (const p of panels) sidesOf(p).forEach((pts, k) => { if (pts.length < 2 || pts.some((q, i) => i && !(dist(q, pts[i - 1]) > 0))) return;
-    if (pts.every((q, i) => along(q, sub(pts[Math.min(i + 1, pts.length - 1)], pts[Math.max(i - 1, 0)])))) return;
+    if (pts.every((q, i) => along(q, sub(pts[Math.min(i + 1, pts.length - 1)], pts[Math.max(i - 1, 0)]))) && covered(pts)) return;
     const r = Math.min(reach, dist(pts[0], pts.at(-1)) / 4), past = (end, prev) => { const d = sub(end, prev); return along(add(end, mul(d, r / len(d))), d); };
     if (past(pts[0], pts[1]) || past(pts.at(-1), pts.at(-2))) out.push({ panel: p.id, side: k }); });
   return out;

@@ -20759,8 +20759,8 @@
   "kind": "bad",
   "base": "rationalise-pilot-vault-200034",
   "max": 0.79,
-  "limited_by": "load-path",
-  "why": "fs-judge23: the vault free-end document (pilot vault-B-200034 with purlin-1-1's end pulled back 150 mm to y 1.35, touching nothing). It scored 0.979 and was accepted, limited only by connections-listed (two stale records). A member end that joins nothing leaves a fabricator nothing to detail and its load no path, whatever its other end reaches",
+  "limited_by": "connections-listed",
+  "why": "fs-judge23: the vault free-end document (pilot vault-B-200034 with purlin-1-1's end pulled back 150 mm to y 1.35, touching nothing). It scored 0.979 and was accepted, limited only by connections-listed (two stale records). A member end that joins nothing leaves a fabricator nothing to detail and its load no path, whatever its other end reaches fs-judge30: now limited by connections-listed (frame.counts.purlin_lines no longer matches the members); the -counts-rewritten copy keeps load-path deciding.",
   "ops": [
    {
     "op": "set",
@@ -20783,8 +20783,8 @@
   "kind": "bad",
   "base": "rationalise-pilot-vault-200034",
   "max": 0.79,
-  "limited_by": "load-path",
-  "why": "fs-judge23: the same free end with length_m and mass_kg recomputed and the two stale records at y 1.5 dropped, so connections-listed and member-claims read clean; before fs-judge23 nothing saw it",
+  "limited_by": "connections-listed",
+  "why": "fs-judge23: the same free end with length_m and mass_kg recomputed and the two stale records at y 1.5 dropped, so connections-listed and member-claims read clean; before fs-judge23 nothing saw it fs-judge30: now limited by connections-listed (frame.counts.purlin_lines no longer matches the members); the -counts-rewritten copy keeps load-path deciding.",
   "ops": [
    {
     "op": "set",
@@ -20820,8 +20820,8 @@
   "kind": "bad",
   "base": "rationalise-pilot-vault-200034",
   "max": 0.79,
-  "limited_by": "load-path",
-  "why": "fs-judge23: a free end hidden on the skin. Mid-roof purlin-3-1 pulled back 150 mm along its own line, so the end still lies on the extruded skin (member-on-skin 1) and its records at y 1.5 are dropped (connections-listed 1)",
+  "limited_by": "connections-listed",
+  "why": "fs-judge23: a free end hidden on the skin. Mid-roof purlin-3-1 pulled back 150 mm along its own line, so the end still lies on the extruded skin (member-on-skin 1) and its records at y 1.5 are dropped (connections-listed 1) fs-judge30: now limited by connections-listed (frame.counts.purlin_lines no longer matches the members); the -counts-rewritten copy keeps load-path deciding.",
   "ops": [
    {
     "op": "set",
@@ -21997,8 +21997,8 @@
    }
   ],
   "max": 0.79,
-  "limited_by": "panel-support",
-  "why": "fs-judge26, review s16 finding 6: accepted at 0.974"
+  "limited_by": "connections-listed",
+  "why": "fs-judge26, review s16 finding 6: accepted at 0.974 fs-judge30: now limited by connections-listed (frame.counts.purlin_lines no longer matches the members); the -counts-rewritten copy keeps panel-support deciding."
  },
  {
   "id": "s16-guide-min-radius-up-4p5-robotic",
@@ -22079,7 +22079,449 @@
    }
   ],
   "max": 0.79,
+  "limited_by": "connections-listed",
+  "why": "fs-judge27: the s16 purlin deletion with the spec rewritten to claim a form-found surface, which fs-judge26's exclusion read and accepted at 0.974 fs-judge30: now limited by connections-listed (frame.counts.purlin_lines no longer matches the members); the -counts-rewritten copy keeps panel-support deciding."
+ },
+ {
+  "id": "fj30-reference-free-rib-4-deleted-robotic",
+  "kind": "bad",
+  "base": "reference-free",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[3]"
+   },
+   {
+    "op": "del",
+    "path": "connections[27]"
+   },
+   {
+    "op": "del",
+    "path": "connections[26]"
+   },
+   {
+    "op": "del",
+    "path": "connections[25]"
+   },
+   {
+    "op": "del",
+    "path": "connections[24]"
+   },
+   {
+    "op": "del",
+    "path": "connections[23]"
+   },
+   {
+    "op": "del",
+    "path": "connections[22]"
+   },
+   {
+    "op": "del",
+    "path": "connections[21]"
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "connections-listed",
+  "why": "fs-judge30: review s18 finding 1: rib-4 deleted end to end with its connections; every panel corner stays on a purlin crossing and the document was accepted at 0.9145. The members now measure a 2.028 m rib bay on the centre isoline against the recorded 1.116 m (and the asked 1.2 m bound), and six ribs against seven"
+ },
+ {
+  "id": "fj30-reference-free-purlin-4-deleted-robotic",
+  "kind": "bad",
+  "base": "reference-free",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[10]"
+   },
+   {
+    "op": "del",
+    "path": "connections[45]"
+   },
+   {
+    "op": "del",
+    "path": "connections[38]"
+   },
+   {
+    "op": "del",
+    "path": "connections[31]"
+   },
+   {
+    "op": "del",
+    "path": "connections[24]"
+   },
+   {
+    "op": "del",
+    "path": "connections[17]"
+   },
+   {
+    "op": "del",
+    "path": "connections[10]"
+   },
+   {
+    "op": "del",
+    "path": "connections[3]"
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "connections-listed",
+  "why": "fs-judge30: review s18 finding 1: purlin-4 deleted end to end with its connections (accepted at 0.974 with its records, 0.9145 without): a 2.028 m purlin bay on the centre isoline against 1.116 m, and six purlin lines against seven"
+ },
+ {
+  "id": "fj30-reference-free-rib-4-rules-rewritten-robotic",
+  "kind": "bad",
+  "base": "reference-free",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[3]"
+   },
+   {
+    "op": "del",
+    "path": "connections[27]"
+   },
+   {
+    "op": "del",
+    "path": "connections[26]"
+   },
+   {
+    "op": "del",
+    "path": "connections[25]"
+   },
+   {
+    "op": "del",
+    "path": "connections[24]"
+   },
+   {
+    "op": "del",
+    "path": "connections[23]"
+   },
+   {
+    "op": "del",
+    "path": "connections[22]"
+   },
+   {
+    "op": "del",
+    "path": "connections[21]"
+   },
+   {
+    "op": "set",
+    "path": "frame.rules.rib_spacing_m",
+    "value": 2.03
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "connections-listed",
+  "why": "fs-judge30: rib-4 deleted and frame.rules.rib_spacing_m rewritten to the measured bay; spec.frame still asks for at most 1.2 m and frame.counts still records seven ribs"
+ },
+ {
+  "id": "fj30-free-recipe-rib-4-deleted-robotic",
+  "kind": "bad",
+  "base": "rationalise-s16-free-recipe",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[3]"
+   },
+   {
+    "op": "del",
+    "path": "connections[27]"
+   },
+   {
+    "op": "del",
+    "path": "connections[26]"
+   },
+   {
+    "op": "del",
+    "path": "connections[25]"
+   },
+   {
+    "op": "del",
+    "path": "connections[24]"
+   },
+   {
+    "op": "del",
+    "path": "connections[23]"
+   },
+   {
+    "op": "del",
+    "path": "connections[22]"
+   },
+   {
+    "op": "del",
+    "path": "connections[21]"
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "connections-listed",
+  "why": "fs-judge30: review s18 finding 1: the Free recipe (product build) without rib-4, accepted at 0.918 in review s18: a 2.232 m bay on the centre isoline against the recorded 1.116 m"
+ },
+ {
+  "id": "fj30-formfind-pavilion-rib-3-deleted-robotic",
+  "kind": "bad",
+  "base": "rationalise-s16-pav-formfind-q08",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[2]"
+   },
+   {
+    "op": "del",
+    "path": "connections[23]"
+   },
+   {
+    "op": "del",
+    "path": "connections[22]"
+   },
+   {
+    "op": "del",
+    "path": "connections[21]"
+   },
+   {
+    "op": "del",
+    "path": "connections[20]"
+   },
+   {
+    "op": "del",
+    "path": "connections[19]"
+   },
+   {
+    "op": "del",
+    "path": "connections[18]"
+   },
+   {
+    "op": "del",
+    "path": "connections[17]"
+   },
+   {
+    "op": "del",
+    "path": "connections[16]"
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "connections-listed",
+  "why": "fs-judge30: the form-found pavilion without its middle rib: twice its rib bay on the centre isoline (its edge bays already read twice the centre bay honestly, which is why patches are read on the centre isolines)"
+ },
+ {
+  "id": "vault-free-end-pilot-counts-rewritten",
+  "kind": "bad",
+  "base": "rationalise-pilot-vault-200034",
+  "max": 0.79,
   "limited_by": "panel-support",
-  "why": "fs-judge27: the s16 purlin deletion with the spec rewritten to claim a form-found surface, which fs-judge26's exclusion read and accepted at 0.974"
+  "why": "fs-judge30: vault-free-end-pilot with frame.counts.purlin_lines rewritten to the measured 11, so the record agrees and load-path still decides, as before fs-judge30. With the counts agreeing, panel-support (0.39, the pulled-back purlin leaves its panel sides uncovered, fs-judge30 item 3) now decides just under load-path (0.40); both are critical",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[14].end",
+    "value": [
+     -3,
+     1.35,
+     0
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[14].length_m",
+    "value": 1.35
+   },
+   {
+    "op": "set",
+    "path": "frame.counts.purlin_lines",
+    "value": 11
+   }
+  ]
+ },
+ {
+  "id": "vault-free-end-records-dropped-pilot-counts-rewritten",
+  "kind": "bad",
+  "base": "rationalise-pilot-vault-200034",
+  "max": 0.79,
+  "limited_by": "panel-support",
+  "why": "fs-judge30: vault-free-end-records-dropped-pilot with frame.counts.purlin_lines rewritten to the measured 11, so the record agrees and load-path still decides, as before fs-judge30. With the counts agreeing, panel-support (0.39, the pulled-back purlin leaves its panel sides uncovered, fs-judge30 item 3) now decides just under load-path (0.40); both are critical",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[14].end",
+    "value": [
+     -3,
+     1.35,
+     0
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[14].length_m",
+    "value": 1.35
+   },
+   {
+    "op": "set",
+    "path": "frame.members[14].mass_kg",
+    "value": 5.731371759953282
+   },
+   {
+    "op": "del",
+    "path": "connections[9]"
+   },
+   {
+    "op": "del",
+    "path": "connections[8]"
+   },
+   {
+    "op": "set",
+    "path": "frame.counts.purlin_lines",
+    "value": 11
+   }
+  ]
+ },
+ {
+  "id": "vault-purlin-on-skin-pilot-counts-rewritten",
+  "kind": "bad",
+  "base": "rationalise-pilot-vault-200034",
+  "max": 0.79,
+  "limited_by": "panel-support",
+  "why": "fs-judge30: vault-purlin-on-skin-pilot with frame.counts.purlin_lines rewritten to the measured 11, so the record agrees and load-path still decides, as before fs-judge30. With the counts agreeing, panel-support (0.39, the pulled-back purlin leaves its panel sides uncovered, fs-judge30 item 3) now decides just under load-path (0.40); both are critical",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members[26].end",
+    "value": [
+     -2.0953914721367695,
+     1.35,
+     1.575546506628224
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.members[26].length_m",
+    "value": 1.35
+   },
+   {
+    "op": "set",
+    "path": "frame.members[26].mass_kg",
+    "value": 5.731371759953282
+   },
+   {
+    "op": "del",
+    "path": "connections[43]"
+   },
+   {
+    "op": "del",
+    "path": "connections[42]"
+   },
+   {
+    "op": "set",
+    "path": "frame.counts.purlin_lines",
+    "value": 11
+   }
+  ]
+ },
+ {
+  "id": "s16-guide-purlin-deleted-robotic-counts-rewritten",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[41]"
+   },
+   {
+    "op": "set",
+    "path": "connections[66].members",
+    "value": [
+     "E13-17",
+     "top-0-0:s1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[71].members",
+    "value": [
+     "E14-18",
+     "top-2-0:s1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[100].members",
+    "value": [
+     "top-1-0:t1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[101].members",
+    "value": [
+     "top-1-0:t2"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "frame.counts.purlin_lines",
+    "value": 63
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "panel-support",
+  "why": "fs-judge30: s16-guide-purlin-deleted-robotic with frame.counts.purlin_lines rewritten to the measured 63, so the record agrees and panel-support still decides, as before fs-judge30"
+ },
+ {
+  "id": "fj27-guide-purlin-deleted-spec-claims-formfind-robotic-counts-rewritten",
+  "kind": "bad",
+  "base": "cage-s15-guide-box",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "del",
+    "path": "frame.members[41]"
+   },
+   {
+    "op": "set",
+    "path": "connections[66].members",
+    "value": [
+     "E13-17",
+     "top-0-0:s1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[71].members",
+    "value": [
+     "E14-18",
+     "top-2-0:s1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[100].members",
+    "value": [
+     "top-1-0:t1"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections[101].members",
+    "value": [
+     "top-1-0:t2"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "spec.surface.kind",
+    "value": "formfind"
+   },
+   {
+    "op": "set",
+    "path": "frame.counts.purlin_lines",
+    "value": 63
+   }
+  ],
+  "max": 0.79,
+  "limited_by": "panel-support",
+  "why": "fs-judge30: fj27-guide-purlin-deleted-spec-claims-formfind-robotic with frame.counts.purlin_lines rewritten to the measured 63, so the record agrees and panel-support still decides, as before fs-judge30"
  }
 ]

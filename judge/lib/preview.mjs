@@ -473,6 +473,9 @@ const NUM = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?`, TRIPLE = String.
 const TRIPLE_RUN = new RegExp(String.raw`${TRIPLE}(?:\s*,\s*${TRIPLE})*`, 'g'), TRIPLE_ONE = new RegExp(TRIPLE, 'g');
 const NUMBER_RUN = new RegExp(String.raw`(?<![\w.])${NUM}(?:\s*,\s*${NUM}){11,}`), BASE64_RUN = /[A-Za-z0-9+/]{64,}/;
 const isTriple = p => Array.isArray(p) && p.length === 3 && p.every(x => typeof x === 'number');
+const MEMBER_REACH_M = 0.005;   // fs-judge30: a preview member point's reach from its member's 48-chord curve (chord sag and rounding)
+const pointNear = (p, line) => { let best = Infinity; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2;
+  const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1] + (p[2] - a[2]) * ab[2]) / l2)) : 0; best = Math.min(best, dist(p, [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t])); } return best; };
 const sameInts = (a, b) => Array.isArray(a) && a.length === b.length && a.every((x, i) => Array.isArray(b[i]) ? sameInts(x, b[i]) : x === b[i]);
 // { failed: [part, ...], evidence }. Parts: absent (no readable cage), vertices, faces, sharp, irregular, control, copies.
 export function previewCage(html, doc, tolerance) {
@@ -509,6 +512,30 @@ export function previewCage(html, doc, tolerance) {
       const at = path ? path + '.' + k : k; if ((k === 'cage' && at !== 'cage') || (CAGE_KEYS.has(k) && k !== 'nodes' && at !== 'cage.' + k)) copies.push('key ' + at); walk(x, at); }
   };
   walk(data, '');
+  // fs-judge30 (review s18 finding 3): a copy written as objects. Points are triples and objects with numeric x, y and z; an
+  // array of three or more point objects is a copy wherever an array of triples would be, and so is any place in the payload
+  // (its path with indices dropped) whose points stand on three or more distinct cage vertices (`{id, at}` node marks holding
+  // the vertices), or whose four-integer lists name three or more of the cage's face cycles (`outline: [{v: [...]}]`). The node marks of honest pages sit at frame joints, not on the cage's control points.
+  // members[].points and panels[].points are the document's own: each member's points lie on that member's curve (within
+  // MEMBER_REACH_M; product pages sample the curve itself), each panel's within its own corners' box widened by the same, and
+  // their ids are the document's, so the vertices cannot ride in an allowed path either.
+  const isPointObj = p => p && typeof p === 'object' && !Array.isArray(p) && ['x', 'y', 'z'].every(k => typeof p[k] === 'number');
+  const asPoint = p => (isTriple(p) ? p : isPointObj(p) ? [p.x, p.y, p.z] : null), wantV = want.vertices, reachV = Math.max(tolerance, Number(data.quantum_m) || 0) + 1e-9;
+  const onVertex = p => { for (let i = 0; i < wantV.length; i++) if (Math.max(...p.map((x, k) => Math.abs(x - wantV[i][k]))) <= reachV) return i; return -1; };
+  const hits = new Map(), faceKey = f => [...f].sort((a, b) => a - b).join(','), faceOf = new Map(want.faces.map((f, i) => [faceKey(f), i])), cycles = new Map();
+  const gather = (v, path) => { if (Array.isArray(v) && v.length === 4 && v.every(Number.isInteger) && path !== 'cage.faces[]' && faceOf.has(faceKey(v))) { const set = cycles.get(path) ?? new Set(); set.add(faceOf.get(faceKey(v))); cycles.set(path, set); }
+    const pt = asPoint(v); if (pt && pt.every(Number.isFinite)) { if (path !== 'cage.vertices[]') { const i = onVertex(pt); if (i >= 0) { const set = hits.get(path) ?? new Set(); set.add(i); hits.set(path, set); } } if (isTriple(v)) return; }
+    if (Array.isArray(v)) { if (v.filter(isPointObj).length >= 3 && !/^(?:cage\.vertices|members\[\]\.points|panels\[\]\.points)$/.test(path)) copies.push('point objects at ' + path); v.forEach(x => gather(x, path + '[]')); }
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) gather(x, path ? path + '.' + k : k); };
+  gather(data, '');
+  for (const [path, set] of cycles) if (set.size >= 3) copies.push(`${set.size} cage faces at ${path.replace(/\[\]$/, '')}`);
+  for (const [path, set] of hits) if (set.size >= 3 && !/^(?:members|panels)\[\]\.points\[\]$/.test(path)) copies.push(`${set.size} cage vertices at ${path.replace(/\[\]$/, '')}`);
+  const docMembers = new Map((doc.frame?.members ?? []).map(m => [m.id, m])), docPanels = new Map((doc.panels?.items ?? []).map(p => [p.id, p]));
+  if (Array.isArray(data.members)) for (const m of data.members) { if (!Array.isArray(m?.points)) continue; const own = docMembers.get(m.id); let line = null; try { line = own ? memberGeom(own, 48).line : null; } catch { /* doc-wellformed */ }
+    if (!line || m.points.some(p => !isTriple(p) || pointNear(p, line) > MEMBER_REACH_M + reachV)) { copies.push('members[].points off ' + String(m.id).slice(0, 40)); break; } }
+  if (Array.isArray(data.panels)) for (const q of data.panels) { if (!Array.isArray(q?.points)) continue; const own = docPanels.get(q.id); let box = null;
+    try { const c = own ? [...panelCorners(own), ...(Array.isArray(own.grid) ? own.grid.flat() : [])] : []; if (c.length) box = [0, 1, 2].map(k => [Math.min(...c.map(p => p[k])) - MEMBER_REACH_M, Math.max(...c.map(p => p[k])) + MEMBER_REACH_M]); } catch { /* doc-wellformed */ }
+    if (!box || q.points.some(p => !isTriple(p) || p.some((x, k) => x < box[k][0] - reachV || x > box[k][1] + reachV))) { copies.push('panels[].points off ' + String(q.id).slice(0, 40)); break; } }
   const scripts = [...all.filter(e => e.tag === 'script' && !isData(e)).map(e => e.text), ...all.flatMap(e => Object.entries(e.attrs).filter(([k]) => /^on/.test(k)).map(([, v]) => v))].join('\n');
   if (!/\.\s*cage\b/.test(scripts)) copies.push('script never reads .cage');
   if ([...scripts.matchAll(TRIPLE_RUN)].some(m => m[0].match(TRIPLE_ONE).length > 8)) copies.push('script holds a coordinate list');
