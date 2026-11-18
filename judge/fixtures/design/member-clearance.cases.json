@@ -4636,5 +4636,750 @@
    "false_nodes": 1
   },
   "why": "fs-judge27 (review s17 finding 1): the product's 612-panel pavilion (ws/pav321) cut down to its 25.9 degree joint, E2-3 and y0-2-0:t1, with review s17's record moved 18.8 mm along the bisector (connection-L1, {30.6, 0.179}); until fs-judge27 it read 30.6 degrees and the record agreed. Read at the members' meeting it is 25.9 degrees and the record is false"
+ },
+ {
+  "id": "fj29-c222-ids-turnback",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "E0-3",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       -2,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 4
+     },
+     {
+      "id": "x0-0-0:s1",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "spline",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       0.06,
+       0,
+       0
+      ],
+      "path": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0.145718441,
+        0.087556473,
+        0
+       ],
+       [
+        0.09,
+        0.09,
+        0
+       ],
+       [
+        0.06,
+        0,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "connection-2",
+      "members": [
+       "E0-3",
+       "x0-0-0:s1"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 31,
+       "zone_m": 0.177
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge29: turnback-hook-hidden-in-31-zone with the ids of the c222 cage (6 x 4 x 3 box, divisions [2,2,2], bottom-* and y0-0-0 removed: first pair E0-3 and x0-0-0:s1, broken zone at connection-2). Today's sentence is 238 + 22 = 260 bytes, over the runner's 240, so the row errored; the short form keeps every id whole at 180 bytes",
+  "evidence": {
+   "pairs": 1,
+   "false_nodes": 0,
+   "zones_broken": 1
+  },
+  "fix": "^separate\\ members\\ outside\\ their\\ shared\\ joint;\\ the\\ node\\ zone\\ at\\ connection\\ connection\\-2\\ does\\ not\\ hold:\\ E0\\-3\\ and\\ x0\\-0\\-0:s1\\ come\\ within\\ 18\\ degrees,\\ under\\ the\\ 30\\ degree\\ least\\ node\\ angle$"
+ },
+ {
+  "id": "fj29-long-ids-turnback",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       -2,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 4
+     },
+     {
+      "id": "B-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "spline",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       0.06,
+       0,
+       0
+      ],
+      "path": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0.145718441,
+        0.087556473,
+        0
+       ],
+       [
+        0.09,
+        0.09,
+        0
+       ],
+       [
+        0.06,
+        0,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "members": [
+       "A-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+       "B-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 31,
+       "zone_m": 0.177
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge29: the same broken zone with three ids of 302 bytes (150 two-byte characters each); the short form's literal text is 155 bytes here (158 at most, with a five-byte angle), the three labels share the other 85 (28, 28 and 29) and are written at 28, 27 and 27 bytes, so the fix is 237 bytes",
+  "evidence": {
+   "pairs": 1,
+   "false_nodes": 0,
+   "zones_broken": 1
+  },
+  "fix": "^separate\\ members\\ outside\\ their\\ shared\\ joint;\\ the\\ node\\ zone\\ at\\ connection\\ J1\\-é+\\.\\.\\.\\ does\\ not\\ hold:\\ A\\-é+\\.\\.\\.\\ and\\ B\\-é+\\.\\.\\.\\ come\\ within\\ 18\\ degrees,\\ under\\ the\\ 30\\ degree\\ least\\ node\\ angle$"
+ },
+ {
+  "id": "fj29-long-ids-under-least-angle",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.812615574,
+       0.845236523,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "members": [
+       "A-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+       "B-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 25,
+       "zone_m": 0.099
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge29: fault5-straight-25-honest-record with ids of 302 bytes; today's sentence (labels at 80) would be 171 + 3 x 77 bytes; the short form's literal text is 122 bytes and the labels share the other 118 (39, 39 and 40), 240 bytes in all",
+  "evidence": {
+   "pairs": 1
+  },
+  "fix": "^separate\\ members\\ outside\\ their\\ shared\\ joint;\\ A\\-é+\\.\\.\\.\\ and\\ B\\-é+\\.\\.\\.\\ meet\\ at\\ 25\\ degrees\\ at\\ connection\\ J1\\-é+\\.\\.\\.,\\ under\\ the\\ 30\\ degree\\ least\\ node\\ angle$"
+ },
+ {
+  "id": "fj29-long-ids-no-record",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "role": "brace",
+      "section": "SHS100x100x5.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "role": "brace",
+      "section": "SHS100x100x5.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.231322951,
+       1.576021507,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "members": [
+       "A-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+       "B-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved"
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge29: shs-brace-52-undeclared with ids of 302 bytes; today's sentence would be 190 + 3 x 77 bytes; the short form's literal text is 141 bytes and the labels share the other 99, 239 bytes in all",
+  "evidence": {
+   "pairs": 1,
+   "false_nodes": 0
+  },
+  "fix": "^separate\\ members\\ outside\\ their\\ shared\\ joint;\\ A\\-é+\\.\\.\\.\\ and\\ B\\-é+\\.\\.\\.\\ meet\\ at\\ 52\\ degrees\\ at\\ connection\\ J1\\-é+\\.\\.\\.,\\ which\\ carries\\ no\\ node\\ record\\ that\\ agrees\\ with\\ the\\ judge$"
+ },
+ {
+  "id": "fj29-long-id-false-node-longest-figures",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       0.0,
+       2.0,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "members": [
+       "A-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+       "B-éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": -1.2345678901234567e+308,
+       "zone_m": -1.2345678901234567e+308
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge29: fault4-record-45-on-90 with a 302-byte connection id and a record whose two figures print at 24 bytes, the longest a finite double prints; the literal text is 195 bytes and the label gets the other 45 (written at 44), 239 bytes in all",
+  "evidence": {
+   "false_nodes": 1
+  },
+  "fix": "^connection\\ J1\\-é+\\.\\.\\.\\ records\\ a\\ node\\ at\\ \\-1\\.2345678901234567e\\+308\\ degrees\\ with\\ a\\ zone\\ of\\ \\-1\\.2345678901234567e\\+308\\ m;\\ the\\ judge\\ reads\\ 90\\ degrees\\ and\\ a\\ zone\\ of\\ 0\\.0989\\ to\\ 0\\.0989\\ m:\\ correct\\ or\\ remove\\ the\\ record$"
+ },
+ {
+  "id": "fj29-text-kept-turn-240-bytes",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "spline",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0.06,
+       0
+      ],
+      "path": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0.06,
+        0.06,
+        0
+       ],
+       [
+        2,
+        0.06,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 42.4,
+       "zone_m": 0.133
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge29 known-good of the text: fault6-leaves-45-runs-alongside-60mm reads today's full sentence, exactly 240 bytes, unchanged (the row is 0 for the clash; the case pins the text)",
+  "fix": "^separate\\ members\\ outside\\ their\\ shared\\ joint\\ by\\ their\\ oriented\\ outside\\ section\\ dimensions;\\ A\\ and\\ B\\ come\\ within\\ 26\\.9\\ degrees\\ of\\ each\\ other\\ inside\\ the\\ node\\ zone\\ at\\ connection\\ J1,\\ under\\ the\\ 30\\ degree\\ least\\ node\\ angle,\\ so\\ the\\ zone\\ does\\ not\\ apply$"
+ },
+ {
+  "id": "fj29-text-kept-under-least-angle",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.812615574,
+       0.845236523,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 25,
+       "zone_m": 0.099
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge29 known-good of the text: today's sentence, 171 bytes, unchanged",
+  "fix": "^separate\\ members\\ outside\\ their\\ shared\\ joint\\ by\\ their\\ oriented\\ outside\\ section\\ dimensions;\\ A\\ and\\ B\\ meet\\ at\\ 25\\ degrees\\ at\\ connection\\ J1,\\ under\\ the\\ 30\\ degree\\ least\\ node\\ angle$"
+ },
+ {
+  "id": "fj29-text-kept-no-record",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "brace",
+      "section": "SHS100x100x5.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "brace",
+      "section": "SHS100x100x5.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       1.231322951,
+       1.576021507,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved"
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge29 known-good of the text: today's sentence, 190 bytes, unchanged",
+  "fix": "^separate\\ members\\ outside\\ their\\ shared\\ joint\\ by\\ their\\ oriented\\ outside\\ section\\ dimensions;\\ A\\ and\\ B\\ meet\\ at\\ 52\\ degrees\\ at\\ connection\\ J1,\\ which\\ carries\\ no\\ node\\ record\\ that\\ agrees\\ with\\ the\\ judge$"
+ },
+ {
+  "id": "fj29-text-kept-false-node",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame.members",
+    "value": [
+     {
+      "id": "A",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       2,
+       0,
+       0
+      ],
+      "length_m": 2.0
+     },
+     {
+      "id": "B",
+      "role": "rib",
+      "section": "CHS88.9x4.0",
+      "shape": "straight",
+      "approval": "engineer",
+      "start": [
+       0,
+       0,
+       0
+      ],
+      "end": [
+       0.0,
+       2.0,
+       0
+      ],
+      "length_m": 2.0
+     }
+    ]
+   },
+   {
+    "op": "set",
+    "path": "connections",
+    "value": [
+     {
+      "id": "J1",
+      "members": [
+       "A",
+       "B"
+      ],
+      "at": [
+       0,
+       0,
+       0
+      ],
+      "type": "unresolved",
+      "node": {
+       "angle_deg": 45,
+       "zone_m": 0.127
+      }
+     }
+    ]
+   }
+  ],
+  "score": 0,
+  "why": "fs-judge29 known-good of the text: today's sentence, 156 bytes, unchanged",
+  "fix": "^connection\\ J1\\ records\\ a\\ node\\ at\\ 45\\ degrees\\ with\\ a\\ zone\\ of\\ 0\\.127\\ m;\\ the\\ judge\\ reads\\ 90\\ degrees\\ and\\ a\\ zone\\ of\\ 0\\.0989\\ to\\ 0\\.0989\\ m:\\ correct\\ or\\ remove\\ the\\ record$"
  }
 ]

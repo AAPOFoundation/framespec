@@ -53,6 +53,25 @@
 //    the evidence gains zones_broken and the fix names it.
 // 3. A node record with a key other than angle_deg and zone_m is false (NODE_KEYS below).
 //
+// fs-judge29: the fix within the runner's 240 bytes (lib/api.mjs runCheck) for any ids. Until fs-judge29 the fs-judge27 sentence
+// for a broken zone had 237 fixed bytes before its three ids, so the c222 cage (first pair E0-3 and x0-0-0:s1, connection-2)
+// wrote 261 bytes and the row errored; the other sentences overran with ids of about 30 bytes. Now (fitFix) today's sentence
+// is written whenever it fits, so every fix that fitted reads as before, and otherwise a short form whose literal text leaves
+// the ids room, the bytes left shared among them shortest first. Worst case, with r1 of an angle at most 5 bytes ("179.9") and
+// the 30 degree least node angle, the short forms' literal text is at most:
+//   broken zone   "separate members outside their shared joint; the node zone at connection <c> does not hold: <a> and <b> come
+//                  within <deg> degrees, under the 30 degree least node angle"                   158 bytes, 82 to 3 ids (>= 27 each)
+//   under 30      "...joint; <a> and <b> meet at <deg> degrees at connection <c>, under the 30 degree least node angle"
+//                                                                                                125 bytes, 115 to 3 ids (>= 38 each)
+//   no record     "...joint; <a> and <b> meet at <deg> degrees at connection <c>, which carries no node record that agrees with
+//                  the judge"                                                                    144 bytes, 96 to 3 ids (>= 32 each)
+//   false record  today's sentence; its figures are the record's own (any finite double, at most 24 bytes printed, as
+//                  -1.2345678901234567e+308), the judge's angle (at most 8, "179.9999") and two zones (6, "0.1234", for any
+//                  catalogue section: a zone is under 1.94 (ra + rb) + tol, so ten metres would need ra + rb over 5 m), so
+//                  201 bytes with a pair read and 185 without, 39 or more to its one id
+// A label written at n bytes is at most n (lib/api.mjs label, n >= 3). A final cut on a character boundary, ending in three dots,
+// is the guard for a figure no line above bounds (a threshold changed in thresholds.json, a zone past ten metres).
+//
 // Exact pruning (speed only; every result is the one the plain search gives). It holds for any exempt radius R per joint: A pair's search keeps its running gap G exactly
 // and changes it only by the same min() in the same order, so the original's own skips and its break decide as before.
 // It applies only where a width is a pure, finite function: a width never exceeds its circumscribed radius (CHS:
@@ -130,6 +149,25 @@ function jointWidth(row,u,v,q,surface,profile,tol) {
   const depth=skin&&unit(sub(skin,mul(u,dot(skin,u)))),across=depth&&unit(cross(u,depth));
   if(depth&&across)return (Math.abs(dot(n,depth))*row.section.d_mm+Math.abs(dot(n,across))*(row.section.b_mm??row.section.bf_mm))/2000;
   return Math.min(row.section.d_mm,row.section.b_mm??row.section.bf_mm)/2000;
+}
+// fs-judge29: every fix text within the runner's 240 bytes (lib/api.mjs runCheck), whatever the ids and figures (header).
+// `full` and `short` are lists of literal text and [name, limit] slots, each slot a document id quoted through label(). Today's
+// sentence (`full`, every slot at its own limit) is kept whenever it fits; otherwise `short` is written with the bytes its literal
+// text leaves shared among its slots, the shortest ids first, so a short id stays whole and the long ones split the rest; a
+// final cut on a character boundary is the guard for figures no derivation bounds (it ends in three dots).
+const FIX_BYTES=240;
+function cutBytes(text,n) {
+  if(Buffer.byteLength(text)<=n)return text;
+  let head='',b=0;for(const ch of text){const c=Buffer.byteLength(ch);if(b+c>n-3)break;head+=ch;b+=c;}
+  return head+'...';
+}
+function fitFix(full,short=full) {
+  const render=(parts,caps)=>parts.map((p,k)=>typeof p==='string'?p:String(label(String(p[0]),caps?caps[k]:p[1]))).join('');
+  const today=render(full);if(Buffer.byteLength(today)<=FIX_BYTES)return today;
+  const slots=short.map((p,k)=>typeof p==='string'?null:{k,need:Math.min(Buffer.byteLength(String(p[0])),p[1])}).filter(Boolean).sort((x,y)=>x.need-y.need||x.k-y.k);
+  let left=FIX_BYTES-short.reduce((s,p)=>s+(typeof p==='string'?Buffer.byteLength(p):0),0);const caps=[];
+  slots.forEach((s,i)=>{const cap=Math.max(0,Math.min(s.need,Math.floor(left/(slots.length-i))));caps[s.k]=cap;left-=cap;});
+  return cutBytes(render(short,caps),FIX_BYTES);
 }
 export default { id:'member-clearance',run(d,ctx) {
   const members=d.frame?.members??[];if(members.length<2)return null;
@@ -245,9 +283,15 @@ function search(d,rows,tol,profile,node) {
   }
   const r1=x=>x===null?null:Math.round(x*10)/10,nodes=(d.connections??[]).filter(c=>c?.node!==undefined).length;
   const evidence={pairs,first:first?.map(id=>label(id,80))??null,minimum_gap_m:Number.isFinite(minimum)?minimum:null,nodes,false_nodes:falseNodes,smallest_angle_deg:r1(smallest),largest_zone_m:largestZone,...(turned?{zones_broken:turned}:{})};
-  if(falseNode){const f=falseNode,n=x=>Number.isFinite(x)?+x.toFixed(4):'none';
-    return {score:0,evidence,fix:`connection ${label(String(f.id),80)} records a node at ${n(f.angle)} degrees with a zone of ${n(f.zone)} m; the judge reads ${f.deg===null?'no pair of its members through it':`${n(f.deg)} degrees and a zone of ${n(f.lo)} to ${n(f.hi)} m`}: correct or remove the record`};}
-  const pair=first?first.map(id=>label(id,80)).join(' and '):'';
-  const why=turn&&firstAcute?.id===turn.id?`; ${label(turn.pair[0],60)} and ${label(turn.pair[1],60)} come within ${r1(turn.deg)} degrees of each other inside the node zone at connection ${label(String(turn.id),80)}, under the ${node.min} degree least node angle, so the zone does not apply`:firstAcute?(firstAcute.deg<node.min?`; ${pair} meet at ${r1(firstAcute.deg)} degrees at connection ${label(String(firstAcute.id),80)}, under the ${node.min} degree least node angle`:`; ${pair} meet at ${r1(firstAcute.deg)} degrees at connection ${label(String(firstAcute.id),80)}, which carries no node record that agrees with the judge`):'';
-  return {score:pairs?0:1,evidence,fix:pairs?'separate members outside their shared joint by their oriented outside section dimensions'+why:''};
+  if(falseNode){const f=falseNode,n=x=>Number.isFinite(x)?+x.toFixed(4):'none',at=`records a node at ${n(f.angle)} degrees with a zone of ${n(f.zone)} m; the judge reads ${f.deg===null?'no pair of its members through it':`${n(f.deg)} degrees and a zone of ${n(f.lo)} to ${n(f.hi)} m`}: correct or remove the record`;
+    return {score:0,evidence,fix:fitFix(['connection ',[f.id,80],' '+at])};}
+  if(!pairs)return {score:1,evidence,fix:''};
+  // fs-judge29: today's sentence while it fits 240 bytes, else the short form (header). Slots are [id, today's label limit].
+  const P='separate members outside their shared joint',P0=P+' by their oriented outside section dimensions',deg=x=>r1(x),least=`under the ${node.min} degree least node angle`;
+  if(turn&&firstAcute?.id===turn.id){const [a,b]=turn.pair,c=String(turn.id);
+    return {score:0,evidence,fix:fitFix([P0+'; ',[a,60],' and ',[b,60],` come within ${deg(turn.deg)} degrees of each other inside the node zone at connection `,[c,80],`, ${least}, so the zone does not apply`],
+      [P+'; the node zone at connection ',[c,80],' does not hold: ',[a,60],' and ',[b,60],` come within ${deg(turn.deg)} degrees, ${least}`])};}
+  if(!firstAcute)return {score:0,evidence,fix:P0};
+  const said=`, ${firstAcute.deg<node.min?least:'which carries no node record that agrees with the judge'}`,tail=[[first[0],80],' and ',[first[1],80],` meet at ${deg(firstAcute.deg)} degrees at connection `,[String(firstAcute.id),80],said];
+  return {score:0,evidence,fix:fitFix([P0+'; ',...tail],[P+'; ',...tail])};
 }
