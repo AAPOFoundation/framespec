@@ -49,12 +49,12 @@ test('the pavilion with two wall cells removed over two height divisions (first 
   assert.equal(clearanceNote(await call(ws2, 'frame_set', FRAME)), undefined);
 });
 
-test('a one-division change that clears the angle but leaves an alongside pair is not named; the note says what remains, and the judge reads the applied change as still failing (review s17 finding 2)', async () => {
+test('a one-division change that clears the angle but leaves a pair overlapping beyond a joint zone is not named; the note says what remains, and the judge reads the applied change as still failing (review s17 finding 2)', async () => {
   const layout = box([2, 2, 1], ['bottom-*', 'y0-0-0']), ws = workspace(); await call(ws, 'design_new', { name: 'p', profile: 'robotic-forming', surface: layout });
   const framed = await call(ws, 'frame_set', FRAME), note = clearanceNote(framed);
   // the first pair of the row on this frame is at 30.7 degrees at a recorded node, so it overlaps beyond the zone: a kind of first pair that finding 3 now searches for too
   assert.match(note, /^Member clearance: \S+ and \S+ meet at (cage vertex \d+|the joint at \([^)]*\) m) 30\.\d degrees apart and still overlap beyond that joint's zone of \d+ mm/, note);
-  assert.match(note, /Each change built from the design's own inputs and read again leaves member-clearance at 0 \(one more division along z \(the height\): clears the angle \(smallest 31 degrees\); an alongside pair remains[;)].*so none is named\.$/, note);
+  assert.match(note, /Each change built from the design's own inputs and read again leaves member-clearance at 0 \(one more division along z \(the height\): clears the angle \(smallest 31 degrees\); a pair overlaps beyond a joint's zone[;)].*so none is named\.$/, note);
   assert.deepEqual(named(note), []); assert.doesNotMatch(note, /apply one in design_new/);
   const done = await applied(layout, [2, 2, 2], true);
   assert.equal(row(done.card, 'member-clearance').score, 0, 'the change the old note named is not a remedy'); assert.equal(done.score.accepted, 'no');
