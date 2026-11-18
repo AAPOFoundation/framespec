@@ -23,6 +23,8 @@
 // 0.02 m uncovered (lib/frame.mjs uncarriedSides): 13 stubs of 0.12 or 0.03 m on the deleted purlin's path points had every
 // sample on a member and read 0 sides; they now read 6. A deleted line end to end is also read by connections-listed, which
 // compares the recorded spacing and counts with the members (lib/spacing.mjs).
+// fs-judge33 (review s20 finding 2): a fold is a profile joint turning past frame.fold_deg (15 degrees), its own threshold; it shared
+// frame.kink_deg (30) until fs-judge33, so a wall-to-roof crease of 25 degrees with its ring deleted was accepted with bare seams.
 import { ramp, label } from '../../lib/api.mjs';
 import { memberGeom, panelCorners, pointLineDist } from '../../lib/geom.mjs';
 import { crownOf, edgeLines, foldLines } from '../../lib/skin.mjs';
@@ -37,7 +39,7 @@ export default { id: 'panel-support', run(d, ctx) {
   if (!rows.length) return null;
   // fs-judge31: the skin's edges and folds; a form-found surface is read as its fitted patch, as lib/score.mjs gives it to the rows
   const skin = d.surface?.kind === 'formfind' && Array.isArray(d.surface.control) ? { kind: 'patch', control: d.surface.control } : d.surface;
-  let edges = [], folds = []; try { edges = edgeLines(skin); folds = foldLines(skin, ctx.thresholds.frame.kink_deg); } catch { /* doc-wellformed reads the surface */ }
+  let edges = [], folds = []; try { edges = edgeLines(skin); folds = foldLines(skin, ctx.thresholds.frame.fold_deg); } catch { /* doc-wellformed reads the surface */ }
   const sides = uncarriedSides(d, crownOf(d, ctx.thresholds.frame).items, tol, { edges, folds }), open = new Set(sides.map(x => x.panel)), cornerBad = new Set(rows.filter(r => !r.carried).map(r => r.id));
   for (const r of rows) if (open.has(r.id)) r.carried = false;
   // fs-judge31: an edge or fold side leads the fix only on a panel whose corners are all on the frame; where every such panel already

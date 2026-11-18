@@ -28,9 +28,10 @@ import { fileURLToPath } from 'node:url';
 import { JUDGE, aggregate, blend, label, loadChecks, loadContext, median, profileIds, ramp, readJson, round, runCheck, textRow } from './lib/api.mjs';
 import { arc3, dist, memberGeom, panelCorners, panelGeom, pointSegDist, profileSegments, sagitta, surfaceArea, surfaceDist } from './lib/geom.mjs';
 import { sectionProps } from './lib/section.mjs';
-import { arcDist, archParts, frameModel, leavingDirections, memberContacts, memberEnds, pairAngle, pairZone, project, segSeg } from './lib/frame.mjs';
+import { arcDist, frameModel, leavingDirections, memberContacts, memberEnds, pairAngle, pairZone, project, segSeg } from './lib/frame.mjs';
 import { areaWithin, census, crownCap, crownOf, crownOpening, foldLines, patternKey, samePattern, selfCrossing } from './lib/skin.mjs';
 import { arches, beams, purlinFloor, roofLoad } from './lib/prelim.mjs';
+import { inPlaneSolve } from './lib/inplane.mjs';
 import { deviationOf, readSurface } from './lib/surface.mjs';
 import { developedBox } from './lib/developed.mjs';
 import { netCrossings } from './lib/intersections.mjs';
@@ -116,7 +117,10 @@ const MEASURES = { arc3, member: memberGeom, pointSegDist, profile: profileSegme
   selfCrossing: s => { const r = selfCrossing(s); return { crosses: r.crossings > 0, net_back: r.net_back }; }, census, crownOpening, areaWithin, patternKey, samePattern,
   crownCap: (doc, tol) => crownCap(doc, tol)?.id ?? null, crownOf: (doc, frame) => { const c = crownOf(doc, frame); return { ring: c.ring, cap: c.cap?.id ?? null, items: c.items.length }; },
   roofLoad: doc => roofLoad(doc, ctxOf()), purlinFloor: (base, ops) => purlinFloor(applyOps(readJson(join(JUDGE, 'fixtures', 'design', 'base', base + '.json')), ops), ctxOf()),
-  archParts: (doc, min, atLeast) => archParts(doc, { tol: 0.01, kink_deg: 30 }, min).filter(p => p.length >= atLeast).map(p => [p.id, p.kind, p.length]), foldLines: (surface, deg) => foldLines(surface, deg).map(l => [l[0], l.at(-1)]), beams: doc => beams(doc, ctxOf()).map(b => [b.id, b.kind, b.length, b.width, b.w]).sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1)), arches: doc => arches(doc, ctxOf()).map(a => [a.id, a.kind, a.span, a.depth]),
+  // fs-judge33: the in-plane analysis on a straight line of `straight_mm` or a semicircle of radius `semicircle_mm` (feet at height 0) in n elements: [deflection, moment, reactions]
+  inPlane: (shape, n, opts) => { const P = Array.from({ length: n + 1 }, (_, i) => (shape.straight_mm ? [shape.straight_mm * i / n, 0] : [shape.semicircle_mm * (1 - Math.cos(Math.PI * i / n)), shape.semicircle_mm * Math.sin(Math.PI * i / n)]));
+    const r = inPlaneSolve(P, opts); return [r.deflection, r.moment, ...r.reactions]; },
+  foldLines: (surface, deg) => foldLines(surface, deg).map(l => [l[0], l.at(-1)]), beams: doc => beams(doc, ctxOf()).map(b => [b.id, b.kind, b.length, b.width, b.w]).sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1)), arches: doc => arches(doc, ctxOf()).map(a => [a.id, a.kind, a.span, a.depth]),
   fdmChain: chainOracle, fdmNet: netOracle, faceClosest, ownGrid: (g, x) => ownGridProjector(g)(x),
   fdm: solveFdm, forceGraph: solveForceGraph, formFixtures: formFixtureErrors, pointPatchDistance, patchHeight,
   section: sectionProps, median, round, blend: list => blend(list), profileIds: () => profileIds(data), ...CAGE_MEASURES,

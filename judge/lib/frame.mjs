@@ -87,7 +87,25 @@ export function frameModel(doc, { tol = 0.01, kink_deg = 30 } = {}) {
       if (L.total - held.at(-1) > tol) cuts.push({ kind: 'cantilever', from: held.at(-1), to: L.total }); }
     L.held = held; L.stretches = cuts.map(c => stretchOf(L, c, pieces));
   }
-  for (const L of lines) for (const st of L.stretches) st.tributary = tributary(lines, L, st, tol);
+  for (const L of lines) for (const st of L.stretches) { st.sides = tributarySides(lines, L, st, tol); st.tributary = st.sides.near ? (st.sides.other ? (st.sides.near.d + st.sides.other.d) / 2 : st.sides.near.d / 2) : 0; }
+  // fs-judge33 (review s20 finding 1): what holds each end of a stretch. A support there, or a line of a lower level touching there,
+  // can take an arch's thrust ('support', 'lower line'); an end held only because it meets a line of its own or a higher level
+  // ('line end'), or a line held nowhere ('carried end'), is held vertically and nothing more is read into it.
+  const near = (a, b, total, closed) => Math.abs(a - b) <= tol || (closed && Math.abs(Math.abs(a - b) - total) <= tol);
+  for (const L of lines) for (const st of L.stretches) st.ends = [st.from, st.to].map(s => { const at = L.closed ? ((s % L.total) + L.total) % L.total : s; return { s,
+    by: L.supports.some(x => near(x, at, L.total, L.closed)) ? 'support'
+      : L.contacts.some(c => lines[c.other].level < L.level && near(c.s, at, L.total, L.closed)) ? 'lower line'
+      : L.held.length ? 'line end' : 'carried end' }; });
+  // fs-judge33 (review s20 section 4): a line that ends on another, where that other holds it (the ending line is of the same or a
+  // higher level), hands it the reaction of its end stretch. Each stretch lists the ends landing strictly inside it (`landing`:
+  // where along this line, the ending line, its stretch at that end and the direction it leaves in); an end at a held point of
+  // this line goes to what holds that point and is not listed.
+  for (const L of lines) for (const st of L.stretches) st.landing = [];
+  lines.forEach((C, ci) => { if (C.closed) return; for (const c of C.contacts) { const L = lines[c.other]; if (!(C.level >= L.level) || !atEnd(C, c.s)) continue;
+    const start = c.s <= tol, cst = C.stretches.find(x => (start ? Math.min(x.from, x.to) <= tol : Math.max(x.from, x.to) >= C.total - tol));
+    if (!cst) continue;
+    const r = Math.min(0.25, C.total / 4), away = unit(sub(pointAt(C, start ? r : C.total - r).at, pointAt(C, start ? 0 : C.total).at));
+    for (const st of L.stretches) for (const turn of L.closed ? [0, L.total] : [0]) { const s = c.so + turn; if (s > st.from + tol && s < st.to - tol) st.landing.push({ s, line: ci, stretch: cst, start, away }); } } });
   const model = { pieces, lines, tol }; per.set(key, model); return model;
 }
 // Geometry of one stretch: length along the line, chord, vertical rise above the chord, the pieces it runs through.
@@ -101,65 +119,32 @@ function stretchOf(L, cut, pieces) {
   const midS = wrap((lo + hi) / 2), mid = pointAt(L, midS);
   return { kind: cut.kind, length: hi - lo, chord, rise, rise_ratio: chord > 0 ? rise / chord : 0, mid: mid.at, dir: mid.dir, id: pieces[L.seg[mid.k - 1]].m.id, members: [...through].map(i => pieces[i].m), from: lo, to: hi, free: cut.kind === 'cantilever' ? cut.to : null };
 }
-// fs-judge31 (review s19 finding 1): the near-straight parts of an arch stretch. A cage's opening loop runs up one jamb, round
-// the knee, across the head and down the other jamb as one line, and that stretch rises above its chord by half of it, so the
-// whole was read as an arch, held to span over depth, and the head was never read in bending: a 12 m pavilion whose 10.71 m
-// CHS88.9 head deflects at least 73 mm against 43 mm with both ends fixed was accepted at 0.873. A part of an arch stretch whose
-// own rise over its own chord (vertical rise, as for a stretch) is under `min` (frame.arch_min_rise_ratio) is what the judge
-// calls a beam anywhere else, so it is read as one too, held at its ends: the longest such part, then the longest in what lies
-// on either side of it, and so on, so a jamb longer than its head does not hide the head (a vertical jamb is then a part the
-// beam rows leave unassessed, as any vertical stretch). The arch reading of the whole stretch is kept beside it.
-// Where the parts are looked for: the line's own vertices inside the stretch and 96 equal steps of it, so a part's ends lie on
-// those points (a part is under-read by at most one step at each end, which shortens it: for the 12 m pavilion's 18.59 m loop
-// stretch a step is 0.19 m against the 10.71 m head). On a circular arc of radius R a sub-arc turning 2a about a point where
-// the arc slopes at phi stands tan(a / 2) / 2 of its chord off it, and the vertical rise is that times cos(phi): at the crown a
-// part turns at most 4 atan(2 min), 0.3973 R at min 0.05 (review s19's estimate), and on the flanks it is longer by the slope.
-// Measured: the vault's 3.075 m ribs read parts of chord 2.12 m (0.69 R) at 56 degrees, 1.29 m at 21 to 24, 1.12 m at the crown
-// (what the flanks leave) and 0.26 m; the shell's 2.47 m at 50 degrees is its longest; the beam rows load a sloping part by
-// cos^2 of its slope, so none of these comes near a limit (sweep in fs-judge31's hand-off).
-// A part on a cantilevered arch that reaches the free end is a cantilever from its other end; any other part is a span. A part's
-// length, for the beam rows, is its chord, the distance between the ends it is held at: within the rise allowance a part may run
-// down a jamb or a wall at either end of a head (0.05 of the chord each way at most), which adds length along the member and
-// nothing to the span (on the 6 x 6 m trunk's plinth roof the part runs 6.77 m along its line over a 6.0 m chord; along the
-// line its deflection would read 1.6 times the chord's). On a near-straight part of a smooth curve the two differ by under 1 %.
-export function nearStraightParts(L, st, min, steps = 96) {
-  const lo = st.from, hi = st.to, wrap = s => (L.closed ? ((s % L.total) + L.total) % L.total : s), ss = [];
+// fs-judge33 (review s20 finding 1): fs-judge31's near-straight parts of an arch stretch (nearStraightParts, archParts) are gone;
+// the beam rows read every arch stretch by an in-plane analysis of the stretch itself (lib/inplane.mjs, lib/prelim.mjs). The
+// parts read a smooth arch's crown as a beam simply supported where nothing supports it (free shells on footings refused at 1.66
+// to 1.76 where the purlin alone, pinned at its feet, reads 0.04 to 0.08); the code is kept in .agent-work/trash of fs-judge33.
+// The points of a line from s = lo to s = hi (lo < hi; on a closed loop hi may pass the seam): `steps` equal steps, the line's own
+// vertices between, and the positions in `extra`; returns { s, pts } in order, points closer than 1e-6 m merged (the earlier kept).
+export function stretchPath(L, lo, hi, steps, extra = []) {
+  const wrap = s => (L.closed ? ((s % L.total) + L.total) % L.total : s), ss = [];
   for (let k = 0; k <= steps; k++) ss.push(lo + (hi - lo) * k / steps);
   for (let k = 1; k < L.pts.length; k++) for (const turn of L.closed ? [0, L.total] : [0]) { const s = L.cum[k] + turn; if (s > lo && s < hi) ss.push(s); }
-  ss.sort((a, b) => a - b); const S = ss.filter((s, k) => k === 0 || s - ss[k - 1] > 1e-9), P = S.map(s => pointAt(L, wrap(s)).at);
-  const flat = (i, j) => { const a = P[i], b = P[j], ab = sub(b, a), l2 = dot(ab, ab), chord = Math.sqrt(l2); if (!(chord > 0)) return false;
-    for (let k = i + 1; k < j; k++) { const t = clamp(dot(sub(P[k], a), ab) / l2); if (P[k][2] - (a[2] + ab[2] * t) >= min * chord) return false; } return true; };
-  const out = [];
-  const walkIdx = (i0, j0) => { if (j0 <= i0) return; let bi = -1, bj = -1;
-    for (let i = i0; i < j0; i++) { if (bi >= 0 && S[j0] - S[i] <= S[bj] - S[bi]) break;
-      for (let j = j0; j > i; j--) { if (bi >= 0 && S[j] - S[i] <= S[bj] - S[bi]) break; if (flat(i, j)) { bi = i; bj = j; break; } } }
-    if (bi < 0) return; out.push([bi, bj]); walkIdx(i0, bi); walkIdx(bj, j0); };
-  walkIdx(0, S.length - 1);
-  return out.sort((x, y) => x[0] - y[0]).map(([i, j]) => ({ from: S[i], to: S[j], chord: dist(P[i], P[j]) }));
+  for (const s of extra) if (s > lo && s < hi) ss.push(s);
+  ss.sort((a, b) => a - b); const S = [], P = [];
+  for (const s of ss) { const p = pointAt(L, wrap(s)).at; if (P.length && dist(p, P.at(-1)) <= 1e-6) continue; S.push(s); P.push(p); }
+  return { s: S, pts: P };
 }
-// Every near-straight part of every arch stretch, as a stretch of its own (kind, length along the line, chord, mid point and
-// direction there, the member at the mid point as its id, the members it runs through, its tributary width measured as for any
-// stretch, the line's level), with `of`, the id of the arch stretch it belongs to.
-export function archParts(doc, opts, min) {
-  const model = frameModel(doc, opts), key = `parts:${min}`; if (model[key]) return model[key]; const out = [];
-  for (const L of model.lines) for (const st of L.stretches) { if (!(st.rise_ratio >= min)) continue;
-    for (const p of nearStraightParts(L, st, min)) { if (!(p.to - p.from > model.tol)) continue;
-      const wrap = s => (L.closed ? ((s % L.total) + L.total) % L.total : s), through = new Set(), n = 16;
-      for (let k = 1; k <= n; k++) through.add(L.seg[pointAt(L, wrap(p.from + (p.to - p.from) * k / n)).k - 1]);
-      for (let k = 1; k < L.pts.length; k++) for (const turn of L.closed ? [0, L.total] : [0]) { const s = L.cum[k] + turn; if (s > p.from && s < p.to) through.add(L.seg[k - 1]); }
-      const mid = pointAt(L, wrap((p.from + p.to) / 2)), free = st.free !== null && Math.abs(p.from - st.free) <= model.tol || st.free !== null && Math.abs(p.to - st.free) <= model.tol;
-      const part = { kind: free ? 'cantilever' : 'span', length: p.chord, along: p.to - p.from, chord: p.chord, mid: mid.at, dir: mid.dir, id: model.pieces[L.seg[mid.k - 1]].m.id, members: [...through].map(i => model.pieces[i].m), of: st.id, level: L.level, line: L };
-      part.tributary = tributary(model.lines, L, part, model.tol); out.push(part); } }
-  model[key] = out; return out;
-}
-function tributary(lines, L, st, tol) {
+function tributary(lines, L, st, tol) { const { near, other } = tributarySides(lines, L, st, tol); return near ? (other ? (near.d + other.d) / 2 : near.d / 2) : 0; }
+// The nearest line alongside on either side of a stretch's middle: `near` (the nearest of all, with `across`, the direction to it
+// square to the stretch) and `other` (the nearest on the opposite side), each null when there is none. The tributary width is half
+// of each distance found: (near + other) / 2, or near / 2 alone.
+function tributarySides(lines, L, st, tol) {
   const sides = [];
   for (const C of lines) { if (C === L) continue; const h = project(C.pts, C.cum, st.mid); if (h.d <= tol) continue;
     const along = unit(sub(C.pts[h.k], C.pts[h.k - 1])); if (Math.abs(dot(along, st.dir)) < Math.SQRT1_2) continue;   // a line that crosses is not alongside
     const off = sub(h.at, st.mid), across = sub(off, mul(st.dir, dot(off, st.dir))), d = len(across); if (d > tol) sides.push({ d, across }); }
-  if (!sides.length) return 0; sides.sort((x, y) => x.d - y.d);
-  const other = sides.find(s => dot(s.across, sides[0].across) < 0);
-  return other ? (sides[0].d + other.d) / 2 : sides[0].d / 2;
+  if (!sides.length) return { near: null, other: null }; sides.sort((x, y) => x.d - y.d);
+  return { near: sides[0], other: sides.find(s => dot(s.across, sides[0].across) < 0) ?? null };
 }
 // Every stretch of every line, flat: what the preliminary structural rows iterate over.
 export const stretches = (doc, opts) => frameModel(doc, opts).lines.flatMap(L => L.stretches.map(st => ({ ...st, level: L.level, line: L })));

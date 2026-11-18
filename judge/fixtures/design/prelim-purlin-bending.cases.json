@@ -129,13 +129,13 @@
   "score": 0,
   "evidence": {
    "beams": 8,
-   "over": 8,
+   "over": 10,
    "kind": "span",
    "span_m": 9,
    "stress_mpa": 3134.3,
    "allowed_mpa": 315
   },
-  "why": "vault-good with its two inner ribs (R2, R3) and their supports removed: the three bays of every purlin line, which meet end to end, are one line held only at the end ribs, a single span of 9 m. w = (0.25 + 0.079461) x 1.185616 + self weight. Every section SHS25x25x2.0: 3134 MPa against 315 MPa. (Re-seated in hardening 3.)",
+  "why": "vault-good with its two inner ribs (R2, R3) and their supports removed: the three bays of every purlin line, which meet end to end, are one line held only at the end ribs, a single span of 9 m. w = (0.25 + 0.079461) x 1.185616 + self weight. Every section SHS25x25x2.0: 3134 MPa against 315 MPa. (Re-seated in hardening 3.) fs-judge33: over counts the arch rows too, and the two end ribs (now SHS25x25x2.0 arches on pinned feet) are read in their plane and are over as well: 10.",
   "ops": [
    {
     "op": "del",
@@ -318,7 +318,343 @@
   "score": 1
  },
  {
-  "id": "bad-fj31-purlin-portal-head-12m",
+  "id": "bad-fj33-head-landing-bending",
+  "kind": "bad",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame",
+    "value": {
+     "members": [
+      {
+       "id": "H",
+       "role": "rib",
+       "section": "SHS25x25x2.0",
+       "shape": "straight",
+       "start": [
+        0,
+        0,
+        3
+       ],
+       "end": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "R1",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        1,
+        0,
+        3
+       ],
+       "end": [
+        1,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R2",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        2,
+        0,
+        3
+       ],
+       "end": [
+        2,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R3",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        3,
+        0,
+        3
+       ],
+       "end": [
+        3,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R4",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        4,
+        0,
+        3
+       ],
+       "end": [
+        4,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R5",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        5,
+        0,
+        3
+       ],
+       "end": [
+        5,
+        4,
+        3
+       ]
+      }
+     ],
+     "supports": [
+      {
+       "at": [
+        0,
+        0,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "at": [
+        1,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        2,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        3,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        4,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        5,
+        4,
+        3
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "evidence": {
+   "landing": 5,
+   "worst": "H",
+   "kind": "span",
+   "span_m": 6
+  },
+  "why": "fs-judge33 (review s20 section 4): a 6 m head H between two supports with five roof lines (CHS88.9x4.0, 4 m, each on a support at its far end) ending on it at x = 1 to 5 m; nothing runs alongside H, so its own tributary is 0 and before fs-judge33 it carried its self-weight alone (17.6 mm against 24 mm, passed). Each line hands H the reaction of its span by the lever rule: (q t 4 + g 4) / 2 with q = 0.329461 kPa (0.25 live + 0.079461 sheet dead load), g = 0.08216 kN/m (CHS88.9x4.0), t the line's tributary (0.5 m for the outer two, 1 m for the inner three): 0.49378 and 0.82324 kN. Largest moment of the five loads on the simply supported 6 m span, at mid-span: R_A = 10.37184 / 6 = 1.72864 kN, M = 1.72864 x 3 - 0.82324 - 2 x 0.49378 = 3.37512 kN m; the uniform load with that moment is 8 M / L^2 = 0.75003 kN/m. On SHS25x25x2.0 the stress (w L^2 / 8) / Z reaches 2630 MPa against 315 MPa; with its own self-weight alone (before fs-judge33) it read about 10 MPa."
+ },
+ {
+  "id": "good-fj33-head-carries-landing-lines",
+  "kind": "good",
+  "base": "vault-good",
+  "ops": [
+   {
+    "op": "set",
+    "path": "frame",
+    "value": {
+     "members": [
+      {
+       "id": "H",
+       "role": "rib",
+       "section": "SHS150x150x6.0",
+       "shape": "straight",
+       "start": [
+        0,
+        0,
+        3
+       ],
+       "end": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "id": "R1",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        1,
+        0,
+        3
+       ],
+       "end": [
+        1,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R2",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        2,
+        0,
+        3
+       ],
+       "end": [
+        2,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R3",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        3,
+        0,
+        3
+       ],
+       "end": [
+        3,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R4",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        4,
+        0,
+        3
+       ],
+       "end": [
+        4,
+        4,
+        3
+       ]
+      },
+      {
+       "id": "R5",
+       "role": "rib",
+       "section": "CHS88.9x4.0",
+       "shape": "straight",
+       "start": [
+        5,
+        0,
+        3
+       ],
+       "end": [
+        5,
+        4,
+        3
+       ]
+      }
+     ],
+     "supports": [
+      {
+       "at": [
+        0,
+        0,
+        3
+       ]
+      },
+      {
+       "at": [
+        6,
+        0,
+        3
+       ]
+      },
+      {
+       "at": [
+        1,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        2,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        3,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        4,
+        4,
+        3
+       ]
+      },
+      {
+       "at": [
+        5,
+        4,
+        3
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "score": 1,
+  "evidence": {
+   "over": 0
+  },
+  "why": "fs-judge33 (review s20 section 4): a 6 m head H between two supports with five roof lines (CHS88.9x4.0, 4 m, each on a support at its far end) ending on it at x = 1 to 5 m; nothing runs alongside H, so its own tributary is 0 and before fs-judge33 it carried its self-weight alone (17.6 mm against 24 mm, passed). Each line hands H the reaction of its span by the lever rule: (q t 4 + g 4) / 2 with q = 0.329461 kPa (0.25 live + 0.079461 sheet dead load), g = 0.08216 kN/m (CHS88.9x4.0), t the line's tributary (0.5 m for the outer two, 1 m for the inner three): 0.49378 and 0.82324 kN. Largest moment of the five loads on the simply supported 6 m span, at mid-span: R_A = 10.37184 / 6 = 1.72864 kN, M = 1.72864 x 3 - 0.82324 - 2 x 0.49378 = 3.37512 kN m; the uniform load with that moment is 8 M / L^2 = 0.75003 kN/m. On SHS150x150x6.0: (w L^2 / 8) / Z = 1.01553 x 36e6 / 8 / 159573 = 28.6 MPa against 315 MPa."
+ },
+ {
+  "id": "bad-fj33-portal-head-12m-purlin-floor-wide",
   "kind": "bad",
   "base": "vault-good",
   "max": 0.05,
@@ -436,16 +772,15 @@
       }
      ],
      "rules": {
-      "purlin_spacing_m": 3
+      "purlin_spacing_m": 4
      }
     }
    }
   ],
   "evidence": {
-   "arch_parts": 1,
-   "over": 1,
-   "worst": "H"
+   "worst": "H",
+   "ends": "pinned on a support and pinned on a support"
   },
-  "why": "fs-judge31 (review s19 finding 1): the 12 m portal with its members labelled purlin and frame.rules.purlin_spacing_m 3 m (the record adds to the purlin floor, lib/prelim.mjs purlinFloor): the head part, chord 12 m, carries a 3 m strip and reaches 889.1 MPa against 315 MPa, a ratio past bad_ratio 1.5, so the row is 0. The whole line is an arch and the row was n/a before fs-judge31."
+  "why": "fs-judge33: replaces bad-fj31-purlin-portal-head-12m, which the in-plane reading on pinned feet now puts at 462 MPa against 315 MPa (ratio 1.47, row 0.066, above that case's 0.05); its bending moment is the portal's, not a simple span's. The same 12 m portal with a 4 m purlin strip: the moment rises with the load and the row reaches 0."
  }
 ]
