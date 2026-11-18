@@ -114,47 +114,69 @@ export async function supportLever(doc: DesignDoc, card: any): Promise<string | 
  * supported line (judge/lib/frame.mjs: level 0) held at its two ends only, and the grounded ribs it crosses, level 0 too, do not hold it: one span of 12.9 m round the walls. The candidates are `supports: low`
  * (perimeter only), then the lightest catalogue section whose second moment and modulus meet the worst stretch's deflection and stress ratios (self-weight left out, so it is a screen, not a claim). Each is built from
  * the design's own inputs and scored by the judge's whole suite: with panels it is named only when the card is accepted, with its total; a frame alone has no total, so there it is named when the purlin rows read 1
- * and no critical row that read above 0 falls to 0. The builds are held to the call's time by the estimate of budget.ts (clash.ts `seconds`), and the answer is kept for the design.
+ * and no critical row that read above 0 falls to 0. fs-fix28: the judge reads a cage's roof lines as simple spans (heads are beams), so a supports candidate that leaves a purlin row below 1 is
+ * followed by the same supports with the section its own ratios call for.
+ * A candidate is read by the two purlin rows first and scored by the whole suite only when they leave its total a chance (no critical row under (accept - floor) / (1 - floor)); 195306 takes 6 to 8 s.
+ * The builds are held to the call's time by the estimate of budget.ts (clash.ts `seconds`), and the answer is kept for the design.
  */
 const PURLIN_ROWS = ['prelim-purlin-deflection', 'prelim-purlin-bending'];
 export async function purlinLever(doc: DesignDoc, card: any): Promise<string | null> {
   const spec = (doc as DesignDoc & { spec?: Spec }).spec, failing = card.rows.filter((r: any) => PURLIN_ROWS.includes(r.id) && r.status === 'ok' && r.score < 1);
   if (doc.surface.kind !== 'cage' || !spec?.frame || !failing.length) return null;
   // A frame whose member-clearance reads below 1 has the clash search of clash.ts in the same call (up to CAGE_REMEDY_S), and the supports candidate leaves that row
-  // as it reads; a design it holds at 0 is not accepted (the 6.5 x 4.5 x 3.5 m box at divisions [4,3,2], the opening full height: supports low judged 0.5368, limited by member-clearance), so the judge's advice stands.
+  // as it reads; a design it holds at 0 is not accepted (the 6.5 x 4.5 x 3.5 m box at divisions [4,3,2], the opening full height: supports low judged 0.5283, limited by member-clearance), so the judge's advice stands.
   if (card.rows.some((r: any) => r.id === 'member-clearance' && r.status === 'ok' && r.score < 1)) return null;
   const key = `${doc.spec_hash}:${doc.profile}:purlin`;
   if (levers.has(key)) return levers.get(key)!;
   const reg = await registry(), catalog = reg.get('catalog').api!, ctx = context(doc.profile!), critical = criticalOf(ctx), panels = doc.panels.items.length > 0, frame = spec.frame as Spec['frame'] & Record<string, unknown>;
-  const options: { what: string; frame: object }[] = [];
+  const options: { what: string; frame: object; from?: string }[] = [];
   if (frame.supports === 'perimeter') options.push({ what: 'supports low', frame: { supports: 'low' } });
-  // the section of the worst stretch, by the role of its member, and the ratios its rows read
-  const worst = failing.sort((a: any, b: any) => a.score - b.score)[0], member = doc.frame.members.find(m => m.id === worst.evidence?.worst), field = member?.role === 'rib' ? 'rib_section' : 'purlin_section';
-  const now = member && catalog.section(member.section);
-  const ratio = (id: string, a: string, b: string) => { const e = card.rows.find((r: any) => r.id === id && r.status === 'ok')?.evidence; return e && e[b] > 0 ? Math.max(1, e[a] / e[b]) : 1; };
-  if (now) {
+  // the section of the worst stretch, by the role of its member, and the ratios its rows read (on the card given: the design's own, or a candidate's, where supports low leaves the stretch too long for its section)
+  const deeperFor = (d: DesignDoc, rows: any[]) => {
+    const failed = rows.filter((r: any) => PURLIN_ROWS.includes(r.id) && r.status === 'ok' && r.score < 1).sort((a: any, b: any) => a.score - b.score)[0];
+    const member = failed && d.frame.members.find(m => m.id === failed.evidence?.worst), now = member && catalog.section(member.section);
+    if (!member || !now) return null;
+    const ratio = (id: string, a: string, b: string) => { const e = rows.find((r: any) => r.id === id && r.status === 'ok')?.evidence; return e && e[b] > 0 ? Math.max(1, e[a] / e[b]) : 1; };
     const ix = now.ix_mm4 * ratio('prelim-purlin-deflection', 'deflection_mm', 'allowed_mm'), zx = now.zx_mm3 * ratio('prelim-purlin-bending', 'stress_mpa', 'allowed_mpa');
     const deeper = catalog.sections().filter((s: any) => s.ix_mm4 >= ix && s.zx_mm3 >= zx).sort((a: any, b: any) => a.mass_kg_m - b.mass_kg_m || a.name.localeCompare(b.name))[0];
-    if (deeper) options.push({ what: `${field} ${deeper.name} in place of ${member!.section}`, frame: { [field]: deeper.name } });
-  }
+    return deeper ? { field: member.role === 'rib' ? 'rib_section' : 'purlin_section', to: deeper.name as string, from: member.section as string, deeper_than_now: deeper.ix_mm4 > now.ix_mm4 } : null;
+  };
+  const section = deeperFor(doc, card.rows);
+  if (section) options.push({ what: `${section.field} ${section.to} in place of ${section.from}`, frame: { [section.field]: section.to } });
   const chs = (d: DesignDoc) => d.frame.members.every(m => catalog.section(m.section)?.od_mm !== undefined);
   let spent = seconds(doc, reg) ?? 0, stopped = false;
   const named: string[] = [], left: string[] = [];
+  // A total can reach the bar only when no critical row is under (accept - critical_floor) / (1 - critical_floor) (aggregate: total = mean x (floor + (1 - floor) x the lowest critical row), mean at most 1), so a candidate whose
+  // purlin rows are read first (two rows, no panels needed) is scored by the whole suite only when they leave it a chance: with a frame alone it is named when they read 1. A candidate that fails there is not charged.
+  const design = (ctx.thresholds as any).suites.design, reach = (design.accept - (design.critical_floor ?? 1)) / (1 - (design.critical_floor ?? 1));
+  const purlinChecks = (await designChecks()).filter((c: any) => PURLIN_ROWS.includes(c.id));
   for (const option of options) {
     try {
       const made = buildDoc({ ...spec, frame: { ...frame, ...option.frame } } as Spec, reg), cost = seconds(made, reg) ?? 0;
+      const read: any[] = []; for (const check of purlinChecks) { const result = await runCheck(check, made, ctx); read.push({ ...result, id: check.id }); }
+      const low = read.filter(r => r.status === 'ok' && r.score < 1), hopeless = panels && low.some(r => critical.has(r.id) && r.score < reach - 1e-9);
+      if (low.length && (!panels || hopeless)) {
+        // supports low alone leaves the worst stretch too long for its section (fs-fix28: heads are beams, so a cage's roof lines read as simple spans): the same change with the section its own ratios call for is tried next
+        const deeper = 'supports' in option.frame ? deeperFor(made, read) : null, was = option.from ?? deeper?.from;
+        if (deeper?.deeper_than_now) options.splice(options.indexOf(option) + 1, 0, { what: `supports low with ${deeper.field} ${deeper.to} in place of ${was}`, frame: { supports: 'low', [deeper.field]: deeper.to }, from: was });
+        left.push(`${option.what}: ${panels ? `${low.map(r => `${r.id} ${Number(r.score.toFixed(4))}`).join(' and ')}, too low for any total to reach the bar` : `${low.map(r => r.id).join(' and ')} still below 1`}`);
+        continue;
+      }
       const factor = chs(doc) && chs(made) ? REMEDY_REAL_OVER_ESTIMATE.chs : REMEDY_REAL_OVER_ESTIMATE.other;
       if (factor * (spent + cost) > CAGE_REMEDY_S) { stopped = true; break; }
       spent += cost;
       const got = await scoreDesign(made, ctx), row = (id: string) => got.rows.find((r: any) => r.id === id);
       if (panels) {
         if (got.accepted) named.push(`frame_set ${option.what} (judged ${got.total}, accepted${got.limited_by ? `, limited by ${got.limited_by}` : ''})`);
-        else left.push(`${option.what}: judged ${got.total}, limited by ${got.limited_by}`);
+        else {
+          left.push(`${option.what}: judged ${got.total}, limited by ${got.limited_by}`);
+          const deeper = 'supports' in option.frame ? deeperFor(made, got.rows) : null, was = option.from ?? deeper?.from;
+          if (deeper?.deeper_than_now) options.splice(options.indexOf(option) + 1, 0, { what: `supports low with ${deeper.field} ${deeper.to} in place of ${was}`, frame: { supports: 'low', [deeper.field]: deeper.to }, from: was });
+        }
       } else {
-        const clear = PURLIN_ROWS.every(id => row(id)?.status !== 'ok' || row(id).score === 1);
         const fell = card.rows.filter((r: any) => critical.has(r.id) && r.status === 'ok' && r.score > 1e-9 && row(r.id)?.status === 'ok' && row(r.id).score <= 1e-9).map((r: any) => r.id);
-        if (clear && !fell.length) named.push(`frame_set ${option.what}`);
-        else left.push(`${option.what}: ${clear ? `${fell.join(', ')} falls to 0` : `${PURLIN_ROWS.filter(id => row(id)?.status === 'ok' && row(id).score < 1).join(' and ')} still below 1`}`);
+        if (!fell.length) named.push(`frame_set ${option.what}`);
+        else left.push(`${option.what}: ${fell.join(', ')} falls to 0`);
       }
     } catch { /* a change the frame refuses is not a candidate */ }
   }

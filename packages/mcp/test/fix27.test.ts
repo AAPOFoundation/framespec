@@ -1,4 +1,7 @@
 import test from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { call, workspace } from './helpers.ts';
 import { buildDoc, registry } from '../../core/src/design.ts';
@@ -8,8 +11,11 @@ import { purlinLever, teachingFix } from '../src/levers.ts';
 // fs-fix27: the three live pilots of the pavilion with a large entrance (cage-pavilion-B-191734, -193103, -195306) ended at 0.702, 0.704 and 0.699 on the preliminary purlin rows. Each removed a whole long
 // wall or a block of cells reaching the ground, and asked for `supports: perimeter`, which then holds the opening's jambs and head too: the ring purlins end there, are held at their ends only and span 12.9 to
 // 17.2 m round the walls. The reply now names `supports low`, built and judged again with the whole suite, with its total; the agent that follows it is accepted.
+// fs-fix28: the judge reads the near-straight part of an arch stretch as a beam, so the 195306 roof purlins (6.14 m, SHS50x50x3.0) are simple spans under `supports low` too and it alone is refused (0.7131);
+// the reply then names `supports low` with the section its ratios call for (CHS114.3x4.5, 0.9406), and the exported design, scored by judge/check-run.mjs --suite design, reads that total.
+const root = fileURLToPath(new URL('../../../', import.meta.url));
 const sheet = 'AL5005-3.0-1500x3000';
-const PILOTS: { name: string; surface: object; frame: object; joint_m: number; total: number; after: number; limited: string | null; worst: RegExp }[] = [
+const PILOTS: { name: string; surface: object; frame: object; joint_m: number; total: number; after: number; limited: string | null; worst: RegExp; say?: string; follow?: object; then?: { say: string; follow: object; total: number } }[] = [
   { name: '191734', surface: { kind: 'cage', box_m: [6, 4, 3], divisions: [3, 2, 2], remove: ['bottom-*', 'y0-*'] },
     frame: { rib_section: 'CHS88.9x4.0', rib_spacing_m: 2.5, purlin_section: 'CHS88.9x4.0', purlin_spacing_m: 2 }, joint_m: 0.01, total: 0.7019, after: 0.9743, limited: null,
     worst: /^y1-1-1:t1 deflects 620 mm against 52 mm \(preliminary\) over a span of 12\.92 m: supports perimeter holds every node of the boundary loop, the opening's jambs and head included \(up to 3 m above the lowest support\)/ },
@@ -17,7 +23,9 @@ const PILOTS: { name: string; surface: object; frame: object; joint_m: number; t
     frame: { rib_section: 'CHS88.9x4.0', rib_spacing_m: 0.6, purlin_section: 'CHS88.9x4.0', purlin_spacing_m: 1.5 }, joint_m: 0.01, total: 0.7039, after: 0.9764, limited: null,
     worst: /^y1-1-0:t2 deflects 514 mm against 53 mm \(preliminary\) over a span of 13\.25 m: supports perimeter/ },
   { name: '195306', surface: { kind: 'cage', box_m: [6.5, 4.5, 3.5], divisions: [4, 3, 3], remove: ['bottom-*', 'y0-1-0', 'y0-2-0', 'y0-1-1', 'y0-2-1'] },
-    frame: { rib_section: 'CHS88.9x4.0', rib_spacing_m: 2, purlin_section: 'SHS50x50x3.0', purlin_spacing_m: 1.5 }, joint_m: 0.012, total: 0.7107, after: 0.8884, limited: 'prelim-span-depth',
+    frame: { rib_section: 'CHS88.9x4.0', rib_spacing_m: 2, purlin_section: 'SHS50x50x3.0', purlin_spacing_m: 1.5 }, joint_m: 0.012, total: 0.6933, after: 0.9406, limited: 'prelim-purlin-deflection',
+    say: 'supports low with purlin_section CHS114.3x4.5 in place of SHS50x50x3.0', follow: { supports: 'low', purlin_section: 'CHS114.3x4.5' },
+    then: { say: 'rib_section RHS100x50x4.0 in place of CHS88.9x4.0', follow: { rib_section: 'RHS100x50x4.0' }, total: 0.9703 },
     worst: /^y1-2-1:t1 deflects 12435 mm against 69 mm \(preliminary\) over a span of 17\.19 m: supports perimeter holds every node of the boundary loop, the opening's jambs and head included \(up to 2\.33 m above the lowest support\)/ },
 ];
 const fixOf = (card: any, id: string) => card.checks.find((c: any) => c.id === id)?.fix as string | undefined;
@@ -30,20 +38,34 @@ for (const p of PILOTS) {
     const framed = await call(ws, 'frame_set', { design: 'pavilion', ...p.frame, supports: 'perimeter' });
     const early = framed.score.worst.find((r: any) => r.id.startsWith('prelim-purlin-'));
     assert.ok(early, JSON.stringify(framed.score.worst));
-    assert.match(early.fix, /Built from the design's own inputs and judged again \(frame only, no panels laid: the purlin rows read 1 and no critical row falls to 0; panels_set gives the total\): frame_set supports low; keep perimeter only where those edges are physically supported$/);
+    assert.match(early.fix, new RegExp(`Built from the design's own inputs and judged again \\(frame only, no panels laid: the purlin rows read 1 and no critical row falls to 0; panels_set gives the total\\): frame_set ${(p.say ?? 'supports low').replace(/\./g, '\\.')}; keep perimeter only where those edges are physically supported$`));
     await call(ws, 'panels_set', { design: 'pavilion', sheet, joint_m: p.joint_m });
     const card = await call(ws, 'design_score', { design: 'pavilion' });
     assert.equal(card.total, p.total); assert.equal(card.accepted, 'no');
-    const named = `Built from the design's own inputs and judged again: frame_set supports low (judged ${p.after}, accepted${p.limited ? `, limited by ${p.limited}` : ''}); keep perimeter only where those edges are physically supported`;
+    const named = `Built from the design's own inputs and judged again: frame_set ${p.say ?? 'supports low'} (judged ${p.after}, accepted${p.limited ? `, limited by ${p.limited}` : ''}); keep perimeter only where those edges are physically supported`;
     const deflection = fixOf(card, 'prelim-purlin-deflection')!;
     assert.match(deflection, p.worst); assert.ok(deflection.endsWith(`rests on no rib. ${named}`), deflection);
     assert.doesNotMatch(deflection, /deeper section/);
     if (fixOf(card, 'prelim-purlin-bending')) assert.ok(fixOf(card, 'prelim-purlin-bending')!.endsWith(named));
     // the agent follows the reply
-    await call(ws, 'frame_set', { design: 'pavilion', ...p.frame, supports: 'low' });
+    await call(ws, 'frame_set', { design: 'pavilion', ...p.frame, supports: 'low', ...p.follow });
     const after = await call(ws, 'design_score', { design: 'pavilion' });
     assert.equal(after.total, p.after); assert.equal(after.accepted, 'yes'); assert.equal(after.limited_by, p.limited);
-    assert.equal(fixOf(after, 'prelim-purlin-deflection'), undefined); assert.equal(fixOf(after, 'prelim-purlin-bending'), undefined);
+    // the exported design, scored by the judge's own runner, reads the total the reply gave
+    const checked = async (total: number, limited: string | null) => {
+      const exported = await call(ws, 'design_export', { design: 'pavilion', format: 'json' }), file = join(ws, exported.files[0].path);
+      const run = JSON.parse(execFileSync('node', ['judge/check-run.mjs', '--suite', 'design', '--input', file, '--profile', 'robotic-forming', '--json'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26, env: { ...process.env, NODE_TEST_CONTEXT: undefined } }));
+      const [report] = run.reports; assert.equal(report.total, total); assert.equal(report.accepted, true); assert.equal(report.limited_by, limited); assert.deepEqual(run.absolute, []);
+    };
+    if (!p.then) { assert.equal(fixOf(after, 'prelim-purlin-deflection'), undefined); assert.equal(fixOf(after, 'prelim-purlin-bending'), undefined); await checked(p.after, p.limited); return; }
+    await checked(p.after, p.limited);
+    // 195306 after the first change: the purlin still reads 27 mm against 25 mm, and the reply names the next change, accepted, which the agent follows in turn
+    assert.equal(fixOf(after, 'prelim-purlin-bending'), undefined);
+    assert.ok(fixOf(after, 'prelim-purlin-deflection')!.endsWith(`Built from the design's own inputs and judged again: frame_set ${p.then.say} (judged ${p.then.total}, accepted)`), fixOf(after, 'prelim-purlin-deflection'));
+    await call(ws, 'frame_set', { design: 'pavilion', ...p.frame, supports: 'low', ...p.follow, ...p.then.follow });
+    const last = await call(ws, 'design_score', { design: 'pavilion' });
+    assert.equal(last.total, p.then.total); assert.equal(last.accepted, 'yes');
+    await checked(p.then.total, last.limited_by);
   });
 }
 
@@ -83,7 +105,8 @@ test('names none when no change built and judged is accepted, and stays silent w
   const text = await purlinLever(doc, { rows: [purlin] });
   assert.ok(text!.startsWith(": supports perimeter holds every node of the boundary loop, the opening's jambs and head included (up to 3.5 m above the lowest support), so a purlin that ends there "
     + 'is held at its ends only and rests on no rib; '), text!);
-  assert.ok(text!.endsWith('built and judged again, none is accepted (supports low: judged 0.5368, limited by member-clearance), so none is named: '
+  assert.ok(text!.endsWith('built and judged again, none is accepted (supports low: prelim-purlin-deflection 0.3793, too low for any total to reach the bar; '
+    + 'supports low with purlin_section CHS114.3x4.5 in place of CHS88.9x4.0: judged 0.5298, limited by member-clearance), so none is named: '
     + 'shorten the span between the members that carry it or use a deeper section; keep perimeter only where those edges are physically supported'), text!);
   assert.doesNotMatch(text!, /Built from/);
 });
