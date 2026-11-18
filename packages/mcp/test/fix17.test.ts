@@ -20,10 +20,10 @@ function refused(name: string, spec: Spec): string {
 }
 
 test('a form refused today builds when the retried bays stay carried and formable: panel-support 1, nothing unformable', async () => {
-  // 8 x 5 m patch, 1.5 m frame, robotic-forming: refused at 0cf0fdf ("halved 7 times along u, never along v"); laid again along v, every panel has its four corners on frame lines.
+  // 8 x 5 m patch standing on its perimeter (on its corners the judge reads the arch ribs past their deflection limit: fs-judge35), 1.5 m frame, robotic-forming: refused at 0cf0fdf ("halved 7 times along u, never along v"); laid again along v, every panel has its four corners on frame lines.
   const ws = workspace();
   await call(ws, 'design_new', { name: 'gentle', profile: 'robotic-forming', surface: { kind: 'patch', size_m: [8, 5], heights_m: [[0, 1, 1, 0], [1, 3, 3, 1], [1, 3, 3, 1], [0, 1, 1, 0]] } });
-  await call(ws, 'frame_set', frame(1.5));
+  await call(ws, 'frame_set', { ...frame(1.5), supports: 'perimeter' });
   const built = await call(ws, 'panels_set', { sheet });
   assert.deepEqual([built.panels, built.rationalised.moulds, built.rationalised.unformable], [48, 0, 0]);
   const card = await call(ws, 'design_score', {}), score = (id: string) => card.checks.find((c: { id: string }) => c.id === id).score;

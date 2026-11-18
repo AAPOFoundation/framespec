@@ -29,7 +29,7 @@ const PILOTS: { name: string; surface: object; frame: object; joint_m: number; t
     then: { say: 'rib_section RHS100x50x4.0 in place of CHS88.9x4.0', follow: { rib_section: 'RHS100x50x4.0' }, total: 0.9761 },
     worst: /^y1-1-0:t2 deflects 514 mm against 53 mm \(preliminary\) over a span of 13\.25 m: supports perimeter/ },
   { name: '195306', surface: { kind: 'cage', box_m: [6.5, 4.5, 3.5], divisions: [4, 3, 3], remove: ['bottom-*', 'y0-1-0', 'y0-2-0', 'y0-1-1', 'y0-2-1'] },
-    frame: { rib_section: 'CHS88.9x4.0', rib_spacing_m: 2, purlin_section: 'SHS50x50x3.0', purlin_spacing_m: 1.5 }, joint_m: 0.012, total: 0.6954, after: 0.9754, limited: null,
+    frame: { rib_section: 'CHS88.9x4.0', rib_spacing_m: 2, purlin_section: 'SHS50x50x3.0', purlin_spacing_m: 1.5 }, joint_m: 0.012, total: 0.6882, after: 0.9754, limited: null,
     say: 'supports low with purlin_section CHS88.9x4.0 in place of SHS50x50x3.0', follow: { supports: 'low', purlin_section: 'CHS88.9x4.0' },
     worst: /^y1-2-1:t1 deflects 12435 mm against 69 mm \(preliminary\) over a span of 17\.19 m: supports perimeter holds every node of the boundary loop, the opening's jambs and head included \(up to 2\.33 m above the lowest support\)/ },
 ];

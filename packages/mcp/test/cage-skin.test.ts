@@ -12,11 +12,13 @@ const FREE: [string, any][] = jobsFile.jobs.find((j: any) => j.id === 'free').st
 const fails = async (ws: string, tool: string, args: object) => { try { await call(ws, tool, args); } catch (error) { return (error as Error).message; } throw new Error(`${tool} did not refuse`); };
 const FORMATS = ['json', 'schedule', 'dxf', 'svg'];
 const read = (ws: string, file: { path: string }) => readFileSync(join(ws, file.path), 'utf8');
+// Free's frame_set stands its patch on the perimeter (fs-fix30); a cage takes no `supports` there, so the recipe's cage calls omit it.
+const cageFrame = ({ supports, ...rest }: any) => rest;
 /** Free's five calls with a cage in place of its surface and the guide's spacings (the recipe states ribs 3 m and purlins 1.5 m). */
 async function flow(surface: object, name: string) {
   const ws = workspace(), results: any[] = [];
   for (const [tool, args] of FREE) {
-    const given = tool === 'design_new' ? { ...args, name, surface } : tool === 'frame_set' ? { ...args, rib_spacing_m: 3, purlin_spacing_m: 1.5 } : args;
+    const given = tool === 'design_new' ? { ...args, name, surface } : tool === 'frame_set' ? { ...cageFrame(args), rib_spacing_m: 3, purlin_spacing_m: 1.5 } : args;
     results.push(await call(ws, tool, given));
   }
   return { ws, results };
@@ -78,7 +80,7 @@ test('supports: perimeter on a closed cage is refused with the remedy, and low i
 });
 
 test('design_new in spec form builds a cage with its frame and panels in one call and says what is next', async () => {
-  const frame = { ...FREE[1]![1], rib_spacing_m: 3, purlin_spacing_m: 1.5 }, panels = FREE[2]![1], ws = workspace();
+  const frame = { ...cageFrame(FREE[1]![1]), rib_spacing_m: 3, purlin_spacing_m: 1.5 }, panels = FREE[2]![1], ws = workspace();
   const built = await call(ws, 'design_new', { spec: { surface: TORUS, frame, panels }, name: 'one-call' });
   // fs-fix20: this torus is below the bar under the default profile (conventional-2026 cannot form it), so the result points at design_score; the robotic profile accepts it and points at design_export.
   assert.equal(built.score.accepted, 'no'); assert.equal(built.next, 'design_score'); assert.ok(built.score.total > 0 && built.score.stage_score === undefined);

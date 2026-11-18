@@ -115,7 +115,7 @@ test('section-governed crown uses 0.75 m and refuses an undersized cap with a us
   assert.ok((await call(ws, 'panels_set', { sheet })).panels > 0);
 });
 
-test('leaning patch deduplicates supports and its deflection fix names actual supports', async () => {
+test('leaning patch deduplicates supports and its deflection fix names a change that was judged accepted', async () => {
   const ws = workspace();
   await call(ws, 'design_new', { profile: 'robotic-forming', surface: { kind: 'patch', size_m: [8, 5],
     heights_m: [[0, 0, 0, 0], [0.5, 1.5, 2.5, 3.5], [1, 2.5, 4, 5.5], [1.2, 3, 5, 7]] } });
@@ -124,7 +124,11 @@ test('leaning patch deduplicates supports and its deflection fix names actual su
   const doc = await document(ws), scored = await call(ws, 'design_score');
   assert.equal(new Set(doc.frame.supports.map((s: any) => JSON.stringify(s.at))).size, doc.frame.supports.length);
   const deflection = scored.checks.find((c: any) => c.id === 'prelim-purlin-deflection');
-  assert.ok(deflection.score < 1); assert.match(deflection.fix, /frame_set supports.*physically supported/);
+  // fs-fix30: the reply names a change that was built and judged again (here a deeper purlin section) in place of the advice to review the supports
+  assert.ok(deflection.score < 1); assert.match(deflection.fix, /Built from the design's own inputs and judged again: frame_set purlin_section RHS150x100x5\.0 in place of CHS88\.9x4\.0 \(judged 0\.9319, accepted\)$/);
+  await call(ws, 'frame_set', { ...frame, rib_section: 'CHS88.9x4.0', purlin_section: 'RHS150x100x5.0', rib_spacing_m: 1.5 });
+  const followed = await call(ws, 'design_score');
+  assert.equal(followed.total, 0.9319); assert.equal(followed.accepted, 'yes');
 });
 
 test('surface scope is explicit in guide and tool contract within byte budgets', () => {

@@ -7,7 +7,9 @@ import { cageBudget } from '../src/common.ts';
 
 // fs-fix19 (review s15 finding 1): cage calls are estimated before they are scored and refused over the budget with a change that was built again; fs-fix20: the estimate is refitted to the faster judge, so the three boxes of the review build.
 const FREE: [string, any][] = jobsFile.jobs.find((j: any) => j.id === 'free').steps;
-const FRAME = { ...FREE[1]![1], rib_spacing_m: 3, purlin_spacing_m: 1.5 };
+// Free's frame_set stands its patch on the perimeter (fs-fix30); the cage calls of the recipe omit `supports`.
+const { supports: _supports, ...FREE_FRAME } = FREE[1]![1];
+const FRAME = { ...FREE_FRAME, rib_spacing_m: 3, purlin_spacing_m: 1.5 };
 const CLOSED = { kind: 'cage', box_m: [6, 4, 3], divisions: [3, 2, 1] }, GUIDE = { ...CLOSED, remove: ['bottom-*'] };
 const SIDE = { kind: 'cage', box_m: [8, 5, 3], divisions: [4, 3, 2], remove: ['bottom-*', 'y0-1-0', 'y0-2-0'] }, ARCADE = { kind: 'cage', box_m: [20, 3, 2], divisions: [7, 1, 1], remove: ['bottom-*'] };
 const fails = async (ws: string, tool: string, args: object) => { try { await call(ws, tool, args); } catch (error) { return (error as Error).message; } throw new Error(`${tool} did not refuse`); };
