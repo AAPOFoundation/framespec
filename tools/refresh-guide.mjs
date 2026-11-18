@@ -14,9 +14,11 @@ const jobs = JSON.parse(read('judge/jobs.json')).jobs;
 const scratch = join(root, '.agent-work/fs-fix3');
 mkdirSync(scratch, { recursive: true });
 const run = mkdtempSync(join(scratch, 'guide-'));
-let guide = read('docs/AGENT-GUIDE.md'), reference = read('docs/DESIGN-DOC.md');
+let guide = read('docs/AGENT-GUIDE.md'), reference = read('docs/DESIGN-DOC.md'), recipes = read('docs/RECIPES.md');
 const blocks = text => [...text.matchAll(/^```json\n([\s\S]*?)^```/gm)].map(m => JSON.parse(m[1]));
-assert.deepEqual(blocks(guide).filter(Array.isArray), jobs.map(j => j.steps));
+// The per-kind recipes live in docs/RECIPES.md; the first four are the locked jobs, and only their Totals lines are rebuilt here (the later recipes are replayed by the docs tests).
+assert.deepEqual(blocks(recipes).filter(Array.isArray).slice(0, jobs.length), jobs.map(j => j.steps));
+assert.equal(blocks(guide).filter(Array.isArray).length, 0, 'the guide holds no recipe');
 const report = { jobs: [], rationalisation: [] };
 const measure = async doc => {
   const ctx = loadContext({ root, profile: doc.profile });
@@ -58,7 +60,8 @@ for (const job of jobs) {
   }
 }
 let index = 0;
-guide = guide.replace(/^Totals: .+$/gm, () => {
+recipes = recipes.replace(/^Totals: .+$/gm, line => {
+  if (index >= jobs.length) return line;
   const { results } = report.jobs[index++], frame = results[1], panels = results[2];
   return `Totals: ${results.map(r => (r.score ?? r).total.toFixed(4)).join(', ')}. ` +
     `Frame: ${frame.members} members, ${frame.unique_types} types, ${frame.mass_kg.toFixed(2)} kg. ` +
@@ -90,8 +93,10 @@ for (const [path, text] of [['docs/AGENT-GUIDE.md', guide], ['docs/DESIGN-DOC.md
   const budget = thresholds.lint.size.doc[path];
   if (budget) { assert.ok(text.split('\n').length <= budget[0], `${path}: lines`); assert.ok(Buffer.byteLength(text) <= budget[1], `${path}: bytes`); }
 }
+assert.ok(Buffer.byteLength(recipes) <= 8192 && recipes.trimEnd().split('\n').length <= 60, 'docs/RECIPES.md: 8,192 bytes and 60 lines');
 writeFileSync(join(root, 'docs/AGENT-GUIDE.md'), guide);
 writeFileSync(join(root, 'docs/DESIGN-DOC.md'), reference);
+writeFileSync(join(root, 'docs/RECIPES.md'), recipes);
 writeFileSync(join(run, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 for (const { id, card } of report.jobs) console.log(`${id}: ${card.total.toFixed(4)}, accepted ${card.accepted}; ` +
   card.rows.filter(r => r.score !== null && r.score < 1).map(r => `${r.id} ${r.score}`).join('; '));

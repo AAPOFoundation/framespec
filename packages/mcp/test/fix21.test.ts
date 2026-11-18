@@ -67,7 +67,7 @@ test('every reply that returns a cage states its limit body beside the input: a 
   assert.deepEqual(box.body.limit_body_m, [6, 4, 3]);
 });
 
-test('docs/RECIPES.md states the two pilot cages as they build: the ring at its asked size is accepted, the pavilion ends below the bar at member-clearance', async () => {
+test('docs/RECIPES.md states the pilot ring as it builds: at its asked size it is accepted (the pilot pavilion is now the entrance recipe, replayed in docs.test.ts)', async () => {
   const recipes = readFileSync(join(root, 'docs/RECIPES.md'), 'utf8'), SHEET = { sheet: 'AL5005-3.0-1500x3000' }, calls = async (name: string, surface: object) => {
     const ws = workspace(); await call(ws, 'design_new', { ...FREE[0]![1], name, surface }); const frame = await call(ws, 'frame_set', FRAME);
     return { frame, panels: await call(ws, 'panels_set', SHEET) };
@@ -75,7 +75,4 @@ test('docs/RECIPES.md states the two pilot cages as they build: the ring at its 
   const ring = await calls('ring', JSON.parse(recipes.match(/^### Sizing a cage[^\n]*\n[\s\S]*?```json\n([\s\S]*?)^```/m)![1]));
   assert.ok(recipes.includes(`(body ${ring.panels.body.limit_body_m[0]} x ${ring.panels.body.limit_body_m[1]} x ${ring.panels.body.limit_body_m[2]} m)`));
   assert.ok(recipes.includes(`${ring.frame.members} members, ${ring.panels.panels} panels, ${ring.panels.score.total.toFixed(4)} accepted.`) && ring.panels.score.accepted === 'yes');
-  const pavilion = await calls('pavilion', { kind: 'cage', box_m: [6, 4, 3], divisions: [3, 2, 1], remove: ['bottom-*', 'y0-1-0'] });
-  assert.ok(recipes.includes(`${pavilion.frame.members} members, ${pavilion.panels.panels} panels, ${pavilion.panels.score.total.toFixed(3)} below the bar, limited by member-clearance`), 'the pavilion line');
-  assert.deepEqual([pavilion.panels.score.accepted, pavilion.panels.score.limited_by], ['no', 'member-clearance']);
 });
