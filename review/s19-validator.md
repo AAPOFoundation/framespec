@@ -255,7 +255,7 @@ All ten agree.
 - **Files read outside the worktree.** The pilot exports and transcripts under `~/Worktrees/framespec-scratch/pilot/`, read only.
 - **check-run's side effects, moved.** check-run created `judge/.scratch/` and `.agent-work/judge-preview-fixture/` (both gitignored). I moved them to `.agent-work/review-s19/trash/side-effects/`. The selftest cache was moved back for the check-run of the 12 m pavilion and then returned to trash.
 - **Two slips, both moved or noted.**
-  - My first write of this report went to `/Users/george/Worktrees/framespec/review/s19-validator.md`, outside the worktree. That 11-byte placeholder, and the directory it created, are moved to `.agent-work/review-s19/trash/misplaced/`.
+  - My first write of this report went to `review/s19-validator.md` in the parent folder of the worktree, outside the worktree. That 11-byte placeholder, and the directory it created, are moved to `.agent-work/review-s19/trash/misplaced/`.
   - I removed one 4-byte marker file of my own (`v/cr-done.txt`) with `rm -f`. Nothing else was deleted.
 - **Processes and git.** Every server and check-run I started has exited. No git command that changes anything was run.
 - **For the orchestrator.** Three zsh loops of another session are running here: pids 8376, 8402 and 8752, each `until ! pgrep -f "check-run.mjs --suite design"`. They match their own command line, so they will not exit (the pgrep self-match stall). I did not touch them.
