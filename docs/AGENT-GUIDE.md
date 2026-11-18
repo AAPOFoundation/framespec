@@ -5,6 +5,9 @@ Preliminary design data. Not certified. A licensed structural engineer must veri
 `design_score`: checks/profiles; `design_describe`: rules/lists. Omit `design` if unique. New: `surface` or `spec` (surface, frame, panels inside; see DESIGN-DOC), never both; replace: `name`, `replace` true, `surface` or full `spec`; surface-only drops frame/panels.
 `catalog_find` by `kind`: sections/sheets/limits/profiles. m, z up; sections mm. Spacings: maxima. Patch/formfind ribs v, purlins u. `supports` (patch/formfind/cage only): low default (ends ≤0.05 m above sampled perimeter min); perimeter: boundary ends.
 docs/DESIGN-DOC.md. Recipes (vault, shell, cone, free, two form-found, cage) are in docs/RECIPES.md: executable calls with their measured totals; replay in order. First four: judge/jobs.json. New/frame below bar; panels/score/export ≥0.8, limited_by null.
+Cage operations apply in a fixed order: `extrude` (entries in list order), `remove`, `crease`. Cage recipes beyond the first: entrance, trunk, roof, region (RECIPES.md).
+After an extrusion the sides of entry N are F.eN.k (k the edge): `design_describe` with `list` faces lists every id; `remove` and `crease` take them.
+A tight bend or clash where two raised faces meet (vertices of six edges): extrude both as one region, one `extrude` entry with both ids in `faces`.
 ## Fabrication profiles
 `catalog_find` profiles/limits; unverified.
 |Profile|Shapes/panels|Radius/depth min (ratio)|Other|
