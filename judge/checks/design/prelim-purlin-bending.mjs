@@ -15,7 +15,8 @@ export default { id: 'prelim-purlin-bending', preliminary: true, run(d, ctx) {
   // rows too, so an arch that passes adds no passing row to dilute a failing beam); `beams` counts the beam stretches' rows and
   // `arches_analysed` the members the arch rows are named by. On a frame with no beam stretch (every line an arch: a free patch
   // under robotic forming) the row stays n/a unless an arch is over its limit. The worst row named, when it is an arch, carries
-  // the footing assumption (`ends`): pinned where it stands on a support or a line of a lower level, a roller elsewhere.
+  // the footing assumption (`ends`): pinned where it stands on a support or on a line of a lower level at that line's support
+  // (fs-judge35), a roller elsewhere.
   const plain = worstPerMember(assessment.filter(b => !b.arch).map(row)), rows = worstPerMember(assessment.map(row)), parts = new Set(assessment.filter(b => b.arch).map(b => b.id)).size;
   if (!rows.length || (!plain.length && !rows.some(r => r.ratio > 1))) return null;   // arch rows alone that pass leave the row n/a, as before
   const mix = list => blend(list.map(r => ramp(r.ratio, ctx.params.bad_ratio, 1)), ctx.thresholds.aggregation);

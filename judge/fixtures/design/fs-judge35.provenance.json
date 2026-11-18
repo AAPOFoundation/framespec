@@ -1,0 +1,30 @@
+{
+ "note": "fs-judge35 evidence (review s21 findings 1 and 2). Five exports of review s21 (~/Worktrees/framespec-scratch/review-s21-v/ws/, the reviewer's product calls at 3c2e6c1 over stdio), saved unchanged as static fixtures with no runtime product import. The names carry the `rationalise-` prefix because each export records the rationalisation contract (panel `process`), which fixtures/judge9-audit.mjs expects of any base so named, as fs-judge24's bases do. Used by the bad-fj35-*/good-fj35-* cases in prelim-purlin-deflection.cases.json and the fj35-* cases in _suite.cases.json.",
+ "fixtures": [
+  {
+   "file": "base/rationalise-s21-va4.json",
+   "sha256": "bd7ed72d76f8d3a73d707d77ec4d65afcababcd9550cd6365eadb6dbccd6c03c",
+   "source": "review s21 v/calls/va4.json: design_new extrude arch span 10 m rise 5 m length 9 m, frame_set SHS75x75x4.0 ribs at 3 m, SHS50x50x3.0 purlins at 1.2 m, panels_set AL5005-3.0-1500x3000, conventional-2026; product and check-run 0.851 accepted (finding 1); from review-s21-v/ws/va4/designs/x/exports/x/design.json"
+  },
+  {
+   "file": "base/rationalise-s21-va5.json",
+   "sha256": "5523b722444cfd13c706e8c9a047c3532c0fe912e116970df8993627c210ab05",
+   "source": "review s21 v/calls/va5.json: span 13 m rise 6.5 m, SHS100x100x5.0 ribs at 3 m; product 0.8695 accepted; judge rib 1.004 under data/ (finding 1); from review-s21-v/ws/va5/designs/x/exports/x/design.json"
+  },
+  {
+   "file": "base/rationalise-s21-v12100.json",
+   "sha256": "f27caa4b29ce2759494c4d60646801000429fc58933e8e7ec403c29e1ad63ef1",
+   "source": "review s21 v/calls/v12100.json: span 12 m rise 6 m, SHS100x100x5.0 ribs at 3 m; accepted 0.9126; judge rib 0.79, fe3d 0.88 bolted (finding 1 known-good); from review-s21-v/ws/v12100/designs/x/exports/x/design.json"
+  },
+  {
+   "file": "base/rationalise-s21-fr10.json",
+   "sha256": "1296242ee29e227dfed57c6485c5c30467fa019d733d16e07cfd737446c519e4",
+   "source": "review s21 v/calls/fr10.json: RECIPES.md Free patch with size_m [10,10], CHS88.9x4.0 at 1.2 m, supports low (four corners), robotic-forming; product and check-run 0.926 accepted; fe3d bolted 5.14 (finding 2); from review-s21-v/ws/fr10/designs/fr10/exports/fr10/design.json"
+  },
+  {
+   "file": "base/rationalise-s21-fr10p.json",
+   "sha256": "438563ab374ba25c99dc5caa1665e8d05c7590a535d26147b7bba366b0c8e1b7",
+   "source": "review s21 v/calls/fr10p.json: fr10 with supports perimeter; accepted 0.9269; fe3d 0.01 (finding 2 control); from review-s21-v/ws/fr10p/designs/fr10/exports/fr10/design.json"
+  }
+ ]
+}

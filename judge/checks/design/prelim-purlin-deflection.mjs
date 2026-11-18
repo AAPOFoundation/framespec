@@ -8,20 +8,29 @@ export default { id: 'prelim-purlin-deflection', preliminary: true, run(d, ctx) 
   const E = ctx.lim('steel.e_mpa'), limit = ctx.lim('prelim.deflection_span_ratio');
   const assessment = beams(d, ctx);
   const row = b => { const L = b.length * 1000, deflection = b.arch ? b.deflection : b.kind === 'span' ? 5 * b.w * L ** 4 / (384 * E * b.ix) : b.w * L ** 4 / (8 * E * b.ix), allowed = b.arch ? b.allowed : (b.kind === 'span' ? L : 2 * L) / limit;
-    return { id: b.id, kind: b.kind, span: b.length, ratio: deflection / allowed, deflection, allowed, arch: !!b.arch, ...(b.arch ? { ends_text: archEnds(b), ends_short: archEndsShort(b) } : {}), landing: b.landing ?? 0 }; };
+    return { id: b.id, kind: b.kind, span: b.length, ratio: deflection / allowed, deflection, allowed, arch: !!b.arch, ...(b.arch ? { ends_text: archEnds(b), ends_short: archEndsShort(b) } : {}), landing: b.landing ?? 0, footed: !!b.arch && b.kind === 'span' && !b.landing && b.ends.every(e => e === 'support') }; };
   // fs-judge33 (review s20 finding 1): every arch stretch is read by an in-plane analysis of the stretch (lib/prelim.mjs beams,
   // lib/inplane.mjs), in place of fs-judge31's near-straight parts. As the parts were, the arch rows are an added reading: they may
   // lower the row, never raise it (the score is the lower of the blend over the beam stretches alone and the blend with the arch
   // rows too, so an arch that passes adds no passing row to dilute a failing beam); `beams` counts the beam stretches' rows and
   // `arches_analysed` the members the arch rows are named by. On a frame with no beam stretch (every line an arch: a free patch
   // under robotic forming) the row stays n/a unless an arch is over its limit. The worst row named, when it is an arch, carries
-  // the footing assumption (`ends`): pinned where it stands on a support or a line of a lower level, a roller elsewhere.
+  // the footing assumption (`ends`): pinned where it stands on a support or on a line of a lower level at that line's support
+  // (fs-judge35), a roller elsewhere.
   const plain = worstPerMember(assessment.filter(b => !b.arch).map(row)), rows = worstPerMember(assessment.map(row)), parts = new Set(assessment.filter(b => b.arch).map(b => b.id)).size;
   if (!rows.length || (!plain.length && !rows.some(r => r.ratio > 1))) return null;   // arch rows alone that pass leave the row n/a, as before
-  const mix = list => blend(list.map(r => ramp(r.ratio, ctx.params.bad_ratio, 1)), ctx.thresholds.aggregation);
+  // fs-judge35 (review s21 finding 1): an arch stretch with both feet on supports and no lines landing on it is read as the stated
+  // footing condition, which review s21's fe3d tracks within 10 % (vault ribs at 1.14 to 1.31 by the judge, 1.22 to 1.43 by fe3d
+  // bolted), so past its limit (ratio over 1, no margin) the member scores 0 instead of the graded ramp, which left the row at
+  // 0.4 + 0.6 (2 - r) and accepted a rib up to about 1.7 times its limit. Only these stretches: beam rows, arch stretches with a
+  // roller or lower-line end, and landed arches over-read the frame (review s21: 1.25 by the judge against 0.27 by fe3d on an
+  // accepted pavilion's roof line) and keep the ramp. A member with such a stretch past its limit scores 0 among the rows with the
+  // arches, whichever of its stretches is its worst (`footed_over` counts them).
+  const footedOver = new Set(assessment.map(row).filter(r => r.footed && r.ratio > 1).map(r => r.id));
+  const mix = (list, arches = list === rows) => blend(list.map(r => (arches && footedOver.has(r.id) ? 0 : ramp(r.ratio, ctx.params.bad_ratio, 1))), ctx.thresholds.aggregation);
   const use = plain.length && mix(plain) <= mix(rows) ? plain : rows, worst = use.reduce((a, b) => (b.ratio > a.ratio ? b : a));   // the worst named is from the rows that set the score
   return { score: mix(use),
-    evidence: { beams: plain.length, ...(parts ? { arches_analysed: parts } : {}), ...(worst.arch ? { ends: worst.ends_text } : {}), ...(worst.landing ? { landing: worst.landing } : {}), gravity_not_assessed: assessment.not_assessed.length, over: rows.filter(r => r.ratio > 1).length, worst: label(worst.id, 80), kind: worst.kind, span_m: +worst.span.toFixed(3), deflection_mm: +worst.deflection.toFixed(1), allowed_mm: +worst.allowed.toFixed(1), preliminary: true },
+    evidence: { beams: plain.length, ...(parts ? { arches_analysed: parts } : {}), ...(worst.arch ? { ends: worst.ends_text } : {}), ...(worst.landing ? { landing: worst.landing } : {}), ...(footedOver.size ? { footed_over: footedOver.size } : {}), gravity_not_assessed: assessment.not_assessed.length, over: rows.filter(r => r.ratio > 1).length, worst: label(worst.id, 80), kind: worst.kind, span_m: +worst.span.toFixed(3), deflection_mm: +worst.deflection.toFixed(1), allowed_mm: +worst.allowed.toFixed(1), preliminary: true },
     fix: worst.ratio > 1 ? (worst.arch ? `${label(worst.id, 40)} deflects ${worst.deflection.toFixed(0)} mm against ${worst.allowed.toFixed(0)} mm (preliminary) as an arch of ${worst.span.toFixed(2)} m ${worst.ends_short}${worst.landing ? `, ${worst.landing} lines landing` : ''}: hold it at more points or use a deeper section`
       : `${label(worst.id)} deflects ${worst.deflection.toFixed(0)} mm against ${worst.allowed.toFixed(0)} mm (preliminary) over a ${worst.kind} of ${worst.span.toFixed(2)} m${worst.landing ? `, ${worst.landing} lines landing` : ''}: shorten the span between the members that carry it or use a deeper section`) : '' };
 } };
