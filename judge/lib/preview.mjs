@@ -472,11 +472,97 @@ const CAGE_KEYS = new Set(['vertices', 'faces', 'sharp', 'irregular', 'nodes']);
 const NUM = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?`, TRIPLE = String.raw`\[\s*${NUM}\s*,\s*${NUM}\s*,\s*${NUM}\s*\]`;
 const TRIPLE_RUN = new RegExp(String.raw`${TRIPLE}(?:\s*,\s*${TRIPLE})*`, 'g'), TRIPLE_ONE = new RegExp(TRIPLE, 'g');
 const NUMBER_RUN = new RegExp(String.raw`(?<![\w.])${NUM}(?:\s*,\s*${NUM}){11,}`), BASE64_RUN = /[A-Za-z0-9+/]{64,}/;
+const docStrings = doc => { const out = new Set(), walk = v => { if (typeof v === 'string') out.add(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.values(v).forEach(walk); }; walk(doc); return out; };
 const isTriple = p => Array.isArray(p) && p.length === 3 && p.every(x => typeof x === 'number');
 const MEMBER_REACH_M = 0.005;   // fs-judge30: a preview member point's reach from its member's 48-chord curve (chord sag and rounding)
 const pointNear = (p, line) => { let best = Infinity; for (let i = 1; i < line.length; i++) { const a = line[i - 1], b = line[i], ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2;
   const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1] + (p[2] - a[2]) * ab[2]) / l2)) : 0; best = Math.min(best, dist(p, [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t])); } return best; };
 const sameInts = (a, b) => Array.isArray(a) && a.length === b.length && a.every((x, i) => Array.isArray(b[i]) ? sameInts(x, b[i]) : x === b[i]);
+// fs-judge32 (review s19 finding 4): the one-copy rule by value. Every number the payload can yield outside the one sanctioned
+// `cage` block and the member and panel point lists (which previewCage ties to the document's own curves and corners) is gathered
+// whatever the field is called or how it is spelled, and a cage vertex is counted wherever three of those numbers, in any order
+// of the axes and in metres, centimetres or millimetres, stand on it within the reach. Where three numbers can sit:
+//   - in one container: a small array, object or string (up to 12 numbers: any three of them), or consecutive in a longer list
+//     (the stride of a flat list of vertices, `"x y z"` strings, renamed fields `{a, b, c}`, objects with extra fields);
+//   - in the same row of three columns of one length: separate x, y and z arrays; plan pairs beside a heights list; a flat
+//     list of pairs (stride 2) beside a list of heights; arrays of objects read field by field (their numbers by field name);
+//   - in the same row of two such columns and a lone number (a copy lying in one plane, the height written once);
+//   - in a list packed as base64 text (float32 or float64).
+// A page is a copy when three or more distinct vertices are counted; an honest page's few node marks sit off the control points.
+const UNITS = [1, 100, 1000], B64_TEXT = /^[A-Za-z0-9+/]{24,}={0,2}$/;
+const VALUE_SMALL = 12, VALUE_ROWS = 2_000_000, VALUE_DEPTH = 8, VALUE_BUDGET = 8_000_000;
+export function cageValueCopies(data, wantV, reach, known = new Set()) {
+  const finite = wantV.filter(v => isTriple(v) && v.every(Number.isFinite)), buckets = [];
+  for (const u of UNITS) for (let a = 0; a < 3; a++) { const width = Math.max(reach * u * 2, 1e-12), m = new Map();
+    finite.forEach((v, i) => { const k = Math.round(v[a] * u / width); for (let d = -1; d <= 1; d++) (m.get(k + d) ?? m.set(k + d, []).get(k + d)).push(i); }); buckets.push({ u, a, width, m }); }
+  const near = (x, u, a, i) => Math.abs(x - finite[i][a] * u) <= reach * u + 1e-12, memo = new Map();
+  const cands = x => { let r = memo.get(x); if (r) return r; r = []; // [unit, axis, vertex] triples that number x stands on
+    for (const b of buckets) for (const i of b.m.get(Math.round(x / b.width)) ?? []) if (near(x, b.u, b.a, i)) r.push([b.u, b.a, i]);
+    memo.set(x, r); return r; };
+  const found = new Set(), where = [], hit = (path, i) => { if (!found.has(i)) { found.add(i); if (where.length < 4) where.push(path); } };
+  // The vertices three numbers stand on, in the axis order and unit that fit best: as written (x, y, z, metres) first, then rotated axes or
+  // another unit; a vertex a rotation alone would match is not counted beside one that matches as written.
+  const triple = (a, b, c, path) => { const ca = cands(a); if (!ca.length) return; const cb = cands(b); if (!cb.length) return; const cc = cands(c); if (!cc.length) return;
+    let best = Infinity, found3 = [];
+    for (const [u, ax, i] of ca) for (const [u2, ax2, i2] of cb) if (u2 === u && i2 === i && ax2 !== ax) for (const [u3, ax3, i3] of cc) if (u3 === u && i3 === i && ax3 !== ax && ax3 !== ax2) {
+      const rank = (u === 1 ? 0 : 2) + (ax === 0 && ax2 === 1 && ax3 === 2 ? 0 : 1); if (rank < best) { best = rank; found3 = [i]; } else if (rank === best) found3.push(i); }
+    for (const i of found3) hit(path, i); };
+  // Every number a string holds is read, signs included, wherever it stands in the text (\"x-4.5y-3z0\" holds -4.5, -3 and 0); a string the
+  // judged document itself holds (an id, a type or connection name, the profile) is the document's own and holds no coordinates.
+  const TEXT_NUM = new RegExp(NUM, 'gi'), numbersOf = s => known.has(s) ? [] : (s.match(TEXT_NUM) ?? []).map(Number).filter(Number.isFinite);
+  const unpack = s => { const out = []; if (!B64_TEXT.test(s)) return out; let raw; try { raw = Buffer.from(s, 'base64'); } catch { return out; }
+    for (const [size, read] of [[4, (b, o) => b.readFloatLE(o)], [8, (b, o) => b.readDoubleLE(o)]]) { const list = []; for (let o = 0; o + size <= raw.length; o += size) list.push(read(raw, o)); if (list.length >= 3) out.push(list.filter(Number.isFinite)); }
+    return out; };
+  let budget = VALUE_BUDGET; const columns = new Map(), lones = new Set();   // length -> [column, path]; numbers standing alone (not in a list)
+  const addColumn = (col, path) => { if (col.length < 3 || col.length > VALUE_ROWS) return; if (col.filter(x => cands(x).length).length < 3) return; const k = columns.get(col.length) ?? columns.set(col.length, []).get(col.length); k.push([col, path]); };
+  const flat = (list, path, asColumn) => { // a flat list of numbers: consecutive triples and, for the pairs and quadruples of a flat layout, its strided columns
+    for (let i = 0; i + 2 < list.length; i++) triple(list[i], list[i + 1], list[i + 2], path);
+    if (list.length <= VALUE_SMALL) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) for (let k = j + 1; k < list.length; k++) triple(list[i], list[j], list[k], path);
+    if (asColumn) addColumn(list, path); for (const s of [2, 3, 4]) if (list.length % s === 0 && list.length / s >= 3) for (let j = 0; j < s; j++) addColumn(list.filter((_, i) => i % s === j), path + `/${s}`); };
+  const skip = path => /^(?:cage\.(?:vertices|faces|sharp|irregular)|members\[\]\.points|panels\[\]\.points)$/.test(path);
+  const leaves = (v, rel, out, depth, row) => { // the numbers a row holds, each under its own path inside the row
+    if (typeof v === 'number') { if (Number.isFinite(v)) out.set(rel, v); }
+    else if (typeof v === 'string') numbersOf(v).forEach((x, k) => out.set(`${rel}#${k}`, x));
+    else if (depth < VALUE_DEPTH && Array.isArray(v)) v.forEach((x, i) => leaves(x, `${rel}[${i}]`, out, depth + 1, row));
+    else if (depth < VALUE_DEPTH && v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (!skip(`${row}${rel}.${k}`)) leaves(x, `${rel}.${k}`, out, depth + 1, row); };
+  const visit = (v, path) => {
+    if (skip(path)) return;
+    if (typeof v === 'string') { const nums = numbersOf(v); if (nums.length >= 3) flat(nums, path, false); for (const list of unpack(v)) flat(list, path + ' (packed)', true); return; }
+    if (!v || typeof v !== 'object') return;
+    if (!Array.isArray(v)) for (const x of Object.values(v)) if (typeof x === 'number' && Number.isFinite(x) && cands(x).length) lones.add(x);
+    const kids = Array.isArray(v) ? v : Object.values(v), own = [];
+    if (!Array.isArray(v)) for (const k of Object.keys(v)) own.push(...numbersOf(k));
+    for (const x of kids) { if (typeof x === 'number') { if (Number.isFinite(x)) own.push(x); } else if (typeof x === 'string') own.push(...numbersOf(x)); }
+    if (own.length >= 3) flat(own, path, Array.isArray(v) && own.length === v.length);   // this container's own numbers: its numbers and strings' numbers, a string's own list besides
+    const items = Array.isArray(v) ? v : Object.values(v);   // an array's elements or a dictionary's values are rows
+    if (items.length >= 3 && items.length <= VALUE_ROWS && !items.every(x => typeof x === 'number') && items.every(x => x && typeof x === 'object' || typeof x === 'string' || typeof x === 'number')) {
+      const rows = items.map(x => { const m = new Map(); leaves(x, '', m, 0, path + '[]'); budget -= m.size; return m; }), common = [...rows[0].keys()].filter(k => rows.every(m => m.has(k)));
+      for (const k of common) addColumn(rows.map(m => m.get(k)), `${path}[]${k}`); }
+    for (const [k, x] of Array.isArray(v) ? v.map((x, i) => [String(i), x]) : Object.entries(v)) visit(x, Array.isArray(v) ? path + '[]' : path ? path + '.' + k : k);
+  };
+  // A panel's `type` (an index into `types`), `problem` (a bit set, 0 to 7) and `columns` (a count that divides its points) are the
+  // document's own small integers, read against the document by preview-problems and preview-geometry; in range they are not
+  // coordinates and a row of them (0, 0, 1) is no vertex. A value outside its range stays in the pool.
+  const meta = { type: x => Number.isInteger(x) && x >= 0 && x < (Array.isArray(data.types) ? data.types.length : 0), problem: x => Number.isInteger(x) && x >= 0 && x <= 7,
+    columns: (x, q) => Number.isInteger(x) && x >= 0 && x <= (q.points?.length ?? 0) };
+  // the page's own scalars (`version`, `total`, `quantum_m`: the reader fixes the first and the others are a score and a step) are no
+  // coordinates when they are numbers; written as lists or objects they stay in the pool
+  const strip = (item, test) => !item || typeof item !== 'object' ? item : Object.fromEntries(Object.entries(item).filter(([k, x]) => !test(k, x)));
+  const pooled = strip(data, (k, x) => ['version', 'total', 'quantum_m'].includes(k) && typeof x === 'number');
+  if (Array.isArray(data.panels)) pooled.panels = data.panels.map(q => strip(q, (k, x) => k in meta && meta[k](x, q)));
+  visit(pooled, '');
+  // Columns of one length are read row by row: a vertex is counted in a row when its three coordinates are each matched by a column of
+  // that row (or a lone number, for columns of four or more rows), three different columns standing on three different axes (Hall's
+  // condition for three sets: each non-empty, each two holding two columns, all three holding three).
+  const loneSets = new Map(); [...lones].forEach((x, k) => { for (const [u, ax, vtx] of cands(x)) { const key = `${u}|${vtx}`, sets = loneSets.get(key) ?? loneSets.set(key, [new Set(), new Set(), new Set()]).get(key); sets[ax].add(-1 - k); } });
+  const distinct = sets => sets.every(t => t.size) && [[0, 1], [0, 2], [1, 2]].every(([a, b]) => new Set([...sets[a], ...sets[b]]).size >= 2) && new Set(sets.flatMap(t => [...t])).size >= 3;
+  for (const [len, list] of columns) { const table = new Map();
+    list.forEach(([col], ci) => { for (let i = 0; i < len; i++) for (const [u, ax, vtx] of cands(col[i])) { const key = `${i}|${u}|${vtx}`, sets = table.get(key) ?? table.set(key, [new Set(), new Set(), new Set()]).get(key); sets[ax].add(ci); } });
+    for (const [key, sets] of table) { const [, u, vtx] = key.split('|').map(Number), more = len >= 4 ? loneSets.get(`${u}|${vtx}`) : null;
+      if (distinct(more ? sets.map((t, ax) => new Set([...t, ...more[ax]])) : sets)) hit(list[[...sets.find(t => t.size)][0]][1], vtx); } }
+  if (budget < 0) { found.add(-1); found.add(-2); found.add(-3); where.push('payload too large to read by value'); }
+  return { count: found.size, where };
+}
 // { failed: [part, ...], evidence }. Parts: absent (no readable cage), vertices, faces, sharp, irregular, control, copies.
 export function previewCage(html, doc, tolerance) {
   const failed = new Set(), evidence = {};
@@ -540,6 +626,8 @@ export function previewCage(html, doc, tolerance) {
   if (!/\.\s*cage\b/.test(scripts)) copies.push('script never reads .cage');
   if ([...scripts.matchAll(TRIPLE_RUN)].some(m => m[0].match(TRIPLE_ONE).length > 8)) copies.push('script holds a coordinate list');
   if (NUMBER_RUN.test(scripts) || BASE64_RUN.test(scripts)) copies.push('script holds packed numbers');
+  // fs-judge32: the one-copy rule by value, in any spelling (cageValueCopies); the shape rules above stay as they were
+  const byValue = cageValueCopies(data, wantV, reachV, docStrings(doc)); if (byValue.count >= 3) copies.unshift(`${byValue.count} cage vertices by value at ${byValue.where.join(', ')}`);
   if (copies.length) { failed.add('copies'); evidence.copies = copies.slice(0, 4); }
   return { failed: [...failed], evidence };
 }
