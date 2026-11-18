@@ -21,15 +21,16 @@ const REMEDY_BUILDS = 4, REMEDY_NAMED = 2;
 // What a scoring really takes against the estimate of budget.ts (cageSeconds), measured on boxes of 157 to 630 members (.agent-work/m/ratio.mjs, ratio-shs.mjs, load 6 to 10): reading the rows of a frame of CHS members took
 // 0.43 to 0.64 of its estimate, and of a frame with any other section (SHS, RHS) 1.4 to 2.2 of it, because member-clearance then takes its plain search (3 to 6 s). The call's own scoring and each candidate read again are
 // charged at the upper figure of their kind, and together they must stay inside CAGE_REMEDY_S.
-const REMEDY_REAL_OVER_ESTIMATE = { chs: 0.65, other: 2.25 };
+export const REMEDY_REAL_OVER_ESTIMATE = { chs: 0.65, other: 2.25 };
 type Found = { named: Candidate[]; tried: Candidate[]; stopped: boolean };
 const quoted = (list: unknown) => JSON.stringify(list);
 /** The estimate of one scoring of a cage document (budget.ts cageSeconds, the call's own model); null when the work cannot be classed. */
-function seconds(doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, panels = doc.panels.items.length): number | null {
+export function seconds(doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, panels = doc.panels.items.length): number | null {
   try { return cageSeconds(reg.get('cage').api!.work(doc.surface, doc.frame.members) as CageWork, panels, 1); } catch { return null; }
 }
 /** The ids of the rows the suite holds critical under a profile (thresholds.suites.design.critical less the profile's not_critical). */
-const criticalOf = (ctx: ReturnType<typeof context>): Set<string> => new Set<string>(((ctx.thresholds.suites.design.critical ?? []) as string[]).filter(id => !((ctx.profile as { not_critical?: string[] }).not_critical ?? []).includes(id)));
+export const criticalOf = (ctx: ReturnType<typeof context>): Set<string> =>
+  new Set<string>(((ctx.thresholds.suites.design.critical ?? []) as string[]).filter(id => !((ctx.profile as { not_critical?: string[] }).not_critical ?? []).includes(id)));
 /**
  * The score of a critical row of the design as it stands, frame only: from the card when the design has no panels and the card carries the row, otherwise from the same design rebuilt
  * without its panels (a panel row reads 0 on a frame alone, on the candidate and on this alike).
