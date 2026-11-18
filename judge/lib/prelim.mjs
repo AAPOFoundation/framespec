@@ -76,6 +76,20 @@ export function beams(d, ctx) {
     for (const k of ['near', 'other']) if (by[k].length && by[k].reduce((t, p) => t + p.P, 0) > kpa * own[k] * plan) { uniform -= own[k]; points.push(...by[k]); }
     return { uniform: Math.max(0, uniform), points };
   };
+  // fs-judge36 (review s22 finding 1b): a one-way landed arch. An arch span with both feet on supports (`footedArch`) whose every
+  // landing line reaches it as a span that, at its far end, is held by another such arch (the purlins of a vault, spanning from
+  // gable rib to rib). There the in-plane reading is the stated footing condition with the landing reactions it was measured
+  // with (review s22: hv vaults at 1.06 to 1.30 by the judge, 1.05 to 1.34 by fe3d bolted). Landed heads over cage openings, whose
+  // landing lines go to supports or back to the head itself, are not one-way and keep the ramp (pavlow-191734's E23-24: 1.25 by
+  // the judge, 0.46 by fe3d).
+  const lineIndex = new Map(model.lines.map((L, i) => [L, i])), tol = model.tol;
+  const footedArch = t => t.kind === 'span' && t.rise_ratio >= min && t.ends.every(e => e.by === 'support');
+  const footedAt = (D, so) => D.stretches.some(t => footedArch(t) && so >= t.from - tol && so <= t.to + tol);
+  const oneWay = (L, st) => { const li = lineIndex.get(L);
+    if (!footedArch(st) || !st.landing.length) return false;
+    return st.landing.every(x => { const C = model.lines[x.line], cs = x.stretch; if (cs.kind !== 'span') return false;
+      const far = x.start ? cs.to : cs.from;   // the end of the landing stretch away from this line
+      return C.contacts.some(c => c.other !== li && Math.abs(c.s - far) <= tol && footedAt(model.lines[c.other], c.so)); }); };
   for (const st of stretches(d, frameOpts(ctx))) { const s = weakest(st, ctx); if (!s) continue; const ld = loading(st.line, st), self = s.mass * 9.81 / 1000;
     if (!(st.rise_ratio >= min)) {
       // Horizontal tributary area per member metre is width*cos(theta). Project its
@@ -100,7 +114,7 @@ export function beams(d, ctx) {
     const ends = st.kind === 'cantilever' ? (st.free === st.from ? ['free', 'fixed'] : ['fixed', 'free']) : thrust.some(Boolean) ? thrust.map(x => (x ? 'pin' : 'roller')) : ['pin', 'roller'];
     const nodeOf = x => { let best = 0; path.s.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(path.s[best] - x)) best = i; }); return best; };
     let r; try { r = inPlaneSolve(developed(path.pts), { E, I: s.ix, A: s.area, q: kpa * ld.uniform, w: self, points: ld.points.map(p => ({ node: nodeOf(p.s), P: p.P * 1000 })), ends }); } catch { continue; }
-    out.push({ id: st.id, kind: st.kind, length: st.chord, width: ld.uniform, ...(ld.points.length ? { landing: ld.points.length } : {}), arch: true, ends: st.kind === 'cantilever' ? ['fixed'] : st.ends.map(e => e.by), assumed: ends,
+    out.push({ id: st.id, kind: st.kind, length: st.chord, width: ld.uniform, ...(ld.points.length ? { landing: ld.points.length } : {}), arch: true, ends: st.kind === 'cantilever' ? ['fixed'] : st.ends.map(e => e.by), assumed: ends, ...(oneWay(st.line, st) ? { one_way: true } : {}),
       deflection: r.deflection, allowed: (st.kind === 'span' ? st.chord : 2 * st.chord) * 1000 / ratio, stress: r.moment / s.zx, ...s }); }
   per.set(key, out); return out;
 }

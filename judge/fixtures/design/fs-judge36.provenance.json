@@ -1,0 +1,25 @@
+{
+ "note": "fs-judge36 evidence (review s22 finding 1). Three exports of review s22 (~/Worktrees/framespec-scratch/review-s22-v/ws/, the reviewer's product calls at 5734c5b over stdio) and one of review s21 (~/Worktrees/framespec-scratch/review-s21-v/ws/), saved unchanged as static fixtures with no runtime product import. The vaults carry the rationalisation contract (panel process) and so take the `rationalise-` prefix, as fs-judge35's bases do; the pavilion does not and takes none. Used by the bad-fj36-*/good-fj36-*/graded-fj36-* cases in prelim-purlin-deflection.cases.json and the fj36-* cases in _suite.cases.json.",
+ "fixtures": [
+  {
+   "file": "base/rationalise-s22-hv10L5.json",
+   "sha256": "e5d6114bece9a73167d069a9dfc86fa8e6e841f24e4f6b1d1e83d00cd5786ed1",
+   "source": "review s22 v/calls/hv10L5.json: design_new extrude arch span 10 m rise 5 m length 5 m, frame_set SHS75x75x4.0 ribs at 5 m, conventional-2026; product 0.8538 accepted (finding 1); fe3d 1.34 bolted / 1.32 rigid; from review-s22-v/ws/hv10L5/designs/x/exports/x/design.json"
+  },
+  {
+   "file": "base/rationalise-s22-hv14L45.json",
+   "sha256": "9535374f67b82e7cbca1740ce835a3b75e4c8da0af080d450054cf56b26454d7",
+   "source": "review s22 v/calls/hv14L45.json: span 14 m rise 7 m length 4.5 m, SHS100x100x5.0 ribs at 4.5 m; product 0.823 accepted; judge rib 1.25 under data/; fe3d 1.16 bolted / 1.17 rigid; from review-s22-v/ws/hv14L45/designs/x/exports/x/design.json"
+  },
+  {
+   "file": "base/rationalise-s22-hv13L45.json",
+   "sha256": "511c84c85f2c806058150174839a619c44cb4f7cbe125757c94f82388a8b4715",
+   "source": "review s22 v/calls/hv13L45.json: span 13 m length 4.5 m; product 0.8691 accepted; judge rib 1.0055 under data/, fe3d 0.99 / 0.99 (the review's control); from review-s22-v/ws/hv13L45/designs/x/exports/x/design.json"
+  },
+  {
+   "file": "base/pavlow-s21-191734.json",
+   "sha256": "403707a8d0fbd850858d2a764ff5066422c185d3df40f5c50fcdb096a005726a",
+   "source": "review s21 v/calls/pavlow-191734.json (pilot cage-pavilion-B-191734's calls with lighter sections), export 'low', robotic-forming; accepted 0.9119; head E23-24 1.25 by the judge, fe3d 0.46 bolted / 0.30 rigid (review s21 runset1.log); from review-s21-v/ws/pavlow-191734/designs/pavilion/exports/low/design.json"
+  }
+ ]
+}

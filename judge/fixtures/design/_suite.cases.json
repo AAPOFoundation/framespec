@@ -25087,5 +25087,31 @@
   "base": "rationalise-s21-fr10p",
   "profile": "robotic-forming",
   "why": "fs-judge35 (review s21 finding 2): review s21's fr10p (base/rationalise-s21-fr10p.json), fr10 with supports: perimeter: every line ends on a support and the total is unchanged at 0.9269, accepted."
+ },
+ {
+  "id": "fj36-vault-gable-rib-tiny-elements",
+  "kind": "bad",
+  "base": "rationalise-s22-hv10L5",
+  "profile": "conventional-2026",
+  "max": 0.79,
+  "limited_by": "prelim-purlin-deflection",
+  "why": "fs-judge36 (review s22 finding 1): review s22's hv10L5 (base/rationalise-s22-hv10L5.json), accepted by the product at 0.8538 under data/ (0.8331 under fixture data before this package). With the in-plane path's sub-mm elements merged its gable ribs read 1.21 of their limit under fixture data (fe3d 1.34 bolted) and, being one-way, score 0: the total is 0.6999, refused."
+ },
+ {
+  "id": "fj36-vault-gable-rib-landed-past-limit",
+  "kind": "bad",
+  "base": "rationalise-s22-hv14L45",
+  "profile": "conventional-2026",
+  "max": 0.79,
+  "limited_by": "prelim-purlin-deflection",
+  "why": "fs-judge36 (review s22 finding 1b): review s22's hv14L45 (base/rationalise-s22-hv14L45.json), accepted at 0.823 under data/ (0.8042 under fixture data). Its one-way gable ribs read 1.18 of their limit under fixture data (fe3d 1.16 bolted) and score 0: the total is 0.7036, refused."
+ },
+ {
+  "id": "fj36-vault-gable-ribs-within-limit",
+  "kind": "good",
+  "base": "rationalise-s22-hv13L45",
+  "profile": "conventional-2026",
+  "min": 0.84,
+  "why": "fs-judge36 (review s22 finding 1): review s22's hv13L45 (base/rationalise-s22-hv13L45.json), one-way gable ribs at 0.9482 of their limit under fixture data: the total is unchanged at 0.8483, accepted. min is the accept bar plus 0.04, since prelim-span-depth (unchanged) holds this vault below good_min under fixture data. Under data/ the ribs read 1.0055 and it is refused (blocked.md)."
  }
 ]

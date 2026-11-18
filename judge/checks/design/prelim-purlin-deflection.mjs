@@ -8,7 +8,7 @@ export default { id: 'prelim-purlin-deflection', preliminary: true, run(d, ctx) 
   const E = ctx.lim('steel.e_mpa'), limit = ctx.lim('prelim.deflection_span_ratio');
   const assessment = beams(d, ctx);
   const row = b => { const L = b.length * 1000, deflection = b.arch ? b.deflection : b.kind === 'span' ? 5 * b.w * L ** 4 / (384 * E * b.ix) : b.w * L ** 4 / (8 * E * b.ix), allowed = b.arch ? b.allowed : (b.kind === 'span' ? L : 2 * L) / limit;
-    return { id: b.id, kind: b.kind, span: b.length, ratio: deflection / allowed, deflection, allowed, arch: !!b.arch, ...(b.arch ? { ends_text: archEnds(b), ends_short: archEndsShort(b) } : {}), landing: b.landing ?? 0, footed: !!b.arch && b.kind === 'span' && !b.landing && b.ends.every(e => e === 'support') }; };
+    return { id: b.id, kind: b.kind, span: b.length, ratio: deflection / allowed, deflection, allowed, arch: !!b.arch, ...(b.arch ? { ends_text: archEnds(b), ends_short: archEndsShort(b) } : {}), landing: b.landing ?? 0, footed: !!b.arch && b.kind === 'span' && (!b.landing || !!b.one_way) && b.ends.every(e => e === 'support'), ...(b.one_way ? { one_way: true } : {}) }; };
   // fs-judge33 (review s20 finding 1): every arch stretch is read by an in-plane analysis of the stretch (lib/prelim.mjs beams,
   // lib/inplane.mjs), in place of fs-judge31's near-straight parts. As the parts were, the arch rows are an added reading: they may
   // lower the row, never raise it (the score is the lower of the blend over the beam stretches alone and the blend with the arch
@@ -26,11 +26,15 @@ export default { id: 'prelim-purlin-deflection', preliminary: true, run(d, ctx) 
   // roller or lower-line end, and landed arches over-read the frame (review s21: 1.25 by the judge against 0.27 by fe3d on an
   // accepted pavilion's roof line) and keep the ramp. A member with such a stretch past its limit scores 0 among the rows with the
   // arches, whichever of its stretches is its worst (`footed_over` counts them).
-  const footedOver = new Set(assessment.map(row).filter(r => r.footed && r.ratio > 1).map(r => r.id));
+  // fs-judge36 (review s22 finding 1b): a landed arch is footed too when it is one-way (lib/prelim.mjs `one_way`: every line landing
+  // on it spans to another footed arch, the gable ribs of a vault), since there the reading tracks
+  // fe3d (review s22: 1.06 to 1.30 by the judge after fs-judge36's element merge, 1.05 to 1.34 by fe3d bolted). Landed heads over
+  // cage openings and cage tops keep the ramp; `one_way_over` counts the members of this kind past their limit.
+  const footedOver = new Set(assessment.map(row).filter(r => r.footed && r.ratio > 1).map(r => r.id)), oneWayOver = new Set(assessment.map(row).filter(r => r.footed && r.one_way && r.ratio > 1).map(r => r.id));
   const mix = (list, arches = list === rows) => blend(list.map(r => (arches && footedOver.has(r.id) ? 0 : ramp(r.ratio, ctx.params.bad_ratio, 1))), ctx.thresholds.aggregation);
   const use = plain.length && mix(plain) <= mix(rows) ? plain : rows, worst = use.reduce((a, b) => (b.ratio > a.ratio ? b : a));   // the worst named is from the rows that set the score
   return { score: mix(use),
-    evidence: { beams: plain.length, ...(parts ? { arches_analysed: parts } : {}), ...(worst.arch ? { ends: worst.ends_text } : {}), ...(worst.landing ? { landing: worst.landing } : {}), ...(footedOver.size ? { footed_over: footedOver.size } : {}), gravity_not_assessed: assessment.not_assessed.length, over: rows.filter(r => r.ratio > 1).length, worst: label(worst.id, 80), kind: worst.kind, span_m: +worst.span.toFixed(3), deflection_mm: +worst.deflection.toFixed(1), allowed_mm: +worst.allowed.toFixed(1), preliminary: true },
+    evidence: { beams: plain.length, ...(parts ? { arches_analysed: parts } : {}), ...(worst.arch ? { ends: worst.ends_text } : {}), ...(worst.landing ? { landing: worst.landing } : {}), ...(footedOver.size ? { footed_over: footedOver.size } : {}), ...(oneWayOver.size ? { one_way_over: oneWayOver.size } : {}), gravity_not_assessed: assessment.not_assessed.length, over: rows.filter(r => r.ratio > 1).length, worst: label(worst.id, 80), kind: worst.kind, span_m: +worst.span.toFixed(3), deflection_mm: +worst.deflection.toFixed(1), allowed_mm: +worst.allowed.toFixed(1), preliminary: true },
     fix: worst.ratio > 1 ? (worst.arch ? `${label(worst.id, 40)} deflects ${worst.deflection.toFixed(0)} mm against ${worst.allowed.toFixed(0)} mm (preliminary) as an arch of ${worst.span.toFixed(2)} m ${worst.ends_short}${worst.landing ? `, ${worst.landing} lines landing` : ''}: hold it at more points or use a deeper section`
       : `${label(worst.id)} deflects ${worst.deflection.toFixed(0)} mm against ${worst.allowed.toFixed(0)} mm (preliminary) over a ${worst.kind} of ${worst.span.toFixed(2)} m${worst.landing ? `, ${worst.landing} lines landing` : ''}: shorten the span between the members that carry it or use a deeper section`) : '' };
 } };
