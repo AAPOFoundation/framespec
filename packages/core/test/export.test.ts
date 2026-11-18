@@ -341,3 +341,14 @@ test('legacy cone without a sector still exports a rectangular pattern', () => {
   near((box.x1 - box.x0) / 1000, p.developed.width_m, 1e-6);
   near((box.y1 - box.y0) / 1000, p.developed.length_m, 1e-6);
 });
+
+test('a grid shell (patch or form-found, ribs and purlins) states in the schedule notes that its crossings must be moment-rigid; an extrusion does not (review s20 finding 4)', () => {
+  const note = /grid shell: the ribs and purlins carry the load through their crossings, which must be moment-rigid/;
+  const shell = fixture('free-purlins');
+  assert.equal(shell.surface.kind, 'patch'); assert.ok(shell.frame.members.some(m => m.role === 'rib') && shell.frame.members.some(m => m.role === 'purlin'));
+  assert.match(formats.schedule(shell)[0]!.text, note);
+  const found = fixture('formfind-four-edges'); assert.equal(found.surface.kind, 'formfind');
+  assert.match(formats.schedule(found)[0]!.text, note);
+  assert.doesNotMatch(formats.schedule(fixture('vault-good'))[0]!.text, note);
+  const ribsOnly = fixture('shell-free'); assert.equal(ribsOnly.surface.kind, 'patch'); assert.doesNotMatch(formats.schedule(ribsOnly)[0]!.text, note);
+});

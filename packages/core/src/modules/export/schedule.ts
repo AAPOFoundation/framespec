@@ -76,6 +76,9 @@ export function schedule(doc: DesignDoc): File[] {
     notes.push(`nodes: ${nodes.length} connection${nodes.length > 1 ? 's' : ''} where members meet under 60 degrees (smallest ${smallest} degrees, largest zone ${largest} m); ` +
       'members are not trimmed, each record is in design.json connections');
   }
+  // A grid shell (a patch or form-found frame of ribs crossing purlins) holds its load through the crossings, which the judge reads as rigid: review s20 finding 4.
+  if ((doc.surface.kind === 'patch' || doc.surface.kind === 'formfind') && doc.frame.members.some(m => m.role === 'rib') && doc.frame.members.some(m => m.role === 'purlin'))
+    notes.push('grid shell: the ribs and purlins carry the load through their crossings, which must be moment-rigid; the connections here are unresolved');
   const types = panelTypes(doc), labels = new Map([...types].flatMap(([type, ps]) => ps.map(p => [p.id, type] as const)));
   const formed = doc.panels.items.some(p => p.process !== undefined), depot = mouldRows(doc), cage = doc.surface.kind === 'cage';   // a cage panel's face is listed beside its mark
   return [

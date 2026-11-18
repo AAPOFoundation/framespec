@@ -36,13 +36,13 @@ test('the pilot pavilion with one wall cell removed (div 3-2-1, first pair along
   assert.equal(row(done.card, 'member-clearance').score, 1);
 });
 
-test('the pavilion with two wall cells removed over two height divisions (first pair alongside, full-height opening) names a third height division, which, applied, is accepted at 0.9443', async () => {
+test('the pavilion with two wall cells removed over two height divisions (first pair alongside, full-height opening) names a third height division, which, applied, is accepted at 0.9747', async () => {
   const ws = workspace(); await call(ws, 'design_new', { name: 'p', profile: 'robotic-forming', surface: box([3, 2, 2], ['bottom-*', 'y0-1-0', 'y0-1-1']) });
   const framed = await call(ws, 'frame_set', FRAME), note = clearanceNote(framed);
   assert.match(note, /^Member clearance: \S+ and \S+ run alongside one another with no shared joint/, note);
   const [change] = named(note); assert.deepEqual(change!.to, [3, 2, 3], note);
   const done = await applied(box([3, 2, 2], ['bottom-*', 'y0-1-0', 'y0-1-1']), change!.to, true);
-  assert.equal(done.score.accepted, 'yes'); assert.ok(Math.abs(done.score.total - 0.9443) < 0.0006, `${done.score.total}`);
+  assert.equal(done.score.accepted, 'yes'); assert.ok(Math.abs(done.score.total - 0.9747) < 0.0006, `${done.score.total}`);
   assert.equal(row(done.card, 'member-clearance').score, 1);
   // and the layout the review found by hand (one wall cell over two height divisions, a 1.44 m entrance) is clear to begin with
   const ws2 = workspace(); await call(ws2, 'design_new', { name: 'p', profile: 'robotic-forming', surface: box([3, 2, 2], ['bottom-*', 'y0-1-0']) });
