@@ -9,10 +9,22 @@
 // reads 5 q L^4 / (384 E I) to under 0.1 %, measure cases fj33-inplane-*).
 // Ends: 'pin' (ux and uz held), 'roller' (uz held, ux free: no horizontal reaction, so no thrust), 'fixed' (all three held) and
 // 'free'. Returns the largest vertical deflection of any node (mm, either sign), the largest bending moment at any element end
-// (N mm), the vertical reactions at the two ends (N) and the node count.
+// (N mm), the vertical reactions at the two ends (N) and the node count (after the merge below).
 // Units: x, z in mm; E in MPa (N / mm2); I in mm4; A in mm2; q and w in N / mm; point loads in N.
 const DOF = 3, BAND = 5;   // a chain couples node i only with node i + 1: dofs 3i .. 3i + 5
-export function inPlaneSolve(P, { E, I, A, q, w, points = [], ends }) {
+// fs-judge36 (review s22 finding 1a): the path a stretch is laid out on merges uniform samples, the line's own vertices and the
+// landing points, so two of them can fall micrometres apart (0.004 mm elements beside 50 mm ones on a span-10 vault rib), and the
+// elimination below, which does not pivot, then loses the answer (that rib read 3.6 mm against 33.0 mm by fe3d). Before the solve
+// a point within MERGE_MM of the last point kept is dropped (the last point of the line is always kept, in place of a kept point
+// within MERGE_MM of it) and each point load moves to its nearest kept node. A path with no element that short is solved as given.
+export const MERGE_MM = 1;
+export function inPlaneSolve(P0, { E, I, A, q, w, points: points0 = [], ends }) {
+  const keep = [0];
+  for (let i = 1; i < P0.length; i++) if (Math.hypot(P0[i][0] - P0[keep.at(-1)][0], P0[i][1] - P0[keep.at(-1)][1]) > MERGE_MM) keep.push(i);
+  if (keep.at(-1) !== P0.length - 1) { if (keep.length > 1) keep[keep.length - 1] = P0.length - 1; else keep.push(P0.length - 1); }
+  const merged = keep.length !== P0.length, P = merged ? keep.map(i => P0[i]) : P0;
+  const nearest = node => { let b = 0; P.forEach((p, i) => { if (Math.hypot(p[0] - P0[node][0], p[1] - P0[node][1]) < Math.hypot(P[b][0] - P0[node][0], P[b][1] - P0[node][1])) b = i; }); return b; };
+  const points = merged ? points0.map(p => ({ ...p, node: nearest(p.node) })) : points0;
   const n = P.length, N = DOF * n, K = Array.from({ length: N }, () => new Float64Array(2 * BAND + 1)), F = new Float64Array(N);
   const at = (i, j) => j - i + BAND;   // banded storage: row i, column j at index j - i + BAND
   const els = [];
