@@ -1,0 +1,526 @@
+{
+ "listing": "pilot-3513179.txt",
+ "runs": 18,
+ "accepted": 17,
+ "below": [
+  "cage-pavilion-B-073932"
+ ],
+ "listing_agrees": 18,
+ "reply_agrees": 18,
+ "calls_per_accepted_design": {
+  "all_runs": 11.412,
+  "accepted_runs": {
+   "n": 17,
+   "median": 10,
+   "p95": 21,
+   "max": 21
+  }
+ },
+ "framespec_calls_per_accepted_design": {
+  "all_runs": 10.118,
+  "accepted_runs": {
+   "n": 17,
+   "median": 9,
+   "p95": 19,
+   "max": 19
+  }
+ },
+ "call_bound_s": {
+  "n": 172,
+  "median": 4.065,
+  "p95": 25.727,
+  "max": 74.805
+ },
+ "run_tool_s": {
+  "n": 18,
+  "median": 14.301,
+  "p95": 183.395,
+  "max": 183.395
+ },
+ "reply_bytes": {
+  "all": {
+   "n": 172,
+   "median": 1986,
+   "p95": 4926,
+   "max": 6194
+  },
+  "by_tool": {
+   "catalog_find": {
+    "n": 53,
+    "median": 718,
+    "p95": 4590,
+    "max": 4590
+   },
+   "design_describe": {
+    "n": 15,
+    "median": 4927,
+    "p95": 6194,
+    "max": 6194
+   },
+   "design_export": {
+    "n": 18,
+    "median": 1047,
+    "p95": 1411,
+    "max": 1411
+   },
+   "design_new": {
+    "n": 29,
+    "median": 2663,
+    "p95": 2934,
+    "max": 3008
+   },
+   "design_score": {
+    "n": 5,
+    "median": 3959,
+    "p95": 4632,
+    "max": 4632
+   },
+   "frame_set": {
+    "n": 34,
+    "median": 2226.5,
+    "p95": 2620,
+    "max": 2694
+   },
+   "panels_set": {
+    "n": 18,
+    "median": 2582.5,
+    "p95": 3639,
+    "max": 3639
+   }
+  }
+ },
+ "tokens_per_accepted_design": {
+  "all_runs": 223797,
+  "accepted_runs": {
+   "n": 17,
+   "median": 179512,
+   "p95": 695455,
+   "max": 695455
+  },
+  "output": {
+   "n": 17,
+   "median": 7034,
+   "p95": 35868,
+   "max": 35868
+  },
+  "cache_read": {
+   "n": 17,
+   "median": 145737,
+   "p95": 599430,
+   "max": 599430
+  },
+  "cache_creation": {
+   "n": 17,
+   "median": 20559,
+   "p95": 60127,
+   "max": 60127
+  }
+ },
+ "wall_s_accepted_runs": {
+  "n": 17,
+  "median": 130.716,
+  "p95": 543.627,
+  "max": 543.627
+ },
+ "export_present": 18,
+ "export_on_disk": 18,
+ "faults": [],
+ "per_run": [
+  {
+   "run": "vault-B-071242",
+   "task": "vault",
+   "accepted": true,
+   "calls": 8,
+   "errors": 0,
+   "framespec_calls": 7,
+   "wall_s": 69.294,
+   "tool_s": 0.619,
+   "max_call_s": 0.619,
+   "max_reply_bytes": 1585,
+   "median_reply_bytes": 802,
+   "tokens": {
+    "input": 13,
+    "cache_creation": 18266,
+    "cache_read": 88845,
+    "output": 4271,
+    "total": 111395
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "shell-B-071824",
+   "task": "shell",
+   "accepted": true,
+   "calls": 7,
+   "errors": 0,
+   "framespec_calls": 6,
+   "wall_s": 40.665,
+   "tool_s": 0.51,
+   "max_call_s": 0.51,
+   "max_reply_bytes": 2706,
+   "median_reply_bytes": 1421,
+   "tokens": {
+    "input": 13,
+    "cache_creation": 13620,
+    "cache_read": 93313,
+    "output": 2586,
+    "total": 109532
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "free-B-071907",
+   "task": "free",
+   "accepted": true,
+   "calls": 10,
+   "errors": 0,
+   "framespec_calls": 9,
+   "wall_s": 290.491,
+   "tool_s": 6.286,
+   "max_call_s": 6.286,
+   "max_reply_bytes": 5448,
+   "median_reply_bytes": 2441,
+   "tokens": {
+    "input": 13,
+    "cache_creation": 33634,
+    "cache_read": 145737,
+    "output": 20765,
+    "total": 200149
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "formfind-B-072402",
+   "task": "formfind",
+   "accepted": true,
+   "calls": 12,
+   "errors": 2,
+   "framespec_calls": 11,
+   "wall_s": 144.982,
+   "tool_s": 33.114,
+   "max_call_s": 16.002,
+   "max_reply_bytes": 3639,
+   "median_reply_bytes": 2392,
+   "tokens": {
+    "input": 18,
+    "cache_creation": 21368,
+    "cache_read": 208909,
+    "output": 7034,
+    "total": 237329
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "cage-pavilion-B-072637",
+   "task": "cage-pavilion",
+   "accepted": true,
+   "calls": 15,
+   "errors": 0,
+   "framespec_calls": 13,
+   "wall_s": 233.135,
+   "tool_s": 25.727,
+   "max_call_s": 25.727,
+   "max_reply_bytes": 4590,
+   "median_reply_bytes": 2536,
+   "tokens": {
+    "input": 22,
+    "cache_creation": 29455,
+    "cache_read": 301444,
+    "output": 12658,
+    "total": 343579
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "cage-ring-B-073035",
+   "task": "cage-ring",
+   "accepted": true,
+   "calls": 10,
+   "errors": 0,
+   "framespec_calls": 9,
+   "wall_s": 135.874,
+   "tool_s": 17.985,
+   "max_call_s": 17.985,
+   "max_reply_bytes": 2331,
+   "median_reply_bytes": 1160,
+   "tokens": {
+    "input": 14,
+    "cache_creation": 19573,
+    "cache_read": 124731,
+    "output": 7450,
+    "total": 151768
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "vault-B-073258",
+   "task": "vault",
+   "accepted": true,
+   "calls": 8,
+   "errors": 0,
+   "framespec_calls": 7,
+   "wall_s": 75.314,
+   "tool_s": 0.727,
+   "max_call_s": 0.727,
+   "max_reply_bytes": 2706,
+   "median_reply_bytes": 1150,
+   "tokens": {
+    "input": 14,
+    "cache_creation": 15331,
+    "cache_read": 116218,
+    "output": 4450,
+    "total": 136013
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "shell-B-073416",
+   "task": "shell",
+   "accepted": true,
+   "calls": 9,
+   "errors": 0,
+   "framespec_calls": 8,
+   "wall_s": 67.615,
+   "tool_s": 0.734,
+   "max_call_s": 0.734,
+   "max_reply_bytes": 5116,
+   "median_reply_bytes": 1421.5,
+   "tokens": {
+    "input": 14,
+    "cache_creation": 16785,
+    "cache_read": 112829,
+    "output": 4289,
+    "total": 133917
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "free-B-073526",
+   "task": "free",
+   "accepted": true,
+   "calls": 11,
+   "errors": 0,
+   "framespec_calls": 10,
+   "wall_s": 130.716,
+   "tool_s": 12.856,
+   "max_call_s": 12.856,
+   "max_reply_bytes": 5594,
+   "median_reply_bytes": 2689.5,
+   "tokens": {
+    "input": 15,
+    "cache_creation": 22811,
+    "cache_read": 149209,
+    "output": 7477,
+    "total": 179512
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "formfind-B-073742",
+   "task": "formfind",
+   "accepted": true,
+   "calls": 11,
+   "errors": 0,
+   "framespec_calls": 10,
+   "wall_s": 103.868,
+   "tool_s": 17.082,
+   "max_call_s": 14.956,
+   "max_reply_bytes": 3554,
+   "median_reply_bytes": 2364,
+   "tokens": {
+    "input": 16,
+    "cache_creation": 20559,
+    "cache_read": 166143,
+    "output": 5345,
+    "total": 192063
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "cage-pavilion-B-073932",
+   "task": "cage-pavilion",
+   "accepted": false,
+   "calls": 13,
+   "errors": 0,
+   "framespec_calls": 12,
+   "wall_s": 427.675,
+   "tool_s": 183.395,
+   "max_call_s": 74.805,
+   "max_reply_bytes": 4632,
+   "median_reply_bytes": 2590,
+   "tokens": {
+    "input": 20,
+    "cache_creation": 31626,
+    "cache_read": 261479,
+    "output": 15017,
+    "total": 308142
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "cage-ring-B-074714",
+   "task": "cage-ring",
+   "accepted": true,
+   "calls": 15,
+   "errors": 0,
+   "framespec_calls": 12,
+   "wall_s": 147.393,
+   "tool_s": 22.997,
+   "max_call_s": 22.666,
+   "max_reply_bytes": 5838,
+   "median_reply_bytes": 2328,
+   "tokens": {
+    "input": 20,
+    "cache_creation": 26364,
+    "cache_read": 219102,
+    "output": 7973,
+    "total": 253459
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "vault-B-074949",
+   "task": "vault",
+   "accepted": true,
+   "calls": 8,
+   "errors": 0,
+   "framespec_calls": 7,
+   "wall_s": 55.322,
+   "tool_s": 0.535,
+   "max_call_s": 0.535,
+   "max_reply_bytes": 1585,
+   "median_reply_bytes": 1149,
+   "tokens": {
+    "input": 13,
+    "cache_creation": 13940,
+    "cache_read": 94067,
+    "output": 3500,
+    "total": 111520
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "shell-B-075046",
+   "task": "shell",
+   "accepted": true,
+   "calls": 7,
+   "errors": 0,
+   "framespec_calls": 6,
+   "wall_s": 48.41,
+   "tool_s": 0.531,
+   "max_call_s": 0.531,
+   "max_reply_bytes": 1579,
+   "median_reply_bytes": 1336,
+   "tokens": {
+    "input": 13,
+    "cache_creation": 13086,
+    "cache_read": 91326,
+    "output": 3101,
+    "total": 107526
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "free-B-075136",
+   "task": "free",
+   "accepted": true,
+   "calls": 9,
+   "errors": 0,
+   "framespec_calls": 8,
+   "wall_s": 118.693,
+   "tool_s": 14.329,
+   "max_call_s": 14.329,
+   "max_reply_bytes": 3959,
+   "median_reply_bytes": 2333.5,
+   "tokens": {
+    "input": 14,
+    "cache_creation": 18852,
+    "cache_read": 123300,
+    "output": 6185,
+    "total": 148351
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "formfind-B-075341",
+   "task": "formfind",
+   "accepted": true,
+   "calls": 9,
+   "errors": 0,
+   "framespec_calls": 8,
+   "wall_s": 133.455,
+   "tool_s": 14.272,
+   "max_call_s": 14.272,
+   "max_reply_bytes": 3539,
+   "median_reply_bytes": 2454,
+   "tokens": {
+    "input": 15,
+    "cache_creation": 21710,
+    "cache_read": 153844,
+    "output": 7525,
+    "total": 183094
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "cage-pavilion-B-075601",
+   "task": "cage-pavilion",
+   "accepted": true,
+   "calls": 21,
+   "errors": 0,
+   "framespec_calls": 19,
+   "wall_s": 543.627,
+   "tool_s": 19.381,
+   "max_call_s": 19.381,
+   "max_reply_bytes": 6194,
+   "median_reply_bytes": 2706,
+   "tokens": {
+    "input": 30,
+    "cache_creation": 60127,
+    "cache_read": 599430,
+    "output": 35868,
+    "total": 695455
+   },
+   "export": true,
+   "on_disk": true
+  },
+  {
+   "run": "cage-ring-B-080508",
+   "task": "cage-ring",
+   "accepted": true,
+   "calls": 11,
+   "errors": 0,
+   "framespec_calls": 10,
+   "wall_s": 143.932,
+   "tool_s": 15.995,
+   "max_call_s": 15.995,
+   "max_reply_bytes": 2850,
+   "median_reply_bytes": 1849.5,
+   "tokens": {
+    "input": 16,
+    "cache_creation": 21437,
+    "cache_read": 172206,
+    "output": 8087,
+    "total": 201746
+   },
+   "export": true,
+   "on_disk": true
+  }
+ ]
+}

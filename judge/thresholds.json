@@ -1798,5 +1798,29 @@
   "grid_share_of_tolerance": 0.1,
   "bound_share_of_tolerance": 0.1,
   "grid_share_note": "fs-judge11: a moulded panel's recorded grid (the outline that cuts its mould) lies on the design surface within this share of the surface tolerance t, 0.5 mm at t = 5 mm, an order below t so the record cannot move a measured figure by a visible share of the tolerance; and the between-sample bound of surface-deviation refines its lattice until each interpolation term is within half this share of t."
+ },
+ "pilot": {
+  "note": "fs-judge37: the pilot metrics instrument, pilot/metrics.mjs, which reads a pilot run's stream-json transcript. It measures and reports only. No budget is locked (architect-plan.md section 5: the budgets are locked in wave B after the instrument has read a baseline); no exit code, check row, selftest row or package total reads this block.",
+  "locked": false,
+  "measures": {
+   "call_s": "upper bound per Framespec call: the smaller of the gap from the last stamped transcript event to the call's result and the run's wall time less its API time (result event); the transcript stamps no assistant event, so a call's own duration is not in it",
+   "calls": "unique tool_use ids, every tool, as the pilot listing counts them; Framespec calls apart; refused calls (is_error) counted",
+   "calls_per_accepted_design": "calls of all runs over accepted runs, acceptance by the listing's check-run verdict; and the distribution over accepted runs",
+   "reply_bytes": "UTF-8 bytes of a Framespec reply's text, per call and per tool",
+   "tokens": "the result event's usage: input, cache creation, cache read, output and their sum; missing when there is no result event",
+   "export": "the last design_export reply that is not an error and lists a design.json; on disk when the run's workspace holds that file with the reply's sha256"
+  },
+  "percentiles": "nearest rank: the p-th percentile of n sorted values is the value at rank ceil(p/100 x n); the median of an even count is the mean of the two middle values",
+  "baseline": "pilot/baseline-3513179.json (the 18 pilot runs of 19 Nov listed in pilot-3513179.txt)",
+  "proposed": {
+   "note": "architect-plan.md section 5 proposals, UNLOCKED and read by nothing; the units are the plan's own",
+   "call_s": { "median": 2, "p95": 5, "p95_brief_set": 8, "max": 20 },
+   "calls_per_accepted_design": { "median": 4, "max": 8 },
+   "calls_per_steering_sentence": { "target": 1, "max": 2 },
+   "reply_kb": { "median": 1.5, "max": 2.5, "except": "paged lists" },
+   "read_before_first_design_call_kb": 4,
+   "wall_s_per_accepted_design": { "median": 90 },
+   "tokens_per_accepted_design": "half the baseline (assumption)"
+  }
  }
 }

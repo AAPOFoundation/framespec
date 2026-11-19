@@ -16,6 +16,11 @@
 //   7. product mutants  deliberately wrong products (stub/product-mutants.mjs: a lookup table of the oracle answers, a flipped
 //                  normal, weights ignored, and the like) are scored with the package arithmetic, with the builder's tests,
 //                  lint and the type check taken at 1; each must fall below its package's bar, and the right stub must clear it
+//   8. pilot metrics  pilot/metrics.mjs reads hand-worked figures from scripted stream-json transcripts (pilot/cases.mjs): six
+//                  known-goods (four calls, a slow model turn that is not a slow call, the real shape, the export on disk, the
+//                  percentile method, a baseline over a listing) and eleven seeded faults (a 30 s call, 12 calls, a 6 KB reply,
+//                  no export three ways, no result event, a call without a result, the export on disk differing or absent, a
+//                  listing count that disagrees)
 // A fixture case may also pin `score` (hand-worked, within `tol`; the runner rounds to four places), `evidence` (figures the
 // check must report) and `fix` (a pattern the advice must match). A case pinned at exactly 1 must carry no advice.
 // Usage: node selftest.mjs [--json] [--fast] [--verbose]   (--fast: parts 1-4 without the numeric oracle route; used by mutate.mjs)
@@ -427,6 +432,8 @@ export async function selftest({ fast = false } = {}) {
     const params = await scoreParams({ table: join(JUDGE, 'stub', 'table.mjs') });
     rows.push({ check: 'stage:ab-params', case: 'two-parameter-sets', kind: 'good', score: params.a.total, ok: ['a', 'b'].includes(params.winner) && params.a.total > 0.9 && params.b.mass_kg > params.a.mass_kg });
   }
+  // 8. pilot metrics (fs-judge37): the transcript reader's known-goods and seeded faults, on scripted transcripts
+  rows.push(...(await import('./pilot/cases.mjs')).pilotCases());
   const bad = rows.filter(r => r.kind === 'bad'), good = rows.filter(r => r.kind === 'good'), graded = rows.filter(r => r.kind === 'graded');
   const quarantined = [...new Set(rows.filter(r => !r.ok && !r.check.includes(':')).map(r => r.check))];
   const intact = sentinels.every(s => s.ok) && oracles.every(o => o.ok);
