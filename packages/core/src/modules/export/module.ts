@@ -3,6 +3,7 @@ import type { File } from './format.ts';
 import type { CurveApi } from './geometry.ts';
 import { schedule, scheduleTotals } from './schedule.ts';
 import { partsFile } from './parts.ts';
+import { bendNc1 } from './bend-nc1.ts';
 import { dxf } from './dxf.ts';
 import { svg } from './svg.ts';
 import { preview } from './preview.ts';
@@ -16,7 +17,10 @@ function curve(): CurveApi {
 }
 export const formats: Record<'json' | 'schedule' | 'dxf' | 'svg', (doc: DesignDoc) => File[]> = {
   json: doc => [{ name: 'design.json', text: JSON.stringify(doc) }],
-  schedule: doc => [...schedule(doc), partsFile(doc, curve() as PreviewCurve)],
+  schedule: doc => {
+    const parts = partsFile(doc, curve() as PreviewCurve);
+    return [...schedule(doc), parts, ...bendNc1(parts)];
+  },
   dxf,
   svg: doc => svg(doc, curve()),
 };

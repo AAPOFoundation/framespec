@@ -60,7 +60,7 @@ test('a design of cylinders alone records cold-bent on each, exports the process
   const ws = workspace(), vault = jobsFile.jobs[0].steps as [string, any][];
   for (const [tool, args] of vault.slice(0, 3)) await call(ws, tool, args);
   const out = await call(ws, 'design_export', { format: 'schedule' });
-  assert.deepEqual(out.files.map((f: any) => f.path.split('/').at(-1)), ['members.csv', 'panels.csv', 'types.csv', 'parts.json', 'preview.html']);
+  assert.deepEqual(out.files.map((f: any) => f.path.split('/').at(-1)), ['members.csv', 'panels.csv', 'types.csv', 'parts.json', 'bending.csv', 'M1.nc1', 'M2.nc1', 'preview.html']);
   const lines = readFileSync(join(ws, out.files[1].path), 'utf8').split('\n'), rows = lines.slice(1).filter(l => /^P\d+,/.test(l)).map(l => l.split(','));
   assert.ok(lines[0]!.startsWith('mark,type,kind,width_m,length_m,radius_m,area_m2,process,mould,'));
   assert.ok(rows.length > 0 && rows.every(r => r[2] === 'cylinder' && r[7] === 'cold-bent' && r[8] === ''));
