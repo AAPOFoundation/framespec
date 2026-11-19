@@ -1,4 +1,5 @@
-import type { Brief, BriefMeasured, BriefOpening } from '../../model.ts';
+import type { Brief, BriefMeasured, BriefOpening, Spec } from '../../model.ts';
+import { architecture } from './architecture.ts';
 
 const fault = (field: string, what: string, fix: string): never => { throw new Error(`brief.${field}: ${what}; ${fix}`); };
 const object = (v: any) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -90,7 +91,7 @@ export function merge(previous: Brief | undefined, patch: any): Brief {
   return validate(b);
 }
 let get: (id: string) => { api?: Record<string, any> };
-function plan(b: Brief) {
+function plan(b: Brief, previous?: Spec) {
   const hasForm = b.form?.some(w => ['vault', 'shell', 'dome', 'free', 'box', 'lantern', 'ring'].includes(w));
   const sides = b.openings?.filter(o => o.side !== 'top').map(o => o.side) ?? [];
   const adjacent = sides.some(s => ['n', 's'].includes(s)) && sides.some(s => ['e', 'w'].includes(s));
@@ -98,13 +99,14 @@ function plan(b: Brief) {
   const fixed = b.north_deg !== undefined && sides.some(s => (angle[s] - b.north_deg! + 360) % 180 !== 0);
   // Unspecified form chooses a cage for adjacent entrances; never insert that choice into the user's stored words.
   const input = !hasForm && (adjacent || fixed) ? { ...b, form: [...(b.form ?? []), 'box'] } : b;
-  try { return get('massing').api!.plan(input); } catch (error) {
+  const prior = input !== b && previous?.brief && !previous.brief.form ? { ...previous, brief: { ...previous.brief, form: input.form } } : previous;
+  try { return get('massing').api!.plan(input, prior); } catch (error) {
     const text = (error as Error).message;
     if (text.includes('use box')) throw new Error(text.replace('use box', 'use box (cage)'));
     throw error;
   }
 }
-/** Field reports describe measurements, not a second architecture score. Unknown words and use are unscored. */
+/** Field reports accompany the architecture rows; unknown words and use remain unscored. */
 function report(b: Brief, m: BriefMeasured) {
   const rows: Record<string, object> = {}, row = (field: string, met: boolean, measured: unknown) => { rows[field] = { met, measured }; };
   if (b.use !== undefined) rows.use = { unscored: b.use };
@@ -135,5 +137,5 @@ function report(b: Brief, m: BriefMeasured) {
   }
   return rows;
 }
-export const api = { merge, plan, report };
+export const api = { merge, plan, report, score: (doc: any) => architecture(doc, get('massing').api!.measure) };
 export default { id: 'brief', kind: 'design-brief', version: 1, requires: ['massing'], init(dependency: typeof get) { get = dependency; }, api, probes: {} };

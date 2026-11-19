@@ -1,15 +1,21 @@
 import type { Brief, Document, Get, Measured, Opening } from './types.ts';
-import { bounds, headroom, round } from './types.ts';
+import { bounds, compass, headroom, round } from './types.ts';
 import { swept } from './swept.ts';
 import { raster, skin } from './mesh.ts';
 import { formValues, verdicts } from './forms.ts';
 import { meshOpenings } from './openings.ts';
+import { floor } from './floor.ts';
+import { sky } from './sky.ts';
 export function measure(doc: Document, brief: Brief, get: Get): Measured {
   const north = brief.north_deg ?? doc.north_deg ?? doc.brief_measured?.north_deg ?? 0, h = headroom(brief), s = doc.surface;
-  const geometry = skin(doc, get, north), sampled = raster(geometry.triangles, h);
+  const model = skin(doc, get, 0), geometry = north === 0 ? model : { ...model,
+    triangles: model.triangles.map(t => t.map(p => compass(p, north)) as typeof t),
+    samples: model.samples.map(s => ({ ...s, p: compass(s.p, north), normal: compass(s.normal, north) })) };
+  const sampled = raster(geometry.triangles, h);
   const exact = s.kind === 'extrude' || s.kind === 'revolve' ? swept(s, get('curve').api, north, h) : null;
   const [lo, hi] = exact ? bounds(exact.points) : [sampled.lo, sampled.hi];
-  const footprint = exact?.footprint ?? sampled.footprint, usable = exact?.usableArea ?? sampled.usable;
+  const integrated = s.kind === 'revolve' || s.kind === 'cage' ? floor(model.triangles, h) : null;
+  const footprint = integrated?.footprint ?? exact?.footprint ?? sampled.footprint, usable = integrated?.usable ?? exact?.usableArea ?? sampled.usable;
   const ew = hi[0] - lo[0], ns = hi[1] - lo[1];
   const forms = formValues(geometry, sampled, h, s.kind === 'revolve');
   forms.plan_fill = footprint / (ew * ns); forms.height_over_sqrt_footprint = hi[2] / Math.sqrt(footprint);
@@ -28,7 +34,8 @@ export function measure(doc: Document, brief: Brief, get: Get): Measured {
   let openings = exact ? all.map(exact.opening) : meshOpenings(geometry.triangles, sampled, all, h);
   // An open meridian gap joins the crown hole: measure its whole skylight passage, not just an inscribed crown circle.
   if (s.kind === 'revolve' && s.sweep_deg < 360 && all.some(o => o.side === 'top')) {
-    const top = meshOpenings(geometry.triangles, sampled, all.filter(o => o.side === 'top'), h);
+    const hull = integrated!.hull.map(p => compass([p[0], p[1], 0], north).slice(0, 2) as [number, number]);
+    const top = all.filter(o => o.side === 'top').map(o => sky(geometry.triangles, hull, o, h));
     openings = openings.map(o => o.side === 'top' ? top.find(t => t.id === o.id)! : o);
   }
   openings = openings.filter(o => o.pass || asked.some(a => a.id === o.id));

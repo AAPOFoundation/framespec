@@ -4,7 +4,7 @@ import { dimensions, round } from './types.ts';
 import type { Raster } from './mesh.ts';
 type Polygon = Point3[];
 /** Clip the skin, not its boundary loops, against the swept rectangle. */
-function clip(poly: Polygon, axis: number, value: number, sign: number): Polygon {
+export function clip(poly: Polygon, axis: number, value: number, sign: number): Polygon {
   const out: Polygon = [];
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i]!, b = poly[(i + 1) % poly.length]!, da = sign * (a[axis]! - value), db = sign * (b[axis]! - value);
@@ -63,13 +63,15 @@ export function meshOpenings(triangles: Triangle[], r: Raster, openings: Opening
     }
     let bestWidth = 0, bestHeight = 0, bestSill = Infinity, chosen = 0, bestMargin = -Infinity;
     const occupied = used.get(o.side) ?? [];
+    const reach = Math.min(...candidates.map(c => sign * c.target));
+    const near = triangles.filter(t => t.some(p => sign * p[depth]! >= reach - 1e-8));
     for (const candidate of candidates) {
       const { c, target } = candidate;
       if (!top && occupied.some(([a, b]) => c + d.width_m / 2 > a && c - d.width_m / 2 < b)) continue;
       let width = 2 * Math.min(c - r.lo[lateral]!, r.hi[lateral]! - c), height = r.hi[2] - d.sill_m;
       if (top) { width = r.hi[0] - r.lo[0]; height = r.hi[1] - r.lo[1]; }
       let minimumSill = 0;
-      for (const triangle of triangles) {
+      for (const triangle of near) {
         if (triangle.every(p => sign * (p[depth]! - target) < -1e-8)) continue;
         const poly = clip(triangle, depth, target + (top ? 1e-8 : -sign * 1e-8), sign);
         if (!poly.length) continue;

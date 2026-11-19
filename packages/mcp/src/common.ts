@@ -61,6 +61,7 @@ export const score = async (doc: DesignDoc) => {
   const worst = limiting ? [...summary.worst.slice(0, 2), { id: limiting.id, score: limiting.score, fix: limiting.fix ?? limiting.evidence?.error }] : summary.worst;
   const levers = await leversOf(doc, card, worst.map((r: any) => r.id));
   return { ...summary, accepted: verdict(card.accepted), scope,
+    ...(doc.brief ? { architecture: (await registry()).get('brief').api!.score(doc) } : {}),
     ...(!doc.frame.members.length || !doc.panels.items.length ? { stage_score: state(doc).status } : {}),
     worst: worst.map((r: any) => ({ ...r, fix: teachingFix(doc, { ...r, evidence: card.rows.find((x: any) => x.id === r.id)?.evidence }, levers) })), ...supportReport(doc, card) };
 };

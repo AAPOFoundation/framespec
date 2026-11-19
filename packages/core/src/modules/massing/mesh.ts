@@ -20,7 +20,7 @@ export function skin(doc: Document, get: Get, north: number): Skin {
   const faces: string[] = cage ? mod.api.cage(surface).faces.map((f: { id: string }) => f.id) : [''];
   // Cage currently exposes evaluation through its public probes; geometry still arrives solely through init(get).
   const point = (face: string, u: number, v: number): Point3 => compass(cage ? mod.probes!['cage.point']!({ surface, face, at: [u, v] }) : mod.api.point(surface, u, v), north);
-  const n = cage ? 16 : raw.kind === 'patch' ? 128 : 96;
+  const n = cage ? 32 : raw.kind === 'patch' ? 128 : 96;
   const edgeMap = new Map<string, Point3[]>();
   for (const face of faces) {
     const grid = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => point(face, i / n, j / n)));
@@ -31,12 +31,37 @@ export function skin(doc: Document, get: Get, north: number): Skin {
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
       const a = grid[i]![j]!, b = grid[i + 1]![j]!, c = grid[i + 1]![j + 1]!, d = grid[i]![j + 1]!;
       const first: Triangle = [a, b, c], second: Triangle = [a, c, d]; triangles.push(first, second);
-      const at = [(i + 0.5) / n, (j + 0.5) / n], q = { surface, face, at };
+      if (cage && (i % 2 || j % 2)) continue;
+      // Finer passage chords need no extra curvature samples: keep the original 16-cell form quadrature.
+      const offset = cage ? 1 : 0.5, at = [(i + offset) / n, (j + offset) / n], q = { surface, face, at };
       const curvature = cage ? mod.probes!['cage.curvature']!(q) : mod.api.curvature(surface, ...at);
       const normal = compass(cage ? mod.probes!['cage.normal']!(q) : mod.api.normal(surface, ...at), north);
-      const area = triangleArea(first) + triangleArea(second);
+      const area = cage ? triangleArea([a, grid[i + 2]![j]!, grid[i + 2]![j + 2]!]) +
+        triangleArea([a, grid[i + 2]![j + 2]!, grid[i]![j + 2]!]) : triangleArea(first) + triangleArea(second);
       samples.push({ p: point(face, ...at as [number, number]), normal, area, projected: area * Math.abs(normal[2]),
         k1: curvature.k1_per_m ?? 0, k2: curvature.k2_per_m ?? 0 });
+    }
+  }
+  if (raw.kind === 'revolve') {
+    // Sample circular meridians and sweeps by angle, preserving their endpoints.
+    const profile: number[][] = [], segments = get('curve').api.segmentsOf(raw.profile);
+    for (const s of segments) {
+      if (!profile.length) profile.push(s.a);
+      const count = s.type === 'line' ? 1 : Math.max(1, Math.ceil(Math.abs(s.sweep_rad) * 180 / Math.PI));
+      for (let i = 1; i <= count; i++) {
+        const angle = s.start_rad + s.sweep_rad * i / count;
+        profile.push(i === count ? s.b : [s.centre[0] + s.radius_m * Math.cos(angle), s.centre[1] + s.radius_m * Math.sin(angle)]);
+      }
+    }
+    const count = Math.ceil(raw.sweep_deg), sweep_rad = raw.sweep_deg * (Math.PI / 180);
+    const grid = profile.map(([radius, z]) => Array.from({ length: count + 1 }, (_, i) => {
+      const angle = sweep_rad * i / count;
+      return compass([radius! * Math.cos(angle), radius! * Math.sin(angle), z!], north);
+    }));
+    triangles.length = 0;
+    for (let i = 1; i < grid.length; i++) for (let j = 1; j <= count; j++) {
+      const a = grid[i - 1]![j - 1]!, b = grid[i]![j - 1]!, c = grid[i]![j]!, d = grid[i - 1]![j]!;
+      triangles.push([a, b, c], [a, c, d]);
     }
   }
   boundary.push(...edgeMap.values());

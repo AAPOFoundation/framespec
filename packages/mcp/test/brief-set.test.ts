@@ -87,7 +87,9 @@ await test('B01 steering preserves other fields and stored rules, and repeats ac
   assert.deepEqual(after.spec.frame, before.spec.frame); assert.deepEqual(after.spec.panels, before.spec.panels);
   assert.equal(after.brief_measured.north_deg, 90); assert.equal(after.brief_measured.openings.find((o: any) => o.id === 'door').side, 'w');
   assert.equal(value(changed[0]).fields['openings.door'].met, true);
-  const again = wire(ws, calls); assert.deepEqual(again, changed); assert.equal(exported(ws, again[1]), text);
+  const again = wire(ws, calls);
+  assert.deepEqual({ ...value(again[0]), changes: {} }, { ...value(changed[0]), changes: {} });
+  assert.deepEqual(value(again[0]).changes, {}); assert.equal(exported(ws, again[1]), text);
   const copied = wire(ws, [['design_new', { name: 'copy', spec: after.spec }], ['design_export', { design: 'copy', format: 'json' }]]);
   assert.equal(value(copied[0]).hash, after.spec_hash);
   const copy = JSON.parse(exported(ws, copied[1])); assert.deepEqual(copy.brief_measured, after.brief_measured);
