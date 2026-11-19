@@ -46,6 +46,14 @@ export async function purlinLever(doc: DesignDoc, card: any): Promise<string | n
   };
   const section = deeperFor(doc, card.rows);
   if (section) options.push({ what: `${section.field} ${section.to} in place of ${section.from}`, frame: { [section.field]: section.to } });
+  // A deeper-section option is queued once: each option changes one field of the design's own frame, so a worst member that is a rib in one candidate and a purlin in the next named the same two options for ever.
+  const queued = new Set(options.map(o => JSON.stringify(o.frame)));
+  const follow = (option: { what: string; frame: object; from?: string }, deeper: { field: string; to: string }, was?: string) => {
+    const frameOf = { supports: 'low', [deeper.field]: deeper.to }, key = JSON.stringify(frameOf);
+    if (queued.has(key)) return;
+    queued.add(key);
+    options.splice(options.indexOf(option) + 1, 0, { what: `supports low with ${deeper.field} ${deeper.to} in place of ${was}`, frame: frameOf, from: was });
+  };
   const chs = (d: DesignDoc) => d.frame.members.every(m => catalog.section(m.section)?.od_mm !== undefined);
   let spent = seconds(doc, reg) ?? 0, stopped = false;
   const named: string[] = [], left: string[] = [];
@@ -62,7 +70,7 @@ export async function purlinLever(doc: DesignDoc, card: any): Promise<string | n
       if (low.length && (!panels || hopeless)) {
         // supports low alone leaves the worst stretch too long for its section (fs-fix28: heads are beams, so a cage's roof lines read as simple spans): the same change with the section its own ratios call for is tried next
         const deeper = (option.frame as { supports?: string }).supports === 'low' ? deeperFor(made, read) : null, was = option.from ?? deeper?.from;
-        if (deeper?.deeper_than_now) options.splice(options.indexOf(option) + 1, 0, { what: `supports low with ${deeper.field} ${deeper.to} in place of ${was}`, frame: { supports: 'low', [deeper.field]: deeper.to }, from: was });
+        if (deeper?.deeper_than_now) follow(option, deeper, was);
         left.push(`${option.what}: ${panels ? `${low.map(r => `${r.id} ${Number(r.score.toFixed(4))}`).join(' and ')}, too low for any total to reach the bar` : `${low.map(r => r.id).join(' and ')} still below 1`}`);
         continue;
       }
@@ -75,7 +83,7 @@ export async function purlinLever(doc: DesignDoc, card: any): Promise<string | n
         else {
           left.push(`${option.what}: judged ${got.total}, limited by ${got.limited_by}`);
           const deeper = (option.frame as { supports?: string }).supports === 'low' ? deeperFor(made, got.rows) : null, was = option.from ?? deeper?.from;
-          if (deeper?.deeper_than_now) options.splice(options.indexOf(option) + 1, 0, { what: `supports low with ${deeper.field} ${deeper.to} in place of ${was}`, frame: { supports: 'low', [deeper.field]: deeper.to }, from: was });
+          if (deeper?.deeper_than_now) follow(option, deeper, was);
         }
       } else {
         const fell = card.rows.filter((r: any) => critical.has(r.id) && r.status === 'ok' && r.score > 1e-9 && row(r.id)?.status === 'ok' && row(r.id).score <= 1e-9).map((r: any) => r.id);

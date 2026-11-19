@@ -110,10 +110,12 @@ const SKIN=['rib','rafter','purlin','ring'];
 // as a whole, as one with a figure outside its bounds is. The product writes exactly these two (packages/core/src/model.ts).
 const NODE_KEYS=['angle_deg','zone_m'];
 const unit=v=>len(v)>1e-12?mul(v,1/len(v)):null;
+const normals=new WeakMap();
 function normal(surface,p,segments,tol) {
   if(!surface)return null;
   // fs-judge20: on a cage, the exterior normal S_s x S_t of the limit surface at the closest point (lib/cage.mjs cageClosest)
-  if(surface.kind==='cage'){const h=cageClosest(surface,p);if(h.d>tol)return null;const r=cageSkin(surface).pointD(h.f,h.s,h.t);return unit(cross(r.ss,r.st));}
+  if(surface.kind==='cage'){let m=normals.get(surface);if(!m)normals.set(surface,m=new Map());const k=p[0]+','+p[1]+','+p[2]+','+tol;if(m.has(k))return m.get(k);
+    const h=cageClosest(surface,p);let v=null;if(!(h.d>tol)){const r=cageSkin(surface).pointD(h.f,h.s,h.t);v=unit(cross(r.ss,r.st));}m.set(k,v);return v;}
   if(surface.kind==='patch'||surface.kind==='formfind') {
     const h=closestPatch(surface,p);if(h.d>tol)return null;const point=(u,v)=>patchPoint(surface,Math.max(0,Math.min(1,u)),Math.max(0,Math.min(1,v)));
     return unit(cross(sub(point(h.u+1e-5,h.v),point(h.u-1e-5,h.v)),sub(point(h.u,h.v+1e-5),point(h.u,h.v-1e-5))));
