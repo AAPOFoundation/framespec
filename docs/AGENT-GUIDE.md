@@ -1,5 +1,6 @@
 # Framespec agent guide
-Scope: one surface (extrude/revolve/patch/formfind/cage). Closed bodies only as a cage; joins and bottom-closing revolves unsupported. Overhangs and re-entrant forms allowed except formfind; check penalises self-crossings.
+Scope: one surface (extrude/revolve/patch/formfind/cage). Closed bodies only as a cage; joins and bottom-closing revolves unsupported. Overhangs and re-entrant forms allowed except formfind; check penalises self-crossings. Formfind: grid cells; `q_ratio` scales force densities by u (x) and v (y); free edges move in plan, so no overhangs. Cage: `box_m` or `torus_m` [ring R, tube r] size the control cage, not the limit body (body, in the reply).
+Defaults the contract omits: `profile` conventional-2026, `replace` false, `edge_q_ratio` 1, `kind` sections, `out` latest, `offset` 0, `limit` 20. Names: lowercase, digits, hyphens, at most 40 characters.
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
 `design_new`→`frame_set`→`panels_set`→`design_export`: status/score/accepted yes/no/three worst fixes; incomplete: stage_score. Edit one rule; low scores export.
 `design_score`: checks/profiles; `design_describe`: rules/lists. Omit `design` if unique. New: `surface` or `spec` (surface, frame, panels inside; see DESIGN-DOC), never both; replace: `name`, `replace` true, `surface` or full `spec`; surface-only drops frame/panels.
