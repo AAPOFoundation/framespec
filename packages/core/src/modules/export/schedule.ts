@@ -35,7 +35,7 @@ const sectorCells = (p: Panel): Cell[] => p.kind === 'cone' && p.sector ?
 const memberRadius = (member: Member): Cell => member.shape === 'arc' ? member.radius_m : '';
 const panelRadius = (panel: Panel): Cell => panel.kind === 'cylinder' ? panel.radius_m : '';
 
-function typeRows(doc: DesignDoc): Cell[][] {
+export function memberTypes(doc: DesignDoc): Map<string, Member[]> {
   const groups = new Map<string, Member[]>();
   for (const member of doc.frame.members) {
     const key = JSON.stringify([member.section, member.shape, Math.round(member.length_m * 1000),
@@ -43,10 +43,13 @@ function typeRows(doc: DesignDoc): Cell[][] {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(member);
   }
+  return new Map([...groups.values()].map((members, i) => [`M${i + 1}`, members]));
+}
+function typeRows(doc: DesignDoc): Cell[][] {
   const rows: Cell[][] = [];
-  for (const members of groups.values()) {
+  for (const [type, members] of memberTypes(doc)) {
     const member = members[0]!;
-    rows.push(['member', `M${rows.length + 1}`, members.length, member.section, member.length_m, '',
+    rows.push(['member', type, members.length, member.section, member.length_m, '',
       memberRadius(member), fixed(members.reduce((sum_kg, m) => sum_kg + m.mass_kg, 0)), '', '', '', '']);
   }
   for (const [type, panels] of panelTypes(doc)) {
