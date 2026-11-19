@@ -66,9 +66,15 @@ for (const [index, job] of jobs.jobs.entries()) test(`${job.id}: guide calls rep
     assert.ok(r.score.worst.length <= 3);
     assert.ok(r.score.worst.every((row: any) => row.fix && row.score < 1));
   }
-  assert.deepEqual(results[4].files.map((f: any) => f.path.split('/').at(-1)), ['members.csv', 'panels.csv', 'types.csv', 'parts.json', 'bending.csv',
-    ...Array.from({ length: frame.unique_types }, (_, i) => `M${i + 1}.nc1`), 'preview.html']);
-  for (const f of results[4].files) assert.ok(readFileSync(join(ws, f.path), 'utf8').includes(NOTICE));
+  assert.deepEqual(results[4].files.map((f: any) => f.path.split('/').at(-1)), ['members.csv', 'panels.csv', 'types.csv', 'parts.json', 'bending.csv', '*.nc1', 'preview.html']);
+  for (const f of results[4].files) {
+    if (f.path.endsWith('/*.nc1')) {
+      const folder = f.path.slice(0, -5), names = readdirSync(join(ws, folder)).filter(name => name.endsWith('.nc1'));
+      assert.equal(f.count, frame.unique_types);
+      assert.deepEqual(names.sort(), Array.from({ length: frame.unique_types }, (_, i) => `M${i + 1}.nc1`).sort());
+      for (const name of names) assert.ok(readFileSync(join(ws, folder, name), 'utf8').includes(NOTICE));
+    } else assert.ok(readFileSync(join(ws, f.path), 'utf8').includes(NOTICE));
+  }
 });
 
 for (const index of [4, 5]) test(`formfind recipe ${index - 3}: live measurements, downstream stages and repeat exports`, async () => {

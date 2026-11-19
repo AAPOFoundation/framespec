@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { linkSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { linkSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { loadContext } from '../../../judge/lib/api.mjs';
 import { scoreDesign, scoreProfiles, scoreSummary } from '../../../judge/lib/score.mjs';
@@ -60,13 +60,22 @@ for (const job of jobsFile.jobs) test(`${job.id}: five calls, all edit scores ag
     const output = await call(ws, 'design_export', { format, out: format });
     const expected = [...reg.get('export').api!.formats[format](doc),
       reg.get('export').api!.preview(doc, { total: card.total, problems: await problemPanels(doc, ctx, card) })];
-    assert.equal(output.files.length, expected.length);
-    for (const [i, file] of output.files.entries()) {
-      const bytes = readFileSync(join(ws, file.path));
-      assert.equal(file.path, `designs/${job.id}/exports/${format}/${expected[i].name}`);
-      assert.equal(bytes.toString(), expected[i].text); assert.equal(file.bytes, bytes.length); assert.equal(file.sha256, sha(bytes));
+    const folder = `designs/${job.id}/exports/${format}`;
+    assert.deepEqual(readdirSync(join(ws, folder)).sort(), expected.map((file: any) => file.name).sort());
+    const metadata = expected.map((file: any) => {
+      const path = `${folder}/${file.name}`, bytes = readFileSync(join(ws, path));
+      assert.equal(bytes.toString(), file.text);
       assert.match(bytes.toString(), /Not certified/);
+      return { path, bytes: bytes.length, sha256: sha(bytes) };
+    });
+    const expectedFiles = metadata.filter((file: any) => !file.path.endsWith('.nc1'));
+    const names = expected.map((file: any) => file.name).filter((name: string) => name.endsWith('.nc1')).sort();
+    if (names.length) {
+      const bytes = Buffer.concat(names.map((name: string) => readFileSync(join(ws, folder, name))));
+      expectedFiles.splice(metadata.findIndex((file: any) => file.path.endsWith('.nc1')), 0,
+        { path: `${folder}/*.nc1`, count: names.length, bytes: bytes.length, sha256: sha(bytes) });
     }
+    assert.deepEqual(output.files, expectedFiles);
     assert.deepEqual(await call(ws, 'design_export', { format, out: format }), output);
   }
 });
