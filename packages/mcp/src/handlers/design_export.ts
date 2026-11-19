@@ -21,6 +21,6 @@ export default handler('design_export', async (args, env) => {
       bytes: nc1.reduce((sum, file) => sum + Buffer.byteLength(file.text), 0), sha256: hash.digest('hex') });
   }
   return { ...state(doc), ...brief(doc, reg), id: doc.id, hash: doc.spec_hash, files, total: card.total, accepted: card.accepted, scope: card.scope,
-    limited_by: card.limited_by, panel_support: card.panel_support, notice: doc.notice,
+    limited_by: card.limited_by, ...(card.architecture ? { architecture: card.architecture } : {}), panel_support: card.panel_support, notice: doc.notice,
     preview: `Open ${files.find(f => f.path.endsWith('/preview.html'))!.path} for the user.` };
 });

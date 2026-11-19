@@ -1,6 +1,6 @@
 # Briefs and steering
 
-`brief_set` turns structured requirements into a surface, frame and panels, measures the built skin and returns a fabrication score in one call. The agent translates the sentence to fields; the server does not parse prose. Scope: one storey, one space, a rectangular site.
+`brief_set` turns structured requirements into a surface, frame and panels, measures the built skin and returns separate fabrication and architecture scores in one call. The agent translates the sentence to fields; the server does not parse prose. Scope: one storey, one space, a rectangular site.
 
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
 
@@ -10,7 +10,13 @@ Preliminary design data. Not certified. A licensed structural engineer must veri
 
 `design` selects an existing design or creates that name. With no selector, the only design is used; an empty workspace creates design-N. Several designs require an explicit selector. The planner uses stored frame, panel and fabrication-profile rules where present, otherwise its defaults. Surface replacement through `design_new` with `name`, `replace:true`, `keep:true` and `surface` reruns those stored rules and preserves the brief and placement. Without `keep`, surface replacement retains its original behaviour of starting with no frame, panels or brief. A full exported spec recreates its brief as well as its geometry.
 
-The reply contains id, built kind/compass plan dimensions/height/north, score.profile/total/accepted/limited_by and fields. `met:true` or `met:false` describes each measured requirement; use and unknown form words are unscored. Fabrication acceptance is exactly the existing fabrication verdict. There is no architecture total yet. Use `design_score` for the full fabrication checks and fixes. JSON exports carry the full root `brief_measured`, including unasked openings.
+The reply is at most 1,500 bytes. `score` retains the fabrication profile/total/accepted/limited_by; `architecture` gives its own total/accepted/limited_by. Acceptance is `yes` or `no` on each total. `built` contains kind, compass plan dimensions, height and north. `fields` gives measured requirements, with `asked` and `built` for any off target; use and unknown form words remain unscored. Compact opening measurements are `[side, clear_width_m, clear_height_m, sill_m]`; headroom is `[at_m, usable_share]`; site is `[ew_m, ns_m, overrun_m]`.
+
+`changes` maps each changed steering measure to `[before, after]`: usable area, effective headroom, footprint, headroom share, plan `[ew_m, ns_m]`, height, north, axis, site overrun and asked openings by id. It is empty on creation or a no-op. `try` is `{tool, arguments}` for a ready-to-send `brief_set` or `frame_set` call whose limiting row improved in a bounded trial, or null when neither total has a limiting row or no tested improvement was found. An empty brief replans the stored requirements, including after hand shaping.
+
+Architecture measures the actual skin, including replacements through `design_new` with `keep`. Its five rows are usable floor against asked area (weight 3), headroom share (2), opening passage (3), site/height/axis/ground fit (2), and honesty of the measured record (3). All except headroom are critical. Total is weighted mean times `0.6 + 0.4 × weakest critical`; the bar is 0.8. Absent area and openings do not count. No brief means no architecture total. The product's policy constants in `packages/core/src/modules/brief/architecture.ts` mirror the published judge thresholds: area full within 5%, zero at 6%; headroom share full at 0.25, zero at 0.1; site/height overrun full within 0.5 mm, zero at 0.1 m. They are unverified design policy, not certification.
+
+Use `design_score` for both sets of rows and fabrication fixes. JSON exports carry the full root `brief_measured`, including unasked openings, form and proportion diagnostics; export replies carry both totals too.
 
 ## Fields and limits
 
@@ -46,6 +52,8 @@ Without a form word, open ends can use an extrusion; windows, skylights or entra
 ## Partial edits
 
 Scalar values replace; form replaces the array; site merges keys; openings merge by id. `null` removes a field, returning to its default or to absent. Opening dimensions omitted from an edit retain their stored value. Dropping an opening removes its request before replanning.
+
+Partial edits retain stored frame/panel rules and use the existing proportions where possible. Taller changes clear height while preserving requested usable area; moving an end door can turn and resize a vault to keep it on its site. If area was unstated, an edit preserves the existing usable area without adding it to the stored brief. “20% larger” supplies `area_m2` as 1.2 times the asked area, or the measured usable area when none was asked; existing site constraints still apply. These edits preserve the other brief requirements; their envelope dimensions can change as needed to meet them.
 
 ```json
 {"brief":{"openings":[{"id":"door","side":"w"}]}}

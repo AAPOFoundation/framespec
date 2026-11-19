@@ -10,5 +10,5 @@ export default handler('design_score', async (args, env) => {
     accepted: verdict(card.accepted), scope, ...supportReport(doc, card), limited_by: card.limited_by,
     checks: card.rows.filter((r: any) => r.status !== 'n/a').map((r: any) => ({ id: r.id, score: r.score, weight: r.weight,
       ...(r.preliminary === true ? { preliminary: true } : {}), ...(r.score < 1 ? { fix: teachingFix(doc, r, levers) } : {}) })),
-    ...await profiles(doc), notice: doc.notice };
+    ...(doc.brief ? { architecture: reg.get('brief').api!.score(doc) } : {}), ...await profiles(doc), notice: doc.notice };
 });

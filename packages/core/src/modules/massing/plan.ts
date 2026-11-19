@@ -3,6 +3,7 @@ import type { Brief, Document, Get, Plan } from './types.ts';
 import { bearing, headroom, unmet } from './types.ts';
 import { section } from './swept.ts';
 import { measure } from './measure.ts';
+import { steering } from './steer.ts';
 const norm = (d: number) => (d % 360 + 360) % 360;
 const sheet = { sheet: 'AL5005-3.0-1500x3000', joint_m: 0.01 };
 const fault = (field: string, what: string): never => { throw new Error(`massing.plan.brief.${field}: ${what}`); };
@@ -91,8 +92,10 @@ export class MassingRefusal extends Error {
 const finish = (candidate: Plan) => { if (candidate.unmet.length) throw new MassingRefusal(candidate); return candidate; };
 
 /** At most six geometry evaluations, with multiplicative area correction and an opening-clearance correction. No fabricated geometry is cached as a claim. */
-export function plan(brief: Brief, get: Get): Plan {
-  let input = seed(brief, get), best: Plan | undefined;
+export function plan(brief: Brief, get: Get, previous?: Spec): Plan {
+  const start = previous?.brief && previous.surface.kind === 'extrude' && JSON.stringify(previous.brief.form) === JSON.stringify(brief.form) ?
+    { ...brief, headroom_m: Math.min(2.1, headroom(previous.brief)) } : brief;
+  let input = steering(seed(start, get), brief, previous, get), best: Plan | undefined;
   // B10's rounded starting cap misses its requested area; solve the same cap exactly before evaluating the plan.
   if (input.surface.kind === 'revolve' && brief.form?.includes('low') && brief.area_m2) {
     const h = headroom(brief), rise = 2.6, delta = rise - h;
