@@ -1,0 +1,67 @@
+{
+ "framespec": 1,
+ "id": "cone-recipe",
+ "units": {
+  "length": "m",
+  "section": "mm"
+ },
+ "surface": {
+  "kind": "revolve",
+  "sweep_deg": 360,
+  "profile": {
+   "start": [
+    3,
+    0
+   ],
+   "segments": [
+    {
+     "to": [
+      1,
+      1.5
+     ]
+    }
+   ]
+  }
+ },
+ "brief": {
+  "use": "pavilion",
+  "headroom_m": 2.1,
+  "form": [
+   "shell"
+  ]
+ },
+ "notes": [
+  "RECIPES.md Cone; single-curved, shell yes; dome no (not a synclastic cap)."
+ ],
+ "brief_measured": {
+  "north_deg": 0,
+  "footprint_m2": 25.13,
+  "usable_m2": 0,
+  "headroom_share": 0,
+  "plan_m": {
+   "ew": 6,
+   "ns": 6
+  },
+  "height_m": 1.5,
+  "axis": "none",
+  "openings": [],
+  "form": {
+   "shell": true
+  },
+  "form_values": {
+   "single_curved_share": 1,
+   "double_curved_share": 0,
+   "synclastic_share": 0,
+   "wall_share": 0,
+   "straight_ridge": false,
+   "rotational_fit": 1,
+   "flat_roof_share": 0,
+   "plan_fill": 0.6981035858403748,
+   "handles": 1,
+   "courtyard_m2": 3.1474609375,
+   "top_share": 0.07538403916405143,
+   "lantern_drop_share": 0,
+   "height_over_sqrt_footprint": 0.299212735265977
+  }
+ }
+}

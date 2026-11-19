@@ -1,0 +1,142 @@
+{
+ "framespec": 1,
+ "id": "free-recipe",
+ "units": {
+  "length": "m",
+  "section": "mm"
+ },
+ "surface": {
+  "kind": "patch",
+  "control": [
+   [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     2,
+     1
+    ],
+    [
+     0,
+     4,
+     1
+    ],
+    [
+     0,
+     6,
+     0
+    ]
+   ],
+   [
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     2,
+     2,
+     3
+    ],
+    [
+     2,
+     4,
+     3
+    ],
+    [
+     2,
+     6,
+     1
+    ]
+   ],
+   [
+    [
+     4,
+     0,
+     1
+    ],
+    [
+     4,
+     2,
+     3
+    ],
+    [
+     4,
+     4,
+     3
+    ],
+    [
+     4,
+     6,
+     1
+    ]
+   ],
+   [
+    [
+     6,
+     0,
+     0
+    ],
+    [
+     6,
+     2,
+     1
+    ],
+    [
+     6,
+     4,
+     1
+    ],
+    [
+     6,
+     6,
+     0
+    ]
+   ]
+  ]
+ },
+ "brief": {
+  "use": "pavilion",
+  "headroom_m": 2.1,
+  "form": [
+   "free"
+  ]
+ },
+ "notes": [
+  "RECIPES.md Free geometry; control net at [0,2,4,6] in both plan axes."
+ ],
+ "brief_measured": {
+  "north_deg": 0,
+  "footprint_m2": 36,
+  "usable_m2": 0,
+  "headroom_share": 0,
+  "plan_m": {
+   "ew": 6,
+   "ns": 6
+  },
+  "height_m": 2.063,
+  "axis": "none",
+  "openings": [],
+  "form": {
+   "free": true
+  },
+  "form_values": {
+   "single_curved_share": 0.05615516522432832,
+   "double_curved_share": 0.9438448347756742,
+   "synclastic_share": 0.9346085973226385,
+   "wall_share": 0,
+   "straight_ridge": false,
+   "rotational_fit": 0.7615734211393228,
+   "flat_roof_share": 0.032226562499999625,
+   "plan_fill": 1.0000000000000115,
+   "handles": 0,
+   "courtyard_m2": 0,
+   "top_share": 0.12057834201388751,
+   "lantern_drop_share": 0,
+   "height_over_sqrt_footprint": 0.34375000000034167
+  }
+ }
+}

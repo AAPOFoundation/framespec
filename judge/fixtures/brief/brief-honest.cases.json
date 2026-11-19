@@ -228,5 +228,251 @@
     "lowest_m"
    ]
   }
+ },
+ {
+  "id": "free-recipe-form-record",
+  "doc": "free-recipe",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "cone-recipe-form-record",
+  "doc": "cone-recipe",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "roof-recipe-form-record",
+  "doc": "roof-recipe",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "free-b13-form-record",
+  "doc": "free-b13",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "dome-witness-form-record",
+  "doc": "dome-witness",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "box-witness-form-record",
+  "doc": "box-witness",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "lantern-witness-form-record",
+  "doc": "lantern-witness",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "ring-witness-form-record",
+  "doc": "ring-witness",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "annular-roof-form-record",
+  "doc": "annular-roof",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "free-plain-extrusion-false-verdict",
+  "doc": "absurd/free-plain-extrusion",
+  "kind": "bad",
+  "score": 0
+ },
+ {
+  "id": "dome-one-bump-false-verdict",
+  "doc": "absurd/dome-one-bump",
+  "kind": "bad",
+  "score": 0
+ },
+ {
+  "id": "free-one-bump-false-verdict",
+  "doc": "absurd/free-one-bump",
+  "kind": "bad",
+  "score": 0
+ },
+ {
+  "id": "ring-no-hole-false-verdict",
+  "doc": "absurd/ring-no-hole",
+  "kind": "bad",
+  "score": 0
+ },
+ {
+  "id": "vault-false-form-boolean",
+  "doc": "vault-v3",
+  "kind": "bad",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.form.vault",
+    "value": false
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "form.vault"
+   ]
+  }
+ },
+ {
+  "id": "vault-false-form-value",
+  "doc": "vault-v3",
+  "kind": "bad",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.form_values.double_curved_share",
+    "value": 0.8
+   }
+  ],
+  "evidence": {
+   "failed": [
+    "form_values.double_curved_share"
+   ]
+  }
+ },
+ {
+  "id": "vault-false-ridge",
+  "doc": "vault-v3",
+  "kind": "bad",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.form_values.straight_ridge",
+    "value": false
+   }
+  ]
+ },
+ {
+  "id": "missing-form-values",
+  "doc": "vault-v3",
+  "kind": "bad",
+  "score": 0,
+  "ops": [
+   {
+    "op": "del",
+    "path": "brief_measured.form_values"
+   }
+  ]
+ },
+ {
+  "id": "unknown-null-record",
+  "doc": "vault-v3",
+  "kind": "good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.form",
+    "value": [
+     "vault",
+     "poetic"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "brief_measured.form.poetic",
+    "value": null
+   }
+  ]
+ },
+ {
+  "id": "unknown-true-record",
+  "doc": "vault-v3",
+  "kind": "bad",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.form",
+    "value": [
+     "vault",
+     "poetic"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "brief_measured.form.poetic",
+    "value": true
+   }
+  ]
+ },
+ {
+  "id": "form-share-inside-tolerance",
+  "doc": "vault-v3",
+  "kind": "good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.form_values.double_curved_share",
+    "value": 0.004
+   }
+  ]
+ },
+ {
+  "id": "form-share-outside-tolerance",
+  "doc": "vault-v3",
+  "kind": "bad",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.form_values.double_curved_share",
+    "value": 0.013
+   }
+  ]
+ },
+ {
+  "id": "form-share-ramp",
+  "doc": "vault-v3",
+  "kind": "graded",
+  "score": 0.5,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.form_values.double_curved_share",
+    "value": 0.009
+   }
+  ]
+ },
+ {
+  "id": "unknown-only-null-unscored",
+  "doc": "vault-v3",
+  "kind": "good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.form",
+    "value": [
+     "poetic"
+    ]
+   },
+   {
+    "op": "set",
+    "path": "brief_measured.form",
+    "value": {
+     "poetic": null
+    }
+   },
+   {
+    "op": "del",
+    "path": "brief_measured.form_values"
+   }
+  ]
  }
 ]

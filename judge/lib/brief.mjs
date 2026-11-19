@@ -18,6 +18,7 @@
 import { profileSegments } from './geom.mjs';
 import { patchPoint } from './patch.mjs';
 import { cageSkin } from './cage.mjs';
+import FORM_THRESHOLDS from '../thresholds.json' with { type: 'json' };
 
 const RAD = Math.PI / 180;
 export const RES = Object.freeze({ arc_deg: 0.5, revolve_deg: 1, patch_n: 256, cage_n: 48, cage_fine: 2, dy: 0.01, c_step: 0.05, march: 0.02, sill_step: 0.05, sky_step: 0.1, eps: 1e-6, enter: 0.01 });
@@ -83,8 +84,10 @@ export function recordFault(m) {
     if (!Array.isArray(m.openings)) return 'brief_measured.openings';
     for (const o of m.openings) if (!o || typeof o.id !== 'string' || typeof o.pass !== 'boolean' || !['clear_width_m', 'clear_height_m'].every(k => isLen(o[k])) || !(o.sill_m === null || o.sill_m === undefined || isLen(o.sill_m))) return 'brief_measured.openings[]';
   }
-  // fs-massing's names for the M9 and M10 values (orchestrator, 19 Nov): objects of numbers or nulls; their figures are fs-judge39's
-  for (const k of ['form_values', 'proportions']) if (m[k] !== undefined && !(m[k] && typeof m[k] === 'object' && !Array.isArray(m[k]) && Object.values(m[k]).every(v => v === null || isLen(v)))) return `brief_measured.${k}`;
+  // M9 includes one boolean; M10 includes a map of opening shares (a skylight has no wall).
+  const object = x => x && typeof x === 'object' && !Array.isArray(x);
+  if (m.form_values !== undefined && !(object(m.form_values) && Object.entries(m.form_values).every(([k, v]) => k === 'straight_ridge' ? typeof v === 'boolean' : v === null || isLen(v)))) return 'brief_measured.form_values';
+  if (m.proportions !== undefined && !(object(m.proportions) && Object.entries(m.proportions).every(([k, v]) => k === 'opening_wall_share' ? object(v) && Object.values(v).every(x => x === null || isLen(x)) : v === null || isLen(v)))) return 'brief_measured.proportions';
   if (m.form !== undefined && !(m.form && typeof m.form === 'object' && !Array.isArray(m.form) && Object.values(m.form).every(v => v === null || typeof v === 'boolean'))) return 'brief_measured.form';
   return null;
 }
@@ -401,9 +404,203 @@ export function honesty(d, J, p) {
     graded(`openings[${o.id}].clear_width_m`, Math.min(r.clear_width_m, 100), o.clear_width_m, p.length_m); graded(`openings[${o.id}].clear_height_m`, Math.min(r.clear_height_m, 100), o.clear_height_m, p.length_m);
     if (o.kind !== 'skylight') graded(`openings[${o.id}].sill_m`, r.sill_m, o.sill_m, p.length_m);
   }
-  // Form verdicts are fs-judge39's measure (M9); this row holds the record's shape: one entry per word, null for a word outside
-  // the vocabulary, a boolean for a word in it.
-  for (const w of d.brief.form ?? []) { const v = m.form?.[w]; exact(`form.${w}`, FORM_WORDS.includes(w) ? typeof v : v, FORM_WORDS.includes(w) ? 'boolean' : null); }
+  // M9: true and false are measured verdicts, not merely booleans of the right shape. When form is asked, all M9 values are
+  // required; a product that records values without asking a form is held to them too. Older unasked records may omit them.
+  if (d.brief.form?.length || m.form_values !== undefined) {
+    const F = measureForm(d);
+    for (const [w, v] of Object.entries(F.form)) exact(`form.${w}`, m.form?.[w], v);
+    for (const [k, v] of Object.entries(d.brief.form?.some(w => FORM_WORDS.includes(w)) || m.form_values !== undefined ? F.form_values : {})) {
+      if (k === 'straight_ridge' || k === 'handles') exact(`form_values.${k}`, m.form_values?.[k], v);
+      else { const tol = k === 'courtyard_m2' ? FORM.honesty_area_m2 : k === 'height_over_sqrt_footprint' ? FORM.honesty_ratio : k === 'rotational_fit' ? FORM.honesty_rotation_share : k === 'lantern_drop_share' ? FORM.honesty_drop_share : FORM.honesty_share;
+        graded(`form_values.${k}`, m.form_values?.[k], v, tol); }
+    }
+  }
   const low = items.filter(x => x.score < 1).sort((a, b) => a.score - b.score);
   return { score: Math.min(1, ...items.map(x => x.score)), failed: low.map(x => x.name), first: low[0]?.note ?? null };
+}
+
+// ---------- M9/M10 (fs-judge39). All shares use skin area except the explicitly plan-based measures.
+// Parameters, including form-only honesty tolerances, belong to the two new weight-zero rows.
+const FORM = FORM_THRESHOLDS.checks['form-words'].params;
+const sub3 = (a, b) => a.map((v, i) => v - b[i]);
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot3 = (a, b) => a.reduce((n, v, i) => n + v * b[i], 0);
+const norm3 = a => Math.hypot(...a);
+// Midpoint quadrature of the first and second fundamental forms. Exposed for independent analytic witnesses (HP, BU).
+// Midpoints stay inside each face; no finite difference crosses a cage crease or a patch boundary.
+export function sampleFormSurface(S, n, h = 1e-4) {
+  const out = [], d1 = (a, b) => a.map((v, k) => (v - b[k]) / (2 * h)), d2 = (a, p, b) => a.map((v, k) => (v - 2 * p[k] + b[k]) / (h * h));
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const u = (i + 0.5) / n, v = (j + 0.5) / n, p = S(u, v), up = S(u + h, v), um = S(u - h, v), vp = S(u, v + h), vm = S(u, v - h);
+    const su = d1(up, um), sv = d1(vp, vm), N = cross3(su, sv), jac = norm3(N); if (!(jac > 1e-12)) continue;
+    const normal = N.map(x => x / jac), suu = d2(up, p, um), svv = d2(vp, p, vm), pp = S(u + h, v + h), pm = S(u + h, v - h), mp = S(u - h, v + h), mm = S(u - h, v - h);
+    const suv = pp.map((x, k) => (x - pm[k] - mp[k] + mm[k]) / (4 * h * h)), E = dot3(su, su), F = dot3(su, sv), G = dot3(sv, sv);
+    const L = dot3(suu, normal), M = dot3(suv, normal), Q = dot3(svv, normal), den = E * G - F * F;
+    const H = (E * Q - 2 * F * M + G * L) / (2 * den), K = (L * Q - M * M) / den, root = Math.sqrt(Math.max(0, H * H - K));
+    out.push({ p, normal, k1: H + root, k2: H - root, area: jac / (n * n) });
+  }
+  return out;
+}
+function formSamples(surface, mesh, p) {
+  if (surface.kind === 'patch' || surface.kind === 'formfind') return sampleFormSurface((u, v) => patchPoint(surface, u, v), p.patch_n);
+  if (surface.kind === 'cage') { const K = cageSkin(surface), out = [];
+    for (let f = 0; f < K.cage.faces.length; f++) out.push(...sampleFormSurface((u, v) => K.point(f, u, v), p.cage_n)); return out; }
+  if (surface.kind === 'extrude' || surface.kind === 'revolve') {
+    const out = [], revolve = surface.kind === 'revolve', sweep = (surface.sweep_deg ?? 360) * RAD;
+    for (const s of profileSegments(surface)) {
+      const n = s.type === 'arc' ? Math.ceil(Math.abs(s.sweep) / (p.profile_deg * RAD)) : p.line_n, m = revolve ? p.angular_n : p.line_n;
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n, arc = s.type === 'arc', a = arc ? s.t0 + t * s.sweep : 0, sign = arc ? Math.sign(s.sweep) : 0;
+        const x = arc ? s.c[0] + s.radius * Math.cos(a) : s.a[0] + t * (s.b[0] - s.a[0]);
+        const z = arc ? s.c[1] + s.radius * Math.sin(a) : s.a[1] + t * (s.b[1] - s.a[1]);
+        const dx = arc ? -sign * Math.sin(a) : (s.b[0] - s.a[0]) / s.length, dz = arc ? sign * Math.cos(a) : (s.b[1] - s.a[1]) / s.length;
+        const k1 = arc ? sign / s.radius : 0, k2 = revolve && x > 1e-12 ? dz / x : 0;
+        for (let j = 0; j < m; j++) { const angle = sweep * (j + 0.5) / m, c = Math.cos(angle), sn = Math.sin(angle);
+          out.push({ p: revolve ? [x * c, x * sn, z] : [x, surface.length_m * (j + 0.5) / m, z],
+            normal: revolve ? [-dz * c, -dz * sn, dx] : [-dz, 0, dx], k1, k2, area: s.length / n * (revolve ? x * Math.abs(sweep) : surface.length_m) / m }); }
+      }
+    }
+    return out;
+  }
+  // Synthetic planar faces only; curvature witnesses use sampleFormSurface, never pretend a faceted mesh is smooth.
+  const out = []; for (let t = 0; t < mesh.tri.length; t += 9) {
+    const a = [...mesh.tri.slice(t, t + 3)], b = [...mesh.tri.slice(t + 3, t + 6)], c = [...mesh.tri.slice(t + 6, t + 9)], N = cross3(sub3(b, a), sub3(c, a)), len = norm3(N);
+    if (len > 0) out.push({ p: a.map((x, k) => (x + b[k] + c[k]) / 3), normal: N.map(x => x / len), k1: 0, k2: 0, area: len / 2 });
+  } return out;
+}
+export function curvatureShares(samples, p = FORM) {
+  let area = 0, single = 0, double = 0, syn = 0, wall = 0;
+  for (const s of samples) { area += s.area; const a = Math.abs(s.k1) >= p.k0_per_m, b = Math.abs(s.k2) >= p.k0_per_m;
+    if (a !== b) single += s.area; if (a && b) { double += s.area; if (s.k1 * s.k2 > 0) syn += s.area; }
+    if (Math.abs(s.normal[2]) <= Math.sin(p.wall_deg * RAD)) wall += s.area; }
+  return { single_curved_share: single / area, double_curved_share: double / area, synclastic_share: syn / area, wall_share: wall / area };
+}
+// Rasterise projected triangles once: top height, coverage and the UNION under near-horizontal skin. The latter must not
+// double count stacked skin (e.g. a torus). Cell centres avoid a boundary-biased sample. Plan holes are bounded components
+// of the complement, not the surface's Euler genus: an open annular roof still surrounds a courtyard.
+function formPlan(mesh, n, flatDeg) {
+  const { tri, bounds: b } = mesh, dx = (b.x1 - b.x0) / n, dy = (b.y1 - b.y0) / n;
+  const top = new Float64Array(n * n).fill(-Infinity), flat = new Uint8Array(n * n);
+  for (let t = 0; t < tri.length; t += 9) {
+    const a = [...tri.slice(t, t + 3)], q = [...tri.slice(t + 3, t + 6)], r = [...tri.slice(t + 6, t + 9)], N = cross3(sub3(q, a), sub3(r, a)), det = N[2]; if (Math.abs(det) < 1e-14) continue;
+    const isFlat = Math.abs(det) / norm3(N) >= Math.cos(flatDeg * RAD);
+    const i0 = Math.max(0, Math.ceil((Math.min(a[0], q[0], r[0]) - b.x0) / dx - 0.5)), i1 = Math.min(n - 1, Math.floor((Math.max(a[0], q[0], r[0]) - b.x0) / dx - 0.5));
+    const j0 = Math.max(0, Math.ceil((Math.min(a[1], q[1], r[1]) - b.y0) / dy - 0.5)), j1 = Math.min(n - 1, Math.floor((Math.max(a[1], q[1], r[1]) - b.y0) / dy - 0.5));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const x = b.x0 + (i + 0.5) * dx - a[0], y = b.y0 + (j + 0.5) * dy - a[1];
+      const u = (x * (r[1] - a[1]) - y * (r[0] - a[0])) / det, v = ((q[0] - a[0]) * y - (q[1] - a[1]) * x) / det;
+      if (u < -1e-10 || v < -1e-10 || u + v > 1 + 1e-10) continue;
+      const k = j * n + i; top[k] = Math.max(top[k], a[2] + u * (q[2] - a[2]) + v * (r[2] - a[2])); if (isFlat) flat[k] = 1;
+    }
+  }
+  const seen = new Uint8Array(n * n); let handles = 0, courtyard = 0;
+  for (let k = 0; k < top.length; k++) if (!seen[k] && !Number.isFinite(top[k])) {
+    const queue = [k]; seen[k] = 1; let edge = false;
+    for (let at = 0; at < queue.length; at++) { const z = queue[at], x = z % n, y = Math.floor(z / n); if (!x || !y || x === n - 1 || y === n - 1) edge = true;
+      for (const [i, j] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) { const a = j * n + i;
+        if (i >= 0 && j >= 0 && i < n && j < n && !seen[a] && !Number.isFinite(top[a])) { seen[a] = 1; queue.push(a); } }
+    }
+    if (!edge) { handles++; courtyard += queue.length * dx * dy; }
+  }
+  return { top, flat, n, dx, dy, handles, courtyard_m2: courtyard };
+}
+function lanternOf(r, H, headroom, F, p) {
+  const { n, top, dx, dy } = r, high = k => Number.isFinite(top[k]) && top[k] >= H - p.top_band_m;
+  let cells = 0, boundary = 0, dropped = 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = y * n + x; if (!high(k)) continue; cells++;
+    for (const [sx, sy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      const i = x + sx, j = y + sy, inside = i >= 0 && j >= 0 && i < n && j < n; if (inside && high(j * n + i)) continue;
+      const length = sx ? dy : dx, step = sx ? dx : dy; boundary += length; if (!inside) continue;
+      // The boundary height is the band crossing on a smooth roof, or the high side of a step, not H_max.
+      const start = Math.min(top[k], Math.max(H - p.top_band_m, top[j * n + i]));
+      for (let a = 1; (a - 0.5) * step <= p.drop_within_m; a++) {
+        const xx = x + a * sx, yy = y + a * sy; if (xx < 0 || yy < 0 || xx >= n || yy >= n) break;
+        const z = top[yy * n + xx]; if (Number.isFinite(z) && z >= headroom && start - z >= p.drop_m) { dropped += length; break; }
+      }
+    }
+  }
+  return { top_share: cells * dx * dy / F, lantern_drop_share: boundary ? dropped / boundary : 0 };
+}
+// Highest skin point on vertical sections, measured by line/triangle intersections rather than raster peak cells.
+// `along` is the section's varying plan coordinate; ties on a flat top use the middle of the highest segment.
+function sectionPeaks(mesh, along, count) {
+  const c = Math.cos(along), s = Math.sin(along), tri = mesh.tri, P = new Float64Array(tri.length); let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < tri.length; i += 3) { const x = tri[i] * c + tri[i + 1] * s; P[i] = x; P[i + 1] = -tri[i] * s + tri[i + 1] * c; P[i + 2] = tri[i + 2]; lo = Math.min(lo, x); hi = Math.max(hi, x); }
+  const step = (hi - lo) / count, out = Array.from({ length: count }, (_, i) => ({ x: lo + (i + 0.5) * step, y: 0, z: -Infinity, a: Infinity, b: -Infinity }));
+  for (let t = 0; t < P.length; t += 9) {
+    const i0 = Math.max(0, Math.ceil((Math.min(P[t], P[t + 3], P[t + 6]) - lo) / step - 0.5)), i1 = Math.min(count - 1, Math.floor((Math.max(P[t], P[t + 3], P[t + 6]) - lo) / step - 0.5));
+    for (let i = i0; i <= i1; i++) { const peak = out[i];
+      for (let e = 0; e < 3; e++) { const a = t + e * 3, b = t + ((e + 1) % 3) * 3; if ((P[a] >= peak.x) === (P[b] >= peak.x)) continue;
+        const f = (peak.x - P[a]) / (P[b] - P[a]), y = P[a + 1] + f * (P[b + 1] - P[a + 1]), z = P[a + 2] + f * (P[b + 2] - P[a + 2]);
+        if (z > peak.z + 1e-8) { peak.z = z; peak.a = y; peak.b = y; } else if (z >= peak.z - 1e-8) { peak.a = Math.min(peak.a, y); peak.b = Math.max(peak.b, y); }
+      }
+    }
+  }
+  for (const q of out) q.y = (q.a + q.b) / 2;
+  return { peaks: out, step };
+}
+function straightRidge(mesh, p) {
+  const b = mesh.bounds, along = b.x1 - b.x0 > b.y1 - b.y0 ? 0 : Math.PI / 2, { peaks } = sectionPeaks(mesh, along, p.ridge_n), size = Math.ceil(p.ridge_share * peaks.length);
+  for (let i = 0; i + size <= peaks.length; i++) {
+    const group = peaks.slice(i, i + size); if (group.some(q => !Number.isFinite(q.z))) continue;
+    const zs = group.map(q => q.z); if (Math.max(...zs) - Math.min(...zs) > 2 * p.ridge_m) continue;
+    const mx = group.reduce((s, q) => s + q.x, 0) / size, my = group.reduce((s, q) => s + q.y, 0) / size;
+    const slope = group.reduce((s, q) => s + (q.x - mx) * (q.y - my), 0) / group.reduce((s, q) => s + (q.x - mx) ** 2, 0);
+    if (group.every(q => Math.abs(q.y - my - slope * (q.x - mx)) / Math.hypot(1, slope) <= p.ridge_m)) return true;
+  } return false;
+}
+// A bounded radial profile fit. At each radius the largest skin-area cluster within the distance allowance defines the
+// profile (weighted mode, not an unweighted median). The centre is fitted by a deterministic local search; native revolves
+// have an exact meridian and axis. This samples the best profile at the declared resolution, without a species/name test.
+function rotationFit(surface, samples, mesh, p) {
+  if (surface.kind === 'revolve') return 1;
+  const b = mesh.bounds, total = samples.reduce((s, q) => s + q.area, 0), width = p.rotation_m;
+  const fit = (cx, cy) => {
+    const bins = new Map(); for (const q of samples) { const r = Math.hypot(q.p[0] - cx, q.p[1] - cy), key = Math.floor(r / width);
+      if (!bins.has(key)) bins.set(key, []); bins.get(key).push(q); }
+    let matched = 0;
+    for (const list of bins.values()) { list.sort((a, b) => a.p[2] - b.p[2]); let sum = 0, best = 0, j = 0;
+      for (let i = 0; i < list.length; i++) { sum += list[i].area; while (list[i].p[2] - list[j].p[2] > 2 * p.rotation_m) sum -= list[j++].area; best = Math.max(best, sum); } matched += best; }
+    return Math.min(1, matched / total);
+  };
+  let x = (b.x0 + b.x1) / 2, y = (b.y0 + b.y1) / 2, best = fit(x, y);
+  for (let step = Math.max(b.x1 - b.x0, b.y1 - b.y0) / 8, iter = 0; iter < p.axis_steps; iter++, step /= 2) {
+    let next = [x, y]; for (const [dx, dy] of [[-step, 0], [step, 0], [0, -step], [0, step]]) { const f = fit(x + dx, y + dy); if (f > best) { best = f; next = [x + dx, y + dy]; } } [x, y] = next;
+  } return best;
+}
+export function formVerdicts(v, words, p = FORM) {
+  const all = { vault: v.single_curved_share >= p.vault_share && v.straight_ridge, shell: v.single_curved_share + v.double_curved_share >= p.shell_share,
+    dome: v.rotational_fit >= p.rotation_share && v.synclastic_share >= p.dome_share,
+    free: v.double_curved_share >= p.free_share && !v.straight_ridge && v.rotational_fit < p.rotation_share,
+    box: v.plan_fill >= p.box_fill && v.wall_share >= p.box_wall && v.flat_roof_share >= p.box_roof,
+    ring: v.handles >= 1 && v.courtyard_m2 >= p.courtyard_m2,
+    lantern: v.top_share >= p.top_min && v.top_share <= p.top_max && v.lantern_drop_share >= p.drop_share,
+    low: v.height_over_sqrt_footprint <= p.low, tall: v.height_over_sqrt_footprint >= p.tall };
+  return Object.fromEntries(words.map(w => [w, Object.hasOwn(all, w) ? all[w] : null]));
+}
+const formMemo = new Map();
+export function measureForm(d, p = FORM) {
+  const key = JSON.stringify([d.surface, northOf(d), headroomOf(d.brief), p]); let v = formMemo.get(key);
+  if (!v) {
+    const mesh = meshOf(d.surface, RES), h = headroomOf(d.brief), floor = mesh.floors?.get(h) ?? floorOf(mesh, h), plan = compassOf(mesh, northOf(d));
+    (mesh.floors ??= new Map()).set(h, floor);
+    const samples = formSamples(d.surface, mesh, p), raster = formPlan(mesh, p.plan_n, p.flat_deg);
+    v = { ...curvatureShares(samples, p), straight_ridge: straightRidge(mesh, p), rotational_fit: rotationFit(d.surface, samples, mesh, p),
+      flat_roof_share: Math.min(1, raster.flat.reduce((a, b) => a + b, 0) * raster.dx * raster.dy / floor.F), plan_fill: floor.F / (plan.ew * plan.ns),
+      handles: raster.handles, courtyard_m2: raster.courtyard_m2, ...lanternOf(raster, mesh.bounds.z1, h, floor.F, p), height_over_sqrt_footprint: mesh.bounds.z1 / Math.sqrt(floor.F) };
+    keep(formMemo, key, v, 12);
+  }
+  return { form: formVerdicts(v, d.brief.form ?? [], p), form_values: { ...v } };
+}
+export function measureProportion(d, p = FORM_THRESHOLDS.checks['form-proportion'].params) {
+  const mesh = meshOf(d.surface, RES), north = northOf(d), plan = compassOf(mesh, north), H = mesh.bounds.z1, opening_wall_share = {};
+  for (const raw of d.brief.openings ?? []) {
+    const o = openingOf(raw); if (o.side === 'top') { opening_wall_share[o.id] = null; continue; } // a skylight has no wall
+    // Orthographic outer silhouette down to the floor, including an open end. Union of projected roof triangles alone
+    // would give zero for an open vault end, contradicting M10's semicircle. Every section contributes its highest z.
+    const angle = (north + (o.side === 'e' || o.side === 'w' ? 90 : 0)) * RAD, section = sectionPeaks(mesh, angle, p.silhouette_n);
+    const area = section.peaks.reduce((s, q) => s + (Number.isFinite(q.z) ? Math.max(0, q.z) : 0), 0) * section.step;
+    opening_wall_share[o.id] = area > 0 ? o.width_m * o.height_m / area : null;
+  }
+  return { rise_over_span: H / Math.min(plan.ew, plan.ns), height_over_length: H / Math.max(plan.ew, plan.ns), opening_wall_share };
 }

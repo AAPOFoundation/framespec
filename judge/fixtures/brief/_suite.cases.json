@@ -114,5 +114,18 @@
   "doc": "q4-north-turned",
   "limited_by": "brief-site",
   "max": 0.79
+ },
+ {
+  "id": "honest-failed-form-stays-unweighted",
+  "doc": "absurd/free-plain-extrusion",
+  "kind": "good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.form.free",
+    "value": false
+   }
+  ]
  }
 ]

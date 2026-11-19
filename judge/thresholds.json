@@ -628,6 +628,55 @@
     "bad_factor": 2
    },
    "note": "fs-judge38, architecture suite, critical (M11). Each graded figure of brief_measured is 1 within its tolerance and falls linearly to 0 at bad_factor x it; booleans, sides, the axis and a north the brief states are exact. Tolerances (contract section 9 'Honesty comparison', placeholders max(0.5 %, 0.05 m2), 0.01 m and 0.005, all tightened): the judge and an honest product each stand within the closed-form agreement tolerance of the truth (brief.agreement), so they may differ by twice it, and the record is rounded as section 4 asks (areas 0.01 m2, lengths 1 mm, shares 0.001). Area: 2 x 0.025 % = 0.05 % relative, with an absolute floor of 0.005 m2 of rounding plus 2 x 0.025 % of the smallest witness area (B12, 10 m2), 0.01 m2. Length: 2 x 0.5 mm + 0.5 mm of rounding = 1.5 mm; the judge's own error on the Entrance cage's door (resolution 48 against 96 per face, extrapolated) is about 0.9 mm, inside it. Share: 2 x 0.0002 + 0.0005 = 0.0009, taken as 0.001. bad_factor 2 (the cage-honest rows use 10): a figure off by more than twice its tolerance is not a rounding."
+  },
+  "form-words": {
+   "weight": 0,
+   "params": {
+    "k0_per_m": 0.02,
+    "ridge_m": 0.05,
+    "ridge_share": 0.6,
+    "rotation_m": 0.02,
+    "rotation_share": 0.9,
+    "wall_deg": 20,
+    "flat_deg": 10,
+    "vault_share": 0.9,
+    "shell_share": 0.8,
+    "dome_share": 0.6,
+    "free_share": 0.5,
+    "box_fill": 0.85,
+    "box_wall": 0.35,
+    "box_roof": 0.25,
+    "courtyard_m2": 1,
+    "top_band_m": 0.2,
+    "top_min": 0.03,
+    "top_max": 0.35,
+    "drop_m": 0.6,
+    "drop_within_m": 1,
+    "drop_share": 0.75,
+    "low": 0.45,
+    "tall": 0.9,
+    "patch_n": 128,
+    "cage_n": 24,
+    "profile_deg": 0.5,
+    "line_n": 64,
+    "angular_n": 128,
+    "plan_n": 384,
+    "ridge_n": 200,
+    "axis_steps": 4,
+    "honesty_share": 0.006,
+    "honesty_rotation_share": 0.1,
+    "honesty_drop_share": 0.02,
+    "honesty_area_m2": 0.03,
+    "honesty_ratio": 0.001
+   },
+   "note": "fs-judge39, M9, weight 0 until owner ranking. Score is the share of recognised requested words whose measured predicates pass; unknown words have null verdicts and are unscored. Predicates are the contract definitions, not taste bands. Curvature uses skin area throughout. Handles count holes in covered plan, not surface genus. Form-only honesty tolerances and numerical convergence are documented in fixtures/brief/FORM-NOTES.md; no existing row tolerance changes."
+  },
+  "form-proportion": {
+   "weight": 0,
+   "params": {
+    "silhouette_n": 2048
+   },
+   "note": "fs-judge39, M10, weight 0 until owner ranking. Report rise/span, height/length and asked opening area / outer wall silhouette down to the floor. Skylights have no wall and read null. Bands are not supplied by the contract: calibrated=false, score 1 means finite measurements only, never ranked taste. Undefined wall silhouettes or invalid briefs score 0. No other weight, bar or tolerance changes."
   }
  },
  "packages": {

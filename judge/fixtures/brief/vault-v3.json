@@ -71,6 +71,21 @@
   ],
   "form": {
    "vault": true
+  },
+  "form_values": {
+   "single_curved_share": 1,
+   "double_curved_share": 0,
+   "synclastic_share": 0,
+   "wall_share": 0.22222222222214266,
+   "straight_ridge": true,
+   "rotational_fit": 0.1932291666665912,
+   "flat_roof_share": 0.1718749999999983,
+   "plan_fill": 1.0000000000000098,
+   "handles": 0,
+   "courtyard_m2": 0,
+   "top_share": 0.35937499999999645,
+   "lantern_drop_share": 0,
+   "height_over_sqrt_footprint": 0.40824829046386096
   }
  },
  "notes": [
