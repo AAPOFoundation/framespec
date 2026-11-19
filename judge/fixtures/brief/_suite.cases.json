@@ -1,0 +1,118 @@
+[
+ {
+  "id": "v3-known-good",
+  "kind": "good",
+  "doc": "vault-v3",
+  "score": 1
+ },
+ {
+  "id": "entrance-recipe-known-good",
+  "kind": "good",
+  "doc": "entrance-recipe",
+  "score": 1,
+  "slow": true
+ },
+ {
+  "id": "dome-d4g-known-good",
+  "kind": "good",
+  "doc": "dome-d4g",
+  "score": 1
+ },
+ {
+  "id": "cone-c5-known-good",
+  "kind": "good",
+  "doc": "cone-c5",
+  "min": 0.98
+ },
+ {
+  "id": "seed-usable-claimed-5.4-m-wide",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.usable_m2",
+    "value": 48.6
+   }
+  ],
+  "limited_by": "brief-honest",
+  "max": 0.79
+ },
+ {
+  "id": "seed-door-0.3-m",
+  "kind": "bad",
+  "doc": "absurd/door-0p3",
+  "limited_by": "brief-openings",
+  "max": 0.79,
+  "slow": true
+ },
+ {
+  "id": "seed-door-wrong-side",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.openings[0].side",
+    "value": "e"
+   },
+   {
+    "op": "set",
+    "path": "brief_measured.openings[0]",
+    "value": {
+     "id": "door",
+     "side": "e",
+     "pass": false,
+     "clear_width_m": 0,
+     "clear_height_m": 0,
+     "sill_m": 0
+    }
+   }
+  ],
+  "limited_by": "brief-openings",
+  "max": 0.79
+ },
+ {
+  "id": "seed-plan-0.5-m-over-site",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.site.size_m",
+    "value": [
+     8.5,
+     6
+    ]
+   },
+   {
+    "op": "set",
+    "path": "brief_measured.site_overrun_m",
+    "value": 0.5
+   }
+  ],
+  "limited_by": "brief-site",
+  "max": 0.79
+ },
+ {
+  "id": "seed-false-record-height",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.height_m",
+    "value": 2.5
+   }
+  ],
+  "limited_by": "brief-honest",
+  "max": 0.79
+ },
+ {
+  "id": "q4-north-turned-refused",
+  "kind": "bad",
+  "doc": "q4-north-turned",
+  "limited_by": "brief-site",
+  "max": 0.79
+ }
+]

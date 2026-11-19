@@ -1,0 +1,62 @@
+{
+ "framespec": 1,
+ "id": "brief-door-sill-1p5",
+ "units": {
+  "length": "m",
+  "section": "mm"
+ },
+ "surface": {
+  "kind": "cage",
+  "box_m": [
+   6,
+   4,
+   4.5
+  ],
+  "divisions": [
+   3,
+   2,
+   3
+  ],
+  "remove": [
+   "bottom-*",
+   "y0-1-1"
+  ]
+ },
+ "brief": {
+  "use": "studio",
+  "headroom_m": 2.4,
+  "openings": [
+   {
+    "id": "door",
+    "kind": "door",
+    "side": "s",
+    "height_m": 1.2
+   }
+  ]
+ },
+ "notes": [
+  "fs-judge38 brief fixture: a cage read by the brief rows; brief_measured holds the judge's figures at lock"
+ ],
+ "brief_measured": {
+  "north_deg": 0,
+  "footprint_m2": 22.66,
+  "usable_m2": 22.65,
+  "headroom_share": 1,
+  "plan_m": {
+   "ew": 6,
+   "ns": 4
+  },
+  "height_m": 4.5,
+  "axis": "ew",
+  "openings": [
+   {
+    "id": "door",
+    "side": "s",
+    "pass": false,
+    "clear_width_m": 0,
+    "clear_height_m": 0,
+    "sill_m": 1.636
+   }
+  ]
+ }
+}

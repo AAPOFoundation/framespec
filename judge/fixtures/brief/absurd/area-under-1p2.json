@@ -1,0 +1,79 @@
+{
+ "framespec": 1,
+ "id": "brief-area-under-1p2",
+ "units": {
+  "length": "m",
+  "section": "mm"
+ },
+ "surface": {
+  "kind": "extrude",
+  "profile": {
+   "start": [
+    -3,
+    0
+   ],
+   "segments": [
+    {
+     "to": [
+      3,
+      0
+     ],
+     "radius_m": 3,
+     "bulge": "left"
+    }
+   ]
+  },
+  "length_m": 9
+ },
+ "brief": {
+  "use": "studio",
+  "area_m2": 48,
+  "headroom_m": 2.4,
+  "form": [
+   "vault"
+  ],
+  "openings": [
+   {
+    "id": "door",
+    "kind": "door",
+    "side": "n"
+   }
+  ],
+  "site": {
+   "size_m": [
+    9,
+    6
+   ],
+   "long_axis": "ns"
+  }
+ },
+ "brief_measured": {
+  "north_deg": 0,
+  "footprint_m2": 54,
+  "usable_m2": 49.49,
+  "headroom_share": 0.917,
+  "plan_m": {
+   "ew": 6,
+   "ns": 9
+  },
+  "height_m": 3,
+  "axis": "ns",
+  "site_overrun_m": 0,
+  "openings": [
+   {
+    "id": "door",
+    "side": "n",
+    "pass": true,
+    "clear_width_m": 4.285,
+    "clear_height_m": 2.966,
+    "sill_m": 0
+   }
+  ],
+  "form": {
+   "vault": true
+  }
+ },
+ "notes": [
+  "fs-judge38 known-bad: V3 recording its area at 1.2 m of clear height (2 sqrt(9 - 1.44) x 9 = 49.49 m2) against 48 m2 asked at 2.4 m, where the skin gives 32.4"
+ ]
+}

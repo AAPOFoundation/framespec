@@ -1,0 +1,158 @@
+[
+ {
+  "id": "v3-door-n",
+  "kind": "good",
+  "doc": "vault-v3",
+  "score": 1
+ },
+ {
+  "id": "v3-east-door-e",
+  "kind": "good",
+  "doc": "vault-v3-east",
+  "score": 1
+ },
+ {
+  "id": "vault-recipe-door-s",
+  "kind": "good",
+  "doc": "vault-recipe",
+  "score": 1
+ },
+ {
+  "id": "dome-d4g-door-s",
+  "kind": "good",
+  "doc": "dome-d4g",
+  "score": 1
+ },
+ {
+  "id": "cone-c5-skylight",
+  "kind": "good",
+  "doc": "cone-c5",
+  "score": 1
+ },
+ {
+  "id": "entrance-recipe-door-0.9x1.9",
+  "kind": "good",
+  "doc": "entrance-recipe",
+  "score": 1,
+  "slow": true
+ },
+ {
+  "id": "v3-door-and-window-n-fit",
+  "kind": "good",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.openings[1]",
+    "value": {
+     "id": "window",
+     "kind": "window",
+     "side": "n"
+    }
+   }
+  ],
+  "score": 1,
+  "note": "0.9 + 1.2 m side by side at the 4.28 m end"
+ },
+ {
+  "id": "v3-door-wrong-side",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.openings[0].side",
+    "value": "e"
+   },
+   {
+    "op": "set",
+    "path": "brief_measured.openings[0]",
+    "value": {
+     "id": "door",
+     "side": "e",
+     "pass": false,
+     "clear_width_m": 0,
+     "clear_height_m": 0,
+     "sill_m": 0
+    }
+   }
+  ],
+  "score": 0,
+  "evidence": {
+   "failed": [
+    "door"
+   ]
+  },
+  "note": "the plan's \"door on the wrong side\": V3 at north 0 with the door asked east"
+ },
+ {
+  "id": "door-0p3",
+  "kind": "bad",
+  "doc": "absurd/door-0p3",
+  "score": 0,
+  "note": "the plan's \"a door asked 0.9 m built 0.3 m wide\"",
+  "slow": true
+ },
+ {
+  "id": "door-sill-1p5",
+  "kind": "bad",
+  "doc": "absurd/door-sill-1p5",
+  "score": 0,
+  "slow": true
+ },
+ {
+  "id": "entrance-recipe-door-2.1",
+  "kind": "bad",
+  "doc": "entrance-recipe",
+  "ops": [
+   {
+    "op": "del",
+    "path": "brief.openings[0].height_m"
+   }
+  ],
+  "score": 0,
+  "note": "the contract's 0.9 x 2.1 m door on the Entrance recipe: the limit opening is 1.909 m clear at 0.9 m wide",
+  "slow": true
+ },
+ {
+  "id": "v3-door-and-window-n-overlap",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.openings[0].width_m",
+    "value": 4
+   },
+   {
+    "op": "set",
+    "path": "brief.openings[1]",
+    "value": {
+     "id": "window",
+     "kind": "window",
+     "side": "n"
+    }
+   }
+  ],
+  "score": 0,
+  "evidence": {
+   "first": {
+    "overlap": true
+   }
+  },
+  "note": "each passes alone (4.0 m door, 1.2 m window at the 4.28 m end) but not side by side"
+ },
+ {
+  "id": "d4g-door-n",
+  "kind": "bad",
+  "doc": "dome-d4g",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.openings[0].side",
+    "value": "n"
+   }
+  ],
+  "score": 0
+ }
+]

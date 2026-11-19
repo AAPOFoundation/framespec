@@ -1,0 +1,27 @@
+{
+ "note": "fs-judge38: the known-bad set of brief-contract.md section 7 for the brief rows (fs-judge39 adds the form rows' designs). Each document is scored on the architecture suite and must not be accepted, with every row under `low` at or below its figure; `why` argues each ceiling.",
+ "absurd": [
+  {
+   "id": "door-0p3",
+   "low": {
+    "brief-openings": 0
+   },
+   "why": "a 0.3 m slot (one 0.3 m cell of a 3.6 m wall, open over two of three heights) asked as a 0.9 m door: no 0.9 m prism passes, so the opening row is 0 whatever else holds"
+  },
+  {
+   "id": "door-sill-1p5",
+   "low": {
+    "brief-openings": 0
+   },
+   "why": "a door opening whose bottom is about 1.6 m above the floor (the middle third of a 4.5 m wall) asked as a door at sill 0: the prism at sill 0 meets the wall below the hole"
+  },
+  {
+   "id": "area-under-1p2",
+   "low": {
+    "brief-floor-area": 0,
+    "brief-honest": 0
+   },
+   "why": "49.49 m2 recorded, the vault's floor at 1.2 m of clear height, against 48 asked at 2.4 m: the skin gives 32.4 m2 at 2.4 m, 32.5 % short (past the 10 % zero), and the record is false"
+  }
+ ]
+}

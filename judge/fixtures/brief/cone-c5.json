@@ -1,0 +1,63 @@
+{
+ "framespec": 1,
+ "id": "brief-cone-c5",
+ "units": {
+  "length": "m",
+  "section": "mm"
+ },
+ "surface": {
+  "kind": "revolve",
+  "sweep_deg": 360,
+  "profile": {
+   "start": [
+    5,
+    0
+   ],
+   "segments": [
+    {
+     "to": [
+      1,
+      4
+     ]
+    }
+   ]
+  }
+ },
+ "brief": {
+  "use": "room",
+  "area_m2": 18.1,
+  "headroom_m": 2.4,
+  "openings": [
+   {
+    "id": "skylight",
+    "kind": "skylight",
+    "side": "top"
+   }
+  ]
+ },
+ "brief_measured": {
+  "north_deg": 0,
+  "footprint_m2": 75.398,
+  "usable_m2": 18.096,
+  "headroom_share": 0.24,
+  "plan_m": {
+   "ew": 10,
+   "ns": 10
+  },
+  "height_m": 4,
+  "axis": "none",
+  "openings": [
+   {
+    "id": "skylight",
+    "side": "top",
+    "pass": true,
+    "clear_width_m": 1.908,
+    "clear_height_m": 1.908,
+    "sill_m": null
+   }
+  ]
+ },
+ "notes": [
+  "fs-judge38 brief fixture: brief_measured holds the contract closed forms (brief-contract.md section 5), not the judge's own figures"
+ ]
+}

@@ -1,6 +1,7 @@
 // The document can be read at all: version, units, a parsable surface, members and panels with usable points and unique ids.
 import { memberGeom, panelGeom } from '../../lib/geom.mjs';
 import { readSurface } from '../../lib/surface.mjs';
+import { briefFault, recordFault } from '../../lib/brief.mjs';
 const ok = f => { try { return f() !== false; } catch { return false; } };
 const share = (list, f) => list.length ? list.filter(x => ok(() => f(x))).length / list.length : 0;
 // A cage surface (fs-judge19) is read from its recorded cage: finite points, quadrilateral faces with string ids and indices in
@@ -18,6 +19,9 @@ export default { id: 'doc-wellformed', run(d) {
     panels: share(panels, p => panelGeom(p).area > 0), 'panel ids': Number(panels.length > 0 && unique(panels)),
     supports: Number((d.frame?.supports ?? []).length > 0 && d.frame.supports.every(s => Array.isArray(s.at) && s.at.length === 3)),
   };
+  // fs-judge38: the brief keys (brief-contract.md sections 2.1 and 4). Present only when the document has a brief or a record, so
+  // a document without either keeps exactly the parts, score and evidence it had. A record without a brief is a fault.
+  if (d.brief !== undefined || d.brief_measured !== undefined) parts.brief = Number(d.brief !== undefined && briefFault(d.brief) === null && (d.brief_measured === undefined || recordFault(d.brief_measured) === null));
   const values = Object.values(parts), failed = Object.keys(parts).filter(k => parts[k] < 1);
   return { score: values.reduce((a, b) => a + b, 0) / values.length, evidence: { members: members.length, panels: panels.length, failed },
     fix: failed.length ? `complete these parts of the design document: ${failed.join(', ')}` : '' };

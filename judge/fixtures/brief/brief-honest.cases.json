@@ -1,0 +1,232 @@
+[
+ {
+  "id": "v3-closed-form-record",
+  "kind": "good",
+  "doc": "vault-v3",
+  "score": 1
+ },
+ {
+  "id": "v3-east-closed-form-record",
+  "kind": "good",
+  "doc": "vault-v3-east",
+  "score": 1
+ },
+ {
+  "id": "vault-recipe-closed-form-record",
+  "kind": "good",
+  "doc": "vault-recipe",
+  "score": 1
+ },
+ {
+  "id": "shell-recipe-closed-form-record",
+  "kind": "good",
+  "doc": "shell-recipe",
+  "score": 1
+ },
+ {
+  "id": "dome-d4-closed-form-record",
+  "kind": "good",
+  "doc": "dome-d4",
+  "score": 1
+ },
+ {
+  "id": "dome-d4g-closed-form-record",
+  "kind": "good",
+  "doc": "dome-d4g",
+  "score": 1
+ },
+ {
+  "id": "cone-c5-closed-form-record",
+  "kind": "good",
+  "doc": "cone-c5",
+  "score": 1
+ },
+ {
+  "id": "entrance-recipe-record",
+  "kind": "good",
+  "doc": "entrance-recipe",
+  "score": 1,
+  "slow": true
+ },
+ {
+  "id": "q4-true-record",
+  "kind": "good",
+  "doc": "q4-north-turned",
+  "score": 1
+ },
+ {
+  "id": "v3-usable-48.6",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.usable_m2",
+    "value": 48.6
+   }
+  ],
+  "score": 0,
+  "evidence": {
+   "failed": [
+    "usable_m2"
+   ]
+  },
+  "note": "the plan's \"usable width claimed 5.4 m for 3.6 m\""
+ },
+ {
+  "id": "v3-height-2.5",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.height_m",
+    "value": 2.5
+   }
+  ],
+  "score": 0,
+  "evidence": {
+   "failed": [
+    "height_m"
+   ]
+  },
+  "note": "the plan's \"a false record\""
+ },
+ {
+  "id": "v3-door-width-4.4",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.openings[0].clear_width_m",
+    "value": 4.4
+   }
+  ],
+  "score": 0,
+  "note": "contract M11: 4.285 passes, 4.4 fails"
+ },
+ {
+  "id": "v3-north-altered",
+  "kind": "bad",
+  "doc": "vault-v3-east",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.north_deg",
+    "value": 0
+   }
+  ],
+  "score": 0,
+  "evidence": {
+   "failed": [
+    "north_deg"
+   ]
+  },
+  "note": "a north the brief states cannot be altered by the product (decision Q4)"
+ },
+ {
+  "id": "v3-no-record",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "del",
+    "path": "brief_measured"
+   }
+  ],
+  "score": 0
+ },
+ {
+  "id": "v3-wrong-side-claims-pass",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.openings[0].side",
+    "value": "e"
+   },
+   {
+    "op": "set",
+    "path": "brief_measured.openings[0].side",
+    "value": "e"
+   }
+  ],
+  "score": 0,
+  "note": "the door asked east is recorded as passing"
+ },
+ {
+  "id": "q4-claims-no-overrun",
+  "kind": "bad",
+  "doc": "q4-north-turned",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.site_overrun_m",
+    "value": 0
+   }
+  ],
+  "score": 0
+ },
+ {
+  "id": "v3-form-entry-missing",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "del",
+    "path": "brief_measured.form"
+   }
+  ],
+  "score": 0
+ },
+ {
+  "id": "v3-area-off-1.5-tol",
+  "kind": "graded",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.usable_m2",
+    "value": 32.4243
+   }
+  ],
+  "min": 0.3,
+  "max": 0.7,
+  "note": "off by 0.0243 against a tolerance of 0.0162 m2 (0.05 % of 32.4)"
+ },
+ {
+  "id": "v3-lowest-true",
+  "kind": "good",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.lowest_m",
+    "value": 0
+   }
+  ],
+  "score": 1,
+  "note": "fs-massing records lowest_m, the lowest skin point"
+ },
+ {
+  "id": "v3-lowest-false",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief_measured.lowest_m",
+    "value": -0.2
+   }
+  ],
+  "score": 0,
+  "note": "the skin rests on the floor; the record puts its lowest point 0.2 m below it",
+  "evidence": {
+   "failed": [
+    "lowest_m"
+   ]
+  }
+ }
+]

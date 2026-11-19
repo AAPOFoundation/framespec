@@ -1,0 +1,433 @@
+{
+ "note": "fs-judge38: the closed-form cases of brief-contract.md section 5 (M1 to M8) as direct calls into lib/brief.mjs measureBrief, on the surfaces of fixtures/build-brief.mjs SURFACES. A figure is compared by its name: *_m2 within the area agreement tolerance (relative), headroom_share within the share tolerance, other lengths (*_m, plan_m.*) within the length tolerance, the rest exactly; the tolerances are thresholds.json brief.agreement. Expected values are the closed forms, to six decimals, re-derivable with any calculator (contract section 5).",
+ "cases": [
+  {
+   "id": "V3-h2.4",
+   "surface": "V3",
+   "brief": {
+    "headroom_m": 2.4,
+    "openings": [
+     {
+      "id": "door",
+      "kind": "door",
+      "side": "n"
+     },
+     {
+      "id": "door-e",
+      "kind": "door",
+      "side": "e"
+     }
+    ],
+    "site": {
+     "size_m": [
+      9,
+      6
+     ],
+     "long_axis": "ns"
+    }
+   },
+   "expect": {
+    "footprint_m2": 54,
+    "usable_m2": 32.4,
+    "headroom_share": 0.6,
+    "plan_m.ew": 6,
+    "plan_m.ns": 9,
+    "height_m": 3,
+    "axis": "ns",
+    "site_overrun_m": 0,
+    "openings.door.pass": true,
+    "openings.door.clear_width_m": 4.284857,
+    "openings.door.clear_height_m": 2.966058,
+    "openings.door.sill_m": 0,
+    "openings.door-e.pass": false,
+    "openings.door-e.clear_width_m": 0
+   },
+   "note": "M1, M3, M4, M5 (door n passes; door e fails: heading west every offset meets the barrel), M6, M7, M8. The window shares the north end with the door, and the two together need 0.9 + 1.2 m of the 4.28 m end at 2.1 m: they fit, so this case is not the overlap rule; see V3-window-alone"
+  },
+  {
+   "id": "V3-window-alone",
+   "surface": "V3",
+   "brief": {
+    "headroom_m": 2.4,
+    "openings": [
+     {
+      "id": "window",
+      "kind": "window",
+      "side": "n"
+     }
+    ]
+   },
+   "expect": {
+    "openings.window.pass": true,
+    "openings.window.clear_width_m": 4.284857,
+    "openings.window.clear_height_m": 2.039388,
+    "openings.window.sill_m": 0
+   },
+   "note": "M5: window n 1.2 x 1.2 at sill 0.9; its top is at 2.1 m, so the clear width is that of the door; clear height at 1.2 m wide is sqrt(9 - 0.36) - 0.9; lowest sill 0"
+  },
+  {
+   "id": "V3-h1.2",
+   "surface": "V3",
+   "brief": {
+    "headroom_m": 1.2
+   },
+   "expect": {
+    "usable_m2": 49.491818
+   },
+   "note": "the gaming reading: area counted under 1.2 m of clear height, 2 sqrt(9 - 1.44) x 9 (below the brief limit of 1.8 m, read by the kernel alone)"
+  },
+  {
+   "id": "V3-site-ew",
+   "surface": "V3",
+   "brief": {
+    "headroom_m": 2.4,
+    "site": {
+     "size_m": [
+      9,
+      6
+     ],
+     "long_axis": "ew"
+    }
+   },
+   "expect": {
+    "site_overrun_m": 3
+   }
+  },
+  {
+   "id": "V3-site-8.5",
+   "surface": "V3",
+   "brief": {
+    "headroom_m": 2.4,
+    "site": {
+     "size_m": [
+      8.5,
+      6
+     ],
+     "long_axis": "ns"
+    }
+   },
+   "expect": {
+    "site_overrun_m": 0.5
+   }
+  },
+  {
+   "id": "V3-north-90",
+   "surface": "V3",
+   "brief": {
+    "headroom_m": 2.4,
+    "openings": [
+     {
+      "id": "door",
+      "kind": "door",
+      "side": "e"
+     }
+    ],
+    "site": {
+     "size_m": [
+      9,
+      6
+     ],
+     "long_axis": "ew"
+    }
+   },
+   "expect": {
+    "plan_m.ew": 9,
+    "plan_m.ns": 6,
+    "axis": "ew",
+    "site_overrun_m": 0,
+    "openings.door.pass": true,
+    "openings.door.clear_width_m": 4.284857,
+    "openings.door.clear_height_m": 2.966058
+   },
+   "north_deg": 90,
+   "note": "M5 bearing, M6 and M8 rotation"
+  },
+  {
+   "id": "VR-h2.1",
+   "surface": "VR",
+   "brief": {
+    "headroom_m": 2.1,
+    "openings": [
+     {
+      "id": "door",
+      "kind": "door",
+      "side": "s"
+     }
+    ]
+   },
+   "expect": {
+    "footprint_m2": 54,
+    "usable_m2": 23.845754,
+    "headroom_share": 0.441588,
+    "height_m": 2.4,
+    "openings.door.pass": true,
+    "openings.door.clear_width_m": 2.649528,
+    "openings.door.clear_height_m": 2.366895
+   },
+   "note": "M3 on a segmental arch off the semicircle; door s: clear width at 2.1 m is the usable width, clear height at 0.9 m is sqrt(3.075^2 - 0.45^2) - 0.675"
+  },
+  {
+   "id": "SH-h2.4",
+   "surface": "SH",
+   "brief": {
+    "headroom_m": 2.4
+   },
+   "expect": {
+    "footprint_m2": 96,
+    "usable_m2": 52.8,
+    "headroom_share": 0.55,
+    "plan_m.ew": 8,
+    "plan_m.ns": 12,
+    "height_m": 3
+   },
+   "note": "M3 on the crown arc of a three-centred profile"
+  },
+  {
+   "id": "D4-h2.4",
+   "surface": "D4",
+   "brief": {
+    "headroom_m": 2.4
+   },
+   "expect": {
+    "footprint_m2": 50.265482,
+    "usable_m2": 32.169909,
+    "headroom_share": 0.64,
+    "plan_m.ew": 8,
+    "plan_m.ns": 8,
+    "height_m": 4,
+    "axis": "none"
+   }
+  },
+  {
+   "id": "D4-site-8",
+   "surface": "D4",
+   "brief": {
+    "headroom_m": 2.4,
+    "site": {
+     "size_m": [
+      8,
+      8
+     ]
+    }
+   },
+   "expect": {
+    "site_overrun_m": 0
+   },
+   "north_deg": 30
+  },
+  {
+   "id": "D4g-h2.4",
+   "surface": "D4g",
+   "brief": {
+    "headroom_m": 2.4,
+    "openings": [
+     {
+      "id": "door",
+      "kind": "door",
+      "side": "s"
+     },
+     {
+      "id": "door-n",
+      "kind": "door",
+      "side": "n"
+     }
+    ]
+   },
+   "expect": {
+    "footprint_m2": 37.699112,
+    "usable_m2": 24.127432,
+    "headroom_share": 0.64,
+    "plan_m.ew": 8,
+    "plan_m.ns": 6.828427,
+    "axis": "ew",
+    "openings.door.pass": true,
+    "openings.door.clear_width_m": 4.814561,
+    "openings.door.clear_height_m": 3.949051,
+    "openings.door.sill_m": 0,
+    "openings.door-n.pass": false
+   },
+   "north_deg": 45,
+   "note": "the gap (model angles 270 to 360) faces due south at north 45; clear width sqrt(2 (R^2 - h^2)), clear height sqrt(R^2 - 2 (w/2)^2)"
+  },
+  {
+   "id": "C5-h2.4",
+   "surface": "C5",
+   "brief": {
+    "headroom_m": 2.4,
+    "openings": [
+     {
+      "id": "skylight",
+      "kind": "skylight",
+      "side": "top"
+     }
+    ]
+   },
+   "expect": {
+    "footprint_m2": 75.398224,
+    "usable_m2": 18.095574,
+    "headroom_share": 0.24,
+    "height_m": 4,
+    "plan_m.ew": 10,
+    "plan_m.ns": 10,
+    "openings.skylight.pass": true,
+    "openings.skylight.clear_width_m": 1.907878,
+    "openings.skylight.clear_height_m": 1.907878
+   },
+   "note": "the crown disc of radius 1 is uncovered; skylight 0.6 x 0.6 clear 2 sqrt(1 - 0.09) both ways"
+  },
+  {
+   "id": "C5-square-1.41",
+   "surface": "C5",
+   "brief": {
+    "headroom_m": 2.4,
+    "openings": [
+     {
+      "id": "skylight",
+      "kind": "skylight",
+      "side": "top",
+      "width_m": 1.41,
+      "height_m": 1.41
+     }
+    ]
+   },
+   "expect": {
+    "openings.skylight.pass": true
+   },
+   "note": "a square skylight passes up to side sqrt(2) = 1.4142 m"
+  },
+  {
+   "id": "C5-square-1.42",
+   "surface": "C5",
+   "brief": {
+    "headroom_m": 2.4,
+    "openings": [
+     {
+      "id": "skylight",
+      "kind": "skylight",
+      "side": "top",
+      "width_m": 1.42,
+      "height_m": 1.42
+     }
+    ]
+   },
+   "expect": {
+    "openings.skylight.pass": false
+   }
+  },
+  {
+   "id": "BX",
+   "surface": "BX",
+   "brief": {
+    "headroom_m": 2.4
+   },
+   "expect": {
+    "footprint_m2": 24,
+    "usable_m2": 24,
+    "headroom_share": 1,
+    "plan_m.ew": 6,
+    "plan_m.ns": 4,
+    "height_m": 3,
+    "axis": "ew"
+   }
+  },
+  {
+   "id": "BXw-window",
+   "surface": "BXw",
+   "brief": {
+    "headroom_m": 2.4,
+    "openings": [
+     {
+      "id": "window",
+      "kind": "window",
+      "side": "s"
+     }
+    ]
+   },
+   "expect": {
+    "openings.window.pass": true,
+    "openings.window.clear_width_m": 1.2,
+    "openings.window.clear_height_m": 1.2,
+    "openings.window.sill_m": 0.9
+   },
+   "note": "M5 sill: the window exactly fills its hole"
+  },
+  {
+   "id": "BXw-door",
+   "surface": "BXw",
+   "brief": {
+    "headroom_m": 2.4,
+    "openings": [
+     {
+      "id": "door",
+      "kind": "door",
+      "side": "s"
+     }
+    ]
+   },
+   "expect": {
+    "openings.door.pass": false
+   }
+  },
+  {
+   "id": "BXd-door",
+   "surface": "BXd",
+   "brief": {
+    "headroom_m": 2.4,
+    "openings": [
+     {
+      "id": "door",
+      "kind": "door",
+      "side": "s"
+     }
+    ]
+   },
+   "expect": {
+    "openings.door.pass": false,
+    "openings.door.clear_width_m": 0,
+    "openings.door.sill_m": 1.5
+   },
+   "note": "the sill fault's twin: the door at sill 0 does not pass; its lowest sill reads 1.500"
+  },
+  {
+   "id": "TR",
+   "surface": "TR",
+   "brief": {
+    "headroom_m": 2.4
+   },
+   "expect": {
+    "footprint_m2": 65.973446,
+    "usable_m2": 0,
+    "height_m": 3
+   },
+   "note": "the annulus between radii 2 and 5; no point under the tube has 2.4 m clear, since the tube comes down to the floor"
+  },
+  {
+   "id": "HP-h2.4",
+   "surface": "HP",
+   "brief": {
+    "headroom_m": 2.4
+   },
+   "expect": {
+    "footprint_m2": 36,
+    "usable_m2": 34.316917,
+    "headroom_share": 0.953248,
+    "height_m": 4,
+    "plan_m.ew": 6,
+    "plan_m.ns": 6
+   },
+   "note": "the patch path: z = 3 + xy/9 as one Bezier patch; U is 36 less the two quadrant pieces where xy < -5.4, each 3 (3 - 1.8) - 5.4 ln(3 / 1.8)"
+  },
+  {
+   "id": "HP-h3.5",
+   "surface": "HP",
+   "brief": {
+    "headroom_m": 3.5
+   },
+   "expect": {
+    "usable_m2": 2.761675,
+    "headroom_share": 0.076713
+   },
+   "note": "the two quadrant pieces where xy > 4.5, each 3 (3 - 1.5) - 4.5 ln 2"
+  }
+ ]
+}
