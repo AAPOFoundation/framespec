@@ -31,6 +31,58 @@ export function pattern(panel: Exclude<Panel, { kind: 'double' }>, joint_m: numb
     [[0, inner_radius_m * 1000] as Point2] : arc(inner_radius_m, true))];
 }
 
+/** Type-local blanks share the manifest's cut polygon; only INSERT placement lays them out. */
+function blanks(doc: DesignDoc): File {
+  const lines: string[] = [], pair = (code: number, value: Cell) => { lines.push(String(code), String(value)); };
+  const point = (x_mm: number, y_mm: number) => { pair(10, fixed(x_mm, 3)); pair(20, fixed(y_mm, 3)); pair(30, 0); };
+  const entity = (kind: string) => { pair(0, kind); pair(100, 'AcDbEntity'); pair(8, '0'); };
+  const text = (value: string, x_mm: number, y_mm: number) => {
+    entity('TEXT'); pair(100, 'AcDbText'); point(x_mm, y_mm); pair(40, 10); pair(1, value.replace(/[\r\n]/g, ' '));
+    pair(100, 'AcDbText');
+  };
+  for (const note of [doc.notice, ...identity(doc)]) pair(999, note.replace(/[\r\n]/g, ' '));
+  pair(0, 'SECTION'); pair(2, 'HEADER'); pair(9, '$ACADVER'); pair(1, 'AC1015');
+  pair(9, '$INSUNITS'); pair(70, 4); pair(9, '$MEASUREMENT'); pair(70, 1); pair(0, 'ENDSEC');
+  const types = [...panelTypes(doc)].filter(([, ps]) => ps[0]!.kind !== 'double').map(([type, panels]) => {
+    // Match parts.json's millimetre precision before measuring area or occupied extents.
+    const points = pattern(panels[0] as Exclude<Panel, { kind: 'double' }>, doc.panels.joint_m)
+      .map(p => p.map(v => Number(fixed(v, 3))) as Point2);
+    const min_x_mm = Math.min(...points.map(p => p[0])), min_y_mm = Math.min(...points.map(p => p[1]));
+    const max_x_mm = Math.max(...points.map(p => p[0]));
+    const area_mm2 = Math.abs(points.reduce((sum, p, i) => {
+      const q = points[(i + 1) % points.length]!;
+      return sum + p[0] * q[1] - q[0] * p[1];
+    }, 0)) / 2;
+    return { type, panels, points, min_x_mm, min_y_mm, max_x_mm, area_mm2 };
+  });
+  pair(0, 'SECTION'); pair(2, 'BLOCKS');
+  for (const { type, points, min_x_mm, min_y_mm, area_mm2 } of types) {
+    entity('BLOCK'); pair(100, 'AcDbBlockBegin'); pair(2, type); pair(70, 2); point(0, 0); pair(3, type); pair(1, '');
+    entity('LWPOLYLINE'); pair(100, 'AcDbPolyline'); pair(90, points.length); pair(70, 1);
+    for (const [x_mm, y_mm] of points) { pair(10, fixed(x_mm, 3)); pair(20, fixed(y_mm, 3)); }
+    text(type, min_x_mm, min_y_mm + 20);
+    text(`area_mm2: ${fixed(area_mm2, 3)}`, min_x_mm, min_y_mm + 40);
+    entity('ATTDEF'); pair(100, 'AcDbText'); point(min_x_mm, min_y_mm - 20); pair(40, 10); pair(1, '');
+    pair(100, 'AcDbAttributeDefinition'); pair(3, 'Panel mark'); pair(2, 'MARK'); pair(70, 0);
+    entity('ENDBLK'); pair(100, 'AcDbBlockEnd');
+  }
+  pair(0, 'ENDSEC'); pair(0, 'SECTION'); pair(2, 'ENTITIES');
+  [doc.notice, ...identity(doc)].forEach((note, i) => text(note, 0, -60 - i * 20));
+  let cursor_mm = 0;
+  for (const { type, panels, min_x_mm, min_y_mm, max_x_mm } of types) for (const panel of panels) {
+    entity('INSERT'); pair(100, 'AcDbBlockReference'); pair(66, 1); pair(2, type); point(cursor_mm - min_x_mm, -min_y_mm);
+    entity('ATTRIB'); pair(100, 'AcDbText'); point(cursor_mm, -20); pair(40, 10); pair(1, panel.id);
+    pair(100, 'AcDbAttribute'); pair(2, 'MARK'); pair(70, 0);
+    entity('SEQEND');
+    cursor_mm = Number(fixed(cursor_mm + max_x_mm - min_x_mm, 3)) + 50;
+  }
+  const unresolved = doc.panels.items.filter(p => p.kind === 'double');
+  // One short TEXT per mark stays readable in generic readers without a long-string limit.
+  unresolved.forEach((panel, i) => text(`Unresolved flat blank: ${panel.id}`, 0, -140 - i * 20));
+  pair(0, 'ENDSEC'); pair(0, 'EOF');
+  return { name: 'blanks.dxf', text: lines.join('\n') + '\n' };
+}
+
 export function dxf(doc: DesignDoc): File[] {
   const types = panelTypes(doc), flat = [...types].filter(([, panels]) => panels[0]!.kind !== 'double'), cage = doc.surface.kind === 'cage';   // a cage panel's mark and face go beside its type
   const forming = [...types].filter(([, panels]) => panels[0]!.kind === 'double');
@@ -80,5 +132,5 @@ export function dxf(doc: DesignDoc): File[] {
     files.push({ name: 'forming.csv', text: csv('type,count,grid_rows,grid_cols,min_radius_m,width_m,length_m' + (cage ? ',panels' : ''), rows, doc.notice,
       [...identity(doc), 'preliminary: true', 'min_radius_m: sampled circumradius over grid rows, columns and diagonals; blank if no curved triple']) });
   }
-  return files;
+  return [...files, blanks(doc)];
 }
