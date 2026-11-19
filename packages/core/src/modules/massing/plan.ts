@@ -1,0 +1,148 @@
+import type { Spec, Surface } from '../../model.ts';
+import type { Brief, Document, Get, Plan } from './types.ts';
+import { bearing, headroom, unmet } from './types.ts';
+import { section } from './swept.ts';
+import { measure } from './measure.ts';
+const norm = (d: number) => (d % 360 + 360) % 360;
+const sheet = { sheet: 'AL5005-3.0-1500x3000', joint_m: 0.01 };
+const fault = (field: string, what: string): never => { throw new Error(`massing.plan.brief.${field}: ${what}`); };
+export type Input = Omit<Spec, 'id'> & { north_deg: number };
+/** Section 8 starting witnesses selected by brief requirements, not by id or use labels. */
+export function seed(b: Brief, get: Get): Input {
+  const words = b.form ?? [], h = headroom(b), area = b.area_m2 ?? 24, curve = get('curve').api;
+  const kind = words.includes('ring') ? 'ring' : words.includes('lantern') ? 'lantern' : words.includes('box') ? 'box' : words.includes('free') ? 'free' :
+    words.includes('dome') ? 'dome' : words.includes('shell') ? 'shell' : words.includes('vault') ? 'vault' :
+    (b.openings ?? []).some(o => o.kind !== 'door') ? 'box' : 'vault';
+  const door = b.openings?.find(o => o.side !== 'top'), low = words.includes('low'), tall = words.includes('tall');
+  let north = b.north_deg ?? (door && (door.side === 'e' || door.side === 'w') ? 90 : 0), surface: any;
+  let frame: Spec['frame'] = { rib_section: 'SHS100x100x5.0', purlin_section: 'SHS75x75x4.0', rib_spacing_m: 3, purlin_spacing_m: 1.2 };
+  let profile = 'conventional-2026';
+  if (kind === 'vault' || kind === 'shell') {
+    if (b.openings?.some(o => o.side === 'top' || norm(bearing[o.side] - north) % 180 !== 0))
+      fault('openings', `a ${kind}'s long sides carry no openings; use box, or put the opening at an end (north_deg also fixes the ends)`);
+    const width = kind === 'shell' || low ? 8 : b.site && Math.min(...b.site.size_m) <= 5 ? 5 : b.height_max_m && b.height_max_m <= 3 ? 6 : 7;
+    const rise = kind === 'shell' ? (low ? 2.6 : 3.6) : low ? 2.4 : width / 2;
+    const p = kind === 'shell' ? curve.threeCentred(width, rise, low ? 1.2 : 1.5) : curve.segmental(width, rise);
+    const usableWidth = section(p, curve).width(h);
+    if (!(usableWidth > 0)) fault('headroom_m', `${h} m reaches the crown of the ${kind}; lower headroom or choose a taller form`);
+    surface = { kind: 'extrude', profile: p, length_m: area / usableWidth };
+  } else if (kind === 'dome') {
+    profile = 'robotic-forming';
+    const sweep = 330, crown = b.openings?.some(o => o.kind === 'skylight') ? 0.5 : 0;
+    const R = low ? (16 + 2.6 ** 2) / (2 * 2.6) : Math.sqrt(h * h + crown * crown + area / (sweep / 360 * Math.PI));
+    const rise = low ? 2.6 : R, base = low ? 4 : R, zc = rise - R;
+    surface = { kind: 'revolve', sweep_deg: sweep, profile: { start: [base, 0],
+      segments: [{ to: [crown, zc + Math.sqrt(R * R - crown * crown)], radius_m: R, bulge: 'right' }] } };
+    north = b.north_deg ?? norm((door ? bearing[door.side] : 0) + 90 + sweep / 2);
+    if (b.openings?.some(o => o.side !== 'top' && norm(bearing[o.side] - north + 90 + sweep / 2) !== 0))
+      fault('openings', 'the dome has one gap; use box for openings on different sides, or change north_deg');
+    frame = { rib_section: 'SHS75x75x4.0', purlin_section: 'CHS88.9x4.0', rib_spacing_m: 1.2, purlin_spacing_m: 2.5 };
+  } else {
+    profile = 'robotic-forming'; north = b.north_deg ?? 0;
+    frame = { rib_section: 'CHS88.9x4.0', purlin_section: 'CHS88.9x4.0', rib_spacing_m: 3, purlin_spacing_m: 1.5 };
+    if (kind === 'free') {
+      frame = { ...frame, rib_spacing_m: 1.2, purlin_spacing_m: 1.2, supports: 'perimeter' };
+      if (door) north = b.north_deg ?? norm(bearing[door.side] - 90);
+      if (door) surface = { kind: 'formfind', plan: { size_m: [8, 8] }, grid: [8, 8],
+        supports: { edges: norm(bearing[door.side] - north) % 180 === 90 ? ['v0', 'v1'] : ['u0', 'u1'], corners: [] },
+        q_ratio: [1, 1], edge_q_ratio: 4, rise_m: b.height_max_m ?? 3.5, load_kpa: 1 };
+      else surface = { kind: 'patch', control: Array.from({ length: 4 }, (_, i) => Array.from({ length: 4 }, (_, j) =>
+        [6.5 * i / 3, 6.5 * j / 3, h + (i === 0 || i === 3 || j === 0 || j === 3 ? 0.2 * i / 3 : 2.6 + 0.4 * j / 3)])) };
+      if (door) frame.supports = 'low';
+    } else if (kind === 'ring') {
+      const remove: string[] = [];
+      for (let a = 0; a < 8; a++) for (let j = 4; j < 8; j++) remove.push(`ring-${a}-${j}`);
+      for (const o of b.openings ?? []) if (o.side !== 'top') {
+        const angle = norm(90 - bearing[o.side] + north), index = Math.floor(angle / 45) % 8;
+        remove.push(`ring-${index}-0`, `ring-${(index + 7) % 8}-0`);
+      }
+      surface = { kind: 'cage', torus_m: [area > 50 ? 3.8 : 3, 1.9], divisions: [8, 8], remove: [...new Set(remove)] };
+    } else {
+      let x = area <= 12 ? 4.8 : area <= 16 ? 4.8 : area <= 20 ? 6 : kind === 'lantern' && area <= 24 ? 6.5 : 7;
+      let y = area <= 12 ? 3.8 : area <= 16 ? 4.8 : area <= 20 ? 4.5 : 5;
+      if (!b.area_m2) { x = 7; y = 5; }
+      const z = tall ? 4.6 : kind === 'lantern' ? (h >= 2.4 ? 3.2 : 3) : area <= 12 ? 3.1 : h >= 2.4 || !b.area_m2 ? 3.2 : 2.8;
+      const divisions = [3, 3, 3], remove = ['bottom-*'];
+      for (const o of b.openings ?? []) {
+        if (o.side === 'top') { remove.push('top-1-1'); continue; }
+        const model = norm(bearing[o.side] - north), side = ({ 0: 'y1', 90: 'x1', 180: 'y0', 270: 'x0' } as Record<number, string>)[model];
+        if (!side) fault('north_deg', 'box openings need a cardinal model side; use a multiple of 90 degrees');
+        if (o.kind === 'door') remove.push(`${side}-1-0`, `${side}-1-1`); else remove.push(`${side}-1-1`);
+      }
+      surface = { kind: 'cage', box_m: [x, y, z], divisions, remove };
+      if (kind === 'lantern') surface = { ...surface, extrude: [{ faces: ['top-1-1'], by_m: 1.2, scale: 1 }], crease: ['top-1-1'] };
+    }
+  }
+  return { profile, surface, frame, panels: sheet, north_deg: north };
+}
+function evaluated(input: Input, get: Get): Document {
+  const raw = input.surface, surface = raw.kind === 'formfind' ? get('formfind').api.build(raw, 0.005).surface :
+    raw.kind === 'cage' ? { ...raw, cage: get('cage').api.cage(raw) } : get('surface').api.normalise(raw);
+  return { surface, north_deg: input.north_deg };
+}
+/** A refused brief keeps the closest reproducible input so callers can report the failing field honestly. */
+export class MassingRefusal extends Error {
+  closest: Plan;
+  constructor(closest: Plan) {
+    super(`massing.plan.brief.${closest.unmet[0]}: the bounded ${closest.surface.kind} search cannot meet ${closest.unmet.join(', ')}; change those fields or choose another form`);
+    this.name = 'MassingRefusal'; this.closest = closest;
+  }
+}
+const finish = (candidate: Plan) => { if (candidate.unmet.length) throw new MassingRefusal(candidate); return candidate; };
+
+/** At most six geometry evaluations, with multiplicative area correction and an opening-clearance correction. No fabricated geometry is cached as a claim. */
+export function plan(brief: Brief, get: Get): Plan {
+  let input = seed(brief, get), best: Plan | undefined;
+  // B10's rounded starting cap misses its requested area; solve the same cap exactly before evaluating the plan.
+  if (input.surface.kind === 'revolve' && brief.form?.includes('low') && brief.area_m2) {
+    const h = headroom(brief), rise = 2.6, delta = rise - h;
+    if (delta <= 0) fault('headroom_m', 'headroom reaches the low dome crown; lower headroom or drop low');
+    const crown = Math.max(0.5, input.surface.profile.segments.at(-1)!.to[0]), fraction = input.surface.sweep_deg / 360;
+    const R = (brief.area_m2 / (fraction * Math.PI) + crown * crown + delta * delta) / (2 * delta);
+    input = { ...input, surface: { ...input.surface, profile: { start: [Math.sqrt(2 * R * rise - rise * rise), 0],
+      segments: [{ to: [crown, rise - R + Math.sqrt(R * R - crown * crown)], radius_m: R, bulge: 'right' }] } } };
+  }
+  for (let evaluation = 1; evaluation <= 6; evaluation++) {
+    const m = measure(evaluated(input, get), brief, get), faults = unmet(m, brief);
+    const candidate: Plan = { ...input, measured: m, unmet: faults, evaluations: evaluation };
+    if (!best || faults.length < best.unmet.length || faults.length === best.unmet.length &&
+      Math.abs(m.usable_m2 - (brief.area_m2 ?? m.usable_m2)) < Math.abs(best.measured.usable_m2 - (brief.area_m2 ?? m.usable_m2))) best = candidate;
+    const s = input.surface as any;
+    if (!faults.length || s.kind === 'extrude' || s.kind === 'revolve') return finish(candidate);
+    if (evaluation === 6) break;
+    const target = brief.area_m2 ?? 24;
+    let scale = Math.sqrt(target * 1.002 / Math.max(0.01, m.usable_m2));
+    scale = Math.max(0.8, Math.min(1.3, scale));
+    let next: any;
+    if (s.kind === 'patch') next = { ...s, control: s.control.map((row: number[][]) => row.map(p => [p[0]! * scale, p[1]! * scale, p[2]!])) };
+    else if (s.kind === 'formfind') next = { ...s, plan: { size_m: s.plan.size_m.map((x: number) => x * scale) },
+      ...(faults.some(f => f.startsWith('openings')) ? { edge_q_ratio: evaluation === 1 ? 2 : Math.max(1, s.edge_q_ratio * 0.75) } : {}) };
+    else if (s.torus_m) {
+      next = { ...s, torus_m: [s.torus_m[0] * scale, s.torus_m[1]] };
+      // Removing the whole underside cuts a torus into a genus-zero annulus. Retain one underside strip away from the doors.
+      if (evaluation === 1 && m.form_values.handles === 0) {
+        const bridge = Array.from({ length: 8 }, (_, i) => i).find(i => !s.remove.includes(`ring-${i}-0`))!;
+        next.remove = s.remove.filter((id: string) => ![4, 5, 6, 7].some(j => id === `ring-${bridge}-${j}`));
+      }
+    }
+    else {
+      const box = [...s.box_m]; box[0] *= scale; box[1] *= scale;
+      const doorFailed = (brief.openings ?? []).some(o => o.kind === 'door' && !m.openings.find(x => x.id === o.id)?.pass);
+      if (doorFailed && evaluation >= 2 && evaluation <= 3) box[2] = Math.min(brief.height_max_m ?? 6, box[2] * 1.04);
+      if (brief.form?.includes('tall')) box[2] = Math.max(box[2], 0.91 * Math.sqrt(m.footprint_m2) * scale);
+      next = { ...s, box_m: box };
+      if (evaluation === 1 && faults.some(f => f.startsWith('openings'))) {
+        const remove = ['bottom-*'];
+        for (const o of brief.openings ?? []) {
+          if (o.side === 'top') { remove.push('top-1-1'); continue; }
+          const model = norm(bearing[o.side] - input.north_deg), side = ({ 0: 'y1', 90: 'x1', 180: 'y0', 270: 'x0' } as Record<number, string>)[model]!;
+          for (const i of [1, 2]) for (const j of o.kind === 'door' ? [0, 1, 2] : [1, 2]) remove.push(`${side}-${i}-${j}`);
+        }
+        next = { ...next, divisions: [4, 4, 4], remove };
+      }
+
+    }
+    input = { ...input, surface: next as Surface };
+  }
+  return finish({ ...best!, evaluations: 6 });
+}
