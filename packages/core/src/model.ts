@@ -60,7 +60,22 @@ export type FrameRules = {
   purlin_spacing_m?: number;
 };
 export type PanelRules = { sheet: string; joint_m: number; max_width_m?: number; max_length_m?: number };
-export type Spec = { id: string; profile: string; surface: Surface | FormfindInput | CageInput; frame?: FrameRules; panels?: PanelRules };
+export type BriefOpening = { id: string; kind: 'door' | 'window' | 'skylight'; side: 'n' | 'e' | 's' | 'w' | 'top';
+  width_m?: number; height_m?: number; sill_m?: number };
+export type Brief = {
+  use?: 'studio' | 'room' | 'workshop' | 'pavilion' | 'shelter' | 'kiosk' | 'other';
+  area_m2?: number; headroom_m?: number; height_max_m?: number; form?: string[]; openings?: BriefOpening[];
+  site?: { size_m: [number, number]; long_axis?: 'ns' | 'ew' | 'any' }; axis?: 'ns' | 'ew'; north_deg?: number;
+};
+export type BriefMeasured = {
+  north_deg: number; footprint_m2: number; usable_m2: number; headroom_share: number; plan_m: { ew: number; ns: number };
+  height_m: number; lowest_m: number; axis: 'ns' | 'ew' | 'none'; site_overrun_m: number;
+  openings: { id: string; side: BriefOpening['side']; pass: boolean; clear_width_m: number; clear_height_m: number; sill_m: number }[];
+  form: Record<string, boolean | null>;
+  form_values: Record<string, number | boolean>;
+};
+export type Spec = { id: string; profile: string; surface: Surface | FormfindInput | CageInput; frame?: FrameRules; panels?: PanelRules;
+  brief?: Brief; north_deg?: number };
 
 type MemberBase = {
   id: string;
@@ -115,6 +130,8 @@ export type DesignDoc = {
   id: string;
   spec_hash?: string;
   profile?: string;
+  brief?: Brief;
+  brief_measured?: BriefMeasured;
   units: { length: 'm'; section: 'mm'; mass: 'kg'; force: 'kN' };
   region: string;
   surface: Surface;

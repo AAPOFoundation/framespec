@@ -28,6 +28,7 @@ The client starts the process. Follow [the agent guide](docs/AGENT-GUIDE.md) for
 | Tool | Action and result |
 |---|---|
 | design_new | Create an extrude, revolve or patch surface, or recreate an exported spec; returns identity, units, catalogue legend and score. |
+| brief_set | Create or steer from a structured brief in one call; returns built dimensions, fabrication score and measured requirements. See [briefs](docs/BRIEF.md). |
 | frame_set | Replace section and spacing rules; returns members, used spacings, mass and score. |
 | panels_set | Replace sheet and panel-size rules; returns patterns, types, curvature classes and score. |
 | design_score | Return the full fabrication scorecard, all profile totals and cost drivers. |

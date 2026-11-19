@@ -1,4 +1,4 @@
-import { design, designSchema, frame, number, object, panels } from './schema.ts';
+import { briefSchema, design, designSchema, frame, number, object, panels } from './schema.ts';
 
 export const instructions = 'design_new → frame_set → panels_set; read score, edit one rule, design_export. Low scores export. ' +
   'm, sections mm; profiles [x, z], z up; revolve x = radius about vertical axis. ' +
@@ -25,6 +25,8 @@ export const definitions: { name: string; description: string; inputSchema: obje
   { name: 'design_export', description: 'Write format + preview.html in workspace. Defaults: only design, out latest. Returns paths/total/accepted/notice.',
     inputSchema: object({ design: design, format: { enum: ['json', 'schedule', 'dxf', 'svg'] },
       out: { type: 'string' } }, ['format']) },
+  { name: 'brief_set', description: 'Merge brief; build and score. Default: only design or new design-N; design names/create. Returns kind/dimensions/north, fabrication score, measured fields.',
+    inputSchema: briefSchema },
 ];
 export const load: Record<string, () => Promise<{ default: (args: any, env: { workspace: string; tool: string }) => Promise<object> }>> = {
   design_new: () => import('../handlers/design_new.ts'),
@@ -34,4 +36,5 @@ export const load: Record<string, () => Promise<{ default: (args: any, env: { wo
   design_describe: () => import('../handlers/design_describe.ts'),
   catalog_find: () => import('../handlers/catalog_find.ts'),
   design_export: () => import('../handlers/design_export.ts'),
+  brief_set: () => import('../handlers/brief_set.ts'),
 };

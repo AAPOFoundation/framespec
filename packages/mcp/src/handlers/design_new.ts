@@ -1,6 +1,6 @@
 import { registry } from '../../../core/src/design.ts';
 import { after, structureNote, state, commit, handler, surfaceSummary } from '../common.ts';
-import { designs } from '../store.ts';
+import { designs, openDesign } from '../store.ts';
 import { CALL_LIMIT_S, formfindSeconds, gridMessage } from '../../../core/src/budget.ts';
 import { refuse } from '../validate.ts';
 
@@ -21,9 +21,12 @@ export default handler('design_new', async (args, env) => {
   while (all.includes(`design-${index}`)) index++;
   const id = args.name ?? args.spec?.id ?? `design-${index}`;
   if (all.includes(id) && !args.replace) refuse(env.tool, 'name', 'design already exists', 'use replace: true or another name such as design-copy');
-  const profile = args.profile ?? args.spec?.profile ?? 'conventional-2026', profiles = reg.get('profiles').api!.list();
+  if (args.keep && (!args.replace || !all.includes(id) || !args.surface))
+    refuse(env.tool, 'keep', 'keep needs an existing surface replacement', 'supply name, replace:true, keep:true and surface');
+  const stored = args.keep ? openDesign(env.workspace, env.tool, id) : undefined;
+  const profile = args.profile ?? args.spec?.profile ?? stored?.profile ?? 'conventional-2026', profiles = reg.get('profiles').api!.list();
   if (!profiles.includes(profile)) refuse(env.tool, 'profile', 'unknown fabrication profile', `use ${profiles.join(', ')}`);
-  const spec = { ...(args.spec ?? { surface: args.surface }), id, profile };
+  const spec = { ...(args.spec ?? { ...stored, surface: args.surface }), id, profile };
   // Check dimensions before form finding, meshing, or judge work. Patch bounds
   // are the positive-weight control hull; swept bounds include arc extrema.
   const source = spec.surface, prefix = args.spec ? 'spec.surface' : 'surface', cage = source.kind === 'cage';
