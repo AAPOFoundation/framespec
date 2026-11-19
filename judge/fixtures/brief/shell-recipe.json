@@ -1,0 +1,65 @@
+{
+ "framespec": 1,
+ "id": "brief-shell-recipe",
+ "units": {
+  "length": "m",
+  "section": "mm"
+ },
+ "surface": {
+  "kind": "extrude",
+  "profile": {
+   "start": [
+    -4,
+    0
+   ],
+   "segments": [
+    {
+     "to": [
+      -3.823529411764706,
+      0.7058823529411765
+     ],
+     "radius_m": 1.5,
+     "bulge": "left"
+    },
+    {
+     "to": [
+      3.823529411764706,
+      0.7058823529411765
+     ],
+     "radius_m": 4.333333333333333,
+     "bulge": "left"
+    },
+    {
+     "to": [
+      4,
+      0
+     ],
+     "radius_m": 1.5,
+     "bulge": "left"
+    }
+   ]
+  },
+  "length_m": 12
+ },
+ "brief": {
+  "use": "studio",
+  "area_m2": 52.8,
+  "headroom_m": 2.4
+ },
+ "brief_measured": {
+  "north_deg": 0,
+  "footprint_m2": 96,
+  "usable_m2": 52.8,
+  "headroom_share": 0.55,
+  "plan_m": {
+   "ew": 8,
+   "ns": 12
+  },
+  "height_m": 3,
+  "axis": "ns",
+  "openings": []
+ },
+ "notes": [
+  "fs-judge38 brief fixture: brief_measured holds the contract closed forms (brief-contract.md section 5), not the judge's own figures"
+ ]
+}

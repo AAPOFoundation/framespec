@@ -13,6 +13,17 @@ export async function scoreDesign(doc, ctx, { best = null, quarantined = [] } = 
   for (const check of await designChecks()) rows.push(await runCheck(check, check.id.startsWith('formfind-') ? doc : fitted, ctx));
   return { profile: ctx.profile.id, ...aggregate(rows, ctx.thresholds.suites.design, best, quarantined, ctx.profile.not_critical ?? []), rows };
 }
+// fs-judge38: the architecture suite (checks/architecture/, the brief rows of brief-contract.md section 6) on its own total and bar
+// (thresholds.json suites.architecture), never blended into scoreDesign's. A document without a brief has no architecture total:
+// the result is { applies: false } and every brief row reads n/a. The rows read the document as it is (a form-found surface
+// keeps its kind; lib/brief.mjs reads its fitted control net).
+let archCache;
+export const architectureChecks = async () => (archCache ??= await loadChecks(join(JUDGE, 'checks', 'architecture')));
+export async function scoreArchitecture(doc, ctx, { quarantined = [] } = {}) {
+  const rows = []; for (const check of await architectureChecks()) rows.push(await runCheck(check, doc, ctx));
+  if (doc?.brief === undefined) return { applies: false, rows };
+  return { applies: true, ...aggregate(rows, ctx.thresholds.suites.architecture, null, quarantined), rows };
+}
 // What drives cost, whatever the profile: distinct members, distinct panels, skin area by curvature class, parts needing approval.
 export function drivers(doc, ctx) {
   const safe = f => { try { return f(); } catch { return null; } }, members = doc.frame?.members ?? [], panels = doc.panels?.items ?? [], area = { flat: 0, single: 0, double: 0 };

@@ -108,6 +108,17 @@
    "note": "Package totals. Rows that do not read product behaviour carry little: lint 1 and the type or strip check 1, and selftest-kill 0 (it measures the judge; a judge fault is an absolute condition already). The rows the judge measures itself are critical: the public oracles, the seeded questions and the catalogue contract. total = mean x (0.3 + 0.7 x the lowest of them), so a product that is wrong where the judge looks cannot be carried over the bar by rows that would score the same for any product. The fourth critical row is `deliverables`: the paths and test files the package's brief names exist, and those test files ran with the named count of passing tests; a package with nothing built scores 0 there and its total is at most 0.3 of the mean, however well the packages merged before it score. The builder's own tests are not critical: making them so would reward writing fewer or weaker tests. The fifth is `jobs-accepted`: the share of the four reference jobs that end in an accepted design document when run through the product's own stdio server. The plan names the reference jobs ending accepted as an acceptance row, and until this row existed a package scored 0.979 while two of the four jobs were below the design bar. With two of four accepted the factor is 0.3 + 0.7 x 0.5 = 0.65 and no package clears 0.75; with three of four it is 0.825, so a package then needs a mean of 0.91.",
    "cage_critical_note": "fs-judge18: the five cage rows are critical for the reason the oracle rows are: they are the judge measuring the product against the cage contract itself (limit masks, windows, refinement, closure), and a product wrong there gives a wrong surface whatever its other rows say. Each cage mutant of stub/product-mutants.mjs scores 0.35 or less on its named row (fs-judge20's corner-rule mutant, read on the one reference cage of eight that has a corner vertex, scores 0.35), so the factor 0.3 + 0.7 x row, at most 0.545, keeps it below every bar. The rows are n/a (left out, and so not critical) until a module exports cage.* probes, so no existing package total moves. Adding them to this list is a judge-side decision for the orchestrator to confirm."
   },
+  "architecture": {
+   "accept": 0.8,
+   "critical_floor": 0.6,
+   "critical": [
+    "brief-floor-area",
+    "brief-openings",
+    "brief-site",
+    "brief-honest"
+   ],
+   "note": "fs-judge38 (architect-plan.md section 3, decisions D2): the brief rows of checks/architecture/ (lib/brief.mjs, brief-contract.md sections 5 and 6) on a total and a bar of their own. They are never blended with the design (fabrication) suite: lib/score.mjs scoreArchitecture is a separate call, the design suite loads only checks/design/, and a document without a brief has no architecture total at all (every brief row n/a), so its design rows, total and check-run lines are byte-identical to before. No ratchet: the bar is 0.8. check-run accepts a document with a brief only when both totals clear their bars. The form rows (form-words, form-proportion) are fs-judge39's, at weight 0 until calibrated (D3)."
+  },
   "export": {
    "accept": 1,
    "critical_floor": 0.3,
@@ -577,6 +588,46 @@
     "edge_bad_share": 0.002
    },
    "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): successive volume differences fall by at most 0.3 (placeholder; 0.114 to 0.251 measured from level 1); volume_m3 within 1e-4 of the value extrapolated from levels 4 and 5 at ratio 1/4 (placeholder; that value is within 2.0e-6 of exact Gauss quadrature of the limit surface on the cube, 5.9e-7 on the torus). fs-judge20, the design half (checks/design/cage-watertight.mjs, sharing this weight): panel edges unmatched by another panel's edge (ends within node_m, placeholder) and on no boundary loop, as a share of all panel edge length, ramp from edge_good_share (placeholder) to edge_bad_share (placeholder); one panel dropped from the judge's 384-panel torus leaves 0.26 %."
+  },
+  "brief-floor-area": {
+   "weight": 3,
+   "params": {
+    "full_rel": 0.05,
+    "zero_rel": 0.06
+   },
+   "note": "fs-judge38, architecture suite, critical. Usable floor U (M3) against brief.area_m2: 1 within full_rel either way (the contract's proposed full-credit band, section 6, which may not be widened), 0 at zero_rel off and beyond, linear between. zero_rel 0.06 (orchestrator, 19 Nov 2026, Fable recommendation under the owner's delegation, before first lock): at 0.1 the critical factor let a design about 6.7 % off clear the architecture bar, wider than the 5 % band the contract names; at 0.06 the accepted band is about 5.3 %. The plan's gaming case reads 0, a design 5.5 % off reads 0.5, and 7.5 % off reads 0."
+  },
+  "brief-headroom": {
+   "weight": 2,
+   "params": {
+    "full_share": 0.25,
+    "zero_share": 0.1
+   },
+   "note": "fs-judge38, architecture suite. Headroom share U / F (M4). The contract names the measure and no target, so the ramp is this package's: full_share is set just under the lowest share among the 24 must-build witnesses (B10, a 2.6 m high domed cap at 2.1 m headroom: U 11.88 of F 46.08 m2, share 0.258), which must end accepted, so no witness loses credit here; the cone C5 (0.240) reads 0.93; a skin whose floor is under a tenth usable reads 0. A floor from now on: the owner's ranking (D3) may raise it, never lower it."
+  },
+  "brief-openings": {
+   "weight": 3,
+   "note": "fs-judge38, architecture suite, critical. Every asked opening passes M5 at its asked width, height and sill (1), or the row reads 0: passing at the asked size and sill is the contract's built-against-asked comparison, so the row has no ramp to tune. Two openings on one side pass only with lateral intervals that do not overlap."
+  },
+  "brief-site": {
+   "weight": 2,
+   "params": {
+    "below_ground_m": 0.0005,
+    "full_m": 0.0005,
+    "zero_m": 0.1
+   },
+   "note": "fs-judge38, architecture suite, critical. Parts: no skin point below z = -below_ground_m (M1; the contract's placeholder 0.005 m tightened to the judge's length agreement tolerance, brief.agreement.length_m, since the judge reads the floor contact exactly on every kind: extrude and revolve profile ends are mesh vertices and cage bottoms read about 1e-17 m); site overrun (M6) and height over height_max_m (M7) each 1 within full_m (again the length agreement tolerance: an overrun the judge cannot tell from its own error) and 0 from zero_m over (10 cm; the plan's 0.5 m fault reads 0); brief.axis equal to the measured axis (M8, ratio 1.05 as the contract defines it) or 0. The row is the lowest part."
+  },
+  "brief-honest": {
+   "weight": 3,
+   "params": {
+    "area_rel": 0.0005,
+    "area_abs_m2": 0.01,
+    "length_m": 0.0015,
+    "share": 0.001,
+    "bad_factor": 2
+   },
+   "note": "fs-judge38, architecture suite, critical (M11). Each graded figure of brief_measured is 1 within its tolerance and falls linearly to 0 at bad_factor x it; booleans, sides, the axis and a north the brief states are exact. Tolerances (contract section 9 'Honesty comparison', placeholders max(0.5 %, 0.05 m2), 0.01 m and 0.005, all tightened): the judge and an honest product each stand within the closed-form agreement tolerance of the truth (brief.agreement), so they may differ by twice it, and the record is rounded as section 4 asks (areas 0.01 m2, lengths 1 mm, shares 0.001). Area: 2 x 0.025 % = 0.05 % relative, with an absolute floor of 0.005 m2 of rounding plus 2 x 0.025 % of the smallest witness area (B12, 10 m2), 0.01 m2. Length: 2 x 0.5 mm + 0.5 mm of rounding = 1.5 mm; the judge's own error on the Entrance cage's door (resolution 48 against 96 per face, extrapolated) is about 0.9 mm, inside it. Share: 2 x 0.0002 + 0.0005 = 0.0009, taken as 0.001. bad_factor 2 (the cage-honest rows use 10): a figure off by more than twice its tolerance is not a rounding."
   }
  },
  "packages": {
@@ -1379,6 +1430,27 @@
    "note": "wave2-plan.md section 4, package fs-node (the cage frame records its nodes), profile written by fs-judge25. Its acceptance is the design suite on the frames it records (member-clearance reads the node records, frame.node_note); the jobs and the fix vocabulary guard what it must not change. The tests row runs the package's own test file: the whole tree under one 120 s spawn times out on this machine (fs-mcp, fs-guide and fs-ab read tests 0 with 0 passed before fs-judge18)."
   }
  },
+ "brief": {
+  "note": "fs-judge38: the measuring kernel of the brief rows (lib/brief.mjs) and the tolerances of brief-contract.md section 9 that it owns, each derived from the judge's own measurement error on the closed-form cases (fixtures/brief/measure.cases.json, the contract's section 5 figures) and locked here: never to be loosened. The kernel's resolution is lib/brief.mjs RES (arcs every 0.5 degrees on an extrusion profile, a revolve at 1 degree in both directions, a patch on a 64 x 64 grid, a cage on 48 x 48 per face, scanlines every 0.01 m, offsets every 0.05 m with the middle of each free stretch, contact allowance 1e-6 m).",
+  "agreement": {
+   "area_rel": 0.00025,
+   "length_m": 0.0005,
+   "share": 0.0002
+  },
+  "measured_error": {
+   "area_rel": 0.000124,
+   "area_case": "D4g usable_m2 (24.12443 against 0.75 x 10.24 pi = 24.12743; the revolve's 1 degree chords); D4 the same, C5 0.0000463, TR 0.0000483, V3 0.0000204, VR 0.0000270, SH 0.0000122",
+   "length_m": 0.000164,
+   "length_case": "C5 skylight clear width (1.907714 against 2 sqrt(0.91) = 1.907878); VR door 0.000065, V3 door 0.000036, D4g door 0.000269 before the contact allowance went from 1e-4 to 1e-6 m and 0.0000083 after, BXw and BXd 0.000001",
+   "share": 0.0000564,
+   "share_case": "D4g and D4 headroom_share (0.639944 against 0.64)",
+   "cage_convergence": "not closed form: the Entrance recipe at 24, 48 and 96 points per face edge reads F 22.6687, 22.6784, 22.6788 m2, U 22.2280, 22.2380, 22.2387 m2, door 0.9 x 1.9 clear width 0.97022, 0.97105, 0.97148 m, clear height 1.90884, 1.90911, 1.90912 m: at 48 the area is within 0.003 % and the width within about 0.9 mm (halving per doubling) of the limit"
+  },
+  "derivation": "Agreement with a closed-form case (contract placeholders 0.5 %, 0.005 m, 0.005): about two to three times the judge's worst measured error, rounded up to a plain figure, so the instrument is not at its own tolerance yet a product with ten times the judge's error fails: area 0.025 % (worst 0.0124 %), length 0.5 mm (worst 0.164 mm), share 0.0002 (worst 0.0000564). Below ground: the length agreement, 0.5 mm (checks.brief-site). Honesty: checks.brief-honest. Full-credit area band 5 % (the contract's, not widened). Axis ratio 1.05 and the M9 figures are definitions or belong to fs-judge39 and are not set here.",
+  "axis_ratio": 1.05,
+  "contact_m": 0.000001,
+  "enter_m": 0.01
+ },
  "lint": {
   "allowance": {
    "size": 3,
@@ -1503,6 +1575,8 @@
  "mutation": {
   "targets": [
    "checks/design",
+   "checks/architecture",
+   "lib/brief.mjs",
    "lib/api.mjs",
    "lib/geom.mjs",
    "lib/section.mjs",

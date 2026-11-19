@@ -1,0 +1,166 @@
+[
+ {
+  "id": "v3-on-9x6-ns",
+  "kind": "good",
+  "doc": "vault-v3",
+  "score": 1
+ },
+ {
+  "id": "v3-east-on-9x6-ew",
+  "kind": "good",
+  "doc": "vault-v3-east",
+  "score": 1
+ },
+ {
+  "id": "v3-on-9x6-any",
+  "kind": "good",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.site.long_axis",
+    "value": "any"
+   }
+  ],
+  "score": 1
+ },
+ {
+  "id": "v3-height-max-3",
+  "kind": "good",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.height_max_m",
+    "value": 3
+   }
+  ],
+  "score": 1
+ },
+ {
+  "id": "v3-axis-ns",
+  "kind": "good",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.axis",
+    "value": "ns"
+   }
+  ],
+  "score": 1
+ },
+ {
+  "id": "v3-on-8.95x6-ns",
+  "kind": "graded",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.site.size_m",
+    "value": [
+     8.95,
+     6
+    ]
+   }
+  ],
+  "min": 0.49,
+  "max": 0.51,
+  "note": "0.05 m over: halfway down the ramp"
+ },
+ {
+  "id": "v3-on-8.5x6-ns",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.site.size_m",
+    "value": [
+     8.5,
+     6
+    ]
+   },
+   {
+    "op": "set",
+    "path": "brief_measured.site_overrun_m",
+    "value": 0.5
+   }
+  ],
+  "score": 0,
+  "evidence": {
+   "site_overrun_m": 0.5
+  },
+  "note": "the plan's \"a plan 0.5 m over the site\""
+ },
+ {
+  "id": "q4-north-turned",
+  "kind": "bad",
+  "doc": "q4-north-turned",
+  "score": 0,
+  "evidence": {
+   "site_overrun_m": 3
+  },
+  "note": "decision Q4: north turned so the door faces east breaks the site fit"
+ },
+ {
+  "id": "v3-on-9x6-ew",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.site.long_axis",
+    "value": "ew"
+   }
+  ],
+  "score": 0
+ },
+ {
+  "id": "v3-height-max-2.9",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.height_max_m",
+    "value": 2.9
+   }
+  ],
+  "score": 0
+ },
+ {
+  "id": "v3-axis-ew",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.axis",
+    "value": "ew"
+   }
+  ],
+  "score": 0
+ },
+ {
+  "id": "d4-below-floor",
+  "kind": "bad",
+  "doc": "dome-d4",
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.profile.start",
+    "value": [
+     4,
+     -0.01
+    ]
+   }
+  ],
+  "score": 0,
+  "evidence": {
+   "failed": [
+    "below floor"
+   ]
+  }
+ }
+]

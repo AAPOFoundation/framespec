@@ -11,6 +11,8 @@
 //   4. whole suite known designs land on the expected side of the bar under each fabrication profile
 //   4b. absurd     the validator's absurd designs (fixtures/design/absurd/index.json) are not accepted under any profile, each with the
 //                  rows named for it low; the sound controls beside them stay accepted (--fast scores them under one profile)
+//   4c. architecture (fs-judge38) the brief rows' cases, the architecture total, the brief known-bad set, the closed-form brief
+//                  measures within thresholds.json brief.agreement, and the separation of the two totals
 //   5. stage tools lint, invariants, taste, oracle-agreement, tests and the A/B scorer each separate a good stub from a bad one
 //   6. measures    the judge's own measuring functions give hand-worked answers on direct calls (fixtures/measure.cases.json)
 //   7. product mutants  deliberately wrong products (stub/product-mutants.mjs: a lookup table of the oracle answers, a flipped
@@ -47,7 +49,9 @@ import { contractScore } from './lib/contract.mjs';
 import { closed, difference, numeric } from './lib/oracle-methods.mjs';
 import { oracleAgreement, verifyOracles } from './lib/oracles.mjs';
 import { GENERATORS, questions, rngOf, seededAgreement } from './lib/seeded.mjs';
-import { scoreDesign } from './lib/score.mjs';
+import { scoreArchitecture, scoreDesign } from './lib/score.mjs';
+import { measureBrief } from './lib/brief.mjs';
+import { SURFACES } from './fixtures/build-brief.mjs';
 import { mutantsOf } from './mutate.mjs';
 import { buildCone, buildDome, CONE, DOME } from './fixtures/builders.mjs';
 import { chainOracle, netOracle } from './fixtures/formfind-measures.mjs';
@@ -295,6 +299,39 @@ export async function selftest({ fast = false } = {}) {
       ok &&= !r.accepted && Object.entries(a.low).every(([id, max]) => (a.profiles?.[id] && !a.profiles[id].includes(profile)) || r.rows.find(x => x.id === id)?.score <= max); }
     rows.push({ check: 'absurd:design', case: a.id, kind: 'bad', score: worst, ok }); rejected.of++; if (ok) rejected.rejected++; }
   for (const s of absurd.sound) { const r = await scoreDesign(readJson(join(absurdDir, s.id + '.json')), loadContext({ data: absurdData, profile: s.profile })); rows.push({ check: 'absurd:sound', case: s.id, kind: 'good', score: r.total, ok: r.accepted && r.total >= s.min }); }
+  // 4c. architecture (fs-judge38): the brief rows of checks/architecture/ on their cases (fixtures/brief/<check>.cases.json, edits on
+  // the documents of fixtures/brief/), the architecture total on fixtures/brief/_suite.cases.json (a good case accepted, a bad one
+  // refused and limited by the row it names), the known-bad set fixtures/brief/absurd/ (each refused with its rows low), the
+  // closed-form measure cases of brief-contract.md section 5 within thresholds.json brief.agreement, and the separation of the two
+  // totals: a document without a brief has no architecture total, every brief row n/a, and no brief row in the design suite.
+  const archChecks = await loadChecks(join(JUDGE, 'checks', 'architecture')), briefDir = join(JUDGE, 'fixtures', 'brief');
+  const briefDoc = c => applyOps(readJson(join(briefDir, c.doc + '.json')), c.ops);
+  for (const check of archChecks) {
+    const file = join(briefDir, check.id + '.cases.json'), cases = existsSync(file) ? readJson(file) : [];
+    for (const kind of ['good', 'bad']) if (!cases.some(c => c.kind === kind)) { findings.push(`${check.id}: no known-${kind} fixture`); rows.push({ check: check.id, case: `(no ${kind} fixture)`, kind, score: null, ok: false }); }
+    for (const c of cases.filter(c => !fast || !c.slow)) { let score = null, r; try { r = await runCheck(check, briefDoc(c), ctxOf()); score = r.status === 'ok' ? r.score : null; } catch { /* a case that cannot be built counts as a miss */ }
+      rows.push({ check: check.id, case: c.id, kind: c.kind, score, ok: judge(c, score, defaults, r) }); }
+  }
+  // --fast (the cached selftest of check-run and the mutation runs) leaves out the cage cases (`slow`, 2 to 8 s each), the known-bad
+  // set and the measure cases; the full selftest runs them all.
+  for (const c of readJson(join(briefDir, '_suite.cases.json')).filter(c => !fast || !c.slow)) { let r = null; try { r = await scoreArchitecture(briefDoc(c), ctxOf()); } catch { /* a miss */ }
+    rows.push({ check: 'suite:architecture', case: c.id, kind: c.kind, score: r?.total ?? null, ok: !!r?.applies && judge(c, r.total, defaults) && r.accepted === (c.kind === 'good') && (c.limited_by === undefined || r.limited_by === c.limited_by) }); }
+  const briefAbsurd = readJson(join(briefDir, 'absurd', 'index.json'));
+  for (const a of fast ? [] : briefAbsurd.absurd) { let r = null; try { r = await scoreArchitecture(readJson(join(briefDir, 'absurd', a.id + '.json')), ctxOf()); } catch { /* a miss */ }
+    const ok = !!r?.applies && !r.accepted && Object.entries(a.low).every(([id, max]) => r.rows.find(x => x.id === id)?.score <= max);
+    rows.push({ check: 'absurd:architecture', case: a.id, kind: 'bad', score: r?.total ?? null, ok }); rejected.of++; if (ok) rejected.rejected++; }
+  if (!fast) { const mcb = readJson(join(briefDir, 'measure.cases.json')), tol = thresholds.brief.agreement;
+    const get = (J, key) => { const [a, b, c] = key.split('.'); return a === 'openings' ? J.openings.find(o => o.id === b)?.[c] : a === 'plan_m' ? J.plan_m[b] : J[a]; };
+    for (const c of mcb.cases) { let ok = false; try {
+      const J = measureBrief({ surface: SURFACES[c.surface](), brief: c.brief, ...(c.north_deg === undefined ? {} : { brief_measured: { north_deg: c.north_deg } }) });
+      ok = Object.entries(c.expect).every(([k, e]) => { const g = get(J, k); if (typeof e !== 'number') return g === e; if (!Number.isFinite(g)) return false;
+        return k.endsWith('_m2') ? Math.abs(g - e) <= tol.area_rel * Math.max(e, 1) : k.endsWith('share') ? Math.abs(g - e) <= tol.share : Math.abs(g - e) <= tol.length_m; });
+    } catch { /* a miss */ } rows.push({ check: 'measure:brief', case: c.id, kind: 'good', score: null, ok }); } }
+  { const plain = docOf({ base: 'vault-good' }), arch = await scoreArchitecture(plain, ctxOf()), wfCheck = checks.find(c => c.id === 'doc-wellformed'), wf = async d => runCheck(wfCheck, d, ctxOf());
+    sentinel('architecture-absent-without-brief', arch.applies === false && arch.rows.length === archChecks.length && arch.rows.every(r => r.status === 'n/a'));
+    sentinel('architecture-separate-from-design', !checks.some(c => c.id.startsWith('brief-')) && archChecks.every(c => !(thresholds.suites.design.critical ?? []).includes(c.id)));
+    const [w0, w1, w2] = [await wf(plain), await wf({ ...plain, brief: { use: 'studio' } }), await wf({ ...plain, brief: { use: 'castle' } })];
+    sentinel('doc-wellformed-brief-part', w0.score === 1 && !('brief' in w0.evidence) && w1.score === 1 && w2.score < 1 && w2.evidence.failed.includes('brief')); }
   // oracle-agreement belongs to stage tools but is cheap and exercises oracles.mjs, so it runs in fast mode too
   const stage = (check, name, kind, score, expect, extra = true) => rows.push({ check, case: name, kind, score: score === null ? null : +score.toFixed(4), ok: judge({ kind, ...expect }, score, defaults) && extra });
   stage('stage:oracle-agreement', 'good-stub', 'good', oracleAgreement((await import('./stub/probe.mjs')).probes).score, {});

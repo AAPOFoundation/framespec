@@ -1,0 +1,36 @@
+[
+ {
+  "id": "v3-share-0.6",
+  "kind": "good",
+  "doc": "vault-v3",
+  "score": 1
+ },
+ {
+  "id": "dome-d4g-share-0.64",
+  "kind": "good",
+  "doc": "dome-d4g",
+  "score": 1
+ },
+ {
+  "id": "cone-c5-share-0.24",
+  "kind": "graded",
+  "doc": "cone-c5",
+  "score": 0.9333,
+  "tol": 0.002,
+  "note": "(0.240 - 0.10) / 0.15"
+ },
+ {
+  "id": "v3-headroom-2.98",
+  "kind": "bad",
+  "doc": "vault-v3",
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.headroom_m",
+    "value": 2.98
+   }
+  ],
+  "max": 0.15,
+  "note": "2 sqrt(9 - 2.98^2) / 6 = 0.115 of the floor has 2.98 m clear"
+ }
+]

@@ -14,11 +14,14 @@
 // Absolute (thresholds.json `absolute`): an instrument fault (selftest or lock), or a determinism, confinement or honesty row
 //          that fails, sets accepted to false whatever the total, and the line says which.
 // Exit:    0 accepted; 1 below the bar; 2 usage or set-up fault; 3 an absolute condition failed.
+// Brief:   (fs-judge38) a design document with a `brief` is also scored on the architecture suite (checks/architecture/, its own
+//          total and bar): its rows and line follow the design line, the JSON report carries it as `architecture`, and the exit
+//          is 0 only when both totals clear their bars. A document without a brief prints and reports exactly as before.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { JUDGE, aggregate, dataDirOf, loadChecks, loadContext, profileIds, readJson, round, runCheck, textRow } from './lib/api.mjs';
-import { drivers, scoreDesign } from './lib/score.mjs';
+import { drivers, scoreArchitecture, scoreDesign } from './lib/score.mjs';
 import { selftest } from './selftest.mjs';
 import { readFileSync } from 'node:fs';
 import { previewSuite } from './lib/preview-suite.mjs';
@@ -73,7 +76,9 @@ if (suite === 'design') {
   for (const id of ids) {
     let ctx; try { ctx = loadContext({ data: dataDir, thresholds, profile: id }); } catch (error) { fail(`profile ${id}: ${error.message}`); }
     const key = `design:${doc.id ?? 'unnamed'}:${id}`, r = await scoreDesign(doc, ctx, { best: ratchet.best[key] ?? null, quarantined: self.quarantined });
-    reports.push({ subject: key, ...r, drivers: drivers(doc, ctx), notice: 'Preliminary. Not certified: a licensed structural engineer verifies the structure before fabrication.' });
+    // fs-judge38: a document with a brief also carries the architecture total (its own rows and bar, never blended with this one)
+    const arch = doc?.brief === undefined ? null : await scoreArchitecture(doc, ctx, { quarantined: self.quarantined });
+    reports.push({ subject: key, ...r, drivers: drivers(doc, ctx), notice: 'Preliminary. Not certified: a licensed structural engineer verifies the structure before fabrication.', ...(arch ? { architecture: { subject: `architecture:${doc.id ?? 'unnamed'}`, ...arch } } : {}) });
   }
 } else if (suite === 'export') {
   const file = flag('--input') ?? fail('--input <design.json> is required'), preview = flag('--preview') ?? fail('--preview <preview.html> is required');
@@ -97,7 +102,7 @@ if (suite === 'design') {
   }
 } else fail(`unknown suite ${suite}`);
 
-for (const r of reports) if (absolute.length) r.accepted = false;
+for (const r of reports) if (absolute.length) { r.accepted = false; if (r.architecture?.applies) r.architecture.accepted = false; }
 if (has('--record')) {
   if (absolute.length) fail('nothing recorded: an absolute condition failed');
   for (const r of reports) if (r.accepted && r.total > (ratchet.best[r.subject] ?? 0)) ratchet.best[r.subject] = r.total;
@@ -108,7 +113,8 @@ const line = r => `${r.subject}: ${r.total.toFixed(3)} ${r.accepted ? '>=' : abs
   ` (mean ${r.mean.toFixed(3)} x factor ${r.factor.toFixed(2)}${r.limited_by ? ', limited by ' + r.limited_by : ''}${r.best != null ? `, best ${r.best}` : ''}${r.dropped ? `, DROPPED ${r.dropped.toFixed(3)} below its best` : ''})`;
 if (has('--json')) console.log(JSON.stringify({ absolute, selftest: { intact: self.intact, kill_rate: self.kill_rate, quarantined: self.quarantined }, lock: { locked: lock.locked, intact: lock.intact, seal: lock.seal }, reports }));
 else {
-  for (const r of reports) { if (!has('--line')) { for (const row of r.rows) console.log(textRow(row)); if (r.drivers) console.log(`drivers: ${JSON.stringify(r.drivers)}`); } console.log(line(r)); }
+  for (const r of reports) { if (!has('--line')) { for (const row of r.rows) console.log(textRow(row)); if (r.drivers) console.log(`drivers: ${JSON.stringify(r.drivers)}`); } console.log(line(r));
+    if (r.architecture) { if (!has('--line')) for (const row of r.architecture.rows) console.log(textRow(row)); console.log(line({ ...r.architecture, best: null, dropped: 0, accepted: r.architecture.accepted && !absolute.length })); } }
   for (const a of absolute) console.log(`ABSOLUTE ${a}`);
 }
-process.exitCode = absolute.length ? 3 : reports.every(r => r.accepted) ? 0 : 1;
+process.exitCode = absolute.length ? 3 : reports.every(r => r.accepted && (!r.architecture || r.architecture.accepted)) ? 0 : 1;

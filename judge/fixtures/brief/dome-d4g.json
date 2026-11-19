@@ -1,0 +1,65 @@
+{
+ "framespec": 1,
+ "id": "brief-dome-d4g",
+ "units": {
+  "length": "m",
+  "section": "mm"
+ },
+ "surface": {
+  "kind": "revolve",
+  "sweep_deg": 270,
+  "profile": {
+   "start": [
+    4,
+    0
+   ],
+   "segments": [
+    {
+     "to": [
+      0,
+      4
+     ],
+     "radius_m": 4,
+     "bulge": "right"
+    }
+   ]
+  }
+ },
+ "brief": {
+  "use": "room",
+  "area_m2": 24.13,
+  "headroom_m": 2.4,
+  "openings": [
+   {
+    "id": "door",
+    "kind": "door",
+    "side": "s"
+   }
+  ]
+ },
+ "brief_measured": {
+  "north_deg": 45,
+  "footprint_m2": 37.699,
+  "usable_m2": 24.127,
+  "headroom_share": 0.64,
+  "plan_m": {
+   "ew": 8,
+   "ns": 6.828
+  },
+  "height_m": 4,
+  "axis": "ew",
+  "openings": [
+   {
+    "id": "door",
+    "side": "s",
+    "pass": true,
+    "clear_width_m": 4.815,
+    "clear_height_m": 3.949,
+    "sill_m": 0
+   }
+  ]
+ },
+ "notes": [
+  "fs-judge38 brief fixture: brief_measured holds the contract closed forms (brief-contract.md section 5), not the judge's own figures"
+ ]
+}

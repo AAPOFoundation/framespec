@@ -1,0 +1,73 @@
+{
+ "framespec": 1,
+ "id": "brief-vault-v3-east",
+ "units": {
+  "length": "m",
+  "section": "mm"
+ },
+ "surface": {
+  "kind": "extrude",
+  "profile": {
+   "start": [
+    -3,
+    0
+   ],
+   "segments": [
+    {
+     "to": [
+      3,
+      0
+     ],
+     "radius_m": 3,
+     "bulge": "left"
+    }
+   ]
+  },
+  "length_m": 9
+ },
+ "brief": {
+  "use": "studio",
+  "area_m2": 32.4,
+  "headroom_m": 2.4,
+  "openings": [
+   {
+    "id": "door",
+    "kind": "door",
+    "side": "e"
+   }
+  ],
+  "site": {
+   "size_m": [
+    9,
+    6
+   ],
+   "long_axis": "ew"
+  }
+ },
+ "brief_measured": {
+  "north_deg": 90,
+  "footprint_m2": 54,
+  "usable_m2": 32.4,
+  "headroom_share": 0.6,
+  "plan_m": {
+   "ew": 9,
+   "ns": 6
+  },
+  "height_m": 3,
+  "axis": "ew",
+  "site_overrun_m": 0,
+  "openings": [
+   {
+    "id": "door",
+    "side": "e",
+    "pass": true,
+    "clear_width_m": 4.285,
+    "clear_height_m": 2.966,
+    "sill_m": 0
+   }
+  ]
+ },
+ "notes": [
+  "fs-judge38 brief fixture: brief_measured holds the contract closed forms (brief-contract.md section 5), not the judge's own figures"
+ ]
+}
