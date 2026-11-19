@@ -92,7 +92,7 @@ test('latest keeps one hash and archives byte-identical files of all older forma
   const archived = join(dir, `stale-${before.spec_hash.slice(0, 8)}`);
   for (const [name, bytes] of Object.entries(original)) assert.deepEqual(readFileSync(join(archived, name)), bytes);
   await call(ws, 'design_export', { format: 'dxf' });
-  assert.deepEqual(readdirSync(latest).sort(), ['design.json', 'patterns.dxf', 'preview.html']);
+  assert.deepEqual(readdirSync(latest).sort(), ['blanks.dxf', 'design.json', 'patterns.dxf', 'preview.html']);
   const second = await call(ws, 'panels_set', job.steps[2][1]);
   assert.equal(second.hash, before.spec_hash);
   await call(ws, 'design_export', { format: 'json' });
