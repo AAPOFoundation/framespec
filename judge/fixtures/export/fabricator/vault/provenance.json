@@ -1,0 +1,629 @@
+{
+  "source": "docs/RECIPES.md; MCP stdio initialize then tools/call; unchanged product exports",
+  "product_revision": "3b89d1cef94f863422018e22f7c91630a8af2309",
+  "recipe_sha256": "6e4cac936cbab3c85688edfb4df75f0a4ce7122cd41f972e13f69ea503d8b6c5",
+  "excluded": [
+    "preview.html (not a fabricator read-back input)"
+  ],
+  "transcript": [
+    {
+      "tool": "design_new",
+      "arguments": {
+        "name": "vault",
+        "surface": {
+          "kind": "extrude",
+          "arch": {
+            "span_m": 6,
+            "rise_m": 2.4
+          },
+          "length_m": 9
+        }
+      },
+      "result": {
+        "status": "surface only; not yet scored as a building: run frame_set, then panels_set",
+        "preliminary": true,
+        "id": "vault",
+        "hash": "cff126534b60af68",
+        "summary": {
+          "kind": "extrude",
+          "curvature": "single",
+          "area_m2": 74.69382230414728,
+          "singular_samples": 0,
+          "min_radius_m": 3.075,
+          "bounds_m": [
+            [
+              -3,
+              0,
+              0
+            ],
+            [
+              3,
+              9,
+              2.4
+            ]
+          ],
+          "span_m": 6,
+          "rise_m": 2.4,
+          "length_m": 9
+        },
+        "legend": {
+          "units": {
+            "length": "m",
+            "section": "mm",
+            "mass": "kg",
+            "force": "kN"
+          },
+          "limits": {
+            "span_m": [
+              0.5,
+              60
+            ],
+            "rise_m": [
+              0.1,
+              30
+            ],
+            "flat_rise_m": 0,
+            "length_m": [
+              0.5,
+              200
+            ],
+            "rib_spacing_m": [
+              0.3,
+              12
+            ],
+            "purlin_spacing_m": [
+              0.3,
+              6
+            ],
+            "max_width_m": [
+              0.2,
+              3
+            ],
+            "max_length_m": [
+              0.2,
+              12
+            ],
+            "joint_m": [
+              0,
+              0.05
+            ]
+          },
+          "sections": [
+            "CHS88.9x4.0",
+            "CHS114.3x4.5",
+            "CHS168.3x6.4",
+            "RHS100x50x4.0",
+            "RHS150x100x5.0",
+            "SHS50x50x3.0",
+            "SHS75x75x4.0",
+            "SHS100x100x5.0",
+            "SHS150x150x6.0"
+          ],
+          "sheets": [
+            "AL5005-3.0-1200x2400",
+            "AL5005-3.0-1200x3000",
+            "AL5005-3.0-1500x3000"
+          ],
+          "profiles": [
+            "conventional-2026",
+            "robotic-forming"
+          ],
+          "data_verified": false
+        },
+        "score": {
+          "profile": "conventional-2026",
+          "total": 0.2156,
+          "bar": 0.8,
+          "accepted": "no",
+          "limited_by": "load-path",
+          "worst": [
+            {
+              "id": "load-path",
+              "score": 0,
+              "fix": "add frame members with frame_set"
+            },
+            {
+              "id": "panel-fits-sheet",
+              "score": 0,
+              "fix": "add panels with panels_set"
+            },
+            {
+              "id": "section-in-catalog",
+              "score": 0,
+              "fix": "add frame members with frame_set"
+            }
+          ],
+          "preliminary": true,
+          "scope": "fabrication only; not a strength check",
+          "stage_score": "surface only; not yet scored as a building: run frame_set, then panels_set"
+        },
+        "notes": [],
+        "structure_note": "No preliminary structural checks apply to this stage. A licensed structural engineer must verify the design.",
+        "next": "frame_set"
+      }
+    },
+    {
+      "tool": "frame_set",
+      "arguments": {
+        "rib_section": "SHS100x100x5.0",
+        "rib_spacing_m": 3,
+        "purlin_section": "SHS75x75x4.0",
+        "purlin_spacing_m": 1.2
+      },
+      "result": {
+        "status": "frame only; not yet scored as a building: run panels_set",
+        "preliminary": true,
+        "id": "vault",
+        "hash": "da8e111cb1324e62",
+        "members": 32,
+        "roles": {
+          "rib": 8,
+          "purlin": 24
+        },
+        "ribs": 4,
+        "purlins": 8,
+        "spacing_m": {
+          "rib_spacing_m": 3,
+          "purlin_spacing_m": 1.1856162270499568
+        },
+        "notes": [
+          "Profile segments split at 120 degrees or at an interior support; joins are unresolved."
+        ],
+        "structure_note": "Preliminary checks run: prelim-purlin-bending, prelim-purlin-deflection, prelim-span-depth. A licensed structural engineer must verify the design.",
+        "unique_types": 2,
+        "length_m": 105.197254,
+        "mass_kg": 1083.783289,
+        "needs_engineer_approval": 0,
+        "score": {
+          "profile": "conventional-2026",
+          "total": 0.5558,
+          "bar": 0.8,
+          "accepted": "no",
+          "limited_by": "panel-fits-sheet",
+          "worst": [
+            {
+              "id": "panel-fits-sheet",
+              "score": 0,
+              "fix": "add panels with panels_set"
+            },
+            {
+              "id": "doc-wellformed",
+              "score": 0.75,
+              "fix": "complete these parts of the design document: panels, panel ids"
+            },
+            {
+              "id": "member-unique-types",
+              "score": 0.9677,
+              "fix": "2 distinct members among 32; even spacing and a repeated profile make more of them identical"
+            }
+          ],
+          "preliminary": true,
+          "scope": "fabrication only; not a strength check",
+          "stage_score": "frame only; not yet scored as a building: run panels_set"
+        },
+        "next": "panels_set"
+      }
+    },
+    {
+      "tool": "panels_set",
+      "arguments": {
+        "sheet": "AL5005-3.0-1500x3000"
+      },
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "id": "vault",
+        "hash": "f4922ce1ecdca43c",
+        "panels": 42,
+        "unique_types": 1,
+        "members": 32,
+        "mass_kg": 1083.783289,
+        "frame_changed": false,
+        "pattern_m": [
+          {
+            "type": "T1",
+            "width_m": 1.175616,
+            "length_m": 1.49
+          }
+        ],
+        "patterns_next": null,
+        "notes": [
+          "Profile segments split at 120 degrees or at an interior support; joins are unresolved."
+        ],
+        "structure_note": "Preliminary checks run: prelim-purlin-bending, prelim-purlin-deflection, prelim-span-depth. A licensed structural engineer must verify the design.",
+        "classes": {
+          "flat": 0,
+          "single": 42,
+          "double": 0
+        },
+        "rationalised": {
+          "panels": 42,
+          "moulds": 0,
+          "processes": {
+            "cold-bent": 42
+          },
+          "worst_fit_mm": null,
+          "worst_kink_deg": null,
+          "worst_kink_bound_deg": null,
+          "worst_divergence_mm": null,
+          "worst_divergence_bound_mm": null,
+          "unformable": 0
+        },
+        "score": {
+          "profile": "conventional-2026",
+          "total": 0.9996,
+          "bar": 0.8,
+          "accepted": "yes",
+          "limited_by": null,
+          "worst": [
+            {
+              "id": "member-unique-types",
+              "score": 0.9677,
+              "fix": "2 distinct members among 32; even spacing and a repeated profile make more of them identical"
+            }
+          ],
+          "preliminary": true,
+          "scope": "fabrication only; not a strength check"
+        },
+        "next": "design_export"
+      }
+    },
+    {
+      "tool": "design_score",
+      "arguments": {},
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "id": "vault",
+        "hash": "f4922ce1ecdca43c",
+        "profile": "conventional-2026",
+        "total": 0.9996,
+        "bar": 0.8,
+        "accepted": "yes",
+        "scope": "fabrication only; not a strength check",
+        "limited_by": null,
+        "checks": [
+          {
+            "id": "connections-listed",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "connections-resolved",
+            "score": 0,
+            "weight": 0,
+            "fix": "68 connections have no type; connection design is outside the MVP"
+          },
+          {
+            "id": "developable-share",
+            "score": 1,
+            "weight": 1
+          },
+          {
+            "id": "doc-wellformed",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "honesty-notice",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "load-path",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "member-claims",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "member-clearance",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "member-on-skin",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "member-overlap",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "member-roll-radius",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "member-shape-allowed",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "member-stock-length",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "member-unique-types",
+            "score": 0.9677,
+            "weight": 1,
+            "fix": "2 distinct members among 32; even spacing and a repeated profile make more of them identical"
+          },
+          {
+            "id": "panel-bend-radius",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-claims",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "panel-class-allowed",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-coverage",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-envelope",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-fits-sheet",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-formable",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-min-size",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "panel-overlap",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-support",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "panel-surface-deviation",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-unique-types",
+            "score": 1,
+            "weight": 1
+          },
+          {
+            "id": "prelim-purlin-bending",
+            "score": 1,
+            "weight": 2,
+            "preliminary": true
+          },
+          {
+            "id": "prelim-purlin-deflection",
+            "score": 1,
+            "weight": 2,
+            "preliminary": true
+          },
+          {
+            "id": "prelim-span-depth",
+            "score": 1,
+            "weight": 3,
+            "preliminary": true
+          },
+          {
+            "id": "section-in-catalog",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "steel-excess",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "steel-intensity",
+            "score": 1,
+            "weight": 1
+          },
+          {
+            "id": "supports-grounded",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "surface-simple",
+            "score": 1,
+            "weight": 3
+          }
+        ],
+        "profiles": {
+          "conventional-2026": {
+            "total": 0.9996,
+            "accepted": "yes",
+            "limited_by": null,
+            "scope": "fabrication only; not a strength check"
+          },
+          "robotic-forming": {
+            "total": 0.9992,
+            "accepted": "yes",
+            "limited_by": null,
+            "scope": "fabrication only; not a strength check"
+          }
+        },
+        "drivers": {
+          "members": 32,
+          "unique_members": 2,
+          "panels": 42,
+          "unique_panels": 1,
+          "skin_m2": {
+            "flat": 0,
+            "single": 74.69,
+            "double": 0
+          },
+          "needs_engineer_approval": 0
+        },
+        "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction."
+      }
+    },
+    {
+      "tool": "design_export",
+      "arguments": {
+        "format": "schedule"
+      },
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "id": "vault",
+        "hash": "f4922ce1ecdca43c",
+        "files": [
+          {
+            "path": "designs/vault/exports/latest/members.csv",
+            "bytes": 6701,
+            "sha256": "0f67fb234516184ca5b1baaeecca3e6a87dbecbfdda2360ab6a7cb9caa7e8531"
+          },
+          {
+            "path": "designs/vault/exports/latest/panels.csv",
+            "bytes": 9197,
+            "sha256": "558a007573e27a32c7a18e078c3f561070b80495b9acd7fc9e835f0a150e1d70"
+          },
+          {
+            "path": "designs/vault/exports/latest/types.csv",
+            "bytes": 955,
+            "sha256": "c3e1de1eab7807a93295bf654f38e919a77285cff9c00d6f153e553c80677046"
+          },
+          {
+            "path": "designs/vault/exports/latest/parts.json",
+            "bytes": 96466,
+            "sha256": "86bf1b1fdf2d903980ca17720a8fe5133770f71721f416146ae7c3caf3a61502"
+          },
+          {
+            "path": "designs/vault/exports/latest/bending.csv",
+            "bytes": 5745,
+            "sha256": "363f0f89adfc59bd17257dbdcf657f4ff15f58cb4df0f470105099cb5a5341ab"
+          },
+          {
+            "path": "designs/vault/exports/latest/M1.nc1",
+            "bytes": 602,
+            "sha256": "eeb502dbf547cc21b47d5114d5967a7116b71bf03bb8d890b10c085d4197a594"
+          },
+          {
+            "path": "designs/vault/exports/latest/M2.nc1",
+            "bytes": 598,
+            "sha256": "8bf0ed4de6ace3f4819c897303597fa45e9ab033577f3590b01ce87e6f5263c7"
+          },
+          {
+            "path": "designs/vault/exports/latest/preview.html",
+            "bytes": 63601,
+            "sha256": "9b50033d0e06274615c3f9c0b231ba363176b843ebfd94318d49519ffa442e49"
+          }
+        ],
+        "total": 0.9996,
+        "accepted": "yes",
+        "scope": "fabrication only; not a strength check",
+        "limited_by": null,
+        "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.",
+        "preview": "Open designs/vault/exports/latest/preview.html for the user."
+      }
+    },
+    {
+      "tool": "design_export",
+      "arguments": {
+        "format": "dxf"
+      },
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "id": "vault",
+        "hash": "f4922ce1ecdca43c",
+        "files": [
+          {
+            "path": "designs/vault/exports/latest/patterns.dxf",
+            "bytes": 975,
+            "sha256": "75536cd837ea87133478f762f4b82ee3b39956f551ae87227cef0d9cb8eade22"
+          },
+          {
+            "path": "designs/vault/exports/latest/blanks.dxf",
+            "bytes": 10912,
+            "sha256": "da6de80f689c18f6c23ed6133daf7cb6c471c208ea5fda89db466213074ea576"
+          },
+          {
+            "path": "designs/vault/exports/latest/preview.html",
+            "bytes": 63601,
+            "sha256": "9b50033d0e06274615c3f9c0b231ba363176b843ebfd94318d49519ffa442e49"
+          }
+        ],
+        "total": 0.9996,
+        "accepted": "yes",
+        "scope": "fabrication only; not a strength check",
+        "limited_by": null,
+        "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.",
+        "preview": "Open designs/vault/exports/latest/preview.html for the user."
+      }
+    },
+    {
+      "tool": "design_export",
+      "arguments": {
+        "format": "json"
+      },
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "id": "vault",
+        "hash": "f4922ce1ecdca43c",
+        "files": [
+          {
+            "path": "designs/vault/exports/latest/design.json",
+            "bytes": 41122,
+            "sha256": "8a900159ec9a21401865a49b300b6f6177fa9007b64235de485d7b27b28c64b5"
+          },
+          {
+            "path": "designs/vault/exports/latest/preview.html",
+            "bytes": 63601,
+            "sha256": "9b50033d0e06274615c3f9c0b231ba363176b843ebfd94318d49519ffa442e49"
+          }
+        ],
+        "total": 0.9996,
+        "accepted": "yes",
+        "scope": "fabrication only; not a strength check",
+        "limited_by": null,
+        "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.",
+        "preview": "Open designs/vault/exports/latest/preview.html for the user."
+      }
+    }
+  ],
+  "sha256": {
+    "members.csv": "0f67fb234516184ca5b1baaeecca3e6a87dbecbfdda2360ab6a7cb9caa7e8531",
+    "panels.csv": "558a007573e27a32c7a18e078c3f561070b80495b9acd7fc9e835f0a150e1d70",
+    "types.csv": "c3e1de1eab7807a93295bf654f38e919a77285cff9c00d6f153e553c80677046",
+    "parts.json": "86bf1b1fdf2d903980ca17720a8fe5133770f71721f416146ae7c3caf3a61502",
+    "bending.csv": "363f0f89adfc59bd17257dbdcf657f4ff15f58cb4df0f470105099cb5a5341ab",
+    "M1.nc1": "eeb502dbf547cc21b47d5114d5967a7116b71bf03bb8d890b10c085d4197a594",
+    "M2.nc1": "8bf0ed4de6ace3f4819c897303597fa45e9ab033577f3590b01ce87e6f5263c7",
+    "patterns.dxf": "75536cd837ea87133478f762f4b82ee3b39956f551ae87227cef0d9cb8eade22",
+    "blanks.dxf": "da6de80f689c18f6c23ed6133daf7cb6c471c208ea5fda89db466213074ea576",
+    "design.json": "8a900159ec9a21401865a49b300b6f6177fa9007b64235de485d7b27b28c64b5"
+  }
+}

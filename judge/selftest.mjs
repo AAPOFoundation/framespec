@@ -249,7 +249,7 @@ export async function selftest({ fast = false } = {}) {
   }
   // Export checks use the same case expectations, independent synthetic HTML and explicit seeded edits.
   const exports = await loadChecks(join(JUDGE, 'checks', 'export'));
-  for (const check of exports) {
+  for (const check of exports.filter(check => !check.fabricator)) {
     const file = join(JUDGE, 'fixtures', 'export', check.id + '.cases.json'), cases = existsSync(file) ? readJson(file) : [];
     for (const kind of ['good', 'bad']) if (!cases.some(c => c.kind === kind)) { findings.push(`${check.id}: no known-${kind} fixture`); rows.push({ check: check.id, case: `(no ${kind} fixture)`, kind, score: null, ok: false }); }
     for (const c of cases) {
@@ -257,6 +257,8 @@ export async function selftest({ fast = false } = {}) {
       rows.push({ check: check.id, case: c.id, kind: c.kind, score, ok: judge(c, score, defaults, r) });
     }
   }
+  // fs-judge41: independent fabrication pack read-back, with captured MCP recipe goods and byte-seeded faults.
+  rows.push(...await (await import('./fixtures/export/fabricator/cases.mjs')).fabricatorCases());
   for (const check of checks.filter(c => c.id.startsWith('formfind-'))) sentinel(`${check.id}-not-applicable`, (await runCheck(check, docOf({ base: 'vault-good' }), ctxOf())).status === 'n/a');
   const previewCtx = ctxOf(), previewGood = await previewFixture(docOf({ base: 'vault-good' }), previewCtx, {});
   const previewBad = await previewSuite({ ...previewGood, again: previewGood.again + ' ' }, previewCtx);
