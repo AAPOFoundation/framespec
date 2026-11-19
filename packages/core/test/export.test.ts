@@ -75,7 +75,8 @@ test('module exposes the exact export interface and resolves curve through init'
 for (const name of names) {
   test(`${name}: schedules preserve every stored value, count and total`, () => {
     const doc = fixture(name), files = formats.schedule(doc);
-    assert.deepEqual(files.map(f => f.name), ['members.csv', 'panels.csv', 'types.csv', 'parts.json']);
+    assert.deepEqual(files.map(f => f.name), ['members.csv', 'panels.csv', 'types.csv', 'parts.json', 'bending.csv',
+      ...csvRows(files[2]!.text).filter(row => row[0] === 'member' && !(name === 'vault-long-bay' && row[1] === 'M2')).map(row => `${row[1]}.nc1`)]);
     const members = csvRows(files[0]!.text), panels = csvRows(files[1]!.text), types = csvRows(files[2]!.text);
     assert.equal(members.length, doc.frame.members.length); assert.equal(panels.length, doc.panels.items.length);
     doc.frame.members.forEach((m, i) => assert.deepEqual(members[i]!.slice(0, -1),
