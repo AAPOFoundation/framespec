@@ -73,6 +73,16 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
   const initialHash = specHash({ ...spec, profile: spec.profile ?? 'conventional-2026' });
   const hit = cache.get(initialHash);
   if (hit) return hit.id === spec.id ? hit : freeze({ ...hit, id: spec.id, spec: { ...hit.spec, id: spec.id } });
+  if (spec.brief !== undefined) {
+    const { brief: input, north_deg, ...geometry } = spec;
+    const brief = reg.get('brief').api!.merge(undefined, input), built = buildDoc(geometry, reg);
+    const normalised = JSON.parse(canonical({ ...built.spec, brief, north_deg: brief.north_deg ?? north_deg ?? 0 }));
+    const brief_measured = reg.get('massing').api!.measure({ ...built, north_deg: normalised.north_deg }, brief);
+    const made = freeze({ ...built, spec: normalised, spec_hash: specHash(normalised), brief, brief_measured });
+    cache.set(initialHash, made); cache.set(made.spec_hash, made);
+    while (cache.size > 8) cache.delete(cache.keys().next().value!);
+    return made;
+  }
   const profile = reg.get('profiles').api!.get(spec.profile ?? 'conventional-2026');
   const catalog = reg.get('catalog').api!;
   if (spec.surface.kind === 'cage') {

@@ -24,6 +24,15 @@ export const frame = nested({ rib_section: text, rib_spacing_m: { ...number(0.3,
   purlin_section: text, purlin_spacing_m: number(0.3, 6), supports: { enum: ['perimeter', 'low'], default: 'low',
     description: 'Not extrude/revolve. low: ends within 0.05 m of the perimeter minimum (cage: lowest node); perimeter: boundary ends (cage: needs an opening).' } }, ['rib_section', 'rib_spacing_m', 'purlin_section', 'purlin_spacing_m']);
 export const panels = nested({ sheet: text, max_width_m: number(0.2, 3), max_length_m: number(0.2, 12), joint_m: number(0, 0.05) }, ['sheet']);
+/** The brief module validates ranges and merged openings; null clears a stated field. Detailed limits live in docs/BRIEF.md. */
+const nullable = (type: string) => ({ type: [type, 'null'] });
+export const brief = nested({ use: nullable('string'), area_m2: nullable('number'), headroom_m: nullable('number'),
+  height_max_m: nullable('number'), form: { ...nullable('array'), items: text, maxItems: 3 },
+  openings: { ...nullable('array'), maxItems: 8, items: {},
+    description: 'By id: kind door|window|skylight, side n|e|s|w|top, width_m,height_m,sill_m; drop:true removes. New: kind+side.' },
+  site: { ...nullable('object'), description: 'size_m:[a,b], long_axis:ns|ew|any; merges keys.' },
+  axis: { enum: ['ns', 'ew', null] }, north_deg: nullable('number') });
+export const briefSchema = object({ design, brief: { ...brief, description: 'Stated fields only; null clears. Limits/defaults: docs/BRIEF.md.' } }, ['brief']);
 export const surface = { oneOf: [
   nested({ kind: { const: 'formfind' }, plan: nested({ size_m: pair }, ['size_m']),
     grid: array({ type: 'integer', minimum: 2, maximum: 61 }, 2, 2),
@@ -49,17 +58,18 @@ export const surface = { oneOf: [
     oneOf: [{ required: ['box_m'] }, { required: ['torus_m'] }] },
 ] };
 export const designSchema = {
-  ...object({ name: design, replace: { type: 'boolean' }, profile: text,
+  ...object({ name: design, replace: { type: 'boolean' }, keep: { type: 'boolean', description: 'Surface replace: rerun stored rules.' }, profile: text,
     surface: { $ref: '#/$defs/surface', description: 'Omit if spec given.' },
     spec: { ...nested({ id: design, profile: text,
-      surface: { $ref: '#/$defs/surface' }, frame: { type: 'object', description: 'As frame_set.' }, panels: { type: 'object', description: 'As panels_set.' } }, ['surface']),
+      surface: { $ref: '#/$defs/surface' }, frame: { type: 'object', description: 'As frame_set.' }, panels: { type: 'object', description: 'As panels_set.' },
+      brief: { type: 'object' }, north_deg: number(0, 359.99999999999994) }, ['surface']),
       description: 'Instead of surface: holds surface, frame?, panels?' } }),
   $defs: { surface, curve, ids: array(text, 0), pos: { type: 'number', exclusiveMinimum: 0 }, xyz: number(-1e6, 1e6),
     point: array({ $ref: '#/$defs/xyz' }, 2, 2), pair: array({ $ref: '#/$defs/pos' }, 2, 2) },
 };
 /** spec.frame and spec.panels are published as plain objects ("as frame_set", "as panels_set") and the server checks them against the
  *  schemas those two tools publish: validate.ts swaps these in at the same place in the walk, so the refusals are the ones the inlined schemas gave. */
-export const specParts: Record<string, object> = { 'spec.frame': frame, 'spec.panels': panels };
+export const specParts: Record<string, object> = { 'spec.frame': frame, 'spec.panels': panels, 'spec.brief': brief };
 /** Every surface branch is chosen by its `kind` (validate.ts refuses a missing or unknown one: `unknown surface kind`), so `kind` is not repeated in each branch's `required` (fs-contract-slim, 35 bytes).
  *  Exactly-one-of rules the published schema no longer carries (decision D4, fs-cage-ops, for the patch; fs-contract-slim for the extrude, 57 bytes more of the tool contract).
  *  validate.ts applies them at the same place in the walk, to the branch of that kind, so each refusal keeps its wording, for example `ambiguous or missing fields; use exactly one of arch or profile`.

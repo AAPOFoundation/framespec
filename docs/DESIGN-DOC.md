@@ -17,6 +17,8 @@ All numbers must be finite JSON numbers. Point3 means [x,y,z] in metres with z u
 | profile? | String fabrication-profile id; conventional-2026 is the default. CLI profile selection controls scoring. |
 | spec? | Object with id, profile, surface, optional frame and panels rules. This is the regenerable input, not a substitute for members and panels. |
 | spec_hash? | String, first 16 hexadecimal characters of SHA-256 of canonical spec excluding id; canonical objects have recursively sorted keys, arrays retain order. Omit when no spec is supplied. |
+| brief? | Optional stated requirements: use, area_m2, headroom_m, height_max_m, form, openings, site, axis and north_deg. Defaults are not inserted. Full fields and limits: [BRIEF.md](BRIEF.md). |
+| brief_measured? | Recomputed skin measurements: north_deg, footprint_m2, usable_m2, headroom_share, plan_m {ew,ns}, height_m, lowest_m, axis, site_overrun_m, openings, form, form_values and proportions. Lengths: mm precision; areas: 0.01 m2; shares: 0.001. |
 | surface | One surface object from the variants below. |
 | frame | Object with rules, members array and supports array. |
 | panels | Object with sheet, joint_m, optional max_width_m/max_length_m and items array. |
@@ -25,6 +27,8 @@ All numbers must be finite JSON numbers. Point3 means [x,y,z] in metres with z u
 | notice | String, exactly the notice sentence above. |
 
 In spec, frame holds rib_section and purlin_section (catalogue names), rib_spacing_m and purlin_spacing_m (positive upper bounds in m), and optional supports (low or perimeter for patches, default low). Spec panels holds sheet and optional joint_m (default 0.01 m), max_width_m and max_length_m (m; defaults to usable sheet sizes). Surface shorthands belong to tool input: arch with span_m/rise_m and optional haunch_radius_m for extrude; size_m plus heights_m for patch. Supply the expanded profile or control in a stand-alone scored document.
+
+Generated specs also retain brief and the chosen north_deg when a brief is present, so existing edit tools and spec recreation preserve requirements and placement. Both contribute to spec_hash. A document without a brief uses the original byte-identical generation and hashing path. brief_measured is derived on build, never stored as a claim in spec. Model +y has compass bearing north_deg clockwise from north; a supplied brief.north_deg controls every compass measure. Headroom is measured to the skin without subtracting frame depth. The present score remains fabrication only; field reports are not an architecture total.
 
 ## Surface
 

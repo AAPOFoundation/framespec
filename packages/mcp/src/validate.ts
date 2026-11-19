@@ -36,10 +36,16 @@ export function validate(tool: string, value: any, schema: Schema, arg = 'argume
   if (schema.$ref) return validate(tool, value, defs[schema.$ref.split('/').at(-1)], arg, defs);
   // design_new publishes spec.frame and spec.panels as plain objects; the server checks them with the schemas frame_set and panels_set publish.
   if (tool === 'design_new' && schema.properties === undefined && specParts[arg]) schema = specParts[arg];
+  if (Array.isArray(schema.type)) {
+    if (value === null && schema.type.includes('null')) return;
+    schema = { ...schema, type: schema.type.find((t: string) => t !== 'null') };
+  }
   const primary = tool === 'design_new' ? 'surface' : tool === 'catalog_find' ? 'kind' : tool === 'design_export' ? 'format' : 'design';
   const fail = (what: string, fix: string): never => refuse(tool, arg === 'arguments' ? primary : arg, what, fix);
   if (schema.type === 'object') {
     if (!isObject(value)) fail('expected an object', 'use named fields in an object');
+    // Brief site/entries have compact public schemas; the brief module validates their complete merged shape.
+    if (!schema.properties) return;
     const known = Object.keys(schema.properties);
     for (const key of Object.keys(value)) if (!known.includes(key)) {
       refuse(tool, arg === 'arguments' ? primary : arg, `unknown argument ${arg === 'arguments' ? '' : arg + '.'}${key.slice(0, 50)}`, `use ${known.join(', ')}`);
@@ -89,6 +95,11 @@ export function validate(tool: string, value: any, schema: Schema, arg = 'argume
 export function translate(tool: string, error: unknown, input: any = {}): never {
   const text = error instanceof Error ? error.message : '';
   if (text.startsWith(tool + '.') && Buffer.byteLength(text) <= REFUSAL_BYTES) throw error;
+  const brief = /^(?:massing\.plan\.)?brief\.([^:]+): ([\s\S]*)$/.exec(text);
+  if (brief) {
+    const [what, ...fix] = brief[2]!.split('; ');
+    refuse(tool, `${tool === 'design_new' ? 'spec.' : ''}brief.${brief[1]}`, what!, fix.join('; ') || 'revise the brief; see docs/BRIEF.md');
+  }
   const match = /^(surface|framing|panels|curve|export|structure)(?:\.([A-Za-z0-9_.\[\]]+))?: ([\s\S]*)$/.exec(text);
   if (match) {
     const module = match[1]!, field = match[2] ?? '', detail = match[3]!;

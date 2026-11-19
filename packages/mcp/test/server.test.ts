@@ -29,7 +29,7 @@ test('stdio initialize, discovery, ping and all five job calls drain before EOF'
   const responses = run.stdout.trim().split('\n').map(line => JSON.parse(line));
   assert.deepEqual(responses.map(r => r.id), [1, 2, 3, 4, 5, 6, 7, 8]);
   assert.equal(responses[0].result.protocolVersion, '2025-06-18'); assert.match(responses[0].result.instructions, /preliminary/);
-  assert.equal(responses[1].result.tools.length, 7); assert.deepEqual(responses[2].result, {});
+  assert.equal(responses[1].result.tools.length, 8); assert.deepEqual(responses[2].result, {});
   for (const response of responses.slice(3)) {
     assert.equal(response.result.isError, undefined); assert.equal(response.result.content.length, 1);
     assert.equal(response.result.content[0].type, 'text'); assert.ok(JSON.parse(response.result.content[0].text).id);
@@ -51,14 +51,14 @@ test('CLI defaults to cwd and refuses invalid options without creating a workspa
   assert.equal(options([], ws), ws); assert.equal(options(['--workspace', '.'], ws), ws);
 });
 
-test('real tools/list exposes seven plain object schemas within the client contract budget', () => {
+test('real tools/list exposes eight plain object schemas within the client contract budget', () => {
   const run = spawnSync(process.execPath, [join(root, 'packages/mcp/src/server.ts'), '--workspace', workspace()], {
     input: [request(1, 'initialize'), request(2, 'tools/list')].map(m => JSON.stringify(m)).join('\n') + '\n',
     encoding: 'utf8', timeout: 10000,
   });
   assert.equal(run.error, undefined); assert.equal(run.status, 0, run.stderr); assert.equal(run.stderr, '');
   const [initialized, listed] = run.stdout.trim().split('\n').map(line => JSON.parse(line).result);
-  assert.equal(listed.tools.length, 7);
+  assert.equal(listed.tools.length, 8);
   for (const { name, inputSchema } of listed.tools) {
     assert.equal(inputSchema.type, 'object', name);
     assert.ok(inputSchema.properties && !Array.isArray(inputSchema.properties), name);
