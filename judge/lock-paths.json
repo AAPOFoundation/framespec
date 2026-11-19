@@ -2,9 +2,9 @@
   "note": "Paths the hash lock covers. `base` judge = this folder; repo = the repository root. A path that does not exist yet is skipped and joins the lock the next time the orchestrator runs `lock.mjs lock`.",
   "tiers": {
     "data": { "base": "judge", "why": "The judge's evidence. A builder never edits these; a brief cannot name them.",
-      "paths": ["thresholds.json", "oracles.json", "jobs.json", "ratchet.json", "lock-paths.json", "mutation-equivalents.json", "fixtures", "ab/tasks.json", "ab/synthetic-a", "ab/recorded"] },
+      "paths": ["thresholds.json", "oracles.json", "jobs.json", "ratchet.json", "lock-paths.json", "mutation-equivalents.json", "fixtures", "ab/tasks.json", "ab/synthetic-a", "ab/recorded", "pilot/baseline-3513179.json"] },
     "code": { "base": "judge", "why": "The judge's code. A builder edits one of these only when the brief names the path; the orchestrator re-locks after review.",
-      "paths": ["check-run.mjs", "selftest.mjs", "mutate.mjs", "lint.mjs", "invariants.mjs", "taste-rubric.mjs", "ab.mjs", "lock.mjs", "lib", "checks", "stub"] },
+      "paths": ["check-run.mjs", "selftest.mjs", "mutate.mjs", "lint.mjs", "invariants.mjs", "taste-rubric.mjs", "ab.mjs", "lock.mjs", "lib", "checks", "stub", "pilot"] },
     "product-data": { "base": "repo", "why": "Catalogue, cladding, limits and fabrication profiles decide scores, so they are locked once fs-core merges; a change is a data package with its own review.",
       "paths": ["data"] }
   }
