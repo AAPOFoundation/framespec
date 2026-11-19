@@ -1,0 +1,27 @@
+# Massing
+
+`massing` is discovered by the existing registry. It declares `curve`, `surface`, `cage` and `formfind`; it has no I/O, runtime dependency or MCP surface.
+
+```ts
+const massing = reg.get('massing').api;
+const plan = massing.plan(brief);
+const { profile, surface, frame, panels } = plan;
+const doc = buildDoc({ id: 'studio', profile, surface, frame, panels }, reg);
+const brief_measured = massing.measure({ ...doc, north_deg: plan.north_deg }, brief);
+```
+
+The caller places `brief` and `brief_measured` beside the built document. North is a compass placement, not a rotation of the model. A supplied `brief.north_deg` takes precedence; otherwise `measure` reads `doc.north_deg`, then `doc.brief_measured.north_deg`, then zero. The MCP wiring is deliberately outside this package.
+
+`plan` returns design inputs, the chosen north, evaluation count, measurements and unmet fields. A result that misses a requirement raises `MassingRefusal`; its `closest` property retains those same fields for inspection/export. Fabrication acceptance must still be checked on the built document. The planner does not claim that its geometry-only search certifies fabrication or engineering.
+
+Sizing starts with the contract's witness dimensions and existing frame/panel recipes. Vaults and three-centred shells use exact section widths at the requested headroom. Domes use the annular-sector area formula; the low cap solves its meridian radius. Patches, form-found shells and cages use at most six deterministic evaluations, correcting horizontal scale by usable area and adjusting ordinary cage openings when necessary.
+
+`measure` returns the section 4 record, including unasked openings that pass. Lengths are rounded to millimetres, areas to 0.01 m² and shares to 0.001. `lowest_m` records the below-ground check. The contract does not name the extra M9/M10 record fields: this module uses `form_values` and `proportions`, with dimensioned area fields and dimensionless shares/ratios. Unknown form words have a null verdict.
+
+Swept profiles are split at arc extrema and height crossings. Their projected intervals are unioned, and projections of skin below headroom are subtracted, so lower skins and open crowns do not acquire usable floor. Circle/line intersections also provide the contract's exact end and gap passage formulas.
+
+The general kernel samples the actual skin: 128 cells per patch direction, 96 per form-found or swept-surface direction and 16 per cage-face direction. A 384 × 384 vertical-ray grid keeps both the lowest and highest intersections; it measures projection union, usable floor and enclosed uncovered regions. Passage rectangles clip skin triangles along the approach to usable floor, respecting sill and requested side. Curvature and normals are weighted by skin area. Ridge, rotational comparison and lantern-drop figures are sampled geometric estimates. They are not inferred from a requested word or a bounding box. The synthetic `triangles` input is a measuring-kernel fixture format only, not a new design or MCP surface kind.
+
+The cage API supplies construction and topology. Its existing public probes supply point, normal and curvature evaluation because those evaluators are not currently exposed in its `api`; all access is through the declared dependency. No other module's implementation is imported.
+
+Validation lives in `packages/core/test/massing.test.ts`. It exports the starting witnesses before adjusting them, then builds and measures all 24 planned briefs, checks repeatability, and invokes the locked design judge with the selected profile. Reports and exported documents are retained under `.agent-work/scratch/massing/`. A judge result can be reused only for identical exported bytes, Node version and lock manifest after an intact instrument result. See the task handoff for the actual acceptance table and unresolved contract issues.
