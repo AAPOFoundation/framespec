@@ -4,7 +4,7 @@ import type { Cell, File } from './format.ts';
 import { gridRadius } from './geometry.ts';
 import { identity, panelTypes } from './schedule.ts';
 
-function pattern(panel: Exclude<Panel, { kind: 'double' }>, joint_m: number): Point2[] {
+export function pattern(panel: Exclude<Panel, { kind: 'double' }>, joint_m: number): Point2[] {
   const disc = (panel as Panel & { disc?: { radius_m: number; sweep_deg: number } }).disc;
   if (disc) {
     const points: Point2[] = Array.from({ length: 65 }, (_, i) => {

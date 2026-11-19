@@ -99,7 +99,7 @@ Rationalisation (generated documents; the scorer reads the fields above when pre
 ## Catalogue and provenance
 
 Steel dimensions live in data/catalog/au-shs.json, au-rhs.json and au-chs.json; aluminium sheets in data/cladding/au-aluminium.json; base parameters in data/limits.json; profile overrides in data/profiles/conventional-2026.json and robotic-forming.json. Profile rules cover catalogue-only sections, member shapes, panel classes and printed nodes; weights and not_critical change scoring. All profile limits are unverified parameters. Respect source and verified on each datum; checked values also name checked_by and checked_on. Derived section properties are computed from dimensions, not stored as catalogue facts.
-Generated exports additionally include notes (string array), frame.layout (stations, bay counts and crown geometry), frame.counts (rib/rafter/purlin-line counts) and structure (preliminary flag, scope note and purlin figures). These are reporting metadata; variant A need not supply them. Spec and spec_hash are optional for independent documents because the scorer measures their explicit geometry.
+Generated exports additionally include notes (string array), frame.layout (stations, bay counts and crown geometry), frame.counts (rib/rafter/purlin-line counts) and structure (preliminary flag, scope note and purlin figures). These are reporting metadata; variant A need not supply them. Spec and spec_hash are optional for independent documents because the scorer measures their explicit geometry. The schedule export includes parts.json: one record per member piece and panel, local geometry in mm with placement in m, material provenance, operations, unresolved joints, assembly order and preliminary mass totals.
 
 ## Complete vault fragment
 

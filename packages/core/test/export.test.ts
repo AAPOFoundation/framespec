@@ -75,7 +75,7 @@ test('module exposes the exact export interface and resolves curve through init'
 for (const name of names) {
   test(`${name}: schedules preserve every stored value, count and total`, () => {
     const doc = fixture(name), files = formats.schedule(doc);
-    assert.deepEqual(files.map(f => f.name), ['members.csv', 'panels.csv', 'types.csv']);
+    assert.deepEqual(files.map(f => f.name), ['members.csv', 'panels.csv', 'types.csv', 'parts.json']);
     const members = csvRows(files[0]!.text), panels = csvRows(files[1]!.text), types = csvRows(files[2]!.text);
     assert.equal(members.length, doc.frame.members.length); assert.equal(panels.length, doc.panels.items.length);
     doc.frame.members.forEach((m, i) => assert.deepEqual(members[i]!.slice(0, -1),
@@ -88,7 +88,7 @@ for (const name of names) {
     assert.equal(sum(memberTypes, 2), members.length); assert.equal(sum(panelTypes, 2), panels.length);
     near(sum(memberTypes, 7), mass_kg, 0.01); near(sum(panelTypes, 8), area_m2, 0.001);
     assert.equal(types.slice(0, memberTypes.length).every(row => row[0] === 'member'), true);
-    for (const f of files) {
+    for (const f of files.filter(f => f.name.endsWith('.csv'))) {
       const records = parseCsv(f.text);
       assert.match(records[0]!.at(-1)!, /^notice: Preliminary/);
       assert.doesNotMatch(f.text, /^#/m, 'generic CSV readers must not import comment rows as parts');
@@ -282,7 +282,7 @@ test('large repeated panel schedules thin SVG outlines to types and disclose the
 test('empty documents still export headers, finite drawings, notices and zero totals', () => {
   const doc = fixture(); doc.frame.members = []; doc.panels.items = [];
   assert.deepEqual(exporter.probes['export.schedule_totals']({ doc }), { members: 0, panels: 0, mass_kg: 0, area_m2: 0 });
-  for (const f of formats.schedule(doc)) assert.equal(csvRows(f.text).length, 0);
+  for (const f of formats.schedule(doc).filter(f => f.name.endsWith('.csv'))) assert.equal(csvRows(f.text).length, 0);
   assert.equal(polylines(file(formats.dxf(doc), 'patterns.dxf')).length, 0);
   for (const f of formats.svg(doc)) { xmlBalanced(f.text); assert.doesNotMatch(f.text, /NaN|Infinity|undefined/); }
 });
