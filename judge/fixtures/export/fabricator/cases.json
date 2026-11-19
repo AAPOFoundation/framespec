@@ -1,0 +1,17 @@
+[
+  {"id":"missing-part","fixture":"vault","row":"parts-once","fault":"missing-part","max":0},
+  {"id":"member-2mm-long","fixture":"vault","row":"parts-geometry","fault":"member-2mm-long","max":0},
+  {"id":"panel-before-purlin","fixture":"vault","row":"assembly-order","fault":"panel-before-purlin","max":0},
+  {"id":"dxf-outline-open","fixture":"vault","row":"dxf-blanks","fault":"dxf-outline-open","max":0},
+  {"id":"sagitta-3mm-off","fixture":"vault","row":"bending","fault":"sagitta-3mm-off","max":0},
+  {"id":"nc1-length-5mm-off","fixture":"vault","row":"nc1","fault":"nc1-length-5mm-off","max":0},
+  {"id":"member-mass-20g-off","fixture":"vault","row":"parts-mass","fault":"member-mass-20g-off","max":0},
+  {"id":"schedule-length-2mm-off","fixture":"vault","row":"schedule-manifest","fault":"schedule-length-2mm-off","max":0},
+  {"id":"placed-panel-2mm-off","fixture":"free","row":"parts-geometry","fault":"placed-panel-2mm-off","max":0},
+  {"id":"dxf-area-1percent-off","fixture":"vault","row":"dxf-blanks","fault":"dxf-area-1percent-off","max":0},
+  {"id":"dxf-insert-missing","fixture":"entrance","row":"dxf-blanks","fault":"dxf-insert-missing","max":0},
+  {"id":"spatial-bend-3mm-off","fixture":"entrance","row":"bending","fault":"spatial-bend-3mm-off","max":0},
+  {"id":"nc1-type-missing","fixture":"free","row":"nc1","fault":"nc1-type-missing","max":0},
+  {"id":"type-quantity-off","fixture":"free","row":"parts-once","fault":"type-quantity-off","max":0},
+  {"id":"panel-type-off","fixture":"free","row":"schedule-manifest","fault":"panel-type-off","max":0}
+]

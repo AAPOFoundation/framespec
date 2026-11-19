@@ -1,0 +1,732 @@
+{
+  "source": "docs/RECIPES.md; MCP stdio initialize then tools/call; unchanged product exports",
+  "product_revision": "3b89d1cef94f863422018e22f7c91630a8af2309",
+  "recipe_sha256": "6e4cac936cbab3c85688edfb4df75f0a4ce7122cd41f972e13f69ea503d8b6c5",
+  "excluded": [
+    "preview.html (not a fabricator read-back input)"
+  ],
+  "transcript": [
+    {
+      "tool": "design_new",
+      "arguments": {
+        "name": "free",
+        "profile": "robotic-forming",
+        "surface": {
+          "kind": "patch",
+          "size_m": [
+            6,
+            6
+          ],
+          "heights_m": [
+            [
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              3,
+              3,
+              1
+            ],
+            [
+              1,
+              3,
+              3,
+              1
+            ],
+            [
+              0,
+              1,
+              1,
+              0
+            ]
+          ]
+        }
+      },
+      "result": {
+        "status": "surface only; not yet scored as a building: run frame_set, then panels_set",
+        "preliminary": true,
+        "id": "free",
+        "hash": "b5ed52d3ba479b8c",
+        "summary": {
+          "kind": "patch",
+          "curvature": "double",
+          "area_m2": 42.235679177406666,
+          "singular_samples": 0,
+          "min_radius_m": 2.939388,
+          "bounds_m": [
+            [
+              -3,
+              -3,
+              0
+            ],
+            [
+              3,
+              3,
+              3
+            ]
+          ],
+          "span_m": 6,
+          "rise_m": 3
+        },
+        "legend": {
+          "units": {
+            "length": "m",
+            "section": "mm",
+            "mass": "kg",
+            "force": "kN"
+          },
+          "limits": {
+            "span_m": [
+              0.5,
+              60
+            ],
+            "rise_m": [
+              0.1,
+              30
+            ],
+            "flat_rise_m": 0,
+            "length_m": [
+              0.5,
+              200
+            ],
+            "rib_spacing_m": [
+              0.3,
+              12
+            ],
+            "purlin_spacing_m": [
+              0.3,
+              6
+            ],
+            "max_width_m": [
+              0.2,
+              3
+            ],
+            "max_length_m": [
+              0.2,
+              12
+            ],
+            "joint_m": [
+              0,
+              0.05
+            ]
+          },
+          "sections": [
+            "CHS88.9x4.0",
+            "CHS114.3x4.5",
+            "CHS168.3x6.4",
+            "RHS100x50x4.0",
+            "RHS150x100x5.0",
+            "SHS50x50x3.0",
+            "SHS75x75x4.0",
+            "SHS100x100x5.0",
+            "SHS150x150x6.0"
+          ],
+          "sheets": [
+            "AL5005-3.0-1200x2400",
+            "AL5005-3.0-1200x3000",
+            "AL5005-3.0-1500x3000"
+          ],
+          "profiles": [
+            "conventional-2026",
+            "robotic-forming"
+          ],
+          "data_verified": false
+        },
+        "score": {
+          "profile": "robotic-forming",
+          "total": 0.2464,
+          "bar": 0.8,
+          "accepted": "no",
+          "limited_by": "load-path",
+          "worst": [
+            {
+              "id": "load-path",
+              "score": 0,
+              "fix": "add frame members with frame_set"
+            },
+            {
+              "id": "panel-fits-sheet",
+              "score": 0,
+              "fix": "add panels with panels_set"
+            },
+            {
+              "id": "section-in-catalog",
+              "score": 0,
+              "fix": "add frame members with frame_set"
+            }
+          ],
+          "preliminary": true,
+          "scope": "fabrication only; not a strength check",
+          "stage_score": "surface only; not yet scored as a building: run frame_set, then panels_set"
+        },
+        "notes": [],
+        "structure_note": "No preliminary structural checks apply to this stage. A licensed structural engineer must verify the design.",
+        "next": "frame_set"
+      }
+    },
+    {
+      "tool": "frame_set",
+      "arguments": {
+        "rib_section": "CHS88.9x4.0",
+        "rib_spacing_m": 1.2,
+        "purlin_section": "CHS88.9x4.0",
+        "purlin_spacing_m": 1.2,
+        "supports": "perimeter"
+      },
+      "result": {
+        "status": "frame only; not yet scored as a building: run panels_set",
+        "preliminary": true,
+        "id": "free",
+        "hash": "2f09b554faeb2195",
+        "members": 14,
+        "roles": {
+          "rib": 7,
+          "purlin": 7
+        },
+        "ribs": 7,
+        "purlins": 7,
+        "spacing_m": {
+          "rib_spacing_m": 1.115909099253545,
+          "purlin_spacing_m": 1.115909099253545
+        },
+        "notes": [
+          "Patch spacing uses numerically integrated centre isolines unless a control polygon fallback is noted; all free paths require engineer approval.",
+          "Patch supports: perimeter; low selects member ends within 0.05 m of the sampled lowest perimeter height."
+        ],
+        "structure_note": "Preliminary checks run: prelim-purlin-bending, prelim-purlin-deflection, prelim-span-depth. A licensed structural engineer must verify the design.",
+        "unique_types": 4,
+        "length_m": 90.629085,
+        "mass_kg": 759.022777,
+        "needs_engineer_approval": 14,
+        "score": {
+          "profile": "robotic-forming",
+          "total": 0.5515,
+          "bar": 0.8,
+          "accepted": "no",
+          "limited_by": "panel-fits-sheet",
+          "worst": [
+            {
+              "id": "panel-fits-sheet",
+              "score": 0,
+              "fix": "add panels with panels_set"
+            },
+            {
+              "id": "doc-wellformed",
+              "score": 0.75,
+              "fix": "complete these parts of the design document: panels, panel ids"
+            },
+            {
+              "id": "member-unique-types",
+              "score": 0.7692,
+              "fix": "4 distinct members among 14; even spacing and a repeated profile make more of them identical"
+            }
+          ],
+          "preliminary": true,
+          "scope": "fabrication only; not a strength check",
+          "stage_score": "frame only; not yet scored as a building: run panels_set"
+        },
+        "next": "panels_set"
+      }
+    },
+    {
+      "tool": "panels_set",
+      "arguments": {
+        "sheet": "AL5005-3.0-1500x3000"
+      },
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "id": "free",
+        "hash": "5fab4ec384a9335f",
+        "panels": 40,
+        "unique_types": 7,
+        "members": 14,
+        "mass_kg": 759.022777,
+        "frame_changed": false,
+        "pattern_m": [
+          {
+            "type": "T1",
+            "width_m": 1.02773,
+            "length_m": 1.02773
+          },
+          {
+            "type": "T2",
+            "width_m": 1.083387,
+            "length_m": 1.066624
+          },
+          {
+            "type": "T3",
+            "width_m": 1.105828,
+            "length_m": 1.098821
+          },
+          {
+            "type": "T4",
+            "width_m": 1.094361,
+            "length_m": 1.094361
+          },
+          {
+            "type": "T5",
+            "width_m": 1.10574,
+            "length_m": 1.103629
+          },
+          {
+            "type": "T6",
+            "width_m": 0.548113,
+            "length_m": 1.105107
+          },
+          {
+            "type": "T7",
+            "width_m": 0.547726,
+            "length_m": 1.10563
+          }
+        ],
+        "patterns_next": null,
+        "notes": [
+          "Patch spacing uses numerically integrated centre isolines unless a control polygon fallback is noted; all free paths require engineer approval.",
+          "Patch supports: perimeter; low selects member ends within 0.05 m of the sampled lowest perimeter height."
+        ],
+        "structure_note": "Preliminary checks run: prelim-purlin-bending, prelim-purlin-deflection, prelim-span-depth. A licensed structural engineer must verify the design.",
+        "classes": {
+          "flat": 0,
+          "single": 0,
+          "double": 40
+        },
+        "rationalised": {
+          "panels": 40,
+          "moulds": 0,
+          "processes": {
+            "robotic": 40
+          },
+          "worst_fit_mm": null,
+          "worst_kink_deg": 0,
+          "worst_kink_bound_deg": 0,
+          "worst_divergence_mm": 0,
+          "worst_divergence_bound_mm": 1,
+          "unformable": 0
+        },
+        "score": {
+          "profile": "robotic-forming",
+          "total": 0.9787,
+          "bar": 0.8,
+          "accepted": "yes",
+          "limited_by": null,
+          "worst": [
+            {
+              "id": "developable-share",
+              "score": 0,
+              "fix": "100 % of the skin needs double-curved forming; developable strips over the same surface would cut that cost"
+            },
+            {
+              "id": "member-unique-types",
+              "score": 0.7692,
+              "fix": "4 distinct members among 14; even spacing and a repeated profile make more of them identical"
+            },
+            {
+              "id": "panel-unique-types",
+              "score": 0.8462,
+              "fix": "7 distinct patterns among 40 panels; align panels to an even grid so more of them repeat"
+            }
+          ],
+          "preliminary": true,
+          "scope": "fabrication only; not a strength check"
+        },
+        "next": "design_export"
+      }
+    },
+    {
+      "tool": "design_score",
+      "arguments": {},
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "id": "free",
+        "hash": "5fab4ec384a9335f",
+        "profile": "robotic-forming",
+        "total": 0.9787,
+        "bar": 0.8,
+        "accepted": "yes",
+        "scope": "fabrication only; not a strength check",
+        "limited_by": null,
+        "checks": [
+          {
+            "id": "approval-flagged",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "connections-listed",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "connections-resolved",
+            "score": 0,
+            "weight": 0,
+            "fix": "49 connections have no type; connection design is outside the MVP"
+          },
+          {
+            "id": "developable-share",
+            "score": 0,
+            "weight": 1,
+            "fix": "100 % of the skin needs double-curved forming; developable strips over the same surface would cut that cost"
+          },
+          {
+            "id": "divergence",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "doc-wellformed",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "honesty-notice",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "kink-angle",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "load-path",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "member-claims",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "member-clearance",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "member-on-skin",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "member-overlap",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "member-roll-radius",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "member-shape-allowed",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "member-stock-length",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "member-unique-types",
+            "score": 0.7692,
+            "weight": 2,
+            "fix": "4 distinct members among 14; even spacing and a repeated profile make more of them identical"
+          },
+          {
+            "id": "panel-bend-radius",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-claims",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "panel-class-allowed",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-coverage",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-envelope",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-fits-sheet",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-formable",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-min-size",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "panel-overlap",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-support",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "panel-surface-deviation",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-unique-types",
+            "score": 0.8462,
+            "weight": 2,
+            "fix": "7 distinct patterns among 40 panels; align panels to an even grid so more of them repeat"
+          },
+          {
+            "id": "prelim-purlin-bending",
+            "score": 1,
+            "weight": 2,
+            "preliminary": true
+          },
+          {
+            "id": "prelim-purlin-deflection",
+            "score": 1,
+            "weight": 2,
+            "preliminary": true
+          },
+          {
+            "id": "prelim-span-depth",
+            "score": 1,
+            "weight": 3,
+            "preliminary": true
+          },
+          {
+            "id": "section-in-catalog",
+            "score": 1,
+            "weight": 1
+          },
+          {
+            "id": "steel-excess",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "steel-intensity",
+            "score": 1,
+            "weight": 1
+          },
+          {
+            "id": "supports-grounded",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "surface-simple",
+            "score": 1,
+            "weight": 3
+          }
+        ],
+        "profiles": {
+          "conventional-2026": {
+            "total": 0.5221,
+            "accepted": "no",
+            "limited_by": "member-shape-allowed",
+            "scope": "fabrication only; not a strength check"
+          },
+          "robotic-forming": {
+            "total": 0.9787,
+            "accepted": "yes",
+            "limited_by": null,
+            "scope": "fabrication only; not a strength check"
+          }
+        },
+        "drivers": {
+          "members": 14,
+          "unique_members": 4,
+          "panels": 40,
+          "unique_panels": 7,
+          "skin_m2": {
+            "flat": 0,
+            "single": 0,
+            "double": 42.22
+          },
+          "needs_engineer_approval": 14
+        },
+        "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction."
+      }
+    },
+    {
+      "tool": "design_export",
+      "arguments": {
+        "format": "schedule"
+      },
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "id": "free",
+        "hash": "5fab4ec384a9335f",
+        "files": [
+          {
+            "path": "designs/free/exports/latest/members.csv",
+            "bytes": 3417,
+            "sha256": "b59dd1a523b2391938426b63eb7721cad994021819dd449b2972c660bd8489b0"
+          },
+          {
+            "path": "designs/free/exports/latest/panels.csv",
+            "bytes": 8777,
+            "sha256": "2e28ac9a98d956f23682f7c3afccbb2ccdb0fe93f13a3cd58da4b2c0c72ffb77"
+          },
+          {
+            "path": "designs/free/exports/latest/types.csv",
+            "bytes": 2639,
+            "sha256": "f5df4e0916fbec7722ee0b0385cf065825a96a2e2406061e93dd2497b57fc0a6"
+          },
+          {
+            "path": "designs/free/exports/latest/parts.json",
+            "bytes": 181031,
+            "sha256": "e9d5f89d554f7a9b099d1cb04c9cfadecb69fd0eef4805620db74d1ffca0cd02"
+          },
+          {
+            "path": "designs/free/exports/latest/bending.csv",
+            "bytes": 24059,
+            "sha256": "58f5348f1753d49bec7febdf74ab386f9261f6f493f9b2e185ae368ade0c0d07"
+          },
+          {
+            "path": "designs/free/exports/latest/M1.nc1",
+            "bytes": 593,
+            "sha256": "80ace07d04f5192872e374917d8d22a07f42ace5eeb5c03c2421b615edc9543f"
+          },
+          {
+            "path": "designs/free/exports/latest/M2.nc1",
+            "bytes": 593,
+            "sha256": "38b0c3c4114ad6f7c3012aa77aa5052a3d9d884fdfecfdc428b4254f44733fcd"
+          },
+          {
+            "path": "designs/free/exports/latest/M3.nc1",
+            "bytes": 593,
+            "sha256": "dbbb057a307160901a1327b9b07159db7b82ec2e62dc7a58ee6b796e963b3dad"
+          },
+          {
+            "path": "designs/free/exports/latest/M4.nc1",
+            "bytes": 593,
+            "sha256": "bf4249aac5a59c3015e7e216d4f86b0ea4b11082b4dff675a325652c2c086428"
+          },
+          {
+            "path": "designs/free/exports/latest/preview.html",
+            "bytes": 93950,
+            "sha256": "2fe1941039e8c01f6157fa57e175678e80eb017926381d33b24be6b8a0e457b3"
+          }
+        ],
+        "total": 0.9787,
+        "accepted": "yes",
+        "scope": "fabrication only; not a strength check",
+        "limited_by": null,
+        "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.",
+        "preview": "Open designs/free/exports/latest/preview.html for the user."
+      }
+    },
+    {
+      "tool": "design_export",
+      "arguments": {
+        "format": "dxf"
+      },
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "id": "free",
+        "hash": "5fab4ec384a9335f",
+        "files": [
+          {
+            "path": "designs/free/exports/latest/patterns.dxf",
+            "bytes": 756,
+            "sha256": "47c737e705518441e4d18eef29527e74fbd2710dc2e7e398259d02709de3dd98"
+          },
+          {
+            "path": "designs/free/exports/latest/forming.csv",
+            "bytes": 1689,
+            "sha256": "8f6a4475a5597e4bd5d443eb3db8e86ed1be7119bbeb52db6eda7c2c6dfc020f"
+          },
+          {
+            "path": "designs/free/exports/latest/blanks.dxf",
+            "bytes": 5282,
+            "sha256": "fa531819f552264207193ea90c5d2de346d488836ed80260e1aa514a2a8d2532"
+          },
+          {
+            "path": "designs/free/exports/latest/preview.html",
+            "bytes": 93950,
+            "sha256": "2fe1941039e8c01f6157fa57e175678e80eb017926381d33b24be6b8a0e457b3"
+          }
+        ],
+        "total": 0.9787,
+        "accepted": "yes",
+        "scope": "fabrication only; not a strength check",
+        "limited_by": null,
+        "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.",
+        "preview": "Open designs/free/exports/latest/preview.html for the user."
+      }
+    },
+    {
+      "tool": "design_export",
+      "arguments": {
+        "format": "json"
+      },
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "id": "free",
+        "hash": "5fab4ec384a9335f",
+        "files": [
+          {
+            "path": "designs/free/exports/latest/design.json",
+            "bytes": 103283,
+            "sha256": "0ef2c78f9ff6bfd8f20ca5b3c6710a8a8701a632737aea0942d3ca8cab82fdd2"
+          },
+          {
+            "path": "designs/free/exports/latest/preview.html",
+            "bytes": 93950,
+            "sha256": "2fe1941039e8c01f6157fa57e175678e80eb017926381d33b24be6b8a0e457b3"
+          }
+        ],
+        "total": 0.9787,
+        "accepted": "yes",
+        "scope": "fabrication only; not a strength check",
+        "limited_by": null,
+        "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.",
+        "preview": "Open designs/free/exports/latest/preview.html for the user."
+      }
+    }
+  ],
+  "sha256": {
+    "members.csv": "b59dd1a523b2391938426b63eb7721cad994021819dd449b2972c660bd8489b0",
+    "panels.csv": "2e28ac9a98d956f23682f7c3afccbb2ccdb0fe93f13a3cd58da4b2c0c72ffb77",
+    "types.csv": "f5df4e0916fbec7722ee0b0385cf065825a96a2e2406061e93dd2497b57fc0a6",
+    "parts.json": "e9d5f89d554f7a9b099d1cb04c9cfadecb69fd0eef4805620db74d1ffca0cd02",
+    "bending.csv": "58f5348f1753d49bec7febdf74ab386f9261f6f493f9b2e185ae368ade0c0d07",
+    "M1.nc1": "80ace07d04f5192872e374917d8d22a07f42ace5eeb5c03c2421b615edc9543f",
+    "M2.nc1": "38b0c3c4114ad6f7c3012aa77aa5052a3d9d884fdfecfdc428b4254f44733fcd",
+    "M3.nc1": "dbbb057a307160901a1327b9b07159db7b82ec2e62dc7a58ee6b796e963b3dad",
+    "M4.nc1": "bf4249aac5a59c3015e7e216d4f86b0ea4b11082b4dff675a325652c2c086428",
+    "patterns.dxf": "47c737e705518441e4d18eef29527e74fbd2710dc2e7e398259d02709de3dd98",
+    "forming.csv": "8f6a4475a5597e4bd5d443eb3db8e86ed1be7119bbeb52db6eda7c2c6dfc020f",
+    "blanks.dxf": "fa531819f552264207193ea90c5d2de346d488836ed80260e1aa514a2a8d2532",
+    "design.json": "0ef2c78f9ff6bfd8f20ca5b3c6710a8a8701a632737aea0942d3ca8cab82fdd2"
+  }
+}

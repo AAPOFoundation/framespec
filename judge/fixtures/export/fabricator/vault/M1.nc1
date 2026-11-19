@@ -1,0 +1,26 @@
+ST
+** Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
+** design_id: vault; spec_hash: f4922ce1ecdca43c; preliminary: true
+** Blanks and end cuts only; connections unresolved; no holes. Curvature is in bending.csv and parts.json.
+** Order and drawing use design id; phase unspecified; paint area unspecified (0). Saw angles are deviations from square.
+  vault
+  vault
+  
+  M1
+  C350L0
+  8
+  SHS100x100x5.0
+  M
+  4149.657
+  100.000
+  100.000
+  5.000
+  5.000
+  12.500
+  14.241
+  0.000
+  0.000
+  0.000
+  0.000
+  0.000
+EN

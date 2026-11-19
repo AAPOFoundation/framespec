@@ -1,0 +1,8 @@
+type,count,grid_rows,grid_cols,min_radius_m,width_m,length_m,"notice: Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.; design_id: free; spec_hash: 5fab4ec384a9335f; preliminary: true; min_radius_m: sampled circumradius over grid rows, columns and diagonals; blank if no curved triple"
+T1,4,5,5,2.520060,1.0277301584607097,1.02773015846071,Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
+T2,8,5,5,2.915553,1.0833869689767188,1.0666236175459847,Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
+T3,8,5,5,3.801440,1.1058277066970847,1.0988209656935388,Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
+T4,4,5,5,2.960982,1.0943605674564199,1.0943605674564196,Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
+T5,8,5,5,3.346341,1.105739912339226,1.1036293322786712,Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
+T6,4,5,5,3.413947,0.5481128236843855,1.1051068932453982,Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
+T7,4,5,5,3.434328,0.5477261721282729,1.105629810365138,Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.

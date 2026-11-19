@@ -1,0 +1,26 @@
+ST
+** Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
+** design_id: entrance; spec_hash: 3d322dc7c40a23c2; preliminary: true
+** Blanks and end cuts only; connections unresolved; no holes. Curvature is in bending.csv and parts.json.
+** Order and drawing use design id; phase unspecified; paint area unspecified (0). Saw angles are deviations from square.
+  entrance
+  entrance
+  
+  M22
+  C350L0
+  2
+  CHS88.9x4.0
+  RO
+  969.735
+  88.900
+  88.900
+  4.000
+  4.000
+  0.000
+  8.375
+  0.000
+  0.000
+  0.000
+  0.000
+  0.000
+EN

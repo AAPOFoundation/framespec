@@ -1,0 +1,1305 @@
+{
+  "source": "docs/RECIPES.md; MCP stdio initialize then tools/call; unchanged product exports",
+  "product_revision": "3b89d1cef94f863422018e22f7c91630a8af2309",
+  "recipe_sha256": "6e4cac936cbab3c85688edfb4df75f0a4ce7122cd41f972e13f69ea503d8b6c5",
+  "excluded": [
+    "preview.html (not a fabricator read-back input)"
+  ],
+  "transcript": [
+    {
+      "tool": "design_new",
+      "arguments": {
+        "name": "entrance",
+        "profile": "robotic-forming",
+        "surface": {
+          "kind": "cage",
+          "box_m": [
+            6,
+            4,
+            3
+          ],
+          "divisions": [
+            3,
+            2,
+            3
+          ],
+          "remove": [
+            "bottom-*",
+            "y0-1-0",
+            "y0-1-1"
+          ]
+        }
+      },
+      "result": {
+        "status": "cage only; not yet scored as a building: run frame_set, then panels_set",
+        "preliminary": true,
+        "measurements": {
+          "bounds_m": [
+            [
+              -3,
+              -2,
+              0
+            ],
+            [
+              3,
+              2,
+              3
+            ]
+          ],
+          "cage_bounds_m": [
+            [
+              -3,
+              -2,
+              0
+            ],
+            [
+              3,
+              2,
+              3
+            ]
+          ],
+          "area_m2": 65.677509,
+          "volume_m3": null,
+          "closed": false,
+          "openings": 1,
+          "handles": 0,
+          "opening_loops": [
+            {
+              "edges": 14,
+              "length_m": 20.471116,
+              "bounds_m": [
+                [
+                  -3,
+                  -2,
+                  0
+                ],
+                [
+                  3,
+                  2,
+                  1.958333
+                ]
+              ]
+            }
+          ],
+          "faces": {
+            "count": 34,
+            "groups": {
+              "bottom": "3x2",
+              "top": "3x2",
+              "x0": "2x3",
+              "x1": "2x3",
+              "y0": "3x3",
+              "y1": "3x3"
+            },
+            "added": [],
+            "removed": 8
+          },
+          "min_radius_m": 0.481256,
+          "min_radius_at": {
+            "face": "y0-2-2",
+            "at": [
+              0.75,
+              0.75
+            ]
+          },
+          "max_radius_m": null,
+          "flat_samples": 358,
+          "irregular": {
+            "count": 8,
+            "by_edges": {
+              "2": 2,
+              "3": 4,
+              "4": 2
+            },
+            "tightest": [
+              {
+                "vertex": 32,
+                "edges": 3,
+                "class": "smooth",
+                "at_m": [
+                  -2.5,
+                  -1.5,
+                  2.75
+                ],
+                "faces": [
+                  "top-0-0",
+                  "x0-0-2",
+                  "y0-0-2"
+                ],
+                "radius_m": [
+                  0.481256,
+                  0.481123,
+                  0.471459,
+                  0.452839,
+                  0.435548
+                ],
+                "trend": "steady"
+              },
+              {
+                "vertex": 35,
+                "edges": 3,
+                "class": "smooth",
+                "at_m": [
+                  2.5,
+                  -1.5,
+                  2.75
+                ],
+                "faces": [
+                  "top-2-0",
+                  "x1-0-2",
+                  "y0-2-2"
+                ],
+                "radius_m": [
+                  0.481256,
+                  0.481123,
+                  0.471459,
+                  0.452839,
+                  0.435548
+                ],
+                "trend": "steady"
+              },
+              {
+                "vertex": 40,
+                "edges": 3,
+                "class": "smooth",
+                "at_m": [
+                  -2.5,
+                  1.5,
+                  2.75
+                ],
+                "faces": [
+                  "top-0-1",
+                  "x0-1-2",
+                  "y1-0-2"
+                ],
+                "radius_m": [
+                  0.483277,
+                  0.481288,
+                  0.471469,
+                  0.452839,
+                  0.435548
+                ],
+                "trend": "steady"
+              },
+              {
+                "vertex": 43,
+                "edges": 3,
+                "class": "smooth",
+                "at_m": [
+                  2.5,
+                  1.5,
+                  2.75
+                ],
+                "faces": [
+                  "top-2-1",
+                  "x1-1-2",
+                  "y1-2-2"
+                ],
+                "radius_m": [
+                  0.483277,
+                  0.481288,
+                  0.471469,
+                  0.452839,
+                  0.435548
+                ],
+                "trend": "steady"
+              }
+            ]
+          },
+          "sampling": "Radii: 5x5 lattice (i/4, j/4) per face, irregular vertices left out; min radius = 1/largest principal curvature magnitude; a sample is flat when its smaller magnitude is under 1e-9 /m, and any flat sample makes max_radius_m null. bounds_m: 7x7 lattice and local search. area, volume: 5x5 Gauss on regular pieces, depth 6 at irregular corners. Irregular radii: 2^-m along each face diagonal, m = 2..6, smallest over faces; tightest four by smallest radius."
+        },
+        "body": {
+          "asked": {
+            "box_m": [
+              6,
+              4,
+              3
+            ]
+          },
+          "limit_body_m": [
+            6,
+            4,
+            3
+          ],
+          "note": "a box limit body fills box_m"
+        },
+        "id": "entrance",
+        "hash": "1e7ac03ccef39f44",
+        "summary": {
+          "kind": "cage",
+          "box_m": [
+            6,
+            4,
+            3
+          ],
+          "divisions": [
+            3,
+            2,
+            3
+          ],
+          "remove": [
+            "bottom-*",
+            "y0-1-0",
+            "y0-1-1"
+          ]
+        },
+        "legend": {
+          "units": {
+            "length": "m",
+            "section": "mm",
+            "mass": "kg",
+            "force": "kN"
+          },
+          "limits": {
+            "box_m": [
+              0.5,
+              200
+            ],
+            "torus_m": [
+              0.25,
+              100
+            ],
+            "divisions": [
+              1,
+              12
+            ],
+            "extrude_entries": 16,
+            "by_m": [
+              -50,
+              50
+            ],
+            "scale": [
+              0,
+              4
+            ],
+            "faces": 400
+          },
+          "sections": [
+            "CHS88.9x4.0",
+            "CHS114.3x4.5",
+            "CHS168.3x6.4",
+            "RHS100x50x4.0",
+            "RHS150x100x5.0",
+            "SHS50x50x3.0",
+            "SHS75x75x4.0",
+            "SHS100x100x5.0",
+            "SHS150x150x6.0"
+          ],
+          "sheets": [
+            "AL5005-3.0-1200x2400",
+            "AL5005-3.0-1200x3000",
+            "AL5005-3.0-1500x3000"
+          ],
+          "profiles": [
+            "conventional-2026",
+            "robotic-forming"
+          ],
+          "data_verified": false
+        },
+        "score": {
+          "stage_score": "surface only; not yet scored as a building: run frame_set, then panels_set"
+        },
+        "notes": [],
+        "structure_note": "No preliminary structural checks apply to this stage. A licensed structural engineer must verify the design.",
+        "next": "frame_set"
+      }
+    },
+    {
+      "tool": "frame_set",
+      "arguments": {
+        "rib_section": "CHS88.9x4.0",
+        "rib_spacing_m": 3,
+        "purlin_section": "CHS88.9x4.0",
+        "purlin_spacing_m": 1.5
+      },
+      "result": {
+        "status": "frame only; not yet scored as a building: run panels_set",
+        "preliminary": true,
+        "measurements": {
+          "bounds_m": [
+            [
+              -3,
+              -2,
+              0
+            ],
+            [
+              3,
+              2,
+              3
+            ]
+          ],
+          "area_m2": 65.677509,
+          "min_radius_m": 0.481256,
+          "max_radius_m": null,
+          "openings": 1,
+          "handles": 0,
+          "closed": false,
+          "irregular": {
+            "count": 8,
+            "tightest_radius_m": 0.435548,
+            "trend": "steady"
+          }
+        },
+        "body": {
+          "asked": {
+            "box_m": [
+              6,
+              4,
+              3
+            ]
+          },
+          "limit_body_m": [
+            6,
+            4,
+            3
+          ]
+        },
+        "id": "entrance",
+        "hash": "d47dd7b1b371aea6",
+        "members": 183,
+        "roles": {
+          "rib": 75,
+          "purlin": 108
+        },
+        "ribs": 75,
+        "purlins": 108,
+        "spacing_m": {
+          "rib_spacing_m": 2.0833319158230106,
+          "purlin_spacing_m": 0.9312176877772051
+        },
+        "notes": [
+          "Cage frame: 8 edge classes; lines meet at every cage edge and cell corner; all free paths require engineer approval.",
+          "Cage supports: low; nodes within 0.05 m of the lowest node.",
+          "Cage nodes: 2 connections where members meet at under 60 degrees, the smallest 39.8 degrees and the largest zone 0.141 m; each carries a `node` record in connections, members run whole to the point and are coped there, and the detail is for an engineer."
+        ],
+        "structure_note": "Preliminary checks run: prelim-purlin-bending, prelim-purlin-deflection, prelim-span-depth. A licensed structural engineer must verify the design.",
+        "unique_types": 27,
+        "length_m": 252.144859,
+        "mass_kg": 2111.724844,
+        "needs_engineer_approval": 183,
+        "score": {
+          "profile": "robotic-forming",
+          "total": 0.5529,
+          "bar": 0.8,
+          "accepted": "no",
+          "limited_by": "panel-fits-sheet",
+          "worst": [
+            {
+              "id": "panel-fits-sheet",
+              "score": 0,
+              "fix": "add panels with panels_set"
+            },
+            {
+              "id": "steel-intensity",
+              "score": 0.3924,
+              "fix": "32.2 kg of steel per m2 of skin; the band starts at 20: widen spacings or use lighter sections where the preliminary checks allow"
+            },
+            {
+              "id": "doc-wellformed",
+              "score": 0.75,
+              "fix": "complete these parts of the design document: panels, panel ids"
+            }
+          ],
+          "preliminary": true,
+          "scope": "fabrication only; not a strength check",
+          "stage_score": "frame only; not yet scored as a building: run panels_set"
+        },
+        "next": "panels_set"
+      }
+    },
+    {
+      "tool": "panels_set",
+      "arguments": {
+        "sheet": "AL5005-3.0-1500x3000"
+      },
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "measurements": {
+          "bounds_m": [
+            [
+              -3,
+              -2,
+              0
+            ],
+            [
+              3,
+              2,
+              3
+            ]
+          ],
+          "area_m2": 65.677509,
+          "min_radius_m": 0.481256,
+          "max_radius_m": null,
+          "openings": 1,
+          "handles": 0,
+          "closed": false,
+          "irregular": {
+            "count": 8,
+            "tightest_radius_m": 0.435548,
+            "trend": "steady"
+          }
+        },
+        "body": {
+          "asked": {
+            "box_m": [
+              6,
+              4,
+              3
+            ]
+          },
+          "limit_body_m": [
+            6,
+            4,
+            3
+          ]
+        },
+        "id": "entrance",
+        "hash": "3d322dc7c40a23c2",
+        "panels": 222,
+        "unique_types": 42,
+        "members": 183,
+        "mass_kg": 2111.724844,
+        "frame_changed": false,
+        "pattern_m": [
+          {
+            "type": "T1",
+            "width_m": 0.399758,
+            "length_m": 0.399758
+          },
+          {
+            "type": "T2",
+            "width_m": 0.548663,
+            "length_m": 0.434404
+          },
+          {
+            "type": "T3",
+            "width_m": 0.640826,
+            "length_m": 0.439432
+          },
+          {
+            "type": "T4",
+            "width_m": 0.568953,
+            "length_m": 0.568953
+          },
+          {
+            "type": "T5",
+            "width_m": 0.643898,
+            "length_m": 0.572131
+          },
+          {
+            "type": "T6",
+            "width_m": 0.644373,
+            "length_m": 0.644373
+          },
+          {
+            "type": "T7",
+            "width_m": 0.656667,
+            "length_m": 0.439432
+          },
+          {
+            "type": "T8",
+            "width_m": 0.656667,
+            "length_m": 0.572131
+          },
+          {
+            "type": "T9",
+            "width_m": 0.656667,
+            "length_m": 0.644373
+          },
+          {
+            "type": "T10",
+            "width_m": 0.49,
+            "length_m": 0.486676
+          },
+          {
+            "type": "T11",
+            "width_m": 0.49,
+            "length_m": 0.577725
+          },
+          {
+            "type": "T12",
+            "width_m": 0.49,
+            "length_m": 0.644527
+          },
+          {
+            "type": "T13",
+            "width_m": 0.466248,
+            "length_m": 0.486676
+          },
+          {
+            "type": "T14",
+            "width_m": 0.424606,
+            "length_m": 0.467746
+          },
+          {
+            "type": "T15",
+            "width_m": 0.47158,
+            "length_m": 0.577725
+          },
+          {
+            "type": "T16",
+            "width_m": 0.457819,
+            "length_m": 0.56671
+          },
+          {
+            "type": "T17",
+            "width_m": 0.472435,
+            "length_m": 0.644527
+          },
+          {
+            "type": "T18",
+            "width_m": 0.462696,
+            "length_m": 0.642914
+          },
+          {
+            "type": "T19",
+            "width_m": 0.484779,
+            "length_m": 0.49
+          },
+          {
+            "type": "T20",
+            "width_m": 0.564024,
+            "length_m": 0.484966
+          }
+        ],
+        "patterns_next": "design_describe list types",
+        "notes": [
+          "Cage frame: 8 edge classes; lines meet at every cage edge and cell corner; all free paths require engineer approval.",
+          "Cage supports: low; nodes within 0.05 m of the lowest node.",
+          "Cage nodes: 2 connections where members meet at under 60 degrees, the smallest 39.8 degrees and the largest zone 0.141 m; each carries a `node` record in connections, members run whole to the point and are coped there, and the detail is for an engineer."
+        ],
+        "structure_note": "Preliminary checks run: prelim-purlin-bending, prelim-purlin-deflection, prelim-span-depth. A licensed structural engineer must verify the design.",
+        "classes": {
+          "flat": 12,
+          "single": 0,
+          "double": 210
+        },
+        "score": {
+          "profile": "robotic-forming",
+          "total": 0.9747,
+          "bar": 0.8,
+          "accepted": "yes",
+          "limited_by": null,
+          "worst": [
+            {
+              "id": "developable-share",
+              "score": 0.0609,
+              "fix": "94 % of the skin needs double-curved forming; developable strips over the same surface would cut that cost"
+            },
+            {
+              "id": "steel-intensity",
+              "score": 0.3924,
+              "fix": "32.2 kg of steel per m2 of skin; the band starts at 20: widen spacings or use lighter sections where the preliminary checks allow"
+            },
+            {
+              "id": "panel-unique-types",
+              "score": 0.8145,
+              "fix": "42 distinct patterns among 222 panels; align panels to an even grid so more of them repeat"
+            }
+          ],
+          "preliminary": true,
+          "scope": "fabrication only; not a strength check"
+        },
+        "next": "design_export"
+      }
+    },
+    {
+      "tool": "design_score",
+      "arguments": {},
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "measurements": {
+          "bounds_m": [
+            [
+              -3,
+              -2,
+              0
+            ],
+            [
+              3,
+              2,
+              3
+            ]
+          ],
+          "area_m2": 65.677509,
+          "min_radius_m": 0.481256,
+          "max_radius_m": null,
+          "openings": 1,
+          "handles": 0,
+          "closed": false,
+          "irregular": {
+            "count": 8,
+            "tightest_radius_m": 0.435548,
+            "trend": "steady"
+          }
+        },
+        "body": {
+          "asked": {
+            "box_m": [
+              6,
+              4,
+              3
+            ]
+          },
+          "limit_body_m": [
+            6,
+            4,
+            3
+          ]
+        },
+        "id": "entrance",
+        "hash": "3d322dc7c40a23c2",
+        "profile": "robotic-forming",
+        "total": 0.9747,
+        "bar": 0.8,
+        "accepted": "yes",
+        "scope": "fabrication only; not a strength check",
+        "limited_by": null,
+        "checks": [
+          {
+            "id": "approval-flagged",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "cage-curvature-flagged",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "cage-honest",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "cage-inputs",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "cage-watertight",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "connections-listed",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "connections-resolved",
+            "score": 0,
+            "weight": 0,
+            "fix": "242 connections have no type; connection design is outside the MVP"
+          },
+          {
+            "id": "developable-share",
+            "score": 0.0609,
+            "weight": 1,
+            "fix": "94 % of the skin needs double-curved forming; developable strips over the same surface would cut that cost"
+          },
+          {
+            "id": "divergence",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "doc-wellformed",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "honesty-notice",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "kink-angle",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "load-path",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "member-claims",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "member-clearance",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "member-on-skin",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "member-overlap",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "member-roll-radius",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "member-shape-allowed",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "member-stock-length",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "member-unique-types",
+            "score": 0.8571,
+            "weight": 2,
+            "fix": "27 distinct members among 183; even spacing and a repeated profile make more of them identical"
+          },
+          {
+            "id": "panel-bend-radius",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-claims",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "panel-class-allowed",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-coverage",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-fits-sheet",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-min-size",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "panel-overlap",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-support",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "panel-surface-deviation",
+            "score": 1,
+            "weight": 3
+          },
+          {
+            "id": "panel-unique-types",
+            "score": 0.8145,
+            "weight": 2,
+            "fix": "42 distinct patterns among 222 panels; align panels to an even grid so more of them repeat"
+          },
+          {
+            "id": "prelim-purlin-bending",
+            "score": 1,
+            "weight": 2,
+            "preliminary": true
+          },
+          {
+            "id": "prelim-purlin-deflection",
+            "score": 1,
+            "weight": 2,
+            "preliminary": true
+          },
+          {
+            "id": "prelim-span-depth",
+            "score": 1,
+            "weight": 3,
+            "preliminary": true
+          },
+          {
+            "id": "section-in-catalog",
+            "score": 1,
+            "weight": 1
+          },
+          {
+            "id": "steel-excess",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "steel-intensity",
+            "score": 0.3924,
+            "weight": 1,
+            "fix": "32.2 kg of steel per m2 of skin; the band starts at 20: widen spacings or use lighter sections where the preliminary checks allow"
+          },
+          {
+            "id": "supports-grounded",
+            "score": 1,
+            "weight": 2
+          },
+          {
+            "id": "surface-simple",
+            "score": 1,
+            "weight": 3
+          }
+        ],
+        "profiles": {
+          "conventional-2026": {
+            "total": 0.5234,
+            "accepted": "no",
+            "limited_by": "member-shape-allowed",
+            "scope": "fabrication only; not a strength check"
+          },
+          "robotic-forming": {
+            "total": 0.9747,
+            "accepted": "yes",
+            "limited_by": null,
+            "scope": "fabrication only; not a strength check"
+          }
+        },
+        "drivers": {
+          "members": 183,
+          "unique_members": 27,
+          "panels": 222,
+          "unique_panels": 42,
+          "skin_m2": {
+            "flat": 4,
+            "single": 0,
+            "double": 61.64
+          },
+          "needs_engineer_approval": 183
+        },
+        "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction."
+      }
+    },
+    {
+      "tool": "design_export",
+      "arguments": {
+        "format": "schedule"
+      },
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "measurements": {
+          "bounds_m": [
+            [
+              -3,
+              -2,
+              0
+            ],
+            [
+              3,
+              2,
+              3
+            ]
+          ],
+          "area_m2": 65.677509,
+          "min_radius_m": 0.481256,
+          "max_radius_m": null,
+          "openings": 1,
+          "handles": 0,
+          "closed": false,
+          "irregular": {
+            "count": 8,
+            "tightest_radius_m": 0.435548,
+            "trend": "steady"
+          }
+        },
+        "body": {
+          "asked": {
+            "box_m": [
+              6,
+              4,
+              3
+            ]
+          },
+          "limit_body_m": [
+            6,
+            4,
+            3
+          ]
+        },
+        "id": "entrance",
+        "hash": "3d322dc7c40a23c2",
+        "files": [
+          {
+            "path": "designs/entrance/exports/latest/members.csv",
+            "bytes": 39218,
+            "sha256": "58d05fcf2704f53f38f712b37fa63bbc2b69fdf7f1e3b62c2e0cc536e01740a8"
+          },
+          {
+            "path": "designs/entrance/exports/latest/panels.csv",
+            "bytes": 47196,
+            "sha256": "e26c331c645f4a54e88ec95369e88cfd21b6f933db9a0dbfac2980111e64a3eb"
+          },
+          {
+            "path": "designs/entrance/exports/latest/types.csv",
+            "bytes": 14634,
+            "sha256": "e8316526a9ecd382674137cbee3eb780370e5ff5717cd9e22d216e038ba51f40"
+          },
+          {
+            "path": "designs/entrance/exports/latest/parts.json",
+            "bytes": 913075,
+            "sha256": "431c1b72a083a5dbbc77640b22c5480bea6054cfe492ad961e188ac58cdf1393"
+          },
+          {
+            "path": "designs/entrance/exports/latest/bending.csv",
+            "bytes": 75058,
+            "sha256": "5a19fe9843ec330ceb8aaa34ee8ba54ae3374cb00ab8cd86802e9f7315739f25"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M1.nc1",
+            "bytes": 605,
+            "sha256": "2e9b53381a709b60fb379ed9804b2c22d6c4c4cf17170c3a6d83151311f40cea"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M2.nc1",
+            "bytes": 606,
+            "sha256": "d1f8f73c2dfd92f1c9c1d11e69ec6594603881e2d5da17ca8133a657e2ede765"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M3.nc1",
+            "bytes": 606,
+            "sha256": "eaa3a71acdd1baee8289138142e16c180677664c0a45b9874f6233f7b628a20d"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M4.nc1",
+            "bytes": 605,
+            "sha256": "c23dbfb92353ca326571f2d068176b18b29acd84da41bcc1f47f6c8d350a860c"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M5.nc1",
+            "bytes": 606,
+            "sha256": "4413947c6ed3612c752b965adb4893d21c5c86c25352c242c23f200dc101eabd"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M6.nc1",
+            "bytes": 605,
+            "sha256": "0c1f99f4bbd163b53ae9785a0a1bb5ab14655bd9f83a1b893ec14931eabf59e8"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M7.nc1",
+            "bytes": 604,
+            "sha256": "0dae700f90428d744a058a21d12ca96ff9fb6e5569f3ff1c7ae0c22331141c72"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M8.nc1",
+            "bytes": 605,
+            "sha256": "fc9bdd1a97fc51e6fa88775cbe7516e1ed14283408c1e2773b8c23ea490b93af"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M9.nc1",
+            "bytes": 605,
+            "sha256": "e9038a108fc0a2cac1bac12652c9c86d45b4ede852f45e7090be9f1d82b0ad61"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M10.nc1",
+            "bytes": 606,
+            "sha256": "20501ffebdb947d08bed26583fa2e97e197c514259cbfa714c2b3a5d89fbb940"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M11.nc1",
+            "bytes": 607,
+            "sha256": "c7e4ef1bfa0c1242c43c77fc3af3b5d4c3f7cfe30665d424855cca2ba0382a34"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M12.nc1",
+            "bytes": 606,
+            "sha256": "5dfb4af74ccbd8f2e08eec635078ea916f2e40aa5ee6cb90853747903cd85910"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M13.nc1",
+            "bytes": 606,
+            "sha256": "7c3ecb055762feaf0cf5735bce15a11ac7632633254bcebec56ae48acec1181d"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M14.nc1",
+            "bytes": 605,
+            "sha256": "b3190be5d97e79feaea7c50fbd687b2694d87009b88e377523faa1e072abe67b"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M15.nc1",
+            "bytes": 605,
+            "sha256": "c4f355bbcab899d35ac4a015ef827c760fd43ef3019dc5769a9f67a78580720e"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M16.nc1",
+            "bytes": 606,
+            "sha256": "b4e01fc21f95996e69019048a7b16cc150ee5b501301196b2775a2916238122b"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M17.nc1",
+            "bytes": 606,
+            "sha256": "a37ef79609554ce87e7fea1b36217b9fee342121daef18b06c28ce5d7736e849"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M18.nc1",
+            "bytes": 605,
+            "sha256": "e0164032672e6dff493e8819f0c1ce5add86061dc4afdf1e6b6371328b9e9ed9"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M19.nc1",
+            "bytes": 605,
+            "sha256": "4750d88a1a4bde5c1c83bfb2daf9755bf9107c2243b835e424f97205f2612356"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M20.nc1",
+            "bytes": 606,
+            "sha256": "54f1ed99129446d2d83e7a8134e0e3078f0f9fae57a64faf6c89b292f8898ff3"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M21.nc1",
+            "bytes": 605,
+            "sha256": "20fa575aea752b01ae76b126945df87d02355419abf844db3acd1096b02d98a0"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M22.nc1",
+            "bytes": 605,
+            "sha256": "6a13ff0753577834b5a8bb95f69513067fe4e92d4d7409e5eb297037f5bee963"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M23.nc1",
+            "bytes": 606,
+            "sha256": "caf2bc366aca8b6d4ba604836aa49c504a8a1abe3c23a7b061caae26d64b5f67"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M24.nc1",
+            "bytes": 605,
+            "sha256": "c199d05fa21fbd995eeabeac0fad09772200554c51acd48aa91f0296344125b1"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M25.nc1",
+            "bytes": 605,
+            "sha256": "0a4e24cd889b82f4c1a14c3cdc72eae3489afe39fad8445bcca0dc84df412448"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M26.nc1",
+            "bytes": 606,
+            "sha256": "0b4fb9931abdd0dc88a7b735d97710168b24ccc439f9b532c2dbb18c7cf15615"
+          },
+          {
+            "path": "designs/entrance/exports/latest/M27.nc1",
+            "bytes": 606,
+            "sha256": "2c26a51b268ff29583456b8fc5806f5bc393d0f1b96d9de619c48de399649cf1"
+          },
+          {
+            "path": "designs/entrance/exports/latest/preview.html",
+            "bytes": 439595,
+            "sha256": "47c3f4c4b67674f95a9c40ba7e6a8b3943bbea10f9ec1bf5c08d59da2f889fc5"
+          }
+        ],
+        "total": 0.9747,
+        "accepted": "yes",
+        "scope": "fabrication only; not a strength check",
+        "limited_by": null,
+        "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.",
+        "preview": "Open designs/entrance/exports/latest/preview.html for the user."
+      }
+    },
+    {
+      "tool": "design_export",
+      "arguments": {
+        "format": "dxf"
+      },
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "measurements": {
+          "bounds_m": [
+            [
+              -3,
+              -2,
+              0
+            ],
+            [
+              3,
+              2,
+              3
+            ]
+          ],
+          "area_m2": 65.677509,
+          "min_radius_m": 0.481256,
+          "max_radius_m": null,
+          "openings": 1,
+          "handles": 0,
+          "closed": false,
+          "irregular": {
+            "count": 8,
+            "tightest_radius_m": 0.435548,
+            "trend": "steady"
+          }
+        },
+        "body": {
+          "asked": {
+            "box_m": [
+              6,
+              4,
+              3
+            ]
+          },
+          "limit_body_m": [
+            6,
+            4,
+            3
+          ]
+        },
+        "id": "entrance",
+        "hash": "3d322dc7c40a23c2",
+        "files": [
+          {
+            "path": "designs/entrance/exports/latest/patterns.dxf",
+            "bytes": 1200,
+            "sha256": "3e91dcbb26b26bbf82f61437342ad24005144aab129b0dc1ace192c9b17333dd"
+          },
+          {
+            "path": "designs/entrance/exports/latest/forming.csv",
+            "bytes": 10576,
+            "sha256": "e97fb80997584674693c34cdca61d7f5e98db8f754aa2ad5ad7e3f83ab008546"
+          },
+          {
+            "path": "designs/entrance/exports/latest/blanks.dxf",
+            "bytes": 28100,
+            "sha256": "71c017d9ca0e3728e90ca4102f8d101488a179b3ea26c310242847432196b687"
+          },
+          {
+            "path": "designs/entrance/exports/latest/preview.html",
+            "bytes": 439595,
+            "sha256": "47c3f4c4b67674f95a9c40ba7e6a8b3943bbea10f9ec1bf5c08d59da2f889fc5"
+          }
+        ],
+        "total": 0.9747,
+        "accepted": "yes",
+        "scope": "fabrication only; not a strength check",
+        "limited_by": null,
+        "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.",
+        "preview": "Open designs/entrance/exports/latest/preview.html for the user."
+      }
+    },
+    {
+      "tool": "design_export",
+      "arguments": {
+        "format": "json"
+      },
+      "result": {
+        "status": "frame and panels present",
+        "preliminary": true,
+        "measurements": {
+          "bounds_m": [
+            [
+              -3,
+              -2,
+              0
+            ],
+            [
+              3,
+              2,
+              3
+            ]
+          ],
+          "area_m2": 65.677509,
+          "min_radius_m": 0.481256,
+          "max_radius_m": null,
+          "openings": 1,
+          "handles": 0,
+          "closed": false,
+          "irregular": {
+            "count": 8,
+            "tightest_radius_m": 0.435548,
+            "trend": "steady"
+          }
+        },
+        "body": {
+          "asked": {
+            "box_m": [
+              6,
+              4,
+              3
+            ]
+          },
+          "limit_body_m": [
+            6,
+            4,
+            3
+          ]
+        },
+        "id": "entrance",
+        "hash": "3d322dc7c40a23c2",
+        "files": [
+          {
+            "path": "designs/entrance/exports/latest/design.json",
+            "bytes": 549532,
+            "sha256": "03ce300f4255d2c82dd436ad192ffc1659d2720ace37b53f233313c3fcea2ec0"
+          },
+          {
+            "path": "designs/entrance/exports/latest/preview.html",
+            "bytes": 439595,
+            "sha256": "47c3f4c4b67674f95a9c40ba7e6a8b3943bbea10f9ec1bf5c08d59da2f889fc5"
+          }
+        ],
+        "total": 0.9747,
+        "accepted": "yes",
+        "scope": "fabrication only; not a strength check",
+        "limited_by": null,
+        "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.",
+        "preview": "Open designs/entrance/exports/latest/preview.html for the user."
+      }
+    }
+  ],
+  "sha256": {
+    "members.csv": "58d05fcf2704f53f38f712b37fa63bbc2b69fdf7f1e3b62c2e0cc536e01740a8",
+    "panels.csv": "e26c331c645f4a54e88ec95369e88cfd21b6f933db9a0dbfac2980111e64a3eb",
+    "types.csv": "e8316526a9ecd382674137cbee3eb780370e5ff5717cd9e22d216e038ba51f40",
+    "parts.json": "431c1b72a083a5dbbc77640b22c5480bea6054cfe492ad961e188ac58cdf1393",
+    "bending.csv": "5a19fe9843ec330ceb8aaa34ee8ba54ae3374cb00ab8cd86802e9f7315739f25",
+    "M1.nc1": "2e9b53381a709b60fb379ed9804b2c22d6c4c4cf17170c3a6d83151311f40cea",
+    "M2.nc1": "d1f8f73c2dfd92f1c9c1d11e69ec6594603881e2d5da17ca8133a657e2ede765",
+    "M3.nc1": "eaa3a71acdd1baee8289138142e16c180677664c0a45b9874f6233f7b628a20d",
+    "M4.nc1": "c23dbfb92353ca326571f2d068176b18b29acd84da41bcc1f47f6c8d350a860c",
+    "M5.nc1": "4413947c6ed3612c752b965adb4893d21c5c86c25352c242c23f200dc101eabd",
+    "M6.nc1": "0c1f99f4bbd163b53ae9785a0a1bb5ab14655bd9f83a1b893ec14931eabf59e8",
+    "M7.nc1": "0dae700f90428d744a058a21d12ca96ff9fb6e5569f3ff1c7ae0c22331141c72",
+    "M8.nc1": "fc9bdd1a97fc51e6fa88775cbe7516e1ed14283408c1e2773b8c23ea490b93af",
+    "M9.nc1": "e9038a108fc0a2cac1bac12652c9c86d45b4ede852f45e7090be9f1d82b0ad61",
+    "M10.nc1": "20501ffebdb947d08bed26583fa2e97e197c514259cbfa714c2b3a5d89fbb940",
+    "M11.nc1": "c7e4ef1bfa0c1242c43c77fc3af3b5d4c3f7cfe30665d424855cca2ba0382a34",
+    "M12.nc1": "5dfb4af74ccbd8f2e08eec635078ea916f2e40aa5ee6cb90853747903cd85910",
+    "M13.nc1": "7c3ecb055762feaf0cf5735bce15a11ac7632633254bcebec56ae48acec1181d",
+    "M14.nc1": "b3190be5d97e79feaea7c50fbd687b2694d87009b88e377523faa1e072abe67b",
+    "M15.nc1": "c4f355bbcab899d35ac4a015ef827c760fd43ef3019dc5769a9f67a78580720e",
+    "M16.nc1": "b4e01fc21f95996e69019048a7b16cc150ee5b501301196b2775a2916238122b",
+    "M17.nc1": "a37ef79609554ce87e7fea1b36217b9fee342121daef18b06c28ce5d7736e849",
+    "M18.nc1": "e0164032672e6dff493e8819f0c1ce5add86061dc4afdf1e6b6371328b9e9ed9",
+    "M19.nc1": "4750d88a1a4bde5c1c83bfb2daf9755bf9107c2243b835e424f97205f2612356",
+    "M20.nc1": "54f1ed99129446d2d83e7a8134e0e3078f0f9fae57a64faf6c89b292f8898ff3",
+    "M21.nc1": "20fa575aea752b01ae76b126945df87d02355419abf844db3acd1096b02d98a0",
+    "M22.nc1": "6a13ff0753577834b5a8bb95f69513067fe4e92d4d7409e5eb297037f5bee963",
+    "M23.nc1": "caf2bc366aca8b6d4ba604836aa49c504a8a1abe3c23a7b061caae26d64b5f67",
+    "M24.nc1": "c199d05fa21fbd995eeabeac0fad09772200554c51acd48aa91f0296344125b1",
+    "M25.nc1": "0a4e24cd889b82f4c1a14c3cdc72eae3489afe39fad8445bcca0dc84df412448",
+    "M26.nc1": "0b4fb9931abdd0dc88a7b735d97710168b24ccc439f9b532c2dbb18c7cf15615",
+    "M27.nc1": "2c26a51b268ff29583456b8fc5806f5bc393d0f1b96d9de619c48de399649cf1",
+    "patterns.dxf": "3e91dcbb26b26bbf82f61437342ad24005144aab129b0dc1ace192c9b17333dd",
+    "forming.csv": "e97fb80997584674693c34cdca61d7f5e98db8f754aa2ad5ad7e3f83ab008546",
+    "blanks.dxf": "71c017d9ca0e3728e90ca4102f8d101488a179b3ea26c310242847432196b687",
+    "design.json": "03ce300f4255d2c82dd436ad192ffc1659d2720ace37b53f233313c3fcea2ec0"
+  }
+}

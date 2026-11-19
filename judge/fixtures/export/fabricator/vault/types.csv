@@ -1,0 +1,4 @@
+kind,type,count,section_or_sheet,length_m,width_m,radius_m,total_mass_kg,total_area_m2,sector_inner_radius_m,sector_outer_radius_m,sector_angle_deg,notice: Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.; design_id: vault; spec_hash: f4922ce1ecdca43c; preliminary: true
+member,M1,8,SHS100x100x5.0,4.14965679467485,,3.0749999999999975,472.767087,,,,,Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
+member,M2,24,SHS75x75x4.0,3,,,611.016203,,,,,Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
+panel,T1,42,AL5005-3.0-1500x3000,1.49,1.1756162270499568,3.075,,74.693822,,,,Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
