@@ -1,4 +1,4 @@
-import { patchForms, specParts } from './tools/schema.ts';
+import { kindForms, name, outName, specParts } from './tools/schema.ts';
 type Schema = Record<string, any>;
 export const isObject = (v: unknown): v is Record<string, any> => v !== null && typeof v === 'object' && !Array.isArray(v);
 const bytes = (text: string) => Buffer.byteLength(text);
@@ -51,8 +51,8 @@ export function validate(tool: string, value: any, schema: Schema, arg = 'argume
       validate(tool, value[key], schema.properties[key], arg === 'arguments' ? key : `${arg}.${key}`, defs);
     }
   }
-  // The patch branch publishes no oneOf (decision D4); its two forms are checked here, where the published schema's block was walked.
-  const oneOf = schema.oneOf ?? (tool === 'design_new' && schema.properties?.kind?.const === 'patch' ? patchForms : undefined);
+  // The patch, extrude and cage branches publish no oneOf (decisions D4 and fs-contract-slim); their forms are checked here, where the published schema's block was walked.
+  const oneOf = schema.oneOf ?? (tool === 'design_new' ? kindForms[schema.properties?.kind?.const] : undefined);
   if (oneOf) {
     const branches = oneOf as Schema[];
     const kinds = branches.map(s => s.properties?.kind?.const).filter(Boolean);
@@ -81,7 +81,8 @@ export function validate(tool: string, value: any, schema: Schema, arg = 'argume
   }
   if (schema.type === 'string' && typeof value !== 'string') fail('expected text', 'use a string; see catalog_find for names');
   if (schema.type === 'boolean' && typeof value !== 'boolean') fail('expected boolean', 'use true or false');
-  if (schema.pattern && !new RegExp(schema.pattern).test(value)) fail('invalid name', `use a lowercase name such as ${arg === 'out' ? 'latest' : 'design-copy'}, at most 40 characters`);
+  const pattern = schema.pattern ?? (['design', 'name', 'spec.id'].includes(arg) ? name.pattern : arg === 'out' ? outName : undefined);
+  if (pattern && !new RegExp(pattern).test(value)) fail('invalid name', `use a lowercase name such as ${arg === 'out' ? 'latest' : 'design-copy'}, at most 40 characters`);
   if (schema.enum && !schema.enum.includes(value)) fail('unknown value', `use ${schema.enum.join(', ')}`);
 }
 
