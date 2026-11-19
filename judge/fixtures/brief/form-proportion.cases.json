@@ -1,0 +1,232 @@
+[
+ {
+  "id": "v3-proportions",
+  "doc": "vault-v3",
+  "kind": "good",
+  "score": 1,
+  "evidence": {
+   "calibrated": false,
+   "rise_over_span": 0.5,
+   "height_over_length": 0.3333,
+   "opening_wall_share": [
+    {
+     "index": 0,
+     "share": 0.1337
+    }
+   ]
+  }
+ },
+ {
+  "id": "vr-rise-0.4",
+  "doc": "vault-recipe",
+  "kind": "good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.form",
+    "value": [
+     "vault"
+    ]
+   }
+  ],
+  "evidence": {
+   "rise_over_span": 0.4
+  }
+ },
+ {
+  "id": "d4-rise-0.5",
+  "doc": "dome-witness",
+  "kind": "good",
+  "score": 1,
+  "evidence": {
+   "rise_over_span": 0.5
+  }
+ },
+ {
+  "id": "turned-v3-door",
+  "doc": "vault-v3-east",
+  "kind": "good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.form",
+    "value": [
+     "vault"
+    ]
+   }
+  ],
+  "evidence": {
+   "rise_over_span": 0.5,
+   "height_over_length": 0.3333,
+   "opening_wall_share": [
+    {
+     "index": 0,
+     "share": 0.1337
+    }
+   ]
+  }
+ },
+ {
+  "id": "top-has-no-wall",
+  "doc": "cone-recipe",
+  "kind": "good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.openings",
+    "value": [
+     {
+      "id": "sky",
+      "kind": "skylight",
+      "side": "top"
+     }
+    ]
+   }
+  ],
+  "evidence": {
+   "opening_wall_share": [
+    {
+     "index": 0,
+     "share": null
+    }
+   ]
+  }
+ },
+ {
+  "id": "zero-wall-silhouette",
+  "doc": "flat-roof",
+  "kind": "bad",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "surface.control",
+    "value": [
+     [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       2,
+       0
+      ],
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       6,
+       0
+      ]
+     ],
+     [
+      [
+       2,
+       0,
+       0
+      ],
+      [
+       2,
+       2,
+       0
+      ],
+      [
+       2,
+       4,
+       0
+      ],
+      [
+       2,
+       6,
+       0
+      ]
+     ],
+     [
+      [
+       4,
+       0,
+       0
+      ],
+      [
+       4,
+       2,
+       0
+      ],
+      [
+       4,
+       4,
+       0
+      ],
+      [
+       4,
+       6,
+       0
+      ]
+     ],
+     [
+      [
+       6,
+       0,
+       0
+      ],
+      [
+       6,
+       2,
+       0
+      ],
+      [
+       6,
+       4,
+       0
+      ],
+      [
+       6,
+       6,
+       0
+      ]
+     ]
+    ]
+   },
+   {
+    "op": "set",
+    "path": "brief.openings",
+    "value": [
+     {
+      "id": "door",
+      "kind": "door",
+      "side": "n"
+     }
+    ]
+   }
+  ],
+  "evidence": {
+   "opening_wall_share": [
+    {
+     "index": 0,
+     "share": null
+    }
+   ]
+  }
+ },
+ {
+  "id": "invalid-opening-size",
+  "doc": "vault-v3",
+  "kind": "bad",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.openings[0].width_m",
+    "value": 0.3
+   }
+  ]
+ }
+]

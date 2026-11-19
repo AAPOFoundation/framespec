@@ -1,0 +1,93 @@
+{
+ "framespec": 1,
+ "id": "ring-witness",
+ "units": {
+  "length": "m",
+  "section": "mm"
+ },
+ "surface": {
+  "kind": "revolve",
+  "sweep_deg": 360,
+  "profile": {
+   "start": [
+    5,
+    1.5
+   ],
+   "segments": [
+    {
+     "to": [
+      3.5,
+      3
+     ],
+     "radius_m": 1.5,
+     "bulge": "right"
+    },
+    {
+     "to": [
+      2,
+      1.5
+     ],
+     "radius_m": 1.5,
+     "bulge": "right"
+    },
+    {
+     "to": [
+      3.5,
+      0
+     ],
+     "radius_m": 1.5,
+     "bulge": "right"
+    },
+    {
+     "to": [
+      5,
+      1.5
+     ],
+     "radius_m": 1.5,
+     "bulge": "right"
+    }
+   ]
+  }
+ },
+ "brief": {
+  "use": "pavilion",
+  "headroom_m": 2.1,
+  "form": [
+   "ring"
+  ]
+ },
+ "notes": [
+  "TR: major radius 3.5 m, tube radius 1.5 m; plan hole 4 pi m2."
+ ],
+ "brief_measured": {
+  "north_deg": 0,
+  "footprint_m2": 65.97,
+  "usable_m2": 0,
+  "headroom_share": 0,
+  "plan_m": {
+   "ew": 10,
+   "ns": 10
+  },
+  "height_m": 3,
+  "axis": "none",
+  "openings": [],
+  "form": {
+   "ring": true
+  },
+  "form_values": {
+   "single_curved_share": 0.044198895027630324,
+   "double_curved_share": 0.9558011049723899,
+   "synclastic_share": 0.6139908538453209,
+   "wall_share": 0.22099447513813172,
+   "straight_ridge": true,
+   "rotational_fit": 1,
+   "flat_roof_share": 0.17212683342064694,
+   "plan_fill": 0.6597025873566689,
+   "handles": 1,
+   "courtyard_m2": 12.575954861111112,
+   "top_share": 0.49861681367863464,
+   "lantern_drop_share": 0.7992565055762206,
+   "height_over_sqrt_footprint": 0.36935770326309847
+  }
+ }
+}

@@ -1,0 +1,186 @@
+[
+ {
+  "id": "vault-v3",
+  "doc": "vault-v3",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "free-recipe",
+  "doc": "free-recipe",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "cone-recipe",
+  "doc": "cone-recipe",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "roof-recipe",
+  "doc": "roof-recipe",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "free-b13",
+  "doc": "free-b13",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "dome-witness",
+  "doc": "dome-witness",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "box-witness",
+  "doc": "box-witness",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "lantern-witness",
+  "doc": "lantern-witness",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "ring-witness",
+  "doc": "ring-witness",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "annular-roof",
+  "doc": "annular-roof",
+  "kind": "good",
+  "score": 1
+ },
+ {
+  "id": "free-plain-extrusion",
+  "doc": "absurd/free-plain-extrusion",
+  "kind": "bad",
+  "score": 0
+ },
+ {
+  "id": "dome-one-bump",
+  "doc": "absurd/dome-one-bump",
+  "kind": "bad",
+  "score": 0
+ },
+ {
+  "id": "free-one-bump",
+  "doc": "absurd/free-one-bump",
+  "kind": "bad",
+  "score": 0
+ },
+ {
+  "id": "ring-no-hole",
+  "doc": "absurd/ring-no-hole",
+  "kind": "bad",
+  "score": 0
+ },
+ {
+  "id": "cone-dome-no",
+  "doc": "cone-recipe",
+  "kind": "bad",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.form",
+    "value": [
+     "dome"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "d4-lantern-no",
+  "doc": "dome-witness",
+  "kind": "bad",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.form",
+    "value": [
+     "lantern"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "half-request-met",
+  "doc": "vault-v3",
+  "kind": "graded",
+  "score": 0.5,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.form",
+    "value": [
+     "free",
+     "shell"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "unknown-word-unscored",
+  "doc": "vault-v3",
+  "kind": "good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.form",
+    "value": [
+     "vault",
+     "poetic"
+    ]
+   }
+  ],
+  "evidence": {
+   "form": {
+    "vault": true,
+    "poetic": null
+   },
+   "scored": 1
+  }
+ },
+ {
+  "id": "vault-low",
+  "doc": "vault-v3",
+  "kind": "good",
+  "score": 1,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.form",
+    "value": [
+     "vault",
+     "low"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vault-not-tall",
+  "doc": "vault-v3",
+  "kind": "bad",
+  "score": 0,
+  "ops": [
+   {
+    "op": "set",
+    "path": "brief.form",
+    "value": [
+     "tall"
+    ]
+   }
+  ]
+ }
+]

@@ -1,0 +1,69 @@
+{
+ "framespec": 1,
+ "id": "free-plain-extrusion",
+ "units": {
+  "length": "m",
+  "section": "mm"
+ },
+ "surface": {
+  "kind": "extrude",
+  "profile": {
+   "start": [
+    -3,
+    0
+   ],
+   "segments": [
+    {
+     "to": [
+      3,
+      0
+     ],
+     "radius_m": 3.075,
+     "bulge": "left"
+    }
+   ]
+  },
+  "length_m": 9
+ },
+ "brief": {
+  "use": "pavilion",
+  "headroom_m": 2.1,
+  "form": [
+   "free"
+  ]
+ },
+ "notes": [
+  "Seed: ask free on a plain extrusion; single-curved share 1, double-curved share 0."
+ ],
+ "brief_measured": {
+  "north_deg": 0,
+  "footprint_m2": 54,
+  "usable_m2": 23.85,
+  "headroom_share": 0.442,
+  "plan_m": {
+   "ew": 6,
+   "ns": 9
+  },
+  "height_m": 2.4,
+  "axis": "ns",
+  "openings": [],
+  "form": {
+   "free": true
+  },
+  "form_values": {
+   "single_curved_share": 1,
+   "double_curved_share": 0,
+   "synclastic_share": 0,
+   "wall_share": 0.09677419354840319,
+   "straight_ridge": true,
+   "rotational_fit": 0.21915322580648477,
+   "flat_roof_share": 0.1770833333333316,
+   "plan_fill": 1.0000000000000098,
+   "handles": 0,
+   "courtyard_m2": 0,
+   "top_share": 0.36458333333332976,
+   "lantern_drop_share": 0,
+   "height_over_sqrt_footprint": 0.3265986323710887
+  }
+ }
+}
