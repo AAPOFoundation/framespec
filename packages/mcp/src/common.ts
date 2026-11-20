@@ -7,11 +7,12 @@ import { refuse, translate, validate } from './validate.ts';
 import { CAGE_PANEL_CEILING, CAGE_REMEDY_S, CAGE_TRIALS, CageOverBudget, CALL_LIMIT_S, cageSeconds, formfindSeconds, gridMessage, netOf, overBudget, tenths } from '../../core/src/budget.ts';
 import type { CageWork } from '../../core/src/budget.ts';
 
-export type Env = { workspace: string; tool: string };
+export type Env = { workspace: string; tool: string; briefWork?: ReturnType<typeof briefBudget> };
 export { root, context, scope } from './context.ts';
 import { context, scope } from './context.ts';
 import { leversOf, teachingFix } from './levers.ts';
 import { architectureSummary, conciseFix } from './reply.ts';
+import { REMEDY_REAL_OVER_ESTIMATE } from './clash.ts';
 const cards = new Map<string, Promise<any>>();
 export function scored(doc: DesignDoc, profile = doc.profile!) {
   const key = `${doc.spec_hash}:${profile}`;
@@ -53,8 +54,10 @@ export function supportReport(doc: DesignDoc, card: any) {
     reason: !doc.frame.members.length ? 'no frame; run frame_set' :
       'sheet or curvature subdivisions leave seams between frame lines; use frame_set with closer rib_spacing_m or purlin_spacing_m so panel edges land on members, then design_score to recheck support' } };
 }
-export const score = async (doc: DesignDoc) => {
+export const score = async (doc: DesignDoc, teach = true) => {
   const card = await scored(doc), summary = scoreSummary(card);
+  // brief_set shows only totals: its optional search supplies the one actionable improvement.
+  if (!teach) return { ...summary, accepted: verdict(card.accepted), scope };
   // The row that limits a form-found design's total is shown with its fix even where three rows score lower (review s15 finding 5: the pilot's limiting row was the bend radius of a free edge; the second
   // pilot's was the deflection of a purlin held at its ends only; fs-fix27: a cage's purlin rows likewise). A lever re-run for it (bendLever, supportLever, purlinLever) is named in that fix.
   const lead = doc.surface.kind === 'formfind' ? ['panel-bend-radius', 'prelim-purlin-deflection'] : doc.surface.kind === 'cage' ? ['prelim-purlin-deflection', 'prelim-purlin-bending'] : [];
@@ -91,17 +94,33 @@ export async function opened(env: Env, design?: string) {
   const reg = await registry(), spec = openDesign(env.workspace, env.tool, design);
   return { reg, spec, doc: buildDoc(spec, reg) };
 }
-/**
- * The cage call budget (fs-fix19, review s15 finding 1; the estimate refitted in fs-fix20 and fs-fix21, which also replaced the cap of 400 panels by this budget alone). A cage call is refused before it is scored when
- * its estimate (budget.ts `cageSeconds`) is over the call limit, or while it is laid out when its panel count is past what any cage can score (core CageOverBudget). The refusal names the first change that was built
- * and estimated again here and fits, in the order of how little it changes the design: another spacing, a larger sheet, divisions whose cage edges are one length at every corner, fewer divisions, an open bottom,
- * a smaller cage. A spacing is tried only where it changes the members: the surface tolerance and the sheet govern a cell once they bind, a wider spacing then leaves the count as it was, and the refusal says so
- * instead of naming spacings.
- */
+/** Cage calls are guarded before scoring. A refused layout searches bounded, rebuilt remedies in order of least geometric change. */
 type Trial = { text: string; members: number; panels: number; seconds: number };
 /** The estimate of a cage call (budget.ts `cageSeconds`) for the document and the number of scorings the tool makes; a caller may pass its own (the tests do, to run the refusal on a design the real estimate lets through). */
 export type Estimate = (doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, scores: number) => number;
 const estimate: Estimate = (doc, reg, scores) => cageSeconds(reg.get('cage').api!.work(doc.surface, doc.frame.members) as CageWork, doc.panels.items.length, scores);
+/** One deterministic allowance covers planning, the retained build/score and optional improvements. No clock controls the reply. */
+export function briefBudget(plan: { surface: Spec['surface']; evaluations: number }, reg: Awaited<ReturnType<typeof registry>>) {
+  // B16 before reuse: 9.1 s / two evaluations / 70 faces. Keep that conservative planning allowance after clipping reuse.
+  const cage = plan.surface.kind === 'cage';
+  const planning_s = plan.evaluations * (cage ? 0.065 * reg.get('cage').api!.cage(plan.surface).faces.length : 0.5);
+  let spent_s = planning_s;
+  const cost = (doc: DesignDoc) => {
+    if (doc.surface.kind !== 'cage') return 1.5;
+    const chs = doc.frame.members.every(m => reg.get('catalog').api!.section(m.section)?.od_mm !== undefined);
+    return REMEDY_REAL_OVER_ESTIMATE[chs ? 'chs' : 'other'] * estimate(doc, reg, 1);
+  };
+  return {
+    get seconds() { return spent_s; },
+    built(doc: DesignDoc) { spent_s = planning_s + cost(doc); },
+    reserve(doc: DesignDoc, scale = 1) {
+      // Smaller bays can grow both the member/panel count and their pair checks; reserve before constructing the candidate.
+      const next_s = cost(doc) / (doc.surface.kind === 'cage' ? scale ** 4 : 1);
+      if (spent_s + next_s > 12) return false;
+      spent_s += next_s; return true;
+    },
+  };
+}
 const compact = (x: number) => Number(x.toPrecision(4));
 type Search = { trial?: Trial; spacingHolds: boolean };
 /** What set the count of a layout refused past the ceiling (core CageOverBudget): where the surface tolerance or the sheet set it, a wider spacing (and for the tolerance a larger sheet) leaves it where it was, so none is tried. */
@@ -211,7 +230,7 @@ function scorings(doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, too
 }
 export function cageBudget(spec: Spec, doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, env: Env, estimateOf: Estimate = estimate): void {
   if (doc.surface.kind !== 'cage' || !doc.frame.members.length) return;
-  const scores = scorings(doc, reg, env.tool), seconds = scores ? estimateOf(doc, reg, scores) : 0;
+  const scores = scorings(doc, reg, env.tool), seconds = Math.max(env.briefWork?.seconds ?? 0, scores ? estimateOf(doc, reg, scores) : 0);
   if (!overBudget(seconds)) return;
   const terms = `${doc.frame.members.length} members, ${doc.panels.items.length} panels${scores > 1 ? ', two profiles' : ''}`;
   cageRefusal(spec, reg, env, scores, estimateOf, `estimated call time ${tenths(seconds)} s exceeds the ${CALL_LIMIT_S} s budget (${terms})`, doc.frame.members.length);
@@ -229,6 +248,7 @@ function build(spec: Spec, reg: Awaited<ReturnType<typeof registry>>, env: Env, 
 }
 export async function commit(spec: Spec, env: Env) {
   const reg = await registry(), doc = build(spec, reg, env);
+  env.briefWork?.built(doc);
   cageBudget(spec, doc, reg, env);
   // The net's controls are known only now (a grid brings its own net since fs-fix15): a grid whose scoring is estimated over the call budget is refused
   // after the fit (0.1 to 4 s) and before the scoring (up to 50 s). design_new has already refused a grid no net could score inside the budget (budget.ts).
@@ -236,7 +256,7 @@ export async function commit(spec: Spec, env: Env) {
     const [nu, nv] = (spec.surface as { grid: number[] }).grid, controls = netOf(doc.surface).controls;
     if (overBudget(formfindSeconds(nu!, nv!, controls))) throw new Error(`surface.grid: ${gridMessage(nu!, nv!, controls)}`);
   }
-  const summary = await score(doc);
+  const summary = await score(doc, env.tool !== 'brief_set');
   saveDesign(env.workspace, env.tool, (doc as DesignDoc & { spec: Spec }).spec);
   return { doc, score: summary, id: doc.id, hash: doc.spec_hash };
 }

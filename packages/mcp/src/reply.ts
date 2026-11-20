@@ -8,6 +8,10 @@ export function conciseFix(text: string | undefined): string | undefined {
     .replace(/(\d+) distinct members among (\d+); even spacing and a repeated profile make more of them identical/, '$1/$2 member types; repeat profile/spacing')
     .replace(/(\d+) distinct patterns among (\d+) panels; align panels to an even grid so more of them repeat/, '$1/$2 panel types; use an even grid')
     .replace(/: no change could be judged again in the time of the call, so none is named: shorten the span between the members that carry it or use a deeper section/, '; untested fix: shorten supported span or deepen section')
+    .replace(/: built and judged again, none is (?:accepted|clear) \(.*\), so none is named: shorten the span between the members that carry it or use a deeper section/,
+      '; trials failed; shorten span/deepen section')
+    .replace(/ \(preliminary\) as an arch of [\d.]+ m on pinned feet \(footings hold its thrust\); trials failed/,
+      '; trials failed')
     .replace(/ \(preliminary\) as an arch of ([\d.]+) m with a roller end \(no thrust\); untested fix: shorten supported span or deepen section/,
       '; arch $1 m, roller/no thrust; shorten span/deepen section (untested)')
     .replace(/(\d+) connections have no type; connection design is outside the MVP/, '$1 untyped joints; engineer to design')

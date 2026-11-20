@@ -91,6 +91,8 @@ export function meshOpenings(triangles: Triangle[], r: Raster, openings: Opening
             if (below.length) minimumSill = Math.max(minimumSill, ...below.map(p => p[2]));
           }
         }
+        // Width and height only decrease: a failed candidate that cannot improve the chosen margin needs no more clipping.
+        if ((width + 1e-7 < d.width_m || height + 1e-7 < d.height_m) && Math.min(width / d.width_m, height / d.height_m) <= bestMargin) break;
       }
       const margin = Math.min(width / d.width_m, height / d.height_m);
       if (margin > bestMargin) { bestMargin = margin; chosen = c; }

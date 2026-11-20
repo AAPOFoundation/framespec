@@ -98,7 +98,7 @@ export class MassingRefusal extends Error {
 const finish = (candidate: Plan) => { if (candidate.unmet.length) throw new MassingRefusal(candidate); return candidate; };
 
 /** At most six geometry evaluations, with multiplicative area correction and an opening-clearance correction. No fabricated geometry is cached as a claim. */
-export function plan(brief: Brief, get: Get, previous?: Spec): Plan {
+export function plan(brief: Brief, get: Get, previous?: Spec, read: typeof measure = measure): Plan {
   const start = previous?.brief && previous.surface.kind === 'extrude' && JSON.stringify(previous.brief.form) === JSON.stringify(brief.form) ?
     { ...brief, headroom_m: Math.min(2.1, headroom(previous.brief)) } : brief;
   let input = steering(seed(start, get), brief, previous, get), best: Plan | undefined;
@@ -112,7 +112,7 @@ export function plan(brief: Brief, get: Get, previous?: Spec): Plan {
       segments: [{ to: [crown, rise - R + Math.sqrt(R * R - crown * crown)], radius_m: R, bulge: 'right' }] } } };
   }
   for (let evaluation = 1; evaluation <= 6; evaluation++) {
-    const m = measure(evaluated(input, get), brief, get), faults = unmet(m, brief);
+    const m = read(evaluated(input, get), brief, get), faults = unmet(m, brief);
     const candidate: Plan = { ...input, measured: m, unmet: faults, evaluations: evaluation };
     if (!best || faults.length < best.unmet.length || faults.length === best.unmet.length &&
       Math.abs(m.usable_m2 - (brief.area_m2 ?? m.usable_m2)) < Math.abs(best.measured.usable_m2 - (brief.area_m2 ?? m.usable_m2))) best = candidate;
