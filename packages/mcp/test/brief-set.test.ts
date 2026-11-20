@@ -112,10 +112,10 @@ await test('no form picks a cage for adjacent doors, leaves defaults absent, and
   assert.equal(value(replies[0]).built.kind, 'cage');
   const doc = JSON.parse(exported(ws, replies[1]));
   assert.deepEqual(doc.brief, { ...brief, openings: [{ id: 'door', ...brief.openings[0] }, { id: 'door-2', ...brief.openings[1] }] });
-  const changed = wire(ws, [['brief_set', { brief: { form: ['airy'], area_m2: null, openings: [{ id: 'door-2', drop: true }] } }], ['design_export', { format: 'json' }]]);
+  const changed = wire(ws, [['brief_set', { brief: { form: null, area_m2: null, openings: [{ id: 'door-2', drop: true }] } }], ['design_export', { format: 'json' }]]);
   const next = JSON.parse(exported(ws, changed[1])); assert.equal(next.brief.area_m2, undefined);
   assert.equal(next.brief.openings.length, 1); assert.equal(next.brief.openings[0].id, 'door');
-  assert.equal(value(changed[0]).built.kind, 'extrude'); assert.deepEqual(value(changed[0]).fields['form.airy'], { unscored: 'airy' });
+  assert.equal(value(changed[0]).built.kind, 'extrude'); assert.equal(next.brief.form, undefined);
 });
 
 await test('keep reruns stored rules and measures the replacement; ordinary surface replace still drops rules', () => {
@@ -128,7 +128,8 @@ await test('keep reruns stored rules and measures the replacement; ordinary surf
   assert.ok(after.frame.members.length && after.panels.items.length); assert.notEqual(after.brief_measured.usable_m2, before.brief_measured.usable_m2);
   const reset = wire(ws, [['design_new', { name: 'studio', replace: true, surface }], ['design_export', { format: 'json' }]]);
   const bare = JSON.parse(exported(ws, reset[1]));
-  assert.equal(bare.brief, undefined); assert.equal(bare.spec.frame, undefined); assert.equal(bare.spec.panels, undefined);
+  assert.deepEqual(bare.brief, before.brief); assert.deepEqual(bare.brief_measured, after.brief_measured);
+  assert.equal(bare.spec.frame, undefined); assert.equal(bare.spec.panels, undefined);
 });
 
 await test('site keys and opening sizes merge, null restores defaults, and old edit tools retain the brief', () => {

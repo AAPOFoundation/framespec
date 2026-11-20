@@ -16,6 +16,17 @@ function choice(v: any, values: string[], path: string) {
 }
 const fields = ['use', 'area_m2', 'headroom_m', 'height_max_m', 'form', 'openings', 'site', 'axis', 'north_deg'];
 const openingFields = ['id', 'kind', 'side', 'width_m', 'height_m', 'sill_m', 'drop'];
+// Brief contract section 3, plus the pilot's "barrel vault" spelling.
+const forms: Record<string, string[]> = {
+  vault: ['barrel', 'barrel vault', 'barrel vaulted', 'vaulted', 'arched roof', 'quonset'],
+  shell: ['curved shell', 'haunched', 'thin shell'],
+  dome: ['domed', 'cupola', 'hemispherical', 'beehive'],
+  free: ['free form', 'organic', 'flowing', 'sculptural', 'double curved'],
+  box: ['boxy', 'cubic', 'rectilinear', 'box form'],
+  ring: ['torus', 'doughnut', 'annular', 'round a courtyard'],
+  lantern: ['roof lantern', 'clerestory', 'roof monitor'],
+  low: ['squat', 'ground hugging'], tall: ['lofty', 'high'],
+};
 const headroom = (b: Brief) => b.headroom_m ?? (['pavilion', 'shelter', 'kiosk'].includes(b.use ?? '') ? 2.1 : 2.4);
 const set = (target: any, patch: any) => {
   for (const [k, v] of Object.entries(patch)) { if (v === null) delete target[k]; else target[k] = structuredClone(v); }
@@ -29,6 +40,11 @@ function validate(b: Brief): Brief {
   if (b.form !== undefined) {
     if (!Array.isArray(b.form) || b.form.length > 3 || b.form.some(w => typeof w !== 'string'))
       fault('form', 'expected up to three words', 'use an array of strings');
+    b.form = b.form.map(word => {
+      const spelling = word.trim().toLowerCase().replace(/[-\s]+/g, ' ');
+      const canonical = Object.keys(forms).find(key => key === spelling || forms[key]!.includes(spelling));
+      return canonical ?? fault('form', 'unknown form word', `use ${Object.keys(forms).join(', ')}`);
+    });
     const primary = b.form.filter(w => ['vault', 'dome', 'free', 'box', 'ring'].includes(w));
     if (new Set(primary).size > 1 || b.form.includes('low') && b.form.includes('tall'))
       fault('form', 'conflicting form words', 'choose one of vault, dome, free, box, ring; choose low or tall');
@@ -106,7 +122,7 @@ function plan(b: Brief, previous?: Spec) {
     throw error;
   }
 }
-/** Field reports accompany the architecture rows; unknown words and use remain unscored. */
+/** Field reports accompany the architecture rows; use remains unscored. */
 function report(b: Brief, m: BriefMeasured) {
   const rows: Record<string, object> = {}, row = (field: string, met: boolean, measured: unknown) => { rows[field] = { met, measured }; };
   if (b.use !== undefined) rows.use = { unscored: b.use };
