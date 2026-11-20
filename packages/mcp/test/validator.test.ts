@@ -38,8 +38,13 @@ test('new from a complete spec and panels without a frame return the correct nex
 test('tool contract teaches coordinate directions, upper spacings, cap supports and per-type patterns within budget', () => {
   const contract = JSON.stringify(definitions) + instructions;
   assert.ok(Buffer.byteLength(contract) <= 9000);
-  for (const phrase of ['[x, z]', 'z up', 'vertical axis', 'left of travel', 'i advances x', 'j advances y',
-    'ribs run along v', 'upper limits', 'per-type pattern_m', '0.05 m']) assert.ok(contract.includes(phrase), phrase);
+  for (const phrase of ['[x, z]', 'z up', 'vertical axis', 'left of x-z travel', 'i advances x', 'j advances y',
+    'ribs v, purlins u', 'spacing maxima', 'per-type pattern_m', '0.05 m']) assert.ok(contract.includes(phrase), phrase);
+  const supports = (definitions.find(d => d.name === 'frame_set')!.inputSchema as any).properties.supports;
+  assert.equal(supports.default, 'low');
+  assert.match(supports.description, /Patch\/formfind\/cage only/);
+  assert.match(supports.description, /low: ends <=0\.05 m above perimeter min \(cage: lowest node\)/);
+  assert.match(supports.description, /perimeter: boundary ends \(cage: needs opening\)/);
   const catalog = definitions.find(d => d.name === 'catalog_find')!.inputSchema as any;
   assert.deepEqual(catalog.properties.family.enum, ['SHS', 'RHS', 'CHS']);
 });

@@ -296,10 +296,21 @@ test('the worked rationalisation follows one change per step and reproduces type
 });
 
 test('tool descriptions state defaults and results within the contract budget', () => {
+  const wording: Record<string, [RegExp, RegExp]> = {
+    design_new: [/Default design-N/, /Stage score\/fixes/],
+    frame_set: [/only design by default/, /Counts\/mass\/score/],
+    panels_set: [/Defaults: only design, sheet sizes, joint 0\.01 m/, /Returns score\/per-type pattern_m \(1\); more: design_describe types/],
+    design_score: [/Default: only design/, /Returns stored\/other profiles total\/accepted\/checks/],
+    design_describe: [/Default only design/, /summary\/score; list pages\/next_offset; limit alone: diagnostics/],
+    catalog_find: [/default sections/, /Catalogue\/source\/verified/],
+    design_export: [/Defaults: only design, out latest/, /Returns paths\/total\/accepted\/notice/],
+    brief_set: [/Default only design\/new design-N; design names\/creates/, /Returns dimensions\/both totals\/changes\/fields\/try/],
+  };
   for (const def of definitions) {
     const bytes = Buffer.byteLength(def.description);
     assert.ok(bytes >= 40 && bytes <= 320, def.name);
-    assert.match(def.description, /default/i); assert.match(def.description, /return/i);
+    const [defaults, results] = wording[def.name]!;
+    assert.match(def.description, defaults, def.name); assert.match(def.description, results, def.name);
   }
   assert.ok(Buffer.byteLength(JSON.stringify(definitions)) + Buffer.byteLength(instructions) <= 9000);
 });
