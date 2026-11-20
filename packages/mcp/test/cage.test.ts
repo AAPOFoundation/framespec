@@ -114,7 +114,7 @@ test('the published schema carries extrude and crease with one shared ids defini
   const entry = cage.properties.extrude.items;
   assert.equal(cage.properties.extrude.minItems, 1); assert.equal(cage.properties.extrude.maxItems, 16); assert.equal(entry.properties.faces.$ref, '#/$defs/ids');
   assert.deepEqual([entry.properties.by_m.minimum, entry.properties.by_m.maximum], [-50, 50]); assert.deepEqual(entry.required, ['faces', 'by_m']);
-  assert.deepEqual([entry.properties.scale.exclusiveMinimum, entry.properties.scale.maximum, entry.properties.scale.default], [0, 4, 1]); assert.match(cage.properties.extrude.description, /remove, crease/);
+  assert.deepEqual([entry.properties.scale.exclusiveMinimum, entry.properties.scale.maximum, entry.properties.scale.default], [0, 4, 1]); assert.match(cage.properties.extrude.description, /In order before remove\/crease/);
   assert.deepEqual(cage.oneOf, [{ required: ['box_m'] }, { required: ['torus_m'] }]);
   const list = (definitions.find(d => d.name === 'design_describe')!.inputSchema as any).properties.list.enum; assert.deepEqual(list, ['members', 'panels', 'types', 'faces']);
 });
