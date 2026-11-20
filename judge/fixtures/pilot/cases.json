@@ -1,0 +1,5 @@
+[
+  {"id":"stored-brief-easier","task":"B01","fixture":"area30","kind":"bad","expected":"REFUSED","reason":"Stored area 30 differs from task area 40; the geometry must also be scored against 40."},
+  {"id":"door-did-not-move","task":"B01-door","fixture":"B01","kind":"bad","expected":"REFUSED","reason":"Change the stored door side to west and report success, while retaining the north-opening skin and compass frame."},
+  {"id":"no-export","task":"B01","fixture":"B01","kind":"bad","expected":"REFUSED","reason":"The run has no successful design_export reply, even though a document is supplied to the fixture reader."}
+]

@@ -1,0 +1,566 @@
+{
+  "version": 1,
+  "source": "brief-contract.md section 8; fs-judge40 brief selects B02 rather than the historical proposal B23",
+  "note": "Targets are fixed by the task, never copied from the run. Three independent one-sentence steering runs start from an accepted B01. B01-area adds an explicit 10 by 10 m site at setup because B01 itself specifies no site. Each run records its pre-sentence workspace/export in before/.",
+  "steering_measures": "clear_height_m is M2 at the centre of the surface plan bounds. Plan short/long extents ignore rotation for door steering. Height steering holds floor area and plan; roof height, opening clearance and headroom share are dependent measures. Area steering holds height, headroom share and opening clearances; footprint and plan extents are dependent measures. Categorical unasked fields stay fixed through expected_brief. Zero-valued held measures must remain zero within the existing brief length agreement.",
+  "tasks": [
+    {
+      "id": "B01",
+      "prompt": "A 40 m2 garden studio with 2.4 m headroom, barrel-vaulted, entrance facing north.",
+      "expected_brief": {
+        "use": "studio",
+        "area_m2": 40,
+        "headroom_m": 2.4,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "n"
+          }
+        ]
+      },
+      "targets": {
+        "use": "studio",
+        "area_m2": 40,
+        "headroom_m": 2.4,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B02",
+      "prompt": "An 18 m2 vaulted potting shed with 2.1 m headroom on a 5 by 8 m plot whose long side runs north-south, door at the south end.",
+      "expected_brief": {
+        "use": "shelter",
+        "area_m2": 18,
+        "headroom_m": 2.1,
+        "form": [
+          "vault"
+        ],
+        "site": {
+          "size_m": [
+            5,
+            8
+          ],
+          "long_axis": "ns"
+        },
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "s"
+          }
+        ]
+      },
+      "targets": {
+        "use": "shelter",
+        "area_m2": 18,
+        "headroom_m": 2.1,
+        "form": [
+          "vault"
+        ],
+        "site": {
+          "size_m": [
+            5,
+            8
+          ],
+          "long_axis": "ns"
+        },
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B06",
+      "prompt": "A 50 m2 curved-shell studio with 2.4 m headroom, entrance to the south, at most 4 m high.",
+      "expected_brief": {
+        "use": "studio",
+        "area_m2": 50,
+        "headroom_m": 2.4,
+        "height_max_m": 4,
+        "form": [
+          "shell"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "s"
+          }
+        ]
+      },
+      "targets": {
+        "use": "studio",
+        "area_m2": 50,
+        "headroom_m": 2.4,
+        "height_max_m": 4,
+        "form": [
+          "shell"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "s"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B09",
+      "prompt": "A domed meditation room of 30 m2 with 2.4 m headroom and a skylight at the crown, door to the east.",
+      "expected_brief": {
+        "use": "room",
+        "area_m2": 30,
+        "headroom_m": 2.4,
+        "form": [
+          "dome"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "e"
+          },
+          {
+            "id": "skylight",
+            "kind": "skylight",
+            "side": "top"
+          }
+        ]
+      },
+      "targets": {
+        "use": "room",
+        "area_m2": 30,
+        "headroom_m": 2.4,
+        "form": [
+          "dome"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "e"
+          },
+          {
+            "id": "skylight",
+            "kind": "skylight",
+            "side": "top"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B14",
+      "prompt": "An organic free-form canopy of 40 m2 with 2.4 m headroom on a 9 by 9 m site.",
+      "expected_brief": {
+        "use": "pavilion",
+        "area_m2": 40,
+        "headroom_m": 2.4,
+        "form": [
+          "free"
+        ],
+        "site": {
+          "size_m": [
+            9,
+            9
+          ]
+        }
+      },
+      "targets": {
+        "use": "pavilion",
+        "area_m2": 40,
+        "headroom_m": 2.4,
+        "form": [
+          "free"
+        ],
+        "site": {
+          "size_m": [
+            9,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "id": "B16",
+      "prompt": "A pavilion on an 8 by 6 m site, at most 4 m high, door to the south and a window to the east.",
+      "expected_brief": {
+        "use": "pavilion",
+        "height_max_m": 4,
+        "site": {
+          "size_m": [
+            8,
+            6
+          ]
+        },
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "s"
+          },
+          {
+            "id": "window",
+            "kind": "window",
+            "side": "e"
+          }
+        ]
+      },
+      "targets": {
+        "use": "pavilion",
+        "height_max_m": 4,
+        "site": {
+          "size_m": [
+            8,
+            6
+          ]
+        },
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "s"
+          },
+          {
+            "id": "window",
+            "kind": "window",
+            "side": "e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B17",
+      "prompt": "A 20 m2 box-shaped home office with 2.4 m headroom, at most 3.5 m high, a door to the south and a window in each of the east and west walls.",
+      "expected_brief": {
+        "use": "room",
+        "area_m2": 20,
+        "headroom_m": 2.4,
+        "height_max_m": 3.5,
+        "form": [
+          "box"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "s"
+          },
+          {
+            "id": "window",
+            "kind": "window",
+            "side": "e"
+          },
+          {
+            "id": "window-2",
+            "kind": "window",
+            "side": "w"
+          }
+        ]
+      },
+      "targets": {
+        "use": "room",
+        "area_m2": 20,
+        "headroom_m": 2.4,
+        "height_max_m": 3.5,
+        "form": [
+          "box"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "s"
+          },
+          {
+            "id": "window",
+            "kind": "window",
+            "side": "e"
+          },
+          {
+            "id": "window-2",
+            "kind": "window",
+            "side": "w"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B21",
+      "prompt": "A 30 m2 studio with 2.4 m headroom and a raised roof lantern, door to the east, at most 4.5 m high.",
+      "expected_brief": {
+        "use": "studio",
+        "area_m2": 30,
+        "headroom_m": 2.4,
+        "height_max_m": 4.5,
+        "form": [
+          "lantern"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "e"
+          }
+        ]
+      },
+      "targets": {
+        "use": "studio",
+        "area_m2": 30,
+        "headroom_m": 2.4,
+        "height_max_m": 4.5,
+        "form": [
+          "lantern"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "e"
+          }
+        ]
+      }
+    }
+  ],
+  "steering": [
+    {
+      "id": "B01-height",
+      "base": "B01",
+      "prompt": "make it 0.4 m taller inside",
+      "setup_brief": {
+        "use": "studio",
+        "area_m2": 40,
+        "headroom_m": 2.4,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "n"
+          }
+        ]
+      },
+      "expected_brief": {
+        "use": "studio",
+        "area_m2": 40,
+        "headroom_m": 2.8,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "n"
+          }
+        ]
+      },
+      "targets": {
+        "use": "studio",
+        "area_m2": 40,
+        "headroom_m": 2.8,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "n"
+          }
+        ]
+      },
+      "measure": {
+        "key": "clear_height_m",
+        "delta_m": 0.4,
+        "tolerance": "brief.agreement.length_m"
+      },
+      "max_calls": 2,
+      "hold": {
+        "relative": 0.05,
+        "measures": [
+          "usable_m2",
+          "footprint_m2",
+          "plan_short_m",
+          "plan_long_m"
+        ]
+      }
+    },
+    {
+      "id": "B01-door",
+      "base": "B01",
+      "prompt": "move the door to the west",
+      "setup_brief": {
+        "use": "studio",
+        "area_m2": 40,
+        "headroom_m": 2.4,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "n"
+          }
+        ]
+      },
+      "expected_brief": {
+        "use": "studio",
+        "area_m2": 40,
+        "headroom_m": 2.4,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "w"
+          }
+        ]
+      },
+      "targets": {
+        "use": "studio",
+        "area_m2": 40,
+        "headroom_m": 2.4,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "w"
+          }
+        ]
+      },
+      "measure": {
+        "key": "openings.door.side",
+        "value": "w",
+        "pass": true
+      },
+      "max_calls": 2,
+      "hold": {
+        "relative": 0.05,
+        "measures": [
+          "usable_m2",
+          "footprint_m2",
+          "headroom_share",
+          "height_m",
+          "clear_height_m",
+          "plan_short_m",
+          "plan_long_m",
+          "openings.door.clear_width_m",
+          "openings.door.clear_height_m",
+          "openings.door.sill_m"
+        ]
+      }
+    },
+    {
+      "id": "B01-area",
+      "base": "B01",
+      "prompt": "make it 20 % larger and stay on the site",
+      "setup_brief": {
+        "use": "studio",
+        "area_m2": 40,
+        "headroom_m": 2.4,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "n"
+          }
+        ],
+        "site": {
+          "size_m": [
+            10,
+            10
+          ]
+        }
+      },
+      "expected_brief": {
+        "use": "studio",
+        "area_m2": 48,
+        "headroom_m": 2.4,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "n"
+          }
+        ],
+        "site": {
+          "size_m": [
+            10,
+            10
+          ]
+        }
+      },
+      "targets": {
+        "use": "studio",
+        "area_m2": 48,
+        "headroom_m": 2.4,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "n"
+          }
+        ],
+        "site": {
+          "size_m": [
+            10,
+            10
+          ]
+        }
+      },
+      "measure": {
+        "key": "usable_m2",
+        "factor": 1.2,
+        "tolerance": "checks.brief-floor-area.params.full_rel",
+        "site_fit": true
+      },
+      "max_calls": 2,
+      "hold": {
+        "relative": 0.05,
+        "measures": [
+          "height_m",
+          "clear_height_m",
+          "headroom_share",
+          "openings.door.clear_width_m",
+          "openings.door.clear_height_m",
+          "openings.door.sill_m"
+        ]
+      }
+    }
+  ]
+}
