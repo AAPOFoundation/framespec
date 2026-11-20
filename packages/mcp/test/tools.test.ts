@@ -59,7 +59,7 @@ for (const job of jobsFile.jobs) test(`${job.id}: five calls, all edit scores ag
       ...(id === described.profile ? {} : { scope: 'fabrication only; not a strength check' }) });
   }
   assert.deepEqual(described.checks, card.rows.filter((r: any) => r.status !== 'n/a').map((r: any) =>
-    ({ id: r.id, score: r.score, ...(r.score < 1 ? { fix: conciseFix(r.fix) } : {}) })));
+    ({ id: r.id, score: r.score, ...(r.id.startsWith('prelim-') ? { preliminary: true } : {}), ...(r.score < 1 ? { fix: conciseFix(r.fix) } : {}) })));
   for (const format of ['json', 'schedule', 'dxf', 'svg']) {
     const output = await call(ws, 'design_export', { format, out: format });
     const expected = [...reg.get('export').api!.formats[format](doc),

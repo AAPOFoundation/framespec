@@ -189,37 +189,37 @@ await test('guide jobs retain deterministic compact replies, unchanged exported 
   assert.deepEqual(baseline, [
   {
     "id": "vault",
-    "replies": "ce7f91cbb346148694354223c5453b91194cbc91944762031742e7171028f6d4",
+    "replies": "32030aa95c9592f7e1be3ff622a6820f88dcdf91e8fccd1f2588ca3a93f1c27a",
     "document": "8a900159ec9a21401865a49b300b6f6177fa9007b64235de485d7b27b28c64b5",
     "spec_hash": "f4922ce1ecdca43c"
   },
   {
     "id": "shell",
-    "replies": "991ff908548c62c246253191af29898115a6df09aa1d9bdc6d0c48fae440ca35",
+    "replies": "7ef2494c9df5fb816de0f86986f2ccc65c732b471d36a9e2fe8757c0d5cb52f6",
     "document": "8fc1cc852edad1e5fd6ccc9e9f264946b9e969fbe39a99999ffe1b99705ed8a9",
     "spec_hash": "f402330703db4701"
   },
   {
     "id": "cone",
-    "replies": "c969bf58f931a65f139476786bcd1f13e97c3f242e81d658fea67ded641d97a5",
+    "replies": "2310eae92bece7a5d791c985120a06180358733070c520258d32f4e200e4b7f0",
     "document": "1db7d8759bb69e773e6447415f1e973a8b25d41dc391aaff113ce3b6365bf237",
     "spec_hash": "942041f6a58429fc"
   },
   {
     "id": "free",
-    "replies": "9b53e81306c38df4275cf121a0639e82876df17ca560b045aaa84efc356e781a",
+    "replies": "2f81b2b0969dc9676b07838a4b46eec1028ae4c609b9fa7bb502368f0d27f626",
     "document": "0ef2c78f9ff6bfd8f20ca5b3c6710a8a8701a632737aea0942d3ca8cab82fdd2",
     "spec_hash": "5fab4ec384a9335f"
   },
   {
     "id": "four-edges",
-    "replies": "4edcb5b737e1dfe85f90f3a84368659c53359476f61ad55601bb6ea2a383cb2f",
+    "replies": "639ac18f8747a52f122e6193eb1ab21967c0695259cd563928002a8cd3f0c1da",
     "document": "c67d9f914a9eb9d934765027bac0f5d34142de513fd79e33c4b0be0fb9208f7d",
     "spec_hash": "8f04595f41ba3f13"
   },
   {
     "id": "edge-cables",
-    "replies": "2304df88b66e6c5c900c4e8d8921cda3781b6cbaa5a95b31b2c884c25a4f422d",
+    "replies": "88a53d751b7ae3bf87975c1bea2ae47add3f49dcc660f8e797fe33c9f6cec790",
     "document": "e489a811cb5aaa7adddad916647c9e0a93ae7456fe0bba13ef327a98fe16c451",
     "spec_hash": "f170632d544f3af5"
   }
