@@ -28,7 +28,7 @@ export const panels = nested({ sheet: text, max_width_m: number(0.2, 3), max_len
 const nullable = (type: string) => ({ type: [type, 'null'] });
 export const brief = nested({ use: nullable('string'), area_m2: nullable('number'), headroom_m: nullable('number'),
   height_max_m: nullable('number'), form: { ...nullable('array'), items: text, maxItems: 3,
-    description: 'vault|shell|dome|free|box|ring|lantern|low|tall (+synonyms).' },
+    description: 'Stated only: vault|shell|dome|free|box|ring|lantern|low|tall.' },
   openings: { ...nullable('array'), maxItems: 8, items: {},
     description: 'By id; defaults door/window/skylight, door-2 etc. New: kind+side n|e|s|w|top; sizes only if stated; drop:true removes.' },
   site: { ...nullable('object'), description: 'size_m:[a,b],long_axis:ns|ew|any; merge keys.' },
