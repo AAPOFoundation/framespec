@@ -101,7 +101,7 @@ bf42b304986e072467e37a059c07c66d792b6646f5f6390f0f0c61d17cfcb323  code  judge:ch
 471c402fa4f4524853cc28d1acaa8dfb6b80b56118a7e3752c733c731da8e9e2  code  judge:checks/stage/tests.mjs
 30f61c856b2e5ea9f69ced7e4e900a3538d9b14eaf187717c74500fa451055ea  code  judge:checks/stage/typecheck.mjs
 6c8015657c83facad20249ba8dea3d17e5f23218ba03e48eb918db5e95f9453b  data  judge:fixtures/brief/FORM-NOTES.md
-13f158541f53f3e715dbf70813246f5dd00eb0b83ff8916d2f360186df121e2c  data  judge:fixtures/brief/_suite.cases.json
+6fe8ab6b46ba1d38796b8b08e43c6488d3dcd85702c9c2ded611aeb12bbce766  data  judge:fixtures/brief/_suite.cases.json
 4f2fa782ea0450475a15ef5238d3a22209f1177edb54bb09e3ea999813f9e587  data  judge:fixtures/brief/absurd/area-under-1p2.json
 2c852e77aa42a290dcc18b959bc7a69b6d33c892606792faff4874d3ce6a9640  data  judge:fixtures/brief/absurd/dome-one-bump.json
 7d7c0e43719ca23f31bb3d5ae34d9b9a878df4b7c7f2a4ec92492276c444c91d  data  judge:fixtures/brief/absurd/door-0p3.json
@@ -111,6 +111,7 @@ bf42b304986e072467e37a059c07c66d792b6646f5f6390f0f0c61d17cfcb323  code  judge:ch
 86a1cb07154a3a7c9a7f9541186bd012599f41927f401013fb9f53ffd090f7fa  data  judge:fixtures/brief/absurd/index.json
 421fdc1481881b847aba8b592e36ffa00b49f3c2bfc3e86cd3cb4aa731cdd414  data  judge:fixtures/brief/absurd/ring-no-hole.json
 f52e83f7dc4cb3cf1db4788e3035ea6bcad5504b77f2766203d3de792da38531  data  judge:fixtures/brief/annular-roof.json
+df7f775890f1e9b8fdc32684672ca32a3fd29af6e898b950ba20447735ae217e  data  judge:fixtures/brief/b19-export.json
 98e22b828256629a6afa31285a5372d8df6c104e0ba9ce5be04ed25916f2c8e5  data  judge:fixtures/brief/box-witness.json
 603f92f5489f5d8f42189ebbb585a48a0781fe2dddf5423c7307b91353bf550b  data  judge:fixtures/brief/brief-floor-area.cases.json
 60cc28800912bc1cbedb1a998c4f29b0d0f84f6685a06bc157aef94830423bff  data  judge:fixtures/brief/brief-headroom.cases.json
@@ -513,7 +514,7 @@ f417f52a48d476b49a8db7ba17009a4577f930ba64e188d348a14caa0963f298  data  judge:fi
 6413ec864af67f4e772df97999e697a0d8c6a5259c4674778adeadcc767dfb5a  data  judge:jobs.json
 4709e38b2fbd6765266f3dc56c1f8ff8a0e6f1f741c09b97315ca6e7bdc9f796  code  judge:lib/api.mjs
 d1bd20d27c491ba77f3eebdf1f69250e5143cfbec514d84782f35a1cf3924034  code  judge:lib/bilinear.mjs
-b89e84b12b6acf042395e05393bd0b70c90f10d6a863ed98256bd3ac92c6a3d7  code  judge:lib/brief.mjs
+d4ced49a67d77bb156db0af209b9aea344e0e3c425934b6f31fc12dbe8754095  code  judge:lib/brief.mjs
 73b64cd4066d4b56dc9c2fe970571015194253c5be888e19c73d53fa8133a395  code  judge:lib/cage.mjs
 b336a6dfb5cf6fef363e55c353c348232880897d49e1f5421bd29025facc5664  code  judge:lib/cases.mjs
 c9516b7b78c6a1f6bab44a028d7ea89f921906e14e54a99262b535e135c16c3e  code  judge:lib/contract.mjs
