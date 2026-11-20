@@ -1,5 +1,12 @@
 [
  {
+  "id": "b19-literal-gallery-default-stack",
+  "kind": "good",
+  "doc": "b19-export",
+  "score": 1,
+  "slow": true
+ },
+ {
   "id": "v3-known-good",
   "kind": "good",
   "doc": "vault-v3",

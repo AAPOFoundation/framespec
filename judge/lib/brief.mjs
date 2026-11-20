@@ -122,7 +122,8 @@ export function skinMesh(surface, res = RES) {
     // points: the clear figures of an opening are read on those edges (fs-judge38 convergence, thresholds.json brief.measured_error).
     // Its coarser neighbours meet it with gaps of at most the coarse chord's sagitta (under 0.6 mm on the recipes), which no prism
     // passes and which moves an area by under 0.001 m2.
-    const K = cageSkin(surface), V = K.cage.vertices, F = K.cage.faces, zMin = Math.min(...V.map(v => v[2])), uses = new Map(); T = [];
+    const K = cageSkin(surface), V = K.cage.vertices, F = K.cage.faces, uses = new Map(); T = [];
+    let zMin = Infinity; for (const v of V) zMin = Math.min(zMin, v[2]);
     const edge = (a, b) => (a < b ? `${a},${b}` : `${b},${a}`); for (const f of F) f.v.forEach((a, c) => { const k = edge(a, f.v[(c + 1) % 4]); uses.set(k, (uses.get(k) ?? 0) + 1); });
     const open = f => f.v.some((a, c) => { const b = f.v[(c + 1) % 4]; return uses.get(edge(a, b)) === 1 && !(V[a][2] <= zMin + 1e-9 && V[b][2] <= zMin + 1e-9); });
     for (let f = 0; f < F.length; f++) { const n = open(F[f]) ? res.cage_n * res.cage_fine : res.cage_n;
@@ -322,8 +323,10 @@ function skyFrame(mesh, northDeg, headroom, floor) {
     const p = clip([0, 1, 2].map(e => { const x = tri[o + 3 * e], y = tri[o + 3 * e + 1]; return [x * c + y * s, -x * s + y * c, tri[o + 3 * e + 2]]; }), q => q[2] - headroom - eps);
     if (p.length) polys.push({ p, e0: Math.min(...p.map(q => q[0])), e1: Math.max(...p.map(q => q[0])), n0: Math.min(...p.map(q => q[1])), n1: Math.max(...p.map(q => q[1])) }); }
   const H = floor.hullU.map(([x, y]) => [x * c + y * s, -x * s + y * c]);
-  let lo = Infinity, hi = -Infinity; for (const q of polys) { lo = Math.min(lo, q.n0); hi = Math.max(hi, q.n1); }
-  const NB = bins(Number.isFinite(lo) ? lo : 0, Number.isFinite(hi) ? hi : 1, 0.25, polys.length, k => [polys[k].n0, polys[k].n1]), EB = bins(Number.isFinite(lo) ? Math.min(...polys.map(q => q.e0)) : 0, Number.isFinite(hi) ? Math.max(...polys.map(q => q.e1)) : 1, 0.25, polys.length, k => [polys[k].e0, polys[k].e1]);
+  // Mesh-sized arrays must not become call arguments: an ordinary skylight can cover hundreds of thousands of triangles.
+  let lo = Infinity, hi = -Infinity, eLo = Infinity, eHi = -Infinity;
+  for (const q of polys) { lo = Math.min(lo, q.n0); hi = Math.max(hi, q.n1); eLo = Math.min(eLo, q.e0); eHi = Math.max(eHi, q.e1); }
+  const NB = bins(Number.isFinite(lo) ? lo : 0, Number.isFinite(hi) ? hi : 1, 0.25, polys.length, k => [polys[k].n0, polys[k].n1]), EB = bins(Number.isFinite(lo) ? eLo : 0, Number.isFinite(hi) ? eHi : 1, 0.25, polys.length, k => [polys[k].e0, polys[k].e1]);
   const S = { polys, H, NB, EB }; mesh.sky.set(key, S); return S;
 }
 // Half the widest extent along axis `ax` (0 east, 1 north) at centre P with the other half-size fixed at `half`, plus eps.
@@ -339,7 +342,9 @@ function skyHalf(S, P, ax, half, eps) {
 export function passSky(mesh, northDeg, headroom, floor, o) {
   const S = skyFrame(mesh, northDeg, headroom, floor), eps = mesh.res.eps, step = mesh.res.sky_step, H = S.H;
   if (H.length < 3) return { pass: false, clear_width_m: 0, clear_height_m: 0, sill_m: null };
-  const ext = [0, 1].map(i => [Math.min(...H.map(p => p[i])), Math.max(...H.map(p => p[i]))]), cands = [H.reduce((a, p) => [a[0] + p[0] / H.length, a[1] + p[1] / H.length], [0, 0])];
+  const ext = [[Infinity, -Infinity], [Infinity, -Infinity]];
+  for (const p of H) for (let i = 0; i < 2; i++) { ext[i][0] = Math.min(ext[i][0], p[i]); ext[i][1] = Math.max(ext[i][1], p[i]); }
+  const cands = [H.reduce((a, p) => [a[0] + p[0] / H.length, a[1] + p[1] / H.length], [0, 0])];
   for (let x = ext[0][0] + step / 2; x < ext[0][1]; x += step) for (let y = ext[1][0] + step / 2; y < ext[1][1]; y += step) cands.push([x, y]);
   const best = (ax, half) => {   // the centre that gives the widest extent along ax, by the grid and then a pattern search from the best five
     const score = P => (inHull(H, P) ? 2 * skyHalf(S, P, ax, half, eps) : -1), top = cands.map(P => [score(P), P]).sort((a, b) => b[0] - a[0]).slice(0, 5); let out = top[0]?.[0] ?? 0;
@@ -444,7 +449,7 @@ export function sampleFormSurface(S, n, h = 1e-4) {
 function formSamples(surface, mesh, p) {
   if (surface.kind === 'patch' || surface.kind === 'formfind') return sampleFormSurface((u, v) => patchPoint(surface, u, v), p.patch_n);
   if (surface.kind === 'cage') { const K = cageSkin(surface), out = [];
-    for (let f = 0; f < K.cage.faces.length; f++) out.push(...sampleFormSurface((u, v) => K.point(f, u, v), p.cage_n)); return out; }
+    for (let f = 0; f < K.cage.faces.length; f++) for (const sample of sampleFormSurface((u, v) => K.point(f, u, v), p.cage_n)) out.push(sample); return out; }
   if (surface.kind === 'extrude' || surface.kind === 'revolve') {
     const out = [], revolve = surface.kind === 'revolve', sweep = (surface.sweep_deg ?? 360) * RAD;
     for (const s of profileSegments(surface)) {
