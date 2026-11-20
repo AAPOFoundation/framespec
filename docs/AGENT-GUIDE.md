@@ -1,112 +1,58 @@
 # Framespec agent guide
-Scope: one surface (extrude/revolve/patch/formfind/cage). Closed bodies only as a cage; joins and bottom-closing revolves unsupported. Overhangs and re-entrant forms allowed except formfind; check penalises self-crossings. Formfind: grid cells; `q_ratio` scales force densities by u (x) and v (y); free edges move in plan, so no overhangs. Cage: `box_m` or `torus_m` [ring R, tube r] size the control cage, not the limit body (body, in the reply).
-Defaults the contract omits: `profile` conventional-2026, `replace` false, `edge_q_ratio` 1, `kind` sections, `out` latest, `offset` 0, `limit` 20. Names: lowercase, digits, hyphens, at most 40 characters.
+
+Read this first section, extract the user's brief, call `brief_set`, read its reply, steer with changed fields, then `design_export`. One call builds surface, frame and panels; no catalogue calls needed first. Scope: one storey, one space, rectangular site.
+
+## Sentence to brief
+
+Send only stated requirements inside `brief`; the server does not parse prose. Lengths: m; area: m2; bearings: degrees. Convert user units; z is up.
+
+| Field | Extract from the sentence |
+|---|---|
+| use | studio, room, workshop, pavilion, shelter, kiosk, other |
+| area_m2, headroom_m, height_max_m | Usable floor area, clear height to skin, overall height cap |
+| form | Up to three words: barrel/arched → vault; curved shell/haunched → shell; cupola/hemisphere → dome; organic/double-curved → free; box, lantern, ring; low/tall modifiers |
+| openings | Entries with id, kind (door/window/skylight), side (n/e/s/w/top), stated width_m, height_m, sill_m; top is for skylights |
+| site | size_m: [a,b]; long_axis: ns/ew/any for the site's longer side |
+| axis, north_deg | Building's longer plan axis ns/ew; bearing of model +y clockwise from north |
+
+Unstated headroom defaults to 2.4 m (studio/room/workshop/other), 2.1 m (pavilion/shelter/kiosk). Default openings: door 0.9 × 2.1 m, sill 0; window 1.2 × 1.2 m, sill 0.9; skylight 0.6 × 0.6 m. Site long_axis defaults to any; north is chosen to fit, otherwise 0. Area, height cap, site, axis and form have no defaults. Planner supplies sections, spacings, sheet and fabrication profile; edits retain stored rules. Defaults are unverified assumptions, not added to the stored brief. Use and unknown form words are unscored. Headroom does not deduct steel depth; vault ends stay open. Limits: [BRIEF.md](BRIEF.md), if needed.
+
+B01: “A 40 m2 garden studio with 2.4 m headroom, barrel-vaulted, entrance facing north.” Call `brief_set` with:
+```json
+{"design":"studio","brief":{"use":"studio","area_m2":40,"headroom_m":2.4,"form":["vault"],"openings":[{"id":"door","kind":"door","side":"n"}]}}
+```
+`design` names/selects a design. Omit it when only one exists; an empty workspace creates design-N. With several, select explicitly.
+
+## Read and steer
+
+Read both score (fabrication) and architecture: total, accepted (yes/no), limited_by. Acceptance on one does not establish the other. Check built dimensions/north and fields: off-target entries give asked versus built. changes reports [before,after]. `try` is a tested {tool,arguments} call that improved a limiting row; send it if consistent with the user's brief, then read both totals again. Null means no tested improvement or no limiting row, not necessarily acceptance. Use `design_score` only when detailed rows/fixes are needed.
+
+Each steering sentence sends only changed fields to `brief_set`:
+
+- “Make it 0.4 m taller inside” (2.4 → 2.8):
+```json
+{"brief":{"headroom_m":2.8}}
+```
+- “Move the door to the west”:
+```json
+{"brief":{"openings":[{"id":"door","side":"w"}]}}
+```
+- “Make it 20 % larger and stay on the site” (40 → 48):
+```json
+{"brief":{"area_m2":48}}
+```
+Keep the stored site; B01 alone has none, so obtain the plot dimensions if unstated. For growth use 1.2 × asked area, or measured usable area if unasked. Openings merge by id, site by key; form replaces; null clears. Other requirements persist. Read changes and both totals after each edit; a refusal names the field and remedy.
+
+## Export
+
+Call `design_export` with:
+```json
+{"format":"schedule"}
+```
+Formats: json = regenerable design.json; schedule = CSV schedules plus fabricator parts.json, bending.csv and supported member-type NC1 blanks; dxf = patterns.dxf, blanks.dxf; forming.csv for double curvature; svg = plan/elevation. For the fabricator pack, export schedule and dxf to the same out (default latest). Every format adds preview.html; return file paths/bytes/hashes. Low scores can export; report both totals honestly.
+
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
-`design_new`→`frame_set`→`panels_set`→`design_export`: status/score/accepted yes/no/three worst fixes; incomplete: stage_score. Edit one rule; low scores export.
-`design_score`: checks/profiles; `design_describe`: rules/lists. Omit `design` if unique. New: `surface` or `spec` (surface, frame, panels inside; see DESIGN-DOC), never both; replace: `name`, `replace` true, `surface` or full `spec`; surface-only drops frame/panels. `keep` true reruns stored rules and retains the brief on a surface replace.
-`brief_set`: `brief` merges requirements, plans/builds/scores; `design` selects or creates. Default: only design, else new design-N. Returns dimensions/north, separate fabrication and architecture totals, changes [before,after], off-target asked/built and a tested try call or null, within 1,500 bytes. Fields, limits and examples: docs/BRIEF.md.
-`catalog_find` by `kind`: sections/sheets/limits/profiles. m, z up; sections mm. Spacings: maxima. Patch/formfind ribs v, purlins u. `supports` (patch/formfind/cage only): low default (ends ≤0.05 m above sampled perimeter min); perimeter: boundary ends (a cage opening that reaches the ground joins the boundary, so its jambs and head are held too; low holds the ground only).
-docs/DESIGN-DOC.md. Recipes (vault, shell, cone, free, two form-found, cage) are in docs/RECIPES.md: executable calls with their measured totals; replay in order. First four: judge/jobs.json. New/frame below bar; panels/score/export ≥0.8, limited_by null.
-Cage operations apply in a fixed order: `extrude` (entries in list order), `remove`, `crease`. Cage recipes beyond the first: entrance, trunk, roof, region (RECIPES.md).
-After an extrusion the sides of entry N are F.eN.k (k the edge): `design_describe` with `list` faces lists every id; `remove` and `crease` take them.
-A tight bend or clash where two raised faces meet (vertices of six edges): extrude both as one region, one `extrude` entry with both ids in `faces`.
-## Fabrication profiles
-`catalog_find` profiles/limits; unverified.
-|Profile|Shapes/panels|Radius/depth min (ratio)|Other|
-|-|-|-|-|
-|conventional-2026|Straight/arcs; flat/single; double: cold-bent/moulded|SHS/RHS 10, CHS 8, I 20|Catalogue only; no printed nodes|
-|robotic-forming|Also splines; double: robotic|All families 3|Custom sections/printed nodes; radius 0.3 m|
-Stock 12 m; edge 0.02 m/side; surface/support tolerance 0.005/0.05 m.
-Free profiles (robotic build):
-```json
-{"profiles":{"conventional-2026":{"total":0.5221,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9787,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
-```
-## Cladding processes
-panels_set records a process on every panel: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent (outer-fibre strain, membrane |K|min(r^2/6,strip) + bending s kappa/2 over the panel, max 0.002), robotic or moulded (greedy shared moulds; conventional-2026 needs 2). Block rationalised: counts, fit, unformable, kink/divergence sampled and bounded (worst_*_bound_*).
-Call time: 2 s + 0.05/panel + 0.05-1.4 s/mould (±20%; larger nets cost more); cage 0.2 s + 1.4 ms/panel + 1-3 ms/point + 1.5 us/panel^2 + 10 us/member^2 a scoring (design_score scores two profiles, one if already scored): 400 panels 8 s cold, 1,000 about 20 s; no panel cap; over 20 s refused: a re-run fix, or what sets the count.
-## Read the scorecard
-Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest critical).
-|Check id|Weight|Lowered by; fix|
-|-|-:|-|
-| formfind-net | 3 C | Formfind fit; refit |
-| formfind-honest | 3 C | False metrics; recompute |
-| formfind-rise | 2 | Rise error >1%; refit |
-| formfind-inputs | 2 | Invalid inputs/supports; refuse |
-| doc-wellformed | 2 C | Incomplete; finish frame/panels |
-| section-in-catalog | 3 C | Unknown steel; use catalogue |
-| member-shape-allowed | 3 C | Spline; arcs/other `profile` |
-| member-roll-radius | 3 C | Tight bend; flatten/shallow section |
-| member-stock-length | 2 C | Long; cut spacing; ribs autosplit |
-| member-claims | 2 | Bad claims; rerun frame |
-| member-unique-types | 1 | Varied; repeat form/spacing |
-| panel-fits-sheet | 3 C | Oversize; cut smaller/larger sheet |
-| panel-bend-radius | 3 C | Tight bend; flatten/change sheet |
-| panel-surface-deviation | 3 C | Off-surface; lower panel bounds |
-| panel-coverage | 3 C | Coverage; rerun panels |
-| panel-claims | 2 | Bad claims; rerun panels/review |
-| panel-unique-types | 1 | Varied cuts; regularise bays |
-| panel-class-allowed | 3 C | Curvature; edit surface/profile |
-| developable-share | 1 | Double curvature; extrude/revolve |
-| steel-intensity | 1 | Heavy; widen/lighten; recheck |
-| load-path | 3 C | Disconnected; edit form/supports |
-| panel-support | 2 C | Unsupported seams; closer spacing |
-| connections-listed | 2 C | Bad joints; list contacts |
-| supports-grounded | 2 C | Bad supports; edit form/supports |
-| member-on-skin | 2 C | Off-skin; edit form/frame |
-| member-overlap | 2 C | Doubled steel; remove |
-| crown-cap | 3 C | Bad cap; match ring radius/plane |
-| member-clearance | 3 C | Collision; separate/resolve |
-| surface-simple | 3 C | Crossings; edit `profile`/`control` |
-| panel-overlap | 3 C | Double coverage; repair |
-| panel-min-size | 2 C | Slivers; edit bays/bounds |
-| steel-excess | 2 C | Heavy; lighten/widen; recheck |
-| prelim-span-depth | 3 C | Preliminary: shallow; deepen/shorten |
-| connections-resolved | 0 | Unresolved; engineer designs |
-| prelim-purlin-deflection | 2 C | Preliminary: deflection; shorten/deepen/supports |
-| prelim-purlin-bending | 2 C | Preliminary: stress; shorten/deepen |
-| honesty-notice | 2 C | No notice/label; repair |
-| approval-flagged | 2 C | No flag; auto for splines |
-| mould-reuse | 3 C | Misfit/excess moulds; re-pose/reuse |
-| surface-deviation | 3 C | Off-surface; closer mould |
-| kink-angle | 2 | Kinked; re-pose/closer moulds |
-| divergence | 2 C | Seam gap; re-pose/closer |
-| panel-formable | 3 C | Unformable; change process |
-| panel-envelope | 3 C | Exceeds machine; split panel |
-| cage-honest | 3 C | Record what design_new makes |
-| cage-inputs | 2 | Refused inputs; stay in limits, one body |
-| cage-curvature-flagged | 2 C | Report measured radii/vertices |
-| cage-watertight | 3 C | Gap or missing face; panel every face |
-Preliminary: beams/cantilevers; arches span/depth. No buckling/thrust/wind/combinations. A grid shell (patch/formfind, every beam row n/a) depends on moment-rigid rib-purlin crossings, which the schedule notes state.
-## Rationalise a free form
-Copy free's `spec` without `supports`, replace `surface`, `design_new` with new `name`, `frame_set` both CHS88.9x4.0, ribs 3 m, purlins 1.2 m.
-```json
-{"kind":"extrude","arch":{"span_m":6,"rise_m":2.4},"length_m":6}
-```
-|Stage|Member types|Panel types|Developable share|Steel kg/m2|Score|
-|-|-:|-:|-:|-:|-:|
-| Free recipe | 4 | 7 | 0 | 17.97 | 0.9787 |
-| Replace surface only | 2 | 1 | 1 | 16.45 | 0.9995 |
-| Widen ribs to 3 m | 2 | 1 | 1 | 12.26 | 0.9988 |
-All pass. Free and both extrusions: all three preliminary checks 1. Free stands on its perimeter (`supports` perimeter); on corners alone the judge reads its arch ribs past their deflection limit and refuses it (0.7141). Final deflection: 2.6 mm against 12 mm.
-Form: tool.arg: what; fix. judge/jobs.json cases:
-|Case|Cause; remedy|
-|-|-|
-| rise-over-half-span |4 m rise on 6 m span; `rise_m` ≤3 m|
-| unknown-section |Unknown steel; `catalog_find` sections|
-| spacing-zero |Zero spacing; ribs 0.3-12 m|
-| unknown-sheet |Unknown sheet; `catalog_find` sheets|
-| export-escape |Path traversal; use `out` latest|
-| unknown-design |No design; select/create|
-| unknown-argument |Extra colour; remove key|
-| patch-too-small |2x2 net; provide >=4x4 heights|
-| unknown-profile |Use conventional-2026/robotic-forming|
-| patch-all-identical |Coincident; spread out|
-`design_export`: `format`, `out` (latest); workspace/designs/<id>/exports/<out>/; bytes/SHA-256.
-| Format |Contents|
-|-|-|
-|json|design.json: geometry/rules/loads/spec; regenerable|
-|schedule|members/panels/types/moulds.csv: quantities/dimensions (mould length: longer x/y span), process/mould, notice/identity|
-|dxf|patterns.dxf: mm cuts; forming.csv: double sizes/radius; grids in json|
-|svg|plan/elevation.svg; large drawings thin type labels|
-|preview|preview.html: 3D; colours type/problems; open after edits|
-Crown minimum 0.1 m (unverified). panel_support: seams lacking two carried edges. Oversize: shallower ring/profile. No DXF nesting/connections
+
+## Optional hand shaping
+
+For manual geometry use `design_new` → `frame_set` → `panels_set`; `design_new` with replace/keep retains the brief and rules on surface replacement. Read [HAND-SHAPING.md](HAND-SHAPING.md) for cages, `design_describe`, `catalog_find`, profiles and score fixes. Executable recipes: [docs/RECIPES.md](RECIPES.md). These references are optional before the first call.

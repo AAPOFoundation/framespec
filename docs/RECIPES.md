@@ -1,4 +1,4 @@
-# Framespec recipes
+# Framespec recipes (optional)
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
 Executable: replay the calls in order from an empty workspace; each Totals line is the live result of the calls above it. Vault, shell, cone and free are judge/jobs.json. Guide: docs/AGENT-GUIDE.md.
 ### Vault: 6 m span, 2.4 m rise, 9 m length
