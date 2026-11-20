@@ -41,7 +41,7 @@ export async function suggestion(doc: DesignDoc & { spec: Spec }, architecture: 
     try {
       const plan = api.plan(doc.brief), made = buildDoc({ ...doc.spec, surface: plan.surface, north_deg: plan.north_deg }, reg);
       const next = api.score(made), before = architecture.rows.find((r: any) => r.id === limiting)?.score;
-      if (next.rows.find((r: any) => r.id === limiting)?.score > before)
+      if (next.total > architecture.total && next.rows.find((r: any) => r.id === limiting)?.score > before)
         return { tool: 'brief_set', arguments: { design: doc.id, brief: {} } };
     } catch { /* No truthful one-call improvement found. */ }
     return null;

@@ -11,6 +11,7 @@ export type Env = { workspace: string; tool: string };
 export { root, context, scope } from './context.ts';
 import { context, scope } from './context.ts';
 import { leversOf, teachingFix } from './levers.ts';
+import { architectureSummary, conciseFix } from './reply.ts';
 const cards = new Map<string, Promise<any>>();
 export function scored(doc: DesignDoc, profile = doc.profile!) {
   const key = `${doc.spec_hash}:${profile}`;
@@ -33,7 +34,7 @@ export function state(doc: DesignDoc) {
   return { status, preliminary: true, ...(doc.measurements ? { measurements: doc.measurements } : {}),
     ...(doc.crown_summary ? { crown_summary: doc.crown_summary } : {}) };
 }
-/** A cage design's results carry the short measurements: the full block comes with design_new and the summary of design_describe (core/src/modules/cage). */
+/** Cage edits carry short measurements; design_describe diagnostic pages retain the full block. */
 export const brief = (doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>) => doc.surface.kind === 'cage' ? { measurements: reg.get('cage').api!.short(doc.measurements), body: reg.get('cage').api!.body(doc) } : {};
 export async function structureNote(doc: DesignDoc): Promise<string> {
   const card = await scored(doc);
@@ -61,9 +62,9 @@ export const score = async (doc: DesignDoc) => {
   const worst = limiting ? [...summary.worst.slice(0, 2), { id: limiting.id, score: limiting.score, fix: limiting.fix ?? limiting.evidence?.error }] : summary.worst;
   const levers = await leversOf(doc, card, worst.map((r: any) => r.id));
   return { ...summary, accepted: verdict(card.accepted), scope,
-    ...(doc.brief ? { architecture: (await registry()).get('brief').api!.score(doc) } : {}),
+    ...(doc.brief ? { architecture: architectureSummary((await registry()).get('brief').api!.score(doc)) } : {}),
     ...(!doc.frame.members.length || !doc.panels.items.length ? { stage_score: state(doc).status } : {}),
-    worst: worst.map((r: any) => ({ ...r, fix: teachingFix(doc, { ...r, evidence: card.rows.find((x: any) => x.id === r.id)?.evidence }, levers) })), ...supportReport(doc, card) };
+    worst: worst.map((r: any) => ({ ...r, fix: conciseFix(teachingFix(doc, { ...r, evidence: card.rows.find((x: any) => x.id === r.id)?.evidence }, levers)) })), ...supportReport(doc, card) };
 };
 export async function profiles(doc: DesignDoc) {
   const reg = await registry(), result: Record<string, object> = {};
@@ -241,10 +242,10 @@ export async function commit(spec: Spec, env: Env) {
 }
 export function surfaceSummary(doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>) {
   const summary = reg.get('surface').api!.summary(doc.surface);
+  if (doc.surface.kind === 'formfind') return { kind: 'formfind', curvature: summary.curvature, area_m2: round(summary.area_m2) };
   const [lo, hi] = summary.bounds_m;
   return { ...summary, min_radius_m: Number.isFinite(summary.min_radius_m) ? round(summary.min_radius_m) : null,
     span_m: round(hi[0] - lo[0]), rise_m: round(hi[2] - lo[2]),
     ...(doc.surface.kind === 'extrude' ? { length_m: doc.surface.length_m } : {}),
-    ...(doc.crown_summary ? { crown_summary: doc.crown_summary } : {}),
-    ...(doc.measurements ? { ...doc.measurements, kind: 'formfind' } : {}) };
+    ...(doc.crown_summary ? { crown_summary: doc.crown_summary } : {}) };
 }

@@ -173,7 +173,7 @@ await test('brief tool and keep fit within the existing contract ceiling', t => 
   t.diagnostic(`contract ${total} bytes; brief_set schema ${schema} bytes`);
 });
 
-await test('guide jobs retain byte-identical replies, exported documents and spec hashes without a brief', () => {
+await test('guide jobs retain deterministic compact replies, unchanged exported documents and spec hashes without a brief', () => {
   const recipes = [...readFileSync(join(root, 'docs/RECIPES.md'), 'utf8').matchAll(/^```json\n([\s\S]*?)^```/gm)]
     .map(m => JSON.parse(m[1])).filter(Array.isArray);
   const baseline = recipes.map((calls: [string, object][]) => {
@@ -184,41 +184,41 @@ await test('guide jobs retain byte-identical replies, exported documents and spe
     return { id: doc.id, replies: digest(JSON.stringify(replies.slice(0, -1))), document: digest(text), spec_hash: doc.spec_hash };
   });
   writeFileSync(join(run, 'legacy.json'), JSON.stringify(baseline, null, 2) + '\n');
-  // Merged 041c747 groups NC1 metadata in schedule replies. Documents and spec hashes are unchanged.
+  // fs-reply shortens presentation only. Document and spec hashes remain pinned to the previous bytes.
   assert.deepEqual(baseline, [
   {
     "id": "vault",
-    "replies": "25e0fc72eb274412672bcbb88b6ba9c2c8b58f2731e0a27a4858e9f0da098585",
+    "replies": "ce7f91cbb346148694354223c5453b91194cbc91944762031742e7171028f6d4",
     "document": "8a900159ec9a21401865a49b300b6f6177fa9007b64235de485d7b27b28c64b5",
     "spec_hash": "f4922ce1ecdca43c"
   },
   {
     "id": "shell",
-    "replies": "8b0a6c14eb83738d3d0b1517ef65d50024d9a97ea1d8f8ec7514dcfddf8df426",
+    "replies": "991ff908548c62c246253191af29898115a6df09aa1d9bdc6d0c48fae440ca35",
     "document": "8fc1cc852edad1e5fd6ccc9e9f264946b9e969fbe39a99999ffe1b99705ed8a9",
     "spec_hash": "f402330703db4701"
   },
   {
     "id": "cone",
-    "replies": "b1e5b1d1625926e64f06dc9c3661db7a876a979d0c30a12d0d7fc0220e23d463",
+    "replies": "c969bf58f931a65f139476786bcd1f13e97c3f242e81d658fea67ded641d97a5",
     "document": "1db7d8759bb69e773e6447415f1e973a8b25d41dc391aaff113ce3b6365bf237",
     "spec_hash": "942041f6a58429fc"
   },
   {
     "id": "free",
-    "replies": "83dbbf2e7100fc26f83fe522e0cc866ba619817cba3a7721c8e90980ba8f23a4",
+    "replies": "9b53e81306c38df4275cf121a0639e82876df17ca560b045aaa84efc356e781a",
     "document": "0ef2c78f9ff6bfd8f20ca5b3c6710a8a8701a632737aea0942d3ca8cab82fdd2",
     "spec_hash": "5fab4ec384a9335f"
   },
   {
     "id": "four-edges",
-    "replies": "85c6ffaea24f5b6a620d9485e9fd0c88b40c1b3579306b0d2ffb4ef7d017d65c",
+    "replies": "4edcb5b737e1dfe85f90f3a84368659c53359476f61ad55601bb6ea2a383cb2f",
     "document": "c67d9f914a9eb9d934765027bac0f5d34142de513fd79e33c4b0be0fb9208f7d",
     "spec_hash": "8f04595f41ba3f13"
   },
   {
     "id": "edge-cables",
-    "replies": "5500014cb48ac66507d361502a2b3f86850b9ab39396033f342261a4ec222ba2",
+    "replies": "2304df88b66e6c5c900c4e8d8921cda3781b6cbaa5a95b31b2c884c25a4f422d",
     "document": "e489a811cb5aaa7adddad916647c9e0a93ae7456fe0bba13ef327a98fe16c451",
     "spec_hash": "f170632d544f3af5"
   }

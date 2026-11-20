@@ -72,8 +72,8 @@ for (const profile of ['robotic-forming', 'conventional-2026']) test(`${profile}
   for (const [tool, args] of [['design_score', {}], ['design_describe', {}], ['design_export', { format: 'json' }]] as const) {
     const report = await call(ws, tool, args);
     reporting(report.score ?? report);
-    if (tool === 'design_score') assert.deepEqual(report.checks.map(({ id, score, weight }: any) => ({ id, score, weight })),
-      card.rows.filter((r: any) => r.status !== 'n/a').map(({ id, score, weight }: any) => ({ id, score, weight })));
+    if (tool === 'design_score') assert.deepEqual(report.checks.map(({ id, score }: any) => ({ id, score })),
+      card.rows.filter((r: any) => r.status !== 'n/a').map(({ id, score }: any) => ({ id, score })));
     assert.equal(report.preliminary, true);
   }
   assert.equal(card.rows.find((r: any) => r.id === 'panel-min-size').score, 1);
