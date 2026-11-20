@@ -2,6 +2,7 @@ import { registry } from '../../../core/src/design.ts';
 import { after, structureNote, state, commit, handler, surfaceSummary } from '../common.ts';
 import { designs, openDesign } from '../store.ts';
 import { CALL_LIMIT_S, formfindSeconds, gridMessage } from '../../../core/src/budget.ts';
+import { cageMeasurements } from '../reply.ts';
 import { refuse } from '../validate.ts';
 
 export default handler('design_new', async (args, env) => {
@@ -70,12 +71,11 @@ export default handler('design_new', async (args, env) => {
         `give that end x > 0 for an open bottom, for example [0.4, ${Number(at![1]!.toFixed(3))}], or draw the profile rising from the foot to the axis`);
     }
   }
-  const result = await commit(spec, env), catalog = reg.get('catalog').api!, cageApi = cage ? reg.get('cage').api! : undefined;
-  return { ...state(result.doc), ...(cageApi ? cageApi.view(result.doc, true) : {}), id, hash: result.hash, summary: cageApi ? cageApi.inputs(result.doc.surface) : surfaceSummary(result.doc, reg),
+  const result = await commit(spec, env), cageApi = cage ? reg.get('cage').api! : undefined;
+  return { ...state(result.doc), ...(cageApi ? { ...cageApi.view(result.doc, true), measurements: cageMeasurements(result.doc) } : {}),
+    id, hash: result.hash, summary: cageApi ? cageApi.inputs(result.doc.surface) : surfaceSummary(result.doc, reg),
     legend: { units: result.doc.units,
-      limits: cage ? { box_m: [0.5, 200], torus_m: [0.25, 100], divisions: [1, 12], extrude_entries: 16, by_m: [-50, 50], scale: [0, 4], faces: 400 } : { span_m: [0.5, 60], rise_m: [0.1, 30], flat_rise_m: 0, length_m: [0.5, 200],
-      rib_spacing_m: [0.3, 12], purlin_spacing_m: [0.3, 6], max_width_m: [0.2, 3], max_length_m: [0.2, 12], joint_m: [0, 0.05] },
-      sections: catalog.sections().map((s: { name: string }) => s.name), sheets: catalog.sheets().map((s: { name: string }) => s.name),
-      profiles, data_verified: false }, score: cageApi && !(spec.frame && spec.panels) ? { stage_score: state(result.doc).status } : result.score, notes: result.doc.notes, structure_note: await structureNote(result.doc),
+      ...(cage ? { limits: { box_m: [0.5, 200], torus_m: [0.25, 100], divisions: [1, 12], extrude_entries: 16, by_m: [-50, 50], scale: [0, 4], faces: 400 } } : {}),
+      data_verified: false }, score: cageApi && !(spec.frame && spec.panels) ? { stage_score: state(result.doc).status } : result.score, notes: result.doc.notes, structure_note: await structureNote(result.doc),
     next: after((result.score as { accepted?: string }).accepted, !spec.frame ? 'frame_set' : !spec.panels ? 'panels_set' : 'design_export') };
 });

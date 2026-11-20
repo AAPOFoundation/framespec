@@ -3,7 +3,7 @@ Scope: one surface (extrude/revolve/patch/formfind/cage). Closed bodies only as 
 Defaults the contract omits: `profile` conventional-2026, `replace` false, `edge_q_ratio` 1, `kind` sections, `out` latest, `offset` 0, `limit` 20. Names: lowercase, digits, hyphens, at most 40 characters.
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
 `design_new`→`frame_set`→`panels_set`→`design_export`: status/score/accepted yes/no/three worst fixes; incomplete: stage_score. Edit one rule; low scores export.
-`design_score`: checks/profiles; `design_describe`: rules/lists. Omit `design` if unique. New: `surface` or `spec` (surface, frame, panels inside; see DESIGN-DOC), never both; replace: `name`, `replace` true, `surface` or full `spec`; surface-only drops frame/panels. `keep` true reruns stored rules and retains the brief on a surface replace.
+`design_score`: checks/other profiles; `design_describe`: rules/lists; `limit` without `list` pages full diagnostics (DESIGN-DOC). Omit `design` if unique. New: `surface` or `spec` (surface, frame, panels inside; see DESIGN-DOC), never both; replace: `name`, `replace` true, `surface` or full `spec`; surface-only drops frame/panels. `keep` true reruns stored rules and retains the brief on a surface replace.
 `brief_set`: `brief` merges requirements, plans/builds/scores; `design` selects or creates. Default: only design, else new design-N. Returns dimensions/north, separate fabrication and architecture totals, changes [before,after], off-target asked/built and a tested try call or null, within 1,500 bytes. Fields, limits and examples: docs/BRIEF.md.
 `catalog_find` by `kind`: sections/sheets/limits/profiles. m, z up; sections mm. Spacings: maxima. Patch/formfind ribs v, purlins u. `supports` (patch/formfind/cage only): low default (ends ≤0.05 m above sampled perimeter min); perimeter: boundary ends (a cage opening that reaches the ground joins the boundary, so its jambs and head are held too; low holds the ground only).
 docs/DESIGN-DOC.md. Recipes (vault, shell, cone, free, two form-found, cage) are in docs/RECIPES.md: executable calls with their measured totals; replay in order. First four: judge/jobs.json. New/frame below bar; panels/score/export ≥0.8, limited_by null.
@@ -17,9 +17,9 @@ A tight bend or clash where two raised faces meet (vertices of six edges): extru
 |conventional-2026|Straight/arcs; flat/single; double: cold-bent/moulded|SHS/RHS 10, CHS 8, I 20|Catalogue only; no printed nodes|
 |robotic-forming|Also splines; double: robotic|All families 3|Custom sections/printed nodes; radius 0.3 m|
 Stock 12 m; edge 0.02 m/side; surface/support tolerance 0.005/0.05 m.
-Free profiles (robotic build):
+Free: robotic-forming 0.9787, accepted yes, limited_by null. Other profile:
 ```json
-{"profiles":{"conventional-2026":{"total":0.5221,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9787,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
+{"profiles":{"conventional-2026":{"total":0.5221,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"}}}
 ```
 ## Cladding processes
 panels_set records a process on every panel: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent (outer-fibre strain, membrane |K|min(r^2/6,strip) + bending s kappa/2 over the panel, max 0.002), robotic or moulded (greedy shared moulds; conventional-2026 needs 2). Block rationalised: counts, fit, unformable, kink/divergence sampled and bounded (worst_*_bound_*).

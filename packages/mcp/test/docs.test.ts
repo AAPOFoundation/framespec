@@ -115,7 +115,9 @@ for (const index of [4, 5]) test(`formfind recipe ${index - 3}: live measurement
     assert.equal(model.panels.length, doc.panels.items.length);
     assert.ok(model.panels.every((p: any) => p.points.length >= 4));
   }
-  for (const response of results) assert.deepEqual(response.measurements, measurements);
+  for (const [index, response] of results.entries()) if (index !== 3) assert.deepEqual(response.measurements, measurements);
+  const detail = await call(ws, 'design_describe', { limit: 1 });
+  assert.equal(detail.rows[0].field, 'measurements'); assert.deepEqual(detail.rows[0].value, measurements);
   const second = await replay(recipe), repeated = await document(second.ws);
   assert.equal(JSON.stringify(repeated), JSON.stringify(doc));
   assert.deepEqual(second.results[4].files.map((f: any) => f.sha256), results[4].files.map((f: any) => f.sha256));

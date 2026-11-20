@@ -22,9 +22,9 @@ export default handler('panels_set', async (args, env) => {
   return { ...state(doc), ...brief(doc, reg), id, hash, panels: items.length, unique_types: new Set(items.map(p => p.type)).size,
     members: doc.frame.members.length, mass_kg: round(doc.frame.members.reduce((n, m) => n + m.mass_kg, 0)),
     frame_changed: JSON.stringify(previous.frame) !== JSON.stringify(doc.frame),
-    pattern_m: typeRows(doc).filter(t => t.kind === 'panel').slice(0, 20).map(t => ({ type: t.type,
+    pattern_m: typeRows(doc).filter(t => t.kind === 'panel').slice(0, 1).map(t => ({ type: t.type,
       width_m: round(t.width_m), length_m: round(t.length_m) })),
-    patterns_next: new Set(items.map(p => p.type)).size > 20 ? 'design_describe list types' : null,
+    patterns_next: new Set(items.map(p => p.type)).size > 1 ? 'design_describe list types' : null,
     notes: doc.notes, structure_note: await structureNote(doc),
     classes, ...(rationalised ? { rationalised } : {}), score, next: after(score.accepted, spec.frame ? 'design_export' : 'frame_set') };
 });

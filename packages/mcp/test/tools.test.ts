@@ -7,6 +7,7 @@ import { scoreDesign, scoreProfiles, scoreSummary } from '../../../judge/lib/sco
 import { registry } from '../../core/src/design.ts';
 import { problemPanels } from '../../core/src/modules/export/problems.ts';
 import { definitions, instructions, capabilities } from '../src/tools/index.ts';
+import { conciseFix } from '../src/reply.ts';
 import { writeExports } from '../src/store.ts';
 import { call, document, jobRun, jobsFile, root, sha, tree, workspace } from './helpers.ts';
 
@@ -36,7 +37,7 @@ for (const job of jobsFile.jobs) test(`${job.id}: five calls, all edit scores ag
       const doc = await document(ws), ctx = loadContext({ root, profile: doc.profile });
       const expected = scoreSummary(await scoreDesign(doc, ctx));
       const { stage_score, panel_support, ...reported } = last.score;
-      assert.deepEqual(reported, { ...expected, accepted: expected.accepted ? 'yes' : 'no',
+      assert.deepEqual(reported, { ...expected, worst: expected.worst.map((r: any) => ({ ...r, fix: conciseFix(r.fix) })), accepted: expected.accepted ? 'yes' : 'no',
         scope: 'fabrication only; not a strength check' });
     }
   }
@@ -52,10 +53,13 @@ for (const job of jobsFile.jobs) test(`${job.id}: five calls, all edit scores ag
     assert.equal(reported.total, conventional.total); assert.equal(reported.limited_by, conventional.limited_by);
   }
   for (const [id, expected] of Object.entries((await scoreProfiles(doc, { root })).profiles)) {
-    assert.deepEqual(described.profiles[id], { ...(expected as object), accepted: (expected as any).accepted ? 'yes' : 'no', scope: 'fabrication only; not a strength check' });
+    const { total, accepted, limited_by } = described;
+    const reported = id === described.profile ? { total, accepted, limited_by } : described.profiles[id];
+    assert.deepEqual(reported, { ...(expected as object), accepted: (expected as any).accepted ? 'yes' : 'no',
+      ...(id === described.profile ? {} : { scope: 'fabrication only; not a strength check' }) });
   }
   assert.deepEqual(described.checks, card.rows.filter((r: any) => r.status !== 'n/a').map((r: any) =>
-    ({ id: r.id, score: r.score, weight: r.weight, ...(r.preliminary === true ? { preliminary: true } : {}), ...(r.score < 1 ? { fix: r.fix } : {}) })));
+    ({ id: r.id, score: r.score, ...(r.score < 1 ? { fix: conciseFix(r.fix) } : {}) })));
   for (const format of ['json', 'schedule', 'dxf', 'svg']) {
     const output = await call(ws, 'design_export', { format, out: format });
     const expected = [...reg.get('export').api!.formats[format](doc),

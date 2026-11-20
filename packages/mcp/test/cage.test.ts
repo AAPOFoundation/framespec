@@ -7,17 +7,21 @@ import { definitions, instructions } from '../src/tools/index.ts';
 
 const BOX = { kind: 'cage', box_m: [10, 6, 3], divisions: [3, 2, 1], remove: ['bottom-*'] }, TORUS = { kind: 'cage', torus_m: [6, 2], divisions: [6, 4] };
 const FRAME = { rib_section: 'SHS100x100x5.0', rib_spacing_m: 2, purlin_section: 'SHS75x75x4.0', purlin_spacing_m: 1.5 };
+const measurements = async (ws: string) => (await call(ws, 'design_describe', { limit: 1 })).rows[0].value;
 const fails = async (ws: string, tool: string, args: object) => { try { await call(ws, tool, args); } catch (error) { return (error as Error).message; } throw new Error(`${tool} did not refuse`); };
 
-test('design_new builds a cage, records it with its measurements, and returns the full measurements', async () => {
+test('design_new builds a cage, records it with its measurements, and pages the full measurements', async () => {
   const ws = workspace(), made = await call(ws, 'design_new', { surface: BOX, name: 'open-box' });
   assert.equal(made.id, 'open-box'); assert.match(made.status, /^cage only/); assert.equal(made.next, 'frame_set');
   assert.deepEqual(made.summary, BOX); assert.equal(made.measurements.faces.count, 16); assert.equal(made.measurements.openings, 1);
-  assert.ok(made.measurements.irregular.tightest.length === 4 && typeof made.measurements.sampling === 'string');
+  assert.ok(made.measurements.irregular.tightest.length === 1);
   const state = JSON.parse(readFileSync(join(ws, 'designs/open-box/state.json'), 'utf8'));
   assert.deepEqual(state.surface, BOX);   // the stored spec holds the inputs only; the cage is rebuilt on open
   const described = await call(ws, 'design_describe', {});
-  assert.deepEqual(described.measurements, made.measurements); assert.deepEqual(described.summary, BOX);
+  assert.equal(described.measurements.area_m2, made.measurements.area_m2); assert.deepEqual(described.summary, BOX);
+  const full = await measurements(ws); assert.equal(full.irregular.tightest.length, 4);
+  assert.deepEqual(full.irregular.tightest[0].at_m, made.measurements.irregular.tightest[0].at_m);
+  assert.equal(typeof full.sampling, 'string');
 });
 
 test('design_new accepts a cage in spec form and on a torus, and the same inputs give the same hash and the same result', async () => {
@@ -27,15 +31,16 @@ test('design_new accepts a cage in spec form and on a torus, and the same inputs
   assert.equal(typeof a.measurements.volume_m3, 'number');
 });
 
-test('every other tool call on a cage design returns the short measurements, which are the full ones in brief', async () => {
+test('cage summaries and list pages return short measurements; score retains the body', async () => {
   const ws = workspace(); await call(ws, 'design_new', { surface: BOX });
   const full = (await call(ws, 'design_describe', {})).measurements, score = await call(ws, 'design_score', {}), rows = await call(ws, 'design_describe', { list: 'members' });
-  for (const result of [score, rows]) {
+  for (const result of [rows]) {
     assert.deepEqual(Object.keys(result.measurements), ['bounds_m', 'area_m2', 'min_radius_m', 'max_radius_m', 'openings', 'handles', 'closed', 'irregular']);
     assert.deepEqual(result.measurements.bounds_m, full.bounds_m); assert.equal(result.measurements.area_m2, full.area_m2); assert.equal(result.measurements.irregular.count, full.irregular.count);
     assert.ok(Buffer.byteLength(JSON.stringify(result.measurements)) < 400);
   }
-  assert.match(score.note, /not a building/);
+  assert.match(score.note, /not a building/); assert.equal(score.measurements, undefined);
+  assert.deepEqual(score.body.limit_body_m, [10, 6, 3]);
 });
 
 test('each cage refusal reaches the agent as design_new.surface.<key> under 300 bytes, and as spec.surface.<key> in spec form', async () => {
@@ -90,11 +95,12 @@ test('the tool contract (definitions plus instructions) stays within 9,000 bytes
 test('a cage design reopens from its stored inputs with the same cage and measurements, which a fresh cage module reproduces', async () => {
   const ws = workspace(), made = await call(ws, 'design_new', { surface: BOX, name: 'again' });
   const described = await call(ws, 'design_describe', { design: 'again' }), stored = JSON.parse(readFileSync(join(ws, 'designs/again/state.json'), 'utf8'));
-  assert.equal(JSON.stringify(described.measurements), JSON.stringify(made.measurements)); assert.equal(described.hash, made.hash);
+  const full = await measurements(ws);
+  assert.equal(described.measurements.area_m2, full.area_m2); assert.equal(described.hash, made.hash);
   const fresh = (await import('../../core/src/modules/cage/module.ts?fresh')).default;   // no memo: the measurements are recomputed from the stored inputs
-  assert.equal(JSON.stringify(fresh.api.measure(stored.surface)), JSON.stringify(made.measurements));
+  assert.equal(JSON.stringify(fresh.api.measure(stored.surface)), JSON.stringify(full));
   const exported = JSON.parse(readFileSync(join(ws, (await call(ws, 'design_export', { format: 'json' })).files[0].path), 'utf8'));
-  assert.equal(JSON.stringify(exported.measurements), JSON.stringify(made.measurements)); assert.equal(JSON.stringify(exported.surface.cage), JSON.stringify(fresh.api.cage(stored.surface)));
+  assert.equal(JSON.stringify(exported.measurements), JSON.stringify(full)); assert.equal(JSON.stringify(exported.surface.cage), JSON.stringify(fresh.api.cage(stored.surface)));
 });
 
 // fs-cage-ops: `extrude` and `crease` through the tools, and decision D4 (the patch branch publishes no oneOf; validate.ts keeps its refusal).
