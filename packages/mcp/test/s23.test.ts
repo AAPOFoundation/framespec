@@ -288,10 +288,11 @@ async function session(calls: Call[]) {
 }
 for (const fixture of baselines) await test(`${fixture.id}: first brief_set below 15 s, identical reply and exported document`, async t => {
   const { ws, rows } = await session([['brief_set', fixture.args], ['design_export', { format: 'json' }]]);
-  const first = rows[0]!, { try: optional, ...reply } = first.value;
+  const first = rows[0]!, { try: optional, next, ...reply } = first.value;
+  assert.equal(next, reply.score.accepted === 'yes' && reply.architecture.accepted === 'yes' ? 'design_export' : undefined);
   writeFileSync(join(run, `${fixture.id}-reply.json`), first.text + '\n');
   assert.ok(first.seconds < 15, `${fixture.id}: ${first.seconds.toFixed(3)} s >= 15 s`);
-  assert.equal(sha(JSON.stringify(reply)), fixture.reply, 'all reply bytes except try');
+  assert.equal(sha(JSON.stringify(reply)), fixture.reply, 'all reply bytes except try and the added next');
   // B16's improvement and B21's null may become absent when the deterministic search allowance is exhausted.
   if (['B16', 'B21'].includes(fixture.id)) assert.ok(optional === undefined || JSON.stringify(optional) === JSON.stringify(fixture.try));
   else assert.deepEqual(optional, fixture.try);

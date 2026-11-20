@@ -12,7 +12,8 @@ export { root, context, scope } from './context.ts';
 import { context, scope } from './context.ts';
 import { leversOf, teachingFix } from './levers.ts';
 import { architectureSummary, conciseFix } from './reply.ts';
-import { REMEDY_REAL_OVER_ESTIMATE } from './clash.ts';
+import type { briefBudget } from './brief-budget.ts';
+export { briefBudget } from './brief-budget.ts';
 const cards = new Map<string, Promise<any>>();
 export function scored(doc: DesignDoc, profile = doc.profile!) {
   const key = `${doc.spec_hash}:${profile}`;
@@ -99,28 +100,6 @@ type Trial = { text: string; members: number; panels: number; seconds: number };
 /** The estimate of a cage call (budget.ts `cageSeconds`) for the document and the number of scorings the tool makes; a caller may pass its own (the tests do, to run the refusal on a design the real estimate lets through). */
 export type Estimate = (doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, scores: number) => number;
 const estimate: Estimate = (doc, reg, scores) => cageSeconds(reg.get('cage').api!.work(doc.surface, doc.frame.members) as CageWork, doc.panels.items.length, scores);
-/** One deterministic allowance covers planning, the retained build/score and optional improvements. No clock controls the reply. */
-export function briefBudget(plan: { surface: Spec['surface']; evaluations: number }, reg: Awaited<ReturnType<typeof registry>>) {
-  // B16 before reuse: 9.1 s / two evaluations / 70 faces. Keep that conservative planning allowance after clipping reuse.
-  const cage = plan.surface.kind === 'cage';
-  const planning_s = plan.evaluations * (cage ? 0.065 * reg.get('cage').api!.cage(plan.surface).faces.length : 0.5);
-  let spent_s = planning_s;
-  const cost = (doc: DesignDoc) => {
-    if (doc.surface.kind !== 'cage') return 1.5;
-    const chs = doc.frame.members.every(m => reg.get('catalog').api!.section(m.section)?.od_mm !== undefined);
-    return REMEDY_REAL_OVER_ESTIMATE[chs ? 'chs' : 'other'] * estimate(doc, reg, 1);
-  };
-  return {
-    get seconds() { return spent_s; },
-    built(doc: DesignDoc) { spent_s = planning_s + cost(doc); },
-    reserve(doc: DesignDoc, scale = 1) {
-      // Smaller bays can grow both the member/panel count and their pair checks; reserve before constructing the candidate.
-      const next_s = cost(doc) / (doc.surface.kind === 'cage' ? scale ** 4 : 1);
-      if (spent_s + next_s > 12) return false;
-      spent_s += next_s; return true;
-    },
-  };
-}
 const compact = (x: number) => Number(x.toPrecision(4));
 type Search = { trial?: Trial; spacingHolds: boolean };
 /** What set the count of a layout refused past the ceiling (core CageOverBudget): where the surface tolerance or the sheet set it, a wider spacing (and for the tolerance a larger sheet) leaves it where it was, so none is tried. */
@@ -218,6 +197,8 @@ function cageTrials(spec: Spec, reg: Awaited<ReturnType<typeof registry>>, tool:
 }
 /** The refusal of a cage call over the budget: the estimate and what it is for, then the change that was built and estimated again (or what remains to try). */
 function cageRefusal(spec: Spec, reg: Awaited<ReturnType<typeof registry>>, env: Env, scores: number, estimateOf: Estimate, what: string, members?: number, governs?: Governs): never {
+  // A brief rebuilds its surface: hand-shaping remedies for a layout failure would be discarded by the next call.
+  if (env.briefWork) refuse(env.tool, 'brief.area_m2', what, 'reduce brief.area_m2 or change brief.form, then repeat brief_set');
   const { trial, spacingHolds } = cageTrials(spec, reg, env.tool, scores, estimateOf, members, governs);
   const rerun = trial ? ` (re-run: ${trial.members} members${trial.panels ? `, ${trial.panels} panels` : ''}, ${tenths(trial.seconds)} s)` : '';
   // The refusal keeps its fix whole and cuts its fault first (validate.ts refuse), so the fault is short and the remedy carries its re-run.
@@ -230,10 +211,12 @@ function scorings(doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, too
 }
 export function cageBudget(spec: Spec, doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, env: Env, estimateOf: Estimate = estimate): void {
   if (doc.surface.kind !== 'cage' || !doc.frame.members.length) return;
-  const scores = scorings(doc, reg, env.tool), seconds = Math.max(env.briefWork?.seconds ?? 0, scores ? estimateOf(doc, reg, scores) : 0);
+  const scores = scorings(doc, reg, env.tool), seconds = env.briefWork?.estimate(doc) ?? (scores ? estimateOf(doc, reg, scores) : 0);
   if (!overBudget(seconds)) return;
   const terms = `${doc.frame.members.length} members, ${doc.panels.items.length} panels${scores > 1 ? ', two profiles' : ''}`;
-  cageRefusal(spec, reg, env, scores, estimateOf, `estimated call time ${tenths(seconds)} s exceeds the ${CALL_LIMIT_S} s budget (${terms})`, doc.frame.members.length);
+  const what = `estimated call time ${tenths(seconds)} s exceeds the ${CALL_LIMIT_S} s budget (${terms})`;
+  if (env.briefWork) env.briefWork.refuse(spec, doc, what);
+  cageRefusal(spec, reg, env, scores, estimateOf, what, doc.frame.members.length);
 }
 /** Builds the document, turning a layout past the ceiling (core CageOverBudget) into the refusal with a tested change. */
 function build(spec: Spec, reg: Awaited<ReturnType<typeof registry>>, env: Env, estimateOf: Estimate = estimate): DesignDoc {
