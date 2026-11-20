@@ -176,13 +176,11 @@ function score(id: string, phase: string, doc: any) {
     const digest = createHash('sha256').update(old).digest('hex').slice(0, 12); writeFileSync(resolve(scratch, `${id}-${phase}-${digest}.json`), old);
   } }
   writeFileSync(file, json);
-  // B19's skylight mesh exceeds V8's default spread-call stack in the locked judge; give its CLI 4 MiB, without changing its definitions.
-  const stack = '--stack-size=4096';
-  const key = createHash('sha256').update(json).update(readFileSync('judge/LOCK.sha256')).update(process.version).update(stack).digest('hex');
+  const key = createHash('sha256').update(json).update(readFileSync('judge/LOCK.sha256')).update(process.version).digest('hex');
   // Reuse only a previously executed check-run on identical exported bytes and the identical locked instrument.
   if (existsSync(reportFile)) { const old = JSON.parse(readFileSync(reportFile, 'utf8')); if (old.key === key && old.selftest?.intact && old.lock?.intact) return old; }
   let text = '';
-  try { text = execFileSync(process.execPath, [stack, '--import', preload, 'judge/check-run.mjs', '--suite', 'design', '--input', file, '--profile', doc.profile, '--json'],
+  try { text = execFileSync(process.execPath, ['--import', preload, 'judge/check-run.mjs', '--suite', 'design', '--input', file, '--profile', doc.profile, '--json'],
     { encoding: 'utf8', timeout: 550000, maxBuffer: 8 << 20, env: { ...process.env, NODE_TEST_CONTEXT: undefined } }); }
   catch (error: any) { if (error.stdout?.trim().startsWith('{')) text = error.stdout; else throw error; }
   const result = { key, ...JSON.parse(text) };
