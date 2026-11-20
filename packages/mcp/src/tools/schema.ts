@@ -30,9 +30,9 @@ export const brief = nested({ use: nullable('string'), area_m2: nullable('number
   height_max_m: nullable('number'), form: { ...nullable('array'), items: text, maxItems: 3,
     description: 'vault|shell|dome|free|box|ring|lantern|low|tall (+synonyms).' },
   openings: { ...nullable('array'), maxItems: 8, items: {},
-    description: 'By id; defaults door/window/skylight, door-2 etc. New: kind+side n|e|s|w|top; width_m,height_m,sill_m; drop:true removes.' },
+    description: 'By id; defaults door/window/skylight, door-2 etc. New: kind+side n|e|s|w|top; sizes only if stated; drop:true removes.' },
   site: { ...nullable('object'), description: 'size_m:[a,b],long_axis:ns|ew|any; merge keys.' },
-  axis: { enum: ['ns', 'ew', null] }, north_deg: nullable('number') });
+  axis: { enum: ['ns', 'ew', null], description: 'Only if stated.' }, north_deg: nullable('number') });
 export const briefSchema = object({ design, brief: { ...brief, description: 'Stated only; null clears; docs/BRIEF.md.' } }, ['brief']);
 export const surface = { oneOf: [
   nested({ kind: { const: 'formfind' }, plan: nested({ size_m: pair }, ['size_m']),
