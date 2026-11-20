@@ -21,9 +21,15 @@ export function seed(b: Brief, get: Get): Input {
   if (kind === 'vault' || kind === 'shell') {
     if (b.openings?.some(o => o.side === 'top' || norm(bearing[o.side] - north) % 180 !== 0))
       fault('openings', `a ${kind}'s long sides carry no openings; use box, or put the opening at an end (north_deg also fixes the ends)`);
-    const width = kind === 'shell' || low ? 8 : b.site && Math.min(...b.site.size_m) <= 5 ? 5 : b.height_max_m && b.height_max_m <= 3 ? 6 : 7;
-    const rise = kind === 'shell' ? (low ? 2.6 : 3.6) : low ? 2.4 : width / 2;
-    const p = kind === 'shell' ? curve.threeCentred(width, rise, low ? 1.2 : 1.5) : curve.segmental(width, rise);
+    let width = kind === 'shell' || low ? 8 : b.site && Math.min(...b.site.size_m) <= 5 ? 5 : b.height_max_m && b.height_max_m <= 3 ? 6 : 7;
+    let rise = kind === 'shell' ? (low ? 2.6 : 3.6) : low ? 2.4 : width / 2;
+    let p = kind === 'shell' ? curve.threeCentred(width, rise, low ? 1.2 : 1.5) : curve.segmental(width, rise);
+    // Ridge sections follow the longer model dimension. A short vault needs a narrower span at the same usable area.
+    for (let i = 0; kind === 'vault' && i < 16 && area / section(p, curve).width(h) <= width; i++) {
+      width = low ? Math.max(2 * rise, width * 0.95) : width * 0.95;
+      if (!low) rise = width / 2;
+      p = curve.segmental(width, rise);
+    }
     const usableWidth = section(p, curve).width(h);
     if (!(usableWidth > 0)) fault('headroom_m', `${h} m reaches the crown of the ${kind}; lower headroom or choose a taller form`);
     surface = { kind: 'extrude', profile: p, length_m: area / usableWidth };
@@ -123,7 +129,7 @@ export function plan(brief: Brief, get: Get, previous?: Spec): Plan {
     else if (s.torus_m) {
       next = { ...s, torus_m: [s.torus_m[0] * scale, s.torus_m[1]] };
       // Removing the whole underside cuts a torus into a genus-zero annulus. Retain one underside strip away from the doors.
-      if (evaluation === 1 && m.form_values.handles === 0) {
+      if (evaluation === 1 && get('cage').api.measure(s).handles === 0) {
         const bridge = Array.from({ length: 8 }, (_, i) => i).find(i => !s.remove.includes(`ring-${i}-0`))!;
         next.remove = s.remove.filter((id: string) => ![4, 5, 6, 7].some(j => id === `ring-${bridge}-${j}`));
       }

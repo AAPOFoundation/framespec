@@ -6,7 +6,7 @@ export type Brief = {
   use?: string; area_m2?: number; headroom_m?: number; height_max_m?: number; form?: string[]; openings?: Opening[];
   site?: { size_m: [number, number]; long_axis?: 'ns' | 'ew' | 'any' }; axis?: 'ns' | 'ew'; north_deg?: number;
 };
-export type OpeningMeasure = { id: string; side: Side; pass: boolean; clear_width_m: number; clear_height_m: number; sill_m: number };
+export type OpeningMeasure = { id: string; side: Side; pass: boolean; clear_width_m: number; clear_height_m: number; sill_m: number | null };
 export type Triangle = [Point3, Point3, Point3];
 /** Synthetic closed-form fixtures can supply triangles to the same skin kernel. This is not a design input or an MCP surface kind. */
 export type MeshSkin = { kind: 'triangles'; triangles: Triangle[]; handles?: number };
@@ -21,7 +21,7 @@ export type Measured = {
   north_deg: number; footprint_m2: number; usable_m2: number; headroom_share: number; plan_m: { ew: number; ns: number };
   height_m: number; lowest_m: number; axis: 'ns' | 'ew' | 'none'; site_overrun_m: number; openings: OpeningMeasure[];
   form: Record<string, boolean | null>; form_values: FormValues;
-  proportions: { rise_over_span: number; height_over_length: number; opening_wall_share: Record<string, number> };
+  proportions: { rise_over_span: number; height_over_length: number; opening_wall_share: Record<string, number | null> };
 };
 export type Dependency = { api: Record<string, any>; probes?: Record<string, (input: any) => any> };
 export type Get = (id: string) => Dependency;

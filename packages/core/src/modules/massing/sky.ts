@@ -27,7 +27,7 @@ export function sky(triangles: Triangle[], hull: Point2[], o: Opening, headroom_
     const other = 1 - axis, low = p[other]! - otherSize_m / 2 + eps, high = p[other]! + otherSize_m / 2 - eps;
     const ids = new Set<number>();
     for (let k = Math.floor(low / 0.25); k <= Math.floor(high / 0.25); k++) for (const id of indexed[other]!.get(k) ?? []) ids.add(id);
-    let half = 50;
+    let half = 100;
     for (const id of ids) {
       const poly = clip(clip(polygons[id]!, other, low, 1), other, high, -1);
       if (!poly.length) continue;
@@ -60,5 +60,5 @@ export function sky(triangles: Triangle[], hull: Point2[], o: Opening, headroom_
   };
   const width = best(0, d.height_m), height = best(1, d.width_m);
   return { id: o.id, side: 'top', pass: width >= d.width_m && height >= d.height_m,
-    clear_width_m: round(width), clear_height_m: round(height), sill_m: 0 };
+    clear_width_m: round(Math.min(width, 100)), clear_height_m: round(Math.min(height, 100)), sill_m: null };
 }
