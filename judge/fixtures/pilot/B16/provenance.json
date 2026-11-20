@@ -1,7 +1,7 @@
 {
   "source": "MCP stdio initialize then tools/call; unchanged state and JSON export",
   "synthetic": true,
-  "product_revision": "2f44204ffadebcb9c05adbd1c7a0465fb815abec",
+  "product_revision": "bcb3954a1aed3cfb5725808605565527b771e1b6",
   "task": "B16",
   "intended": "known-good replay candidate",
   "note": "B01 includes a supported wider-vault edit. B16 deliberately preserves the literal brief_set output, including any product/judge disagreement. No model run, tokens or timing claimed. Preview not copied; not a pilot-score input.",
@@ -52,6 +52,12 @@
             "limited_by": "prelim-purlin-deflection",
             "scope": "fabrication only; not a strength check"
           },
+          "architecture": {
+            "total": 1,
+            "accepted": "yes",
+            "limited_by": null
+          },
+          "changes": {},
           "fields": {
             "use": {
               "unscored": "pavilion"
@@ -62,33 +68,39 @@
             },
             "site.size_m": {
               "met": true,
-              "measured": {
-                "ew": 5.914,
-                "ns": 4.224,
-                "overrun_m": 0
-              }
+              "measured": [
+                5.914,
+                4.224,
+                0
+              ]
             },
             "openings.door": {
               "met": true,
-              "measured": {
-                "side": "s",
-                "clear_width_m": 2.804,
-                "clear_height_m": 2.396,
-                "sill_m": 0,
-                "width_ratio": 3.116,
-                "height_ratio": 1.141
-              }
+              "measured": [
+                "s",
+                2.804,
+                2.396,
+                0
+              ]
             },
             "openings.window": {
               "met": true,
-              "measured": {
-                "side": "e",
-                "clear_width_m": 1.653,
-                "clear_height_m": 1.47,
-                "sill_m": 0.83,
-                "width_ratio": 1.378,
-                "height_ratio": 1.225
-              }
+              "measured": [
+                "e",
+                1.655,
+                1.47,
+                0.83
+              ]
+            }
+          },
+          "try": {
+            "tool": "frame_set",
+            "arguments": {
+              "design": "design-1",
+              "purlin_section": "CHS88.9x4.0",
+              "purlin_spacing_m": 0.8999999999999999,
+              "rib_section": "CHS88.9x4.0",
+              "rib_spacing_m": 1.7999999999999998
             }
           }
         }
@@ -148,8 +160,8 @@
           "files": [
             {
               "path": "designs/design-1/exports/latest/design.json",
-              "bytes": 733549,
-              "sha256": "5a3a717332983e9c0c859f6516ad0a6d2235abd6f92a999800d74704e821cc11"
+              "bytes": 733547,
+              "sha256": "027ac40b56485bfe72dfd2304228f79e9e03c9c7b84adb939bf8e78f5021866e"
             },
             {
               "path": "designs/design-1/exports/latest/preview.html",
@@ -161,6 +173,40 @@
           "accepted": "yes",
           "scope": "fabrication only; not a strength check",
           "limited_by": "prelim-purlin-deflection",
+          "architecture": {
+            "applies": true,
+            "total": 1,
+            "accepted": "yes",
+            "limited_by": null,
+            "bar": 0.8,
+            "rows": [
+              {
+                "id": "brief-floor-area",
+                "weight": 3,
+                "score": null
+              },
+              {
+                "id": "brief-headroom",
+                "weight": 2,
+                "score": 1
+              },
+              {
+                "id": "brief-honest",
+                "weight": 3,
+                "score": 1
+              },
+              {
+                "id": "brief-openings",
+                "weight": 3,
+                "score": 1
+              },
+              {
+                "id": "brief-site",
+                "weight": 2,
+                "score": 1
+              }
+            ]
+          },
           "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.",
           "preview": "Open designs/design-1/exports/latest/preview.html for the user."
         }
@@ -169,7 +215,7 @@
   ],
   "sha256": {
     "workspace/designs/design-1/state.json": "2387ad05cf30ddb61df5a915aa3bd8f8061f52ad885a3b91d80080b22e8c2da9",
-    "workspace/designs/design-1/exports/latest/design.json": "5a3a717332983e9c0c859f6516ad0a6d2235abd6f92a999800d74704e821cc11"
+    "workspace/designs/design-1/exports/latest/design.json": "027ac40b56485bfe72dfd2304228f79e9e03c9c7b84adb939bf8e78f5021866e"
   },
-  "transcript_sha256": "eff395cffe8c1b2f6ed84ef12e06ff45e96df5b6d982117ae4652f3870f27bd5"
+  "transcript_sha256": "75462ecfd12e819c7f6960f992ddfdd2b05dff389a13eb1833bb37ba5557fd9f"
 }
