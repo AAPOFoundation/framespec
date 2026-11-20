@@ -1,16 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContext } from '../../../judge/lib/api.mjs';
-import { drivers, scoreDesign } from '../../../judge/lib/score.mjs';
+import { drivers, scoreArchitecture, scoreDesign } from '../../../judge/lib/score.mjs';
 import { NOTICE } from '../../core/src/model.ts';
 import { definitions, instructions, load } from '../src/tools/index.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const guide = read('docs/AGENT-GUIDE.md'), reference = read('docs/DESIGN-DOC.md'), recipeDoc = read('docs/RECIPES.md');
+const handGuide = read('docs/HAND-SHAPING.md');
+const firstCall = guide.split('## Optional hand shaping')[0]!;
 const jobs = JSON.parse(read('judge/jobs.json'));
 const thresholds = JSON.parse(read('judge/thresholds.json'));
 const blocks = (text: string): any[] => [...text.matchAll(/^```json\n([\s\S]*?)^```/gm)].map(m => JSON.parse(m[1]));
@@ -34,8 +37,65 @@ async function document(ws: string, design?: string) {
   return JSON.parse(readFileSync(join(ws, output.files[0].path), 'utf8'));
 }
 
+test('the complete pre-first-call guide is at most 4,096 UTF-8 bytes', t => {
+  assert.ok(guide.includes('## Optional hand shaping'), 'explicit boundary before optional references');
+  const bytes = Buffer.byteLength(firstCall);
+  assert.ok(bytes <= 4096, `first-call guide is ${bytes} bytes`);
+  assert.ok(firstCall.includes(NOTICE));
+  t.diagnostic(`first-call guide ${bytes} bytes; full guide ${Buffer.byteLength(guide)} bytes`);
+});
+
+test('B01 from the guide replays over MCP stdio to both accepted totals and the fabricator exports', async t => {
+  const [args, ...examples] = blocks(firstCall), exportArgs = examples.at(-1);
+  const b01 = JSON.parse(read('judge/ab/brief-tasks.json')).tasks.find((task: any) => task.id === 'B01');
+  assert.ok(firstCall.includes(b01.prompt));
+  assert.deepEqual(args.brief, b01.expected_brief);
+  const ws = workspace(), calls = [
+    ['brief_set', args], ['design_export', { format: 'json' }],
+    ['design_export', exportArgs], ['design_export', { format: 'dxf' }],
+  ];
+  const messages = [
+    { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25' } },
+    { jsonrpc: '2.0', method: 'notifications/initialized' },
+    { jsonrpc: '2.0', id: 2, method: 'tools/list' },
+    ...calls.map(([name, arguments_], i) => ({ jsonrpc: '2.0', id: i + 3, method: 'tools/call', params: { name, arguments: arguments_ } })),
+  ];
+  const child = spawnSync(process.execPath, [join(root, 'packages/mcp/src/server.ts'), '--workspace', ws], {
+    input: messages.map(m => JSON.stringify(m)).join('\n') + '\n', encoding: 'utf8', timeout: 30000,
+  });
+  assert.equal(child.error, undefined); assert.equal(child.status, 0, child.stderr); assert.equal(child.stderr, '');
+  const replies = child.stdout.trim().split('\n').map(line => JSON.parse(line));
+  assert.deepEqual(replies.map(r => r.id), [1, 2, 3, 4, 5, 6]);
+  assert.equal(replies[0].result.protocolVersion, '2025-11-25');
+  const names = new Set(replies[1].result.tools.map((tool: any) => tool.name));
+  const mentioned = new Set(guide.match(/\b(?:brief|design|frame|panels|catalog)_[a-z_]+\b/g));
+  assert.ok(mentioned.has('brief_set') && mentioned.has('design_export'));
+  for (const name of mentioned) assert.ok(names.has(name), `unknown guide tool: ${name}`);
+  const results = replies.slice(2).map(r => {
+    assert.equal(r.error, undefined); assert.equal(r.result.isError, undefined, r.result.content[0].text);
+    return JSON.parse(r.result.content[0].text);
+  });
+  const [built, json, schedule, dxf] = results;
+  assert.equal(built.score.accepted, 'yes'); assert.equal(built.architecture.accepted, 'yes');
+  const doc = JSON.parse(readFileSync(join(ws, json.files.find((f: any) => f.path.endsWith('/design.json')).path), 'utf8'));
+  assert.deepEqual(doc.brief, b01.expected_brief); assert.deepEqual(doc.spec.brief, b01.expected_brief);
+  const ctx = loadContext({ root, profile: doc.profile });
+  const fabrication = await scoreDesign(doc, ctx), architecture = await scoreArchitecture(doc, ctx);
+  assert.equal(fabrication.accepted, true); assert.equal(architecture.accepted, true);
+  assert.equal(built.score.total, fabrication.total); assert.equal(built.architecture.total, architecture.total);
+  for (const exported of [json, schedule, dxf]) {
+    assert.equal(exported.accepted, 'yes'); assert.equal(exported.architecture.accepted, 'yes');
+    assert.equal(exported.total, built.score.total); assert.equal(exported.architecture.total, built.architecture.total);
+  }
+  const folder = join(ws, 'designs', args.design, 'exports', 'latest'), files = readdirSync(folder);
+  for (const file of ['design.json', 'members.csv', 'panels.csv', 'types.csv', 'parts.json', 'bending.csv',
+    'patterns.dxf', 'blanks.dxf', 'preview.html']) assert.ok(files.includes(file), file);
+  assert.ok(files.some(file => file.endsWith('.nc1')));
+  t.diagnostic(`B01 fabrication ${fabrication.total}; architecture ${architecture.total}; ${names.size} discovered tools`);
+});
+
 test('all JSON fences parse, and the four reference recipes are exact copies of the locked jobs', () => {
-  for (const text of [guide, reference, recipeDoc, read('README.md')]) {
+  for (const text of [guide, handGuide, reference, recipeDoc, read('README.md')]) {
     const fences = [...text.matchAll(/^```(\w*)\n([\s\S]*?)^```/gm)];
     for (const [, language, body] of fences) {
       if (/^[\s]*[\[{]/.test(body)) assert.equal(language, 'json');
@@ -123,7 +183,7 @@ for (const index of [4, 5]) test(`formfind recipe ${index - 3}: live measurement
 
 test('the documented free profile block equals live results under both profiles', async () => {
   const { ws, results } = await replay(recipes[3]);
-  assert.deepEqual(blocks(guide).find(b => b.profiles), { profiles: results[3].profiles });
+  assert.deepEqual(blocks(handGuide).find(b => b.profiles), { profiles: results[3].profiles });
   const doc = await document(ws);
   const card = await scoreDesign(doc, loadContext({ root, profile: 'conventional-2026' }));
   // Built for robotic-forming, the free job records robotic panels, which conventional-2026 does not offer: only its cold-bent panels (4 of 40) count as allowed.
@@ -132,7 +192,7 @@ test('the documented free profile block equals live results under both profiles'
   assert.ok(card.rows.find((r: any) => r.id === 'panel-class-allowed').score < 0.2);
 });
 
-test('backticked tool and argument names in the guide exist in definitions, including nested schemas', () => {
+test('backticked tool and argument names in the optional reference exist in definitions, including nested schemas', () => {
   const names = new Set(definitions.map(d => d.name));
   const visit = (node: any) => {
     if (!node || typeof node !== 'object') return;
@@ -140,7 +200,7 @@ test('backticked tool and argument names in the guide exist in definitions, incl
     for (const child of Object.values(node)) visit(child);
   };
   definitions.forEach(d => visit(d.inputSchema));
-  const prose = [guide, recipeDoc].map(text => text.replace(/^```[\s\S]*?^```/gm, '')).join('\n');
+  const prose = [handGuide, recipeDoc].map(text => text.replace(/^```[\s\S]*?^```/gm, '')).join('\n');
   const mentions = [...prose.matchAll(/`([^`]+)`/g)].map(m => m[1]);
   assert.ok(mentions.length > 30);
   for (const name of mentions) assert.ok(names.has(name), `unknown documented name: ${name}`);
@@ -148,7 +208,7 @@ test('backticked tool and argument names in the guide exist in definitions, incl
 
 test('every design check is documented once with its actual weight and critical status', () => {
   const ids = readdirSync(join(root, 'judge/checks/design')).filter(f => f.endsWith('.mjs')).map(f => f.slice(0, -4));
-  const rows = [...guide.matchAll(/^\| ([a-z][a-z-]+) \| (\d+)( C)? \| (.+) \|$/gm)];
+  const rows = [...handGuide.matchAll(/^\| ([a-z][a-z-]+) \| (\d+)( C)? \| (.+) \|$/gm)];
   assert.deepEqual(rows.map(m => m[1]).sort(), ids.sort());
   for (const [, id, weight, critical, prose] of rows) {
     assert.equal(Number(weight), thresholds.checks[id].weight, id);
@@ -158,7 +218,7 @@ test('every design check is documented once with its actual weight and critical 
 });
 
 test('README, both guides and the recipes retain the exact notice, and all documents stay within their budgets', () => {
-  for (const path of ['README.md', 'docs/AGENT-GUIDE.md', 'docs/DESIGN-DOC.md', 'docs/RECIPES.md']) assert.ok(read(path).includes(NOTICE), path);
+  for (const path of ['README.md', 'docs/AGENT-GUIDE.md', 'docs/HAND-SHAPING.md', 'docs/DESIGN-DOC.md', 'docs/RECIPES.md']) assert.ok(read(path).includes(NOTICE), path);
   for (const [path, limit] of [['README.md', 120], ['docs/AGENT-GUIDE.md', 220], ['docs/DESIGN-DOC.md', 160], ['AGENTS.md', 40]] as const) {
     assert.ok(read(path).trimEnd().split('\n').length <= limit, path);
   }
@@ -171,7 +231,7 @@ test('README, both guides and the recipes retain the exact notice, and all docum
 });
 
 test('the guide points to the recipes document, and the recipes document has its own size limit with room to grow', () => {
-  assert.match(guide, /docs\/RECIPES\.md/); assert.ok(guide.includes('Recipes (vault, shell, cone, free, two form-found, cage) are in docs/RECIPES.md'));
+  assert.match(guide, /docs\/RECIPES\.md/); assert.ok(handGuide.includes('Recipes (vault, shell, cone, free, two form-found, cage) are in docs/RECIPES.md'));
   // Recipes: 8,192 bytes and 60 lines against 4,306 bytes and 46 lines at fs-guide2; the guide keeps at least 800 of its 10,240 bytes free.
   assert.ok(Buffer.byteLength(recipeDoc) <= 8192, `docs/RECIPES.md ${Buffer.byteLength(recipeDoc)} bytes`);
   assert.ok(recipeDoc.trimEnd().split('\n').length <= 60, 'docs/RECIPES.md lines');
@@ -194,7 +254,7 @@ test('the independent vault fragment scores above 0.5 with intact geometry and t
 
 test('all current refusal cases are documented and the live refusals name a fault and remedy', async () => {
   const { ws } = await replay(recipes[0]);
-  const rows = guide.split('Form: tool.arg: what; fix.')[1].split('| Format |')[0];
+  const rows = handGuide.split('Form: tool.arg: what; fix.')[1].split('| Format |')[0];
   const ids = [...rows.matchAll(/^\| ([a-z][a-z-]+) \|/gm)].map(m => m[1]);
   assert.deepEqual(ids.sort(), jobs.refusals.map((r: any) => r.id).sort());
   for (const refusal of jobs.refusals) await assert.rejects(call(ws, refusal.tool, refusal.args), (error: Error) => {
@@ -207,7 +267,7 @@ test('all current refusal cases are documented and the live refusals name a faul
 test('the worked rationalisation follows one change per step and reproduces types, steel intensity and scores', async () => {
   const { ws } = await replay(recipes[3]);
   const before = await document(ws);
-  const surface = blocks(guide).find(b => b.kind === 'extrude');
+  const surface = blocks(handGuide).find(b => b.kind === 'extrude');
   const { supports, ...frame } = before.spec.frame; // an extrusion takes no supports: the guide says to copy free's spec without them
   await call(ws, 'design_new', { name: 'repeated-arc', spec: { ...before.spec, surface, frame } });
   const repeated = await document(ws, 'repeated-arc');
@@ -218,17 +278,17 @@ test('the worked rationalisation follows one change per step and reproduces type
     const row = (id: string) => card.rows.find((r: any) => r.id === id);
     const label = ['Free recipe', 'Replace surface only', 'Widen ribs to 3 m'][i];
     const expected = `| ${label} | ${costs.unique_members} | ${costs.unique_panels} | ${row('developable-share').score} | ${row('steel-intensity').evidence.kg_per_m2.toFixed(2)} | ${card.total.toFixed(4)} |`;
-    assert.ok(guide.includes(expected), expected);
+    assert.ok(handGuide.includes(expected), expected);
     assert.equal(card.accepted, true);
     assert.equal(row('prelim-span-depth').score, 1);
     for (const id of ['prelim-purlin-deflection', 'prelim-purlin-bending']) {
       assert.equal(row(id).score, 1);
       assert.equal(row(id).status, 'ok');
     }
-    assert.ok(guide.includes('Free and both extrusions: all three preliminary checks 1.'));
+    assert.ok(handGuide.includes('Free and both extrusions: all three preliminary checks 1.'));
     if (i === 2) {
       const beam = row('prelim-purlin-deflection').evidence;
-      assert.ok(guide.includes(`Final deflection: ${beam.deflection_mm} mm against ${beam.allowed_mm} mm.`));
+      assert.ok(handGuide.includes(`Final deflection: ${beam.deflection_mm} mm against ${beam.allowed_mm} mm.`));
     }
   }
 });

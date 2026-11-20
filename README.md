@@ -21,22 +21,22 @@ The server uses MCP over stdio and confines design files and exports to that wor
 {"mcpServers":{"framespec":{"command":"node","args":["/absolute/path/to/framespec/packages/mcp/src/server.ts","--workspace","/absolute/path/to/design-workspace"]}}}
 ```
 
-The client starts the process. Follow [the agent guide](docs/AGENT-GUIDE.md) for checks and remedies, and [the recipes](docs/RECIPES.md) for seven executable recipes with measured results. For independent design.json authors, use [the document reference](docs/DESIGN-DOC.md).
+The client starts the process. Read the short first section of [the agent guide](docs/AGENT-GUIDE.md): extract the sentence into `brief_set`, read both totals and `try`, steer with changed fields, then export. [Hand shaping](docs/HAND-SHAPING.md) and [the recipes](docs/RECIPES.md) are optional. For independent design.json authors, use [the document reference](docs/DESIGN-DOC.md).
 
 ## Tools
 
 | Tool | Action and result |
 |---|---|
-| design_new | Create an extrude, revolve or patch surface, or recreate an exported spec; returns identity, units, catalogue legend and score. |
 | brief_set | Create or steer from a structured brief in one call; returns built dimensions, fabrication score and measured requirements. See [briefs](docs/BRIEF.md). |
+| design_new | Optional hand shaping: create a surface or recreate an exported spec; returns identity, units, catalogue legend and score. |
 | frame_set | Replace section and spacing rules; returns members, used spacings, mass and score. |
 | panels_set | Replace sheet and panel-size rules; returns patterns, types, curvature classes and score. |
 | design_score | Return the full fabrication scorecard, all profile totals and cost drivers. |
 | design_describe | Return a summary or paged members, panels and types. |
 | catalog_find | Read sections, sheets, limits or profiles with units and provenance. |
-| design_export | Write json, schedule, dxf or svg; return paths, byte counts, hashes and score summary. |
+| design_export | Write json, schedule, dxf or svg, each with preview.html; schedule and dxf together supply the fabricator pack. Return paths, bytes, hashes and both totals. |
 
-An edit returns a score and fixes. Read it, change one rule and score again before export. A low score does not refuse an edit or export. Calls select the only design by default; name the design when the workspace contains several.
+A brief edit returns built dimensions, fabrication and architecture totals, changes, and a tested `try` call or null. Read both totals before steering or export. A low score does not refuse an edit or export. Calls select the only design by default; name the design when the workspace contains several.
 
 ## Profiles
 
@@ -59,7 +59,7 @@ Every limit in data/profiles/*.json is an unverified parameter. Use catalog_find
 
 ```sh
 ./check.sh
-node --test packages/mcp/test/docs.test.ts
+node --test --test-concurrency=2 packages/mcp/test/docs.test.ts
 node judge/check-run.mjs --suite stage --package fs-guide
 ```
 
