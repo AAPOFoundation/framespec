@@ -1,8 +1,17 @@
-import type { Spec } from '../../model.ts';
+import type { CurveProfile, Spec } from '../../model.ts';
 import type { Brief, Get } from './types.ts';
 import { bearing, headroom } from './types.ts';
 import { section } from './swept.ts';
 import type { Input } from './plan.ts';
+
+/** A tall three-centred vault: internally tangent side arcs and a smaller crown, with no straight legs. */
+function tallVault(span_m: number, rise_m: number): CurveProfile {
+  const a = span_m / 2, r = a / 2, R = (a * a + rise_m * rise_m - 2 * rise_m * r) / (2 * (a - r));
+  const x = r * (R - a) / (R - r), z = R * (rise_m - r) / (R - r);
+  return { start: [-a, 0], segments: [
+    { to: [-x, z], radius_m: R, bulge: 'left' }, { to: [x, z], radius_m: r, bulge: 'left' }, { to: [a, 0], radius_m: R, bulge: 'left' },
+  ] };
+}
 
 /** Retain the built proportions for partial edits; sizing remains a geometry-only operation. */
 export function steering(input: Input, brief: Brief, previous: Spec | undefined, get: Get): Input {
@@ -29,18 +38,20 @@ export function steering(input: Input, brief: Brief, previous: Spec | undefined,
       const maxLength = axis === 'ns' ? (alongNS ? long : short) : axis === 'ew' ? (alongNS ? short : long) : long;
       const maxSpan = axis === 'ns' ? (alongNS ? short : long) : axis === 'ew' ? (alongNS ? long : short) : short;
       if (length_m > maxLength) {
-        // Moving an end door may turn a vault across a narrow plot. Keep its height and fit a wider circular section.
-        const span = maxSpan, ceiling = Math.min(span / 2, brief.height_max_m ?? Infinity);
-        let rise = Math.min(s.high, ceiling), fitted = curve.segmental(span, rise), width = section(fitted, curve).width(h);
+        // A turned vault must keep its ridge along the longer model dimension while fitting the plot.
+        const vault = brief.form?.includes('vault'), span = vault ? Math.min(maxSpan, maxLength * 0.99) : maxSpan;
+        const ceiling = vault ? brief.height_max_m ?? Math.max(s.high, h + Math.sqrt(area)) : Math.min(span / 2, brief.height_max_m ?? Infinity);
+        const profileAt = (rise: number) => rise <= span / 2 ? curve.segmental(span, rise) : tallVault(span, rise);
+        let rise = Math.min(s.high, ceiling), fitted = profileAt(rise), width = section(fitted, curve).width(h);
         if (width < area / maxLength && ceiling > rise) {
           // Consecutive taller/turn/grow edits may exhaust the available length. Solve the least extra rise on the same site.
           let lo = rise, hi = ceiling;
-          if (section(curve.segmental(span, hi), curve).width(h) >= area / maxLength) {
+          if (section(profileAt(hi), curve).width(h) >= area / maxLength) {
             for (let i = 0; i < 40; i++) {
               const mid = (lo + hi) / 2;
-              if (section(curve.segmental(span, mid), curve).width(h) < area / maxLength) lo = mid; else hi = mid;
+              if (section(profileAt(mid), curve).width(h) < area / maxLength) lo = mid; else hi = mid;
             }
-            rise = hi; fitted = curve.segmental(span, rise); width = section(fitted, curve).width(h);
+            rise = hi; fitted = profileAt(rise); width = section(fitted, curve).width(h);
           }
         }
         if (width > 0 && area / width <= maxLength + 1e-9) { p = fitted; length_m = area / width; }

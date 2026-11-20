@@ -102,9 +102,10 @@ test('real stdio initialization identifies the server and supplies its instructi
   assert.equal(result.protocolVersion, '2025-06-18');
 });
 
-test('real stdio discovery matches all seven tool names, descriptions and schemas', async t => {
+test('real stdio discovery matches all eight tool names, descriptions and schemas', async t => {
   const s = await session(t), response = await s.request('tools/list');
-  assert.equal(response.result.tools.length, 7); assert.deepEqual(response.result.tools, definitions);
+  assert.equal(response.result.tools.length, 8); assert.deepEqual(response.result.tools, definitions);
+  assert.ok(response.result.tools.some((tool: { name: string }) => tool.name === 'brief_set'));
 });
 
 for (const job of jobs) test(`stdio ${job.id}: accepted within call and byte budgets, exported score agrees`, async t => {

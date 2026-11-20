@@ -30,26 +30,30 @@ const briefs: [string, any][] = [
   ['b02', { use: 'shelter', area_m2: 18, headroom_m: 2.1, form: ['vault'], site: { size_m: [5, 8], long_axis: 'ns' }, openings: [{ id: 'door', kind: 'door', side: 's' }] }],
   ['b06', { use: 'studio', area_m2: 50, headroom_m: 2.4, height_max_m: 4, form: ['shell'], openings: [{ id: 'door', kind: 'door', side: 's' }] }],
   ['b09', { use: 'room', area_m2: 30, headroom_m: 2.4, form: ['dome'], openings: [{ id: 'door', kind: 'door', side: 'e' }, { id: 'skylight', kind: 'skylight', side: 'top' }] }],
+  ['b14', { use: 'pavilion', area_m2: 40, headroom_m: 2.4, form: ['free'], site: { size_m: [9, 9] } }],
   ['b16', { use: 'pavilion', height_max_m: 4, site: { size_m: [8, 6] }, openings: [{ id: 'door', kind: 'door', side: 's' }, { id: 'window', kind: 'window', side: 'e' }] }],
   ['b17', { use: 'room', area_m2: 20, headroom_m: 2.4, height_max_m: 3.5, form: ['box'],
     openings: [{ id: 'door', kind: 'door', side: 's' }, { id: 'window', kind: 'window', side: 'e' }, { id: 'window-2', kind: 'window', side: 'w' }] }],
+  ['b21', { use: 'studio', area_m2: 30, headroom_m: 2.4, height_max_m: 4.5, form: ['lantern'], openings: [{ id: 'door', kind: 'door', side: 'e' }] }],
 ];
 // The CLI selftest launches synthetic tests; apply the owner's concurrency bound without editing the locked judge.
 const preload = join(run, 'test-concurrency.mjs');
 writeFileSync(preload, `import cp from 'node:child_process';
 import { syncBuiltinESMExports } from 'node:module';
-const spawn = cp.spawnSync;
-cp.spawnSync = (file, args, options) => spawn(file, args?.includes('--test') && !args.some(a => a.startsWith('--test-concurrency')) ?
-  ['--test-concurrency=2', '--test-timeout=600000', ...args] : args, options);
+for (const method of ['spawn', 'spawnSync']) {
+  const spawn = cp[method];
+  cp[method] = (file, args, options) => spawn(file, args?.includes('--test') && !args.some(a => a.startsWith('--test-concurrency')) ?
+    ['--test-concurrency=2', '--test-timeout=600000', ...args] : args, options);
+}
 syncBuiltinESMExports();
 `);
 
-for (const [id, brief] of briefs) await test(`${id}: one stdio call builds, measures and agrees with the independent fabrication CLI`, t => {
+for (const [id, brief] of briefs) await test(`${id}: one stdio call builds, measures and agrees with both independent CLI totals`, t => {
   const ws = workspace(), replies = wire(ws, [['brief_set', { design: id, brief }], ['design_export', { format: 'json' }]]);
   const reply = value(replies[0]), text = exported(ws, replies[1]), doc = JSON.parse(text);
   assert.deepEqual(doc.brief, brief); assert.deepEqual(doc.spec.brief, brief);
   assert.equal(reply.id, id); assert.equal(reply.score.accepted, 'yes');
-  assert.equal(reply.built.kind, id === 'b09' ? 'revolve' : ['b16', 'b17'].includes(id) ? 'cage' : 'extrude');
+  assert.equal(reply.built.kind, id === 'b09' ? 'revolve' : id === 'b14' ? 'patch' : ['b16', 'b17', 'b21'].includes(id) ? 'cage' : 'extrude');
   assert.equal(reply.built.north_deg, doc.brief_measured.north_deg);
   const asked = Object.keys(brief).flatMap(field => field === 'form' ? brief.form.map((w: string) => `form.${w}`) :
     field === 'openings' ? brief.openings.map((o: any) => `openings.${o.id}`) : field === 'site' ? Object.keys(brief.site).map(k => `site.${k}`) : [field]);
@@ -58,7 +62,8 @@ for (const [id, brief] of briefs) await test(`${id}: one stdio call builds, meas
     if (field === 'use') assert.equal(result.unscored, brief.use);
     else { assert.equal(result.met, true, field); assert.notEqual(result.measured, undefined, field); }
   }
-  for (const o of brief.openings) assert.equal(doc.brief_measured.openings.find((m: any) => m.id === o.id).pass, true);
+  for (const o of brief.openings ?? []) assert.equal(doc.brief_measured.openings.find((m: any) => m.id === o.id).pass, true);
+  for (const o of brief.openings ?? []) if (o.side === 'top') assert.equal(doc.brief_measured.proportions.opening_wall_share[o.id], null);
   // Contract section 9 grants full credit within 5%; section 8's 1% describes the starting analytic witnesses.
   if (brief.area_m2) assert.ok(Math.abs(doc.brief_measured.usable_m2 - brief.area_m2) / brief.area_m2 <= 0.05);
   const bytes = Buffer.byteLength(replies[0].content[0].text);
@@ -73,8 +78,13 @@ for (const [id, brief] of briefs) await test(`${id}: one stdio call builds, meas
   const card = judged.reports[0];
   assert.equal(reply.score.total, card.total); assert.equal(reply.score.accepted, card.accepted ? 'yes' : 'no');
   assert.equal(reply.score.limited_by, card.limited_by);
+  assert.equal(card.architecture.accepted, true);
+  assert.equal(card.architecture.rows.find((r: any) => r.id === 'brief-honest').score, 1);
+  assert.equal(reply.architecture.total, card.architecture.total);
+  assert.equal(reply.architecture.accepted, 'yes');
+  assert.equal(reply.architecture.limited_by, card.architecture.limited_by);
   writeFileSync(join(run, `${id}-report.json`), JSON.stringify({ reply_bytes: bytes, reply, judge: judged }, null, 2) + '\n');
-  t.diagnostic(`${id}: ${bytes} bytes; fabrication ${card.total}; accepted ${reply.score.accepted}; instrument intact`);
+  t.diagnostic(`${id}: ${bytes} bytes; fabrication ${card.total}; architecture ${card.architecture.total}; both accepted; instrument intact`);
 });
 
 await test('B01 steering preserves other fields and stored rules, and repeats across fresh stdio servers', () => {
@@ -174,28 +184,29 @@ await test('guide jobs retain byte-identical replies, exported documents and spe
     return { id: doc.id, replies: digest(JSON.stringify(replies.slice(0, -1))), document: digest(text), spec_hash: doc.spec_hash };
   });
   writeFileSync(join(run, 'legacy.json'), JSON.stringify(baseline, null, 2) + '\n');
+  // Merged 041c747 groups NC1 metadata in schedule replies. Documents and spec hashes are unchanged.
   assert.deepEqual(baseline, [
   {
     "id": "vault",
-    "replies": "28e08c9749ca8c0cf350659f3cef892b7c1d73d853c0d04cf3fa6da61f5e853d",
+    "replies": "25e0fc72eb274412672bcbb88b6ba9c2c8b58f2731e0a27a4858e9f0da098585",
     "document": "8a900159ec9a21401865a49b300b6f6177fa9007b64235de485d7b27b28c64b5",
     "spec_hash": "f4922ce1ecdca43c"
   },
   {
     "id": "shell",
-    "replies": "dfec2db5fbfec0093d97dc22e048811c7b7d0d833f7fd88639440c673d1437fd",
+    "replies": "8b0a6c14eb83738d3d0b1517ef65d50024d9a97ea1d8f8ec7514dcfddf8df426",
     "document": "8fc1cc852edad1e5fd6ccc9e9f264946b9e969fbe39a99999ffe1b99705ed8a9",
     "spec_hash": "f402330703db4701"
   },
   {
     "id": "cone",
-    "replies": "73d1157af45ba61f46f513dbe39ede77e9f9fdcc3944fdafaed010ad7edb367a",
+    "replies": "b1e5b1d1625926e64f06dc9c3661db7a876a979d0c30a12d0d7fc0220e23d463",
     "document": "1db7d8759bb69e773e6447415f1e973a8b25d41dc391aaff113ce3b6365bf237",
     "spec_hash": "942041f6a58429fc"
   },
   {
     "id": "free",
-    "replies": "4b62e6e6983cd272ceda3068ebd9aefaeef715070165db65a5e94e5e7cb6a074",
+    "replies": "83dbbf2e7100fc26f83fe522e0cc866ba619817cba3a7721c8e90980ba8f23a4",
     "document": "0ef2c78f9ff6bfd8f20ca5b3c6710a8a8701a632737aea0942d3ca8cab82fdd2",
     "spec_hash": "5fab4ec384a9335f"
   },

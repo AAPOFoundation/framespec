@@ -44,9 +44,11 @@ const results: any[] = [], equality: any[] = [];
 const preload = join(run, 'concurrency.mjs');
 writeFileSync(preload, `import cp from 'node:child_process';
 import { syncBuiltinESMExports } from 'node:module';
-const spawn = cp.spawnSync;
-cp.spawnSync = (file, args, options) => spawn(file, args?.includes('--test') && !args.some(a => a.startsWith('--test-concurrency')) ?
-  ['--test-concurrency=2', '--test-timeout=600000', ...args] : args, options);
+for (const method of ['spawn', 'spawnSync']) {
+  const spawn = cp[method];
+  cp[method] = (file, args, options) => spawn(file, args?.includes('--test') && !args.some(a => a.startsWith('--test-concurrency')) ?
+    ['--test-concurrency=2', '--test-timeout=600000', ...args] : args, options);
+}
 syncBuiltinESMExports();
 `);
 
@@ -87,6 +89,9 @@ for (const [id, original] of briefs.filter(([id]) => ['b01', 'b02', 'b09', 'b16'
     const patch = edit === 'taller' ? { headroom_m: Number((effectiveHeadroom(brief) + 0.4).toFixed(1)) } :
       edit === 'west' ? { openings: [{ id: 'door', side: 'w' }] } : { area_m2: Number(((brief.area_m2 ?? m.usable_m2) * 1.2).toFixed(2)) };
     const reply = await call(ws, 'brief_set', { brief: patch }), after = (await exported(ws, `after-${edit}`)).doc, a = after.brief_measured;
+    const judged = await scoreArchitecture(after, loadContext({ root }));
+    assert.equal(judged.rows.find((r: any) => r.id === 'brief-honest').score, 1, `${id} ${edit}: honest exported measurements`);
+    assert.equal(reply.architecture.total, judged.total);
     assert.ok(size(reply) <= 1500, `${id} ${edit}: ${size(reply)} bytes`);
     const expected = reg.get('brief').api!.merge(brief, patch); assert.deepEqual(after.brief, expected);
     near(a.usable_m2, edit === 'larger' ? (patch as any).area_m2 : m.usable_m2, 'usable area');

@@ -6,22 +6,19 @@ import { formValues, verdicts } from './forms.ts';
 import { meshOpenings } from './openings.ts';
 import { floor } from './floor.ts';
 import { sky } from './sky.ts';
+import { sectionPeaks } from './sections.ts';
 export function measure(doc: Document, brief: Brief, get: Get): Measured {
   const north = brief.north_deg ?? doc.north_deg ?? doc.brief_measured?.north_deg ?? 0, h = headroom(brief), s = doc.surface;
   const model = skin(doc, get, 0), geometry = north === 0 ? model : { ...model,
     triangles: model.triangles.map(t => t.map(p => compass(p, north)) as typeof t),
     samples: model.samples.map(s => ({ ...s, p: compass(s.p, north), normal: compass(s.normal, north) })) };
-  const sampled = raster(geometry.triangles, h);
+  const sampled = raster(geometry.triangles, h), formRaster = north === 0 ? sampled : raster(model.triangles, h);
   const exact = s.kind === 'extrude' || s.kind === 'revolve' ? swept(s, get('curve').api, north, h) : null;
   const [lo, hi] = exact ? bounds(exact.points) : [sampled.lo, sampled.hi];
-  const integrated = s.kind === 'revolve' || s.kind === 'cage' ? floor(model.triangles, h) : null;
-  const footprint = integrated?.footprint ?? exact?.footprint ?? sampled.footprint, usable = integrated?.usable ?? exact?.usableArea ?? sampled.usable;
+  const integrated = floor(model.triangles, h), footprint = integrated.footprint, usable = integrated.usable;
   const ew = hi[0] - lo[0], ns = hi[1] - lo[1];
-  const forms = formValues(geometry, sampled, h, s.kind === 'revolve');
+  const forms = formValues(model, formRaster, h, s.kind === 'revolve', footprint);
   forms.plan_fill = footprint / (ew * ns); forms.height_over_sqrt_footprint = hi[2] / Math.sqrt(footprint);
-  // A complete toroidal meridian has a handle even when it is represented as a revolve rather than a cage.
-  if (s.kind === 'revolve' && s.sweep_deg === 360 && s.profile.start.every((v, i) => Math.abs(v - s.profile.segments.at(-1)!.to[i]!) < 1e-8)) forms.handles = 1;
-  if (exact && s.kind === 'extrude') forms.straight_ridge = s.length_m >= ew / 1.05 || forms.straight_ridge;
   const asked = brief.openings ?? [], all: Opening[] = [...asked];
   if (s.kind === 'extrude') for (const [side, angle] of Object.entries({ n: 0, e: 90, s: 180, w: 270 })) {
     if (Math.abs(((angle - north + 360) % 180)) < 1e-8 && !asked.some(o => o.side === side))
@@ -31,29 +28,29 @@ export function measure(doc: Document, brief: Brief, get: Get): Measured {
     all.push({ id: 'unasked-top', kind: 'skylight', side: 'top' });
   if (!exact) for (const side of ['n', 'e', 's', 'w'] as const) if (!asked.some(o => o.side === side))
     all.push({ id: `unasked-${side}`, kind: 'door', side });
-  let openings = exact ? all.map(exact.opening) : meshOpenings(geometry.triangles, sampled, all, h);
-  // An open meridian gap joins the crown hole: measure its whole skylight passage, not just an inscribed crown circle.
-  if (s.kind === 'revolve' && s.sweep_deg < 360 && all.some(o => o.side === 'top')) {
-    const hull = integrated!.hull.map(p => compass([p[0], p[1], 0], north).slice(0, 2) as [number, number]);
-    const top = all.filter(o => o.side === 'top').map(o => sky(geometry.triangles, hull, o, h));
-    openings = openings.map(o => o.side === 'top' ? top.find(t => t.id === o.id)! : o);
-  }
-  openings = openings.filter(o => o.pass || asked.some(a => a.id === o.id));
+  const walls = all.filter(o => o.side !== 'top');
+  const wallOpenings = exact ? walls.map(exact.opening) : meshOpenings(geometry.triangles, sampled, walls, h);
+  const hull = all.some(o => o.side === 'top') ? integrated.hull.map(p => compass([p[0], p[1], 0], north).slice(0, 2) as [number, number]) : [];
+  // The entire roof passage counts, including an open meridian gap joined to the crown hole.
+  let wallIndex = 0;
+  const openings = all.map(o => o.side === 'top' ? sky(geometry.triangles, hull, o, h) : wallOpenings[wallIndex++]!)
+    .filter(o => o.pass || asked.some(a => a.id === o.id));
   let overrun = 0;
   if (brief.site) {
     const short = Math.min(...brief.site.size_m), long = Math.max(...brief.site.size_m);
     const nsFit = Math.max(0, ew - short, ns - long), ewFit = Math.max(0, ew - long, ns - short);
     overrun = brief.site.long_axis === 'ns' ? nsFit : brief.site.long_axis === 'ew' ? ewFit : Math.min(nsFit, ewFit);
   }
-  const shares: Record<string, number> = {};
+  const shares: Record<string, number | null> = {};
   for (const o of asked) {
+    if (o.side === 'top') { shares[o.id] = null; continue; }
     const w = o.width_m ?? (o.kind === 'door' ? 0.9 : o.kind === 'window' ? 1.2 : 0.6);
     const height = o.height_m ?? (o.kind === 'door' ? 2.1 : o.kind === 'window' ? 1.2 : 0.6);
-    // Orthographic silhouette, measured by projection union. The swept end section is integrated analytically.
-    const projection = geometry.triangles.map(t => t.map(p => o.side === 'top' ? p :
-      [o.side === 'n' || o.side === 's' ? p[0] : p[1], p[2], 0]) as typeof t);
-    const silhouette = exact && s.kind === 'extrude' && openings.find(x => x.id === o.id)?.pass ? exact.silhouette : raster(projection, 0, 192).footprint;
-    shares[o.id] = round(w * height / silhouette);
+    // The outer silhouette reaches down to the floor, including at an open end.
+    const angle = (north + (o.side === 'e' || o.side === 'w' ? 90 : 0)) * Math.PI / 180;
+    const section = sectionPeaks(model.triangles, angle, 2048);
+    const silhouette = section.peaks.reduce((sum, p) => sum + (Number.isFinite(p.z) ? Math.max(0, p.z) : 0), 0) * section.step;
+    shares[o.id] = silhouette > 0 ? round(w * height / silhouette) : null;
   }
   return { north_deg: north, footprint_m2: round(footprint, 2), usable_m2: round(usable, 2), headroom_share: round(usable / footprint),
     plan_m: { ew: round(ew), ns: round(ns) }, height_m: round(hi[2]), lowest_m: round(lo[2]),

@@ -123,8 +123,9 @@ test('minimum size and deviation colours use the existing checks, including over
   }
 });
 
-test('preview is discoverable inside the unchanged tool count and contract budget', () => {
-  assert.equal(definitions.length, 7);
+test('preview is discoverable alongside brief_set inside the eight-tool contract budget', () => {
+  assert.equal(definitions.length, 8);
+  assert.ok(definitions.some(d => d.name === 'brief_set'));
   assert.ok(Buffer.byteLength(JSON.stringify(definitions)) + Buffer.byteLength(instructions) <= 9000);
   assert.match(definitions.find(d => d.name === 'design_export')!.description, /preview.html/);
 });
