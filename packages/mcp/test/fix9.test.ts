@@ -112,7 +112,7 @@ test('the supports parameter says in the contract and the guide that it applies 
   const contract = JSON.stringify(definitions) + instructions;
   assert.ok(Buffer.byteLength(contract) <= 9000);
   const frame = definitions.find(d => d.name === 'frame_set')!.inputSchema as any;
-  // D4 (fs-cage-ops) reworded the description with the same content: the five kinds are extrude, revolve, patch, formfind and cage, so "not extrude/revolve" is "patch, form-found and cage only".
-  assert.match(frame.properties.supports.description, /^Not extrude\/revolve\. low: ends within 0\.05 m of the perimeter minimum \(cage: lowest node\); perimeter: boundary ends \(cage: needs an opening\)\.$/);
-  assert.match(readFileSync(join(root, 'docs/AGENT-GUIDE.md'), 'utf8'), /`supports` \(patch\/formfind\/cage only\): low default/);
+  // Keep the scope, low tolerance, cage minimum and perimeter-opening rule explicit as wording is compacted.
+  assert.match(frame.properties.supports.description, /^Patch\/formfind\/cage only\. low: ends <=0\.05 m above perimeter min \(cage: lowest node\); perimeter: boundary ends \(cage: needs opening\)\.$/);
+  assert.match(readFileSync(join(root, 'docs/HAND-SHAPING.md'), 'utf8'), /`supports` \(patch\/formfind\/cage only\): low default/);
 });

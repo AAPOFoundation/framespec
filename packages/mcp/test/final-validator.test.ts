@@ -132,7 +132,7 @@ test('leaning patch deduplicates supports and its deflection fix names a change 
 });
 
 test('surface scope is explicit in guide and tool contract within byte budgets', () => {
-  const guide = readFileSync(join(root, 'docs/AGENT-GUIDE.md'), 'utf8');
+  const guide = readFileSync(join(root, 'docs/HAND-SHAPING.md'), 'utf8');
   assert.match(guide, /one surface/); assert.match(guide, /Closed bodies only as a cage; joins and bottom-closing revolves unsupported/);
   assert.match(guide, /Overhangs and re-entrant forms allowed.*penalises self-crossings/);
   const description = definitions.find(d => d.name === 'design_new')!.description;

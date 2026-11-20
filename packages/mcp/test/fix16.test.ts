@@ -10,15 +10,15 @@ import { definitions, instructions } from '../src/tools/index.ts';
 import { call, root, workspace } from './helpers.ts';
 
 const request = (id: number, method: string, params?: any) => ({ jsonrpc: '2.0', id, method, ...(params ? { params } : {}) });
-const guide = readFileSync(join(root, 'docs/AGENT-GUIDE.md'), 'utf8'), reference = readFileSync(join(root, 'docs/DESIGN-DOC.md'), 'utf8');
+const guide = readFileSync(join(root, 'docs/HAND-SHAPING.md'), 'utf8'), reference = readFileSync(join(root, 'docs/DESIGN-DOC.md'), 'utf8');
 const oneCall = JSON.parse(reference.match(/^```json\n(\{"name":"vault-one"[\s\S]*?)^```/m)![1]);
 const refusal = async (promise: Promise<unknown>) => { try { await promise; } catch (error) { return (error as Error).message; } assert.fail('expected a refusal'); };
 
 test('the design_new schema tells an agent that surface and spec are alternatives and what a spec holds', () => {
   const { description, inputSchema } = definitions.find(d => d.name === 'design_new')! as any;
   assert.match(description, /surface or spec, never both/);
-  assert.match(inputSchema.properties.surface.description, /Omit if spec given/);
-  assert.match(inputSchema.properties.spec.description, /Instead of surface: holds surface, frame\?, panels\?$/);
+  assert.match(inputSchema.properties.surface.description, /Omit with spec/);
+  assert.match(inputSchema.properties.spec.description, /Instead of surface: surface, frame\?, panels\?$/);
   assert.deepEqual(inputSchema.properties.spec.required, ['surface']);
   assert.ok(Buffer.byteLength(JSON.stringify(definitions) + instructions) <= 9000);
 });

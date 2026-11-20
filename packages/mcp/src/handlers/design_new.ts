@@ -24,10 +24,13 @@ export default handler('design_new', async (args, env) => {
   if (all.includes(id) && !args.replace) refuse(env.tool, 'name', 'design already exists', 'use replace: true or another name such as design-copy');
   if (args.keep && (!args.replace || !all.includes(id) || !args.surface))
     refuse(env.tool, 'keep', 'keep needs an existing surface replacement', 'supply name, replace:true, keep:true and surface');
-  const stored = args.keep ? openDesign(env.workspace, env.tool, id) : undefined;
+  const previous = all.includes(id) ? openDesign(env.workspace, env.tool, id) : undefined;
+  const stored = args.keep ? previous : undefined;
   const profile = args.profile ?? args.spec?.profile ?? stored?.profile ?? 'conventional-2026', profiles = reg.get('profiles').api!.list();
   if (!profiles.includes(profile)) refuse(env.tool, 'profile', 'unknown fabrication profile', `use ${profiles.join(', ')}`);
-  const spec = { ...(args.spec ?? { ...stored, surface: args.surface }), id, profile };
+  // Hand shaping changes geometry/rules; brief_set remains the way to steer the task's brief.
+  const spec = { ...(args.spec ?? { ...stored, surface: args.surface }), id, profile,
+    ...(previous?.brief !== undefined ? { brief: previous.brief, north_deg: previous.north_deg } : {}) };
   // Check dimensions before form finding, meshing, or judge work. Patch bounds
   // are the positive-weight control hull; swept bounds include arc extrema.
   const source = spec.surface, prefix = args.spec ? 'spec.surface' : 'surface', cage = source.kind === 'cage';

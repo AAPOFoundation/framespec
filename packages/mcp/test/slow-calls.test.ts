@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -66,7 +67,7 @@ async function replay(name: string, frameLimitMs: number) {
     }
     child.stdin.end();
     assert.equal(await closed, 0, stderr); assert.equal(stderr, ''); assert.equal(buffer.length, 0);
-    return { replies: Buffer.concat(replies), timings };
+    return { workspace, replies: Buffer.concat(replies), timings };
   } finally {
     if (child.exitCode === null) child.kill('SIGKILL');
     await closed;
@@ -83,11 +84,18 @@ for (const name of ['longo', 'hcg']) test(`${name}: frame_set returns within 30 
   }
 });
 
-test('pilot: all 19 stdio replies stay byte-identical to the recorded pre-patch run', async t => {
-  const before = readFileSync(join(fixtures, 'pilot-before.ndjson'));
+test('pilot: all 19 stdio replies match the compact baseline and preserve the pre-compact document/spec', async t => {
+  const expected = readFileSync(join(fixtures, 'pilot-before.ndjson'));
   const after = await replay('pilot', 120000);
   assert.equal(after.timings.length, 19);
-  assert.ok(before.equals(after.replies), 'pilot replies differ from the pre-patch fixture');
+  assert.ok(expected.equals(after.replies), 'pilot replies differ from the compact-reply fixture');
+  // Pinned by the pre-fs-reply replay (1725590), which reproduced the original 19-line fixture exactly.
+  const doc = readFileSync(join(after.workspace, 'designs/pavilion-garden/exports/latest/design.json'));
+  const spec = readFileSync(join(after.workspace, 'designs/pavilion-garden/state.json'));
+  const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+  assert.equal(sha(doc), '42949d5bbea5c1e935780c9cf8f2590d75cb0dd934a3c989fdc0238617184ba8');
+  assert.equal(sha(spec), 'e6dd695cca3e88f2a8cf5fcfde4ad378c8791118b14abd787d6b20fb7bd0e9ae');
+  assert.equal(JSON.parse(doc.toString('utf8')).spec_hash, '988d6a23d4db44aa');
   const slow = after.timings.find(timing => timing.call === 11)!;
   assert.equal(slow.tool, 'frame_set');
   t.diagnostic(`pilot call 11 frame_set: ${(slow.ms / 1000).toFixed(3)} s`);

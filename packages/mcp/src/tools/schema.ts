@@ -18,21 +18,22 @@ const positive = { $ref: '#/$defs/pos' }, coordinate = { $ref: '#/$defs/xyz' };
 const point = { $ref: '#/$defs/point' }, pair = { $ref: '#/$defs/pair' }, ids = { $ref: '#/$defs/ids' };
 const curve = nested({ start: point, segments: array(nested({ to: point,
   radius_m: positive, bulge: { enum: ['left', 'right'],
-    description: 'Arcs: left of travel, start to end in x-z.' } }, ['to']), 1) }, ['start', 'segments']);
+    description: 'Arcs: left of x-z travel.' } }, ['to']), 1) }, ['start', 'segments']);
 const profile = { $ref: '#/$defs/curve' };
-export const frame = nested({ rib_section: text, rib_spacing_m: { ...number(0.3, 12), description: 'Max; revolve: largest ring. Patch/formfind: ribs run along v, purlins u.' },
+export const frame = nested({ rib_section: text, rib_spacing_m: { ...number(0.3, 12), description: 'Max; revolve: largest ring. Patch/formfind: ribs v, purlins u.' },
   purlin_section: text, purlin_spacing_m: number(0.3, 6), supports: { enum: ['perimeter', 'low'], default: 'low',
-    description: 'Not extrude/revolve. low: ends within 0.05 m of the perimeter minimum (cage: lowest node); perimeter: boundary ends (cage: needs an opening).' } }, ['rib_section', 'rib_spacing_m', 'purlin_section', 'purlin_spacing_m']);
+    description: 'Patch/formfind/cage only. low: ends <=0.05 m above perimeter min (cage: lowest node); perimeter: boundary ends (cage: needs opening).' } }, ['rib_section', 'rib_spacing_m', 'purlin_section', 'purlin_spacing_m']);
 export const panels = nested({ sheet: text, max_width_m: number(0.2, 3), max_length_m: number(0.2, 12), joint_m: number(0, 0.05) }, ['sheet']);
 /** The brief module validates ranges and merged openings; null clears a stated field. Detailed limits live in docs/BRIEF.md. */
 const nullable = (type: string) => ({ type: [type, 'null'] });
 export const brief = nested({ use: nullable('string'), area_m2: nullable('number'), headroom_m: nullable('number'),
-  height_max_m: nullable('number'), form: { ...nullable('array'), items: text, maxItems: 3 },
+  height_max_m: nullable('number'), form: { ...nullable('array'), items: text, maxItems: 3,
+    description: 'vault|shell|dome|free|box|ring|lantern|low|tall (+synonyms).' },
   openings: { ...nullable('array'), maxItems: 8, items: {},
-    description: 'By id: kind door|window|skylight, side n|e|s|w|top, width_m,height_m,sill_m; drop:true removes. New: kind+side.' },
-  site: { ...nullable('object'), description: 'size_m:[a,b], long_axis:ns|ew|any; merges keys.' },
+    description: 'By id; defaults door/window/skylight, door-2 etc. New: kind+side n|e|s|w|top; width_m,height_m,sill_m; drop:true removes.' },
+  site: { ...nullable('object'), description: 'size_m:[a,b],long_axis:ns|ew|any; merge keys.' },
   axis: { enum: ['ns', 'ew', null] }, north_deg: nullable('number') });
-export const briefSchema = object({ design, brief: { ...brief, description: 'Stated fields only; null clears. Limits/defaults: docs/BRIEF.md.' } }, ['brief']);
+export const briefSchema = object({ design, brief: { ...brief, description: 'Stated only; null clears; docs/BRIEF.md.' } }, ['brief']);
 export const surface = { oneOf: [
   nested({ kind: { const: 'formfind' }, plan: nested({ size_m: pair }, ['size_m']),
     grid: array({ type: 'integer', minimum: 2, maximum: 61 }, 2, 2),
@@ -46,24 +47,24 @@ export const surface = { oneOf: [
   nested({ kind: { const: 'revolve' }, profile,
     sweep_deg: { type: 'number', exclusiveMinimum: 0, maximum: 360, default: 360 } }, ['profile']),
   nested({ kind: { const: 'patch' }, control: { ...array(array(array(coordinate, 3, 4), 4), 4),
-      description: '[i][j]=[x,y,z] m, z up, optional weight; i=u, j=v. Max 64x64.' },
+      description: '[i][j]=[x,y,z,weight?]; i=u,j=v; max 64x64.' },
     size_m: array({ type: 'number', exclusiveMinimum: 0, maximum: 1e6 }, 2, 2),
     heights_m: { ...array(array(coordinate, 4), 4),
-      description: '[i][j]: i advances x, j advances y across size_m, centred at zero. Max 64x64.' } }),
+      description: '[i][j]: i advances x,j advances y over size_m, centred at 0. Max 64x64.' } }),
   { ...nested({ kind: { const: 'cage' }, box_m: array(number(0.5, 200), 3, 3), torus_m: array(number(0.25, 100), 2, 2),
     divisions: array({ type: 'integer', minimum: 1, maximum: 12 }, 2, 3),
-    remove: { ...ids, description: 'Face ids; prefix* too: bottom-*.' },
+    remove: { ...ids, description: 'Face ids or prefix*: bottom-*.' },
     extrude: { ...array(nested({ faces: ids, by_m: number(-50, 50), scale: { type: 'number', exclusiveMinimum: 0, maximum: 4, default: 1 } }, ['faces', 'by_m']), 1, 16),
-      description: 'List order, before remove, crease; sides F.eN.k (N from 1).' }, crease: ids }, ['divisions']),
+      description: 'In order before remove/crease; sides F.eN.k (N>=1).' }, crease: ids }, ['divisions']),
     oneOf: [{ required: ['box_m'] }, { required: ['torus_m'] }] },
 ] };
 export const designSchema = {
-  ...object({ name: design, replace: { type: 'boolean' }, keep: { type: 'boolean', description: 'Surface replace: rerun stored rules.' }, profile: text,
-    surface: { $ref: '#/$defs/surface', description: 'Omit if spec given.' },
+  ...object({ name: design, replace: { type: 'boolean' }, keep: { type: 'boolean', description: 'Surface replace reruns rules.' }, profile: text,
+    surface: { $ref: '#/$defs/surface', description: 'Omit with spec.' },
     spec: { ...nested({ id: design, profile: text,
       surface: { $ref: '#/$defs/surface' }, frame: { type: 'object', description: 'As frame_set.' }, panels: { type: 'object', description: 'As panels_set.' },
       brief: { type: 'object' }, north_deg: number(0, 359.99999999999994) }, ['surface']),
-      description: 'Instead of surface: holds surface, frame?, panels?' } }),
+      description: 'Instead of surface: surface, frame?, panels?' } }),
   $defs: { surface, curve, ids: array(text, 0), pos: { type: 'number', exclusiveMinimum: 0 }, xyz: number(-1e6, 1e6),
     point: array({ $ref: '#/$defs/xyz' }, 2, 2), pair: array({ $ref: '#/$defs/pos' }, 2, 2) },
 };

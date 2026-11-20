@@ -1,31 +1,32 @@
 import { briefSchema, design, designSchema, frame, number, object, panels } from './schema.ts';
 
-export const instructions = 'From a sentence: brief_set its brief; steer: brief_set changed fields only; design_export. Hand shaping: design_new → frame_set → panels_set, edit one rule. Low scores export. ' +
-  'm, sections mm; profiles [x, z], z up; revolve x = radius about vertical axis. ' +
-  'Structure preliminary, not certified; a licensed structural engineer must verify it before fabrication. ' +
-  'Cage: box_m|torus_m [ring R, tube r] size the control cage, not the limit body.';
+export const instructions = 'One design: brief_set stated sentence fields; omit others (defaults apply). Steer it: brief_set changes; design_export. ' +
+  'design_new → frame_set → panels_set keeps brief; edit one rule. Low scores export. ' +
+  'm, sections mm; profiles [x, z], z up; revolve x=radius about vertical axis. ' +
+  'Structure preliminary, not certified; licensed structural engineer must verify before fabrication. ' +
+  'Cage: box_m|torus_m [ring R,tube r] size control cage, not limit body.';
 export const capabilities = ['extrude', 'segmental', 'three_centred', 'revolve', 'patch', 'formfind', 'cage', 'cage-skin'];
 export const definitions: { name: string; description: string; inputSchema: object }[] = [
-  { name: 'design_new', description: 'Create one surface: surface or spec, never both. Cage: closed bodies, openings. Overhangs/re-entrant forms allowed; self-crossings penalised. ' +
-      'Default name design-N. Returns stage score/fixes.',
+  { name: 'design_new', description: 'Create one surface/design: surface or spec, never both. Cage: closed bodies, openings. Overhangs/re-entrant forms allowed; self-crossings penalised. ' +
+      'Default design-N. Stage score/fixes.',
     inputSchema: designSchema },
-  { name: 'frame_set', description: 'Set sections; spacings are upper limits. Default: only design. Returns counts/mass/score.',
+  { name: 'frame_set', description: 'Sections/spacing maxima; only design by default. Counts/mass/score.',
     inputSchema: object({ design: design, ...frame.properties }, frame.required) },
-  { name: 'panels_set', description: 'Replace sheet/rules. Defaults: only design, sizes, joint 0.01 m. Returns per-type pattern_m (1; more: design_describe types)/score.',
+  { name: 'panels_set', description: 'Replace sheet/rules. Defaults: only design, sizes, joint 0.01 m. Returns score/per-type pattern_m (1); more: design_describe types.',
     inputSchema: object({ design: design, ...panels.properties }, panels.required) },
-  { name: 'design_score', description: 'Score stored profile; default: only design. Returns total/accepted/checks and other profiles.',
+  { name: 'design_score', description: 'Default: only design. Returns stored/other profiles total/accepted/checks.',
     inputSchema: object({ design: design }) },
-  { name: 'design_describe', description: 'Default summary; list pages; limit alone pages diagnostics. Returns next_offset.',
+  { name: 'design_describe', description: 'Summary default; list pages; limit alone: diagnostics. Gives next_offset.',
     inputSchema: object({ design: design, list: { enum: ['members', 'panels', 'types', 'faces'] },
       offset: { ...number(0, Number.MAX_SAFE_INTEGER), type: 'integer' },
       limit: { ...number(1, 40), type: 'integer' } }) },
-  { name: 'catalog_find', description: 'Read catalogue. Default kind: sections. Returns source/verified.',
+  { name: 'catalog_find', description: 'Catalogue/source/verified; default sections.',
     inputSchema: object({ kind: { enum: ['sections', 'sheets', 'limits', 'profiles'] },
       family: { enum: ['SHS', 'RHS', 'CHS'] } }) },
-  { name: 'design_export', description: 'Write format + preview.html in workspace. Defaults: only design, out latest. Returns paths/total/accepted/notice.',
+  { name: 'design_export', description: 'Workspace: format + preview.html. Defaults: only design, out latest. Returns paths/total/accepted/notice.',
     inputSchema: object({ design: design, format: { enum: ['json', 'schedule', 'dxf', 'svg'] },
       out: { type: 'string' } }, ['format']) },
-  { name: 'brief_set', description: 'Start here. Merge brief; build and score. Default: only design or new design-N; design names/create. Returns dimensions, both totals, changes, fields and try call.',
+  { name: 'brief_set', description: 'Sentence fields only; omit others (defaults apply). Merge/build/score same design. Default only design/new design-N; design names/creates. Returns dimensions/both totals/changes/fields/try.',
     inputSchema: briefSchema },
 ];
 export const load: Record<string, () => Promise<{ default: (args: any, env: { workspace: string; tool: string }) => Promise<object> }>> = {
