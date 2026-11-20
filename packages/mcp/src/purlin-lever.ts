@@ -1,10 +1,11 @@
 import { buildDoc, registry } from '../../core/src/design.ts';
 import type { DesignDoc, Spec } from '../../core/src/model.ts';
 import { runCheck } from '../../../judge/lib/api.mjs';
-import { designChecks, scoreDesign } from '../../../judge/lib/score.mjs';
+import { designChecks } from '../../../judge/lib/score.mjs';
 import { CAGE_REMEDY_S } from '../../core/src/budget.ts';
 import { criticalOf, REMEDY_REAL_OVER_ESTIMATE, seconds } from './clash.ts';
 import { context } from './context.ts';
+import { scored } from './common.ts';
 // The lever for a purlin row that deflects or bends too far (split from levers.ts by the size rule, fs-fix30); levers.ts re-exports purlinLever and PURLIN_ROWS.
 /** What the levers found, by design and row: kept for the design (a design_score after a panels_set reads it again), at most 16. */
 export const levers = new Map<string, string | null>();
@@ -77,7 +78,7 @@ export async function purlinLever(doc: DesignDoc, card: any): Promise<string | n
       const factor = chs(doc) && chs(made) ? REMEDY_REAL_OVER_ESTIMATE.chs : REMEDY_REAL_OVER_ESTIMATE.other;
       if (factor * (spent + cost) > CAGE_REMEDY_S) { stopped = true; break; }
       spent += cost;
-      const got = await scoreDesign(made, ctx), row = (id: string) => got.rows.find((r: any) => r.id === id);
+      const got = await scored(made), row = (id: string) => got.rows.find((r: any) => r.id === id);
       if (panels) {
         if (got.accepted) named.push(`frame_set ${option.what} (judged ${got.total}, accepted${got.limited_by ? `, limited by ${got.limited_by}` : ''})`);
         else {

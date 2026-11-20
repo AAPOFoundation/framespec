@@ -1,5 +1,5 @@
 import { buildDoc, registry } from '../../../core/src/design.ts';
-import { commit, handler } from '../common.ts';
+import { briefBudget, commit, handler } from '../common.ts';
 import { designs, openDesign } from '../store.ts';
 import { refuse } from '../validate.ts';
 import { changes, fields, suggestion } from '../steering.ts';
@@ -15,6 +15,7 @@ export default handler('brief_set', async (args, env) => {
   const brief = api.merge(stored?.brief, args.brief);
   const target = before?.brief_measured && brief.area_m2 === undefined && !Object.hasOwn(args.brief, 'area_m2') ? { ...brief, area_m2: before.brief_measured.usable_m2 } : brief;
   const plan = api.plan(target, Object.keys(args.brief).length ? stored : undefined);
+  env.briefWork = briefBudget(plan, reg);
   const { doc, score } = await commit({ id, brief, north_deg: plan.north_deg, surface: plan.surface,
     profile: stored?.profile ?? plan.profile, frame: stored?.frame ?? plan.frame, panels: stored?.panels ?? plan.panels }, env);
   const measured = doc.brief_measured!;
@@ -22,5 +23,5 @@ export default handler('brief_set', async (args, env) => {
   return { id, built: { kind: doc.surface.kind, plan_m: measured.plan_m, height_m: measured.height_m, north_deg: measured.north_deg },
     score: { profile: doc.profile, total: score.total, accepted: score.accepted, limited_by: score.limited_by, scope: score.scope },
     architecture: { total: architecture.total, accepted: architecture.accepted, limited_by: architecture.limited_by },
-    changes: changes(before, doc), fields: fields(api, brief, measured), try: await suggestion(doc, architecture) };
+    changes: changes(before, doc), fields: fields(api, brief, measured), try: await suggestion(doc, architecture, env.briefWork) };
 });

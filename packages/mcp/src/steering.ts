@@ -1,6 +1,7 @@
 import { buildDoc, registry } from '../../core/src/design.ts';
 import type { Brief, BriefMeasured, DesignDoc, Spec } from '../../core/src/model.ts';
 import { scored } from './common.ts';
+import type { briefBudget } from './common.ts';
 
 const headroom = (b: Brief) => b.headroom_m ?? (['pavilion', 'shelter', 'kiosk'].includes(b.use ?? '') ? 2.1 : 2.4);
 const dims = (o: any) => [o.side, o.clear_width_m, o.clear_height_m, o.sill_m];
@@ -33,11 +34,12 @@ export function fields(api: any, b: Brief, m: BriefMeasured) {
   return report;
 }
 /** Return a call only when its limiting row improves on a built, rescored candidate. */
-export async function suggestion(doc: DesignDoc & { spec: Spec }, architecture: any) {
+export async function suggestion(doc: DesignDoc & { spec: Spec }, architecture: any, budget?: ReturnType<typeof briefBudget>) {
   const reg = await registry(), api = reg.get('brief').api!, card = await scored(doc), arch = architecture.accepted === 'no';
   const limiting = arch ? architecture.limited_by ?? architecture.rows.find((r: any) => r.score !== null && r.score < 1)?.id : card.limited_by;
   if (!limiting) return null;
   if (arch) {
+    if (budget && !budget.reserve(doc)) return undefined;
     try {
       const plan = api.plan(doc.brief), made = buildDoc({ ...doc.spec, surface: plan.surface, north_deg: plan.north_deg }, reg);
       const next = api.score(made), before = architecture.rows.find((r: any) => r.id === limiting)?.score;
@@ -52,6 +54,8 @@ export async function suggestion(doc: DesignDoc & { spec: Spec }, architecture: 
     purlin_spacing_m: Math.max(0.3, frame.purlin_spacing_m * scale) }));
   let best = current, result = null;
   for (const frame of candidates) try {
+    if (budget && !budget.reserve(doc, Math.min(frame.rib_spacing_m / doc.spec.frame.rib_spacing_m,
+      frame.purlin_spacing_m / doc.spec.frame.purlin_spacing_m))) return undefined;
     const made = buildDoc({ ...doc.spec, frame }, reg), score = await scored(made), row = score.rows.find((r: any) => r.id === limiting);
     if (row?.score > best && score.total > card.total) {
       best = row.score; result = { tool: 'frame_set', arguments: { design: doc.id, ...frame } };

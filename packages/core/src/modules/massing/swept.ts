@@ -75,7 +75,9 @@ export function swept(surface: Extract<Surface, { kind: 'extrude' | 'revolve' }>
       w = factor * Math.max(0, ...s.usable(top).map(x => x[1]));
       height = Math.max(0, s.maxHeight(d.width_m / factor, true) - d.sill_m);
     }
-    const pass = w + 1e-8 >= d.width_m && height + 1e-8 >= d.height_m;
+    // M5: a passage must land on usable floor at the brief's headroom, even when the opening itself is lower.
+    const lands = s.usable(h).some(([a, b]) => b > a);
+    const pass = lands && w + 1e-8 >= d.width_m && height + 1e-8 >= d.height_m;
     return { id: o.id, side: o.side, pass, clear_width_m: pass ? round(w) : 0, clear_height_m: pass ? round(height) : 0, sill_m: 0 };
   };
   return { ...s, footprint: area(s.cover), usableArea: area(s.usable(h)), points, opening };

@@ -22,18 +22,33 @@ export function sky(triangles: Triangle[], hull: Point2[], o: Opening, headroom_
     const b = hull[(i + 1) % hull.length]!;
     return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= -1e-9;
   });
+  // Candidates along one search stripe see the same clipped skin. Keep its projected intervals, not another polygon clip per candidate.
+  const stripes = [new Map<string, [number, number][]>(), new Map<string, [number, number][]>()];
   const extent = (p: Point2, axis: number, otherSize_m: number) => {
     if (!inside(p)) return -1;
     const other = 1 - axis, low = p[other]! - otherSize_m / 2 + eps, high = p[other]! + otherSize_m / 2 - eps;
-    const ids = new Set<number>();
-    for (let k = Math.floor(low / 0.25); k <= Math.floor(high / 0.25); k++) for (const id of indexed[other]!.get(k) ?? []) ids.add(id);
+    const key = `${p[other]}:${otherSize_m}`;
+    let spans = stripes[axis]!.get(key);
+    if (!spans) {
+      const ids = new Set<number>(), pieces: [number, number][] = [];
+      for (let k = Math.floor(low / 0.25); k <= Math.floor(high / 0.25); k++) for (const id of indexed[other]!.get(k) ?? []) ids.add(id);
+      for (const id of ids) {
+        const poly = clip(clip(polygons[id]!, other, low, 1), other, high, -1);
+        if (poly.length) pieces.push([Math.min(...poly.map(q => q[axis]!)), Math.max(...poly.map(q => q[axis]!))]);
+      }
+      spans = [];
+      for (const [a, b] of pieces.sort((x, y) => x[0] - y[0])) {
+        const last = spans.at(-1);
+        if (last && a <= last[1]) last[1] = Math.max(last[1], b); else spans.push([a, b]);
+      }
+      stripes[axis]!.set(key, spans);
+    }
     let half = 100;
-    for (const id of ids) {
-      const poly = clip(clip(polygons[id]!, other, low, 1), other, high, -1);
-      if (!poly.length) continue;
-      const a = Math.min(...poly.map(q => q[axis]!)), b = Math.max(...poly.map(q => q[axis]!)), c = p[axis]!;
+    for (const [a, b] of spans) {
+      const c = p[axis]!;
       if (a <= c && b >= c) return 0;
       half = Math.min(half, c < a ? a - c : c - b);
+      if (c < a) break;
     }
     return 2 * (half + eps);
   };
