@@ -20,7 +20,7 @@ A tight bend or clash where two raised faces meet (vertices of six edges): extru
 Stock 12 m; edge 0.02 m/side; surface/support tolerance 0.005/0.05 m.
 Free profiles (robotic build):
 ```json
-{"profiles":{"conventional-2026":{"total":0.5221,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"},"robotic-forming":{"total":0.9787,"accepted":"yes","limited_by":null,"scope":"fabrication only; not a strength check"}}}
+{"profiles":{"conventional-2026":{"total":0.5221,"accepted":"no","limited_by":"member-shape-allowed","scope":"fabrication only; not a strength check"}}}
 ```
 ## Cladding processes
 panels_set records a process on every panel: flat pieces flat, cylinders/cones cold-bent, doubles flat, cold-bent (outer-fibre strain, membrane |K|min(r^2/6,strip) + bending s kappa/2 over the panel, max 0.002), robotic or moulded (greedy shared moulds; conventional-2026 needs 2). Block rationalised: counts, fit, unformable, kink/divergence sampled and bounded (worst_*_bound_*).
