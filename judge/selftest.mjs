@@ -476,6 +476,8 @@ export async function selftest({ fast = false } = {}) {
   }
   // 8. pilot metrics (fs-judge37): the transcript reader's known-goods and seeded faults, on scripted transcripts
   rows.push(...(await import('./pilot/cases.mjs')).pilotCases());
+  // fs-judge40: task-authoritative pilot scoring, real stdio captures and steering faults.
+  rows.push(...await (await import('./fixtures/pilot/cases.mjs')).briefCases());
   const bad = rows.filter(r => r.kind === 'bad'), good = rows.filter(r => r.kind === 'good'), graded = rows.filter(r => r.kind === 'graded');
   const quarantined = [...new Set(rows.filter(r => !r.ok && !r.check.includes(':')).map(r => r.check))];
   const intact = sentinels.every(s => s.ok) && oracles.every(o => o.ok);
