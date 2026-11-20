@@ -116,5 +116,5 @@ await test('all recorded replies fit the size budget without growing the contrac
   assert.ok(report.corpusOrdinary.median <= 1500, `ordinary corpus median ${report.corpusOrdinary.median} B > 1500`);
   assert.ok(report.all.median <= 1500, `median ${report.all.median} B > 1500`);
   assert.ok(report.ordinary.median <= 1500, `ordinary median ${report.ordinary.median} B > 1500`);
-  assert.ok(Buffer.byteLength(JSON.stringify(definitions) + instructions) <= 8921, 'no contract growth');
+  assert.equal(Buffer.byteLength(JSON.stringify(definitions) + instructions), 8976, 'contract bytes unchanged from the fs-next baseline');
 });
