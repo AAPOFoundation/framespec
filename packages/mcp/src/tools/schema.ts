@@ -26,11 +26,11 @@ export const frame = nested({ rib_section: text, rib_spacing_m: { ...number(0.3,
 export const panels = nested({ sheet: text, max_width_m: number(0.2, 3), max_length_m: number(0.2, 12), joint_m: number(0, 0.05) }, ['sheet']);
 /** The brief module validates ranges and merged openings; null clears a stated field. Detailed limits live in docs/BRIEF.md. */
 const nullable = (type: string) => ({ type: [type, 'null'] });
-export const brief = nested({ use: nullable('string'), area_m2: nullable('number'), headroom_m: nullable('number'),
-  height_max_m: nullable('number'), form: { ...nullable('array'), items: text, maxItems: 3,
-    description: 'Stated only: vault|shell|dome|free|box|ring|lantern|low|tall.' },
+export const brief = nested({ use: { enum: ['studio', 'room', 'workshop', 'pavilion', 'shelter', 'kiosk', 'other', null] }, area_m2: nullable('number'), headroom_m: nullable('number'),
+  height_max_m: nullable('number'), form: { ...nullable('array'),
+    items: { enum: ['vault', 'shell', 'dome', 'free', 'box', 'ring', 'lantern', 'low', 'tall'] }, maxItems: 3 },
   openings: { ...nullable('array'), maxItems: 8, items: {},
-    description: 'By id; defaults door/window/skylight, door-2 etc. New: kind+side n|e|s|w|top; sizes only if stated; drop:true removes.' },
+    description: 'Ids: door/window/skylight, door-2 etc. New: kind+side n|e|s|w|top; stated sizes; drop:true removes.' },
   site: { ...nullable('object'), description: 'size_m:[a,b],long_axis:ns|ew|any; merge keys.' },
   axis: { enum: ['ns', 'ew', null], description: 'Only if stated.' }, north_deg: nullable('number') });
 export const briefSchema = object({ design, brief: { ...brief, description: 'Stated only; null clears; docs/BRIEF.md.' } }, ['brief']);

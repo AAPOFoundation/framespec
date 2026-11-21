@@ -92,14 +92,16 @@ await test('form synonyms canonicalise before conflicts; opening ids default by 
   assert.deepEqual(merge(brief, { openings: [{ id: 'd1', side: 'w' }] }).openings!.at(-1), { id: 'd1', kind: 'door', side: 'w' });
 });
 
-await test('stdio accepts barrel vault and a missing opening id; unknown forms teach the vocabulary without changing state', () => {
-  const ws = workspace(), brief = { ...replays[0][1].brief, form: ['barrel vault'], openings: [{ kind: 'door', side: 'n' }] };
+await test('stdio accepts vault and a missing opening id; other form words teach the vocabulary without changing state', () => {
+  const ws = workspace(), brief = { ...replays[0][1].brief, form: ['vault'], openings: [{ kind: 'door', side: 'n' }] };
   const reply = value(wire(ws, [['brief_set', { brief }]])[0]), before = stored(ws, reply.id);
   assert.deepEqual(before.brief, tasks.find((t: any) => t.id === 'B01').expected_brief);
-  const rejected = wire(ws, [['brief_set', { brief: { form: ['airy'] } }]])[0];
-  assert.equal(rejected.isError, true);
-  assert.match(rejected.content[0].text, /^brief_set\.brief\.form: unknown form word; use vault, shell, dome, free, box, ring, lantern, low, tall$/);
-  assert.deepEqual(stored(ws, reply.id), before);
+  for (const word of ['airy', 'barrel vault']) {
+    const rejected = wire(ws, [['brief_set', { brief: { form: [word] } }]])[0];
+    assert.equal(rejected.isError, true);
+    assert.match(rejected.content[0].text, /^brief_set\.brief\.form\[0\]: unknown value; use vault, shell, dome, free, box, ring, lantern, low, tall$/);
+    assert.deepEqual(stored(ws, reply.id), before);
+  }
 });
 
 // The locked judge's selftest spawns node --test; bound its children without modifying judge files.
@@ -174,7 +176,8 @@ await test('agent guidance names forms, opening ids, sentence-only fields and on
   assert.match(instructions, /One design.*stated sentence fields.*omit others \(defaults apply\).*Steer it: brief_set/);
   assert.match(instructions, /design_new.*frame_set.*panels_set keeps brief/);
   assert.match(tool.description, /Sentence fields only.*omit others.*same design/);
-  assert.match(schema.properties.brief.properties.form.description, /vault\|shell\|dome\|free\|box\|ring\|lantern\|low\|tall/);
+  assert.deepEqual(schema.properties.brief.properties.form.items.enum,
+    ['vault', 'shell', 'dome', 'free', 'box', 'ring', 'lantern', 'low', 'tall']);
   assert.match(schema.properties.brief.properties.openings.description, /door\/window\/skylight.*door-2/);
   assert.ok(Buffer.byteLength(JSON.stringify(definitions) + instructions) <= 9000);
 });

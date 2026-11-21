@@ -10,7 +10,7 @@ Preliminary design data. Not certified. A licensed structural engineer must veri
 
 `design` selects an existing design or creates that name. With no selector, the only design is used; an empty workspace creates design-N. Several designs require an explicit selector. The planner uses stored frame, panel and fabrication-profile rules where present, otherwise its defaults. Surface replacement through `design_new` with `name`, `replace:true`, `keep:true` and `surface` reruns those stored rules and preserves the brief and placement. Without `keep`, surface replacement retains its original behaviour of starting with no frame, panels or brief. A full exported spec recreates its brief as well as its geometry.
 
-The reply is at most 1,500 bytes. `score` retains the fabrication profile/total/accepted/limited_by; `architecture` gives its own total/accepted/limited_by. Acceptance is `yes` or `no` on each total. `built` contains kind, compass plan dimensions, height and north. `fields` gives measured requirements, with `asked` and `built` for any off target; use and unknown form words remain unscored. Compact opening measurements are `[side, clear_width_m, clear_height_m, sill_m]`; headroom is `[at_m, usable_share]`; site is `[ew_m, ns_m, overrun_m]`.
+The reply is at most 1,500 bytes. `score` retains the fabrication profile/total/accepted/limited_by; `architecture` gives its own total/accepted/limited_by. Acceptance is `yes` or `no` on each total. `built` contains kind, compass plan dimensions, height and north. `fields` gives measured requirements, with `asked` and `built` for any off target; use remains unscored; unknown form words are refused. Compact opening measurements are `[side, clear_width_m, clear_height_m, sill_m]`; headroom is `[at_m, usable_share]`; site is `[ew_m, ns_m, overrun_m]`.
 
 `changes` maps each changed steering measure to `[before, after]`: usable area, effective headroom, footprint, headroom share, plan `[ew_m, ns_m]`, height, north, axis, site overrun and asked openings by id. It is empty on creation or a no-op. `try` is `{tool, arguments}` for a ready-to-send `brief_set` or `frame_set` call whose limiting row improved in a bounded trial, or null when neither total has a limiting row or no tested improvement was found. An empty brief replans the stored requirements, including after hand shaping.
 
@@ -28,9 +28,9 @@ All brief fields are optional. Store only what the sentence states. Numeric dime
 | area_m2 | Usable floor, 4–400 m2 |
 | headroom_m | Clear height to skin, 1.8–6 m |
 | height_max_m | At least effective headroom + 0.3 m, at most 20 m |
-| form | Up to three words; unknown words remain stored and unscored |
+| form | Up to three of vault, shell, dome, free, box, ring, lantern, low, tall; other words are refused |
 | openings | Up to eight entries with unique ids |
-| openings[].id | Lowercase letter, then lowercase letters/digits/hyphens; at most 40 characters; generated if omitted |
+| openings[].id | door, window, skylight; then door-2, window-2, skylight-2, etc.; generated if omitted; other ids are refused |
 | openings[].kind | door, window or skylight; needed for a new opening |
 | openings[].side | n, e, s, w or top; needed for a new opening; top only for skylights, skylights only top |
 | openings[].width_m | Clear width 0.5–6 m; skylight east-west plan extent |

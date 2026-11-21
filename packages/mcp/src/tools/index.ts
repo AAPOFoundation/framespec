@@ -26,7 +26,7 @@ export const definitions: { name: string; description: string; inputSchema: obje
   { name: 'design_export', description: 'Workspace: format + preview.html. Defaults: only design, out latest. Returns paths/total/accepted/notice.',
     inputSchema: object({ design: design, format: { enum: ['json', 'schedule', 'dxf', 'svg'] },
       out: { type: 'string' } }, ['format']) },
-  { name: 'brief_set', description: 'Sentence fields only; omit others (defaults apply). Merge/build/score same design. Default only design/new design-N; design names/creates. Returns dimensions/both totals/changes/fields/try.',
+  { name: 'brief_set', description: 'Sentence fields only; omit others. Merge/build/score same design. Default only design/new design-N; design names/creates. Dimensions/totals/changes/fields/try.',
     inputSchema: briefSchema },
 ];
 export const load: Record<string, () => Promise<{ default: (args: any, env: { workspace: string; tool: string }) => Promise<object> }>> = {

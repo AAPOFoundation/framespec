@@ -2,6 +2,7 @@ import { definitions, instructions, load } from './tools/index.ts';
 import { result } from './result.ts';
 import { transport } from './transport.ts';
 import { workspace } from './workspace.ts';
+import { workspaceSummary } from './workspace-summary.ts';
 import { isObject, refuse } from './validate.ts';
 
 export const VERSION = '0.1.0';
@@ -25,7 +26,7 @@ export function createSession(folder: string) {
     const params = message.params ?? {};
     switch (message.method) {
       case 'initialize': return reply({ protocolVersion: protocols.includes(params.protocolVersion) ? params.protocolVersion : protocols[0],
-        capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'framespec', version: VERSION }, instructions });
+        capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'framespec', version: VERSION }, instructions: instructions + workspaceSummary(folder) });
       case 'tools/list': return reply({ tools: definitions });
       case 'ping': return reply({});
       case 'tools/call': {
