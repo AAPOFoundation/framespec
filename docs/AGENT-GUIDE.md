@@ -15,7 +15,7 @@ Send only stated requirements inside `brief`; the server does not parse prose. L
 | site | size_m: [a,b]; long_axis: ns/ew/any for the site's longer side |
 | axis, north_deg | Building's longer plan axis ns/ew; bearing of model +y clockwise from north |
 
-Unstated headroom defaults to 2.4 m (studio/room/workshop/other), 2.1 m (pavilion/shelter/kiosk). Default openings: door 0.9 × 2.1 m, sill 0; window 1.2 × 1.2 m, sill 0.9; skylight 0.6 × 0.6 m. Site long_axis defaults to any; north is chosen to fit, otherwise 0. Area, height cap, site, axis and form have no defaults. Planner supplies sections, spacings, sheet and fabrication profile; edits retain stored rules. Defaults are unverified assumptions, not added to the stored brief. Use and unknown form words are unscored. Headroom does not deduct steel depth; vault ends stay open. Limits: [BRIEF.md](BRIEF.md), if needed.
+Unstated headroom defaults to 2.4 m (studio/room/workshop/other), 2.1 m (pavilion/shelter/kiosk). Default openings: door 0.9 × 2.1 m, sill 0; window 1.2 × 1.2 m, sill 0.9; skylight 0.6 × 0.6 m. Site long_axis defaults to any; north is chosen to fit, otherwise 0. Area, height cap, site, axis and form have no defaults. Planner supplies sections, spacings, sheet and fabrication profile; edits retain stored rules. Defaults are unverified assumptions, not added to the stored brief. Use is unscored; unknown form words are refused. Headroom does not deduct steel depth; vault ends stay open. Limits: [BRIEF.md](BRIEF.md), if needed.
 
 B01: “A 40 m2 garden studio with 2.4 m headroom, barrel-vaulted, entrance facing north.” Call `brief_set` with:
 ```json
