@@ -3,6 +3,7 @@ import { memberRows, panelRows, typeRows } from '../schedules.ts';
 import { leversOf, teachingFix } from '../levers.ts';
 import { page } from '../reply.ts';
 import { refuse } from '../validate.ts';
+import { briefSummary } from '../workspace-summary.ts';
 
 export default handler('design_describe', async (args, env) => {
   const { spec, doc, reg } = await opened(env, args.design), cage = doc.surface.kind === 'cage', cageApi = cage ? reg.get('cage').api! : undefined;
@@ -17,7 +18,8 @@ export default handler('design_describe', async (args, env) => {
     const rows = Object.entries(details).flatMap(([field, value]) => Array.isArray(value) ? value.map(value => ({ field, value })) : [{ field, value }]);
     return page({ id: doc.id, hash: doc.spec_hash, list: 'details', preliminary: true }, rows, args.offset, args.limit);
   }
-  if (!args.list) return { ...base, summary: cageApi ? cageApi.inputs(doc.surface) : surfaceSummary(doc, reg),
+  if (!args.list) return { ...base, summary: { ...(cageApi ? cageApi.inputs(doc.surface) : surfaceSummary(doc, reg)),
+    ...(spec.brief ? { brief: briefSummary(spec.brief) } : {}) },
     frame: spec.frame ?? null, panels: spec.panels ?? null, members: doc.frame.members.length,
     panel_count: doc.panels.items.length, structure_note: await structureNote(doc), score: await score(doc),
     notice: doc.notice };

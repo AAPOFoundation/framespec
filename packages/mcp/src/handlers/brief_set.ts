@@ -1,6 +1,6 @@
 import { buildDoc, registry } from '../../../core/src/design.ts';
 import { briefBudget, commit, handler } from '../common.ts';
-import { designs, openDesign } from '../store.ts';
+import { briefOnly, designs, openDesign } from '../store.ts';
 import { refuse } from '../validate.ts';
 import { changes, fields, suggestion } from '../steering.ts';
 
@@ -27,11 +27,12 @@ export default handler('brief_set', async (args, env) => {
     allocated.add(opening.id);
   }
   const before = stored ? buildDoc(stored, reg) : undefined;
-  const target = before?.brief_measured && brief.area_m2 === undefined && !Object.hasOwn(args.brief, 'area_m2') ? { ...brief, area_m2: before.brief_measured.usable_m2 } : brief;
-  const plan = api.plan(target, Object.keys(args.brief).length ? stored : undefined);
+  const retained = stored && !briefOnly(env.workspace, env.tool, id) ? stored : undefined;
+  const target = retained && before?.brief_measured && brief.area_m2 === undefined && !Object.hasOwn(args.brief, 'area_m2') ? { ...brief, area_m2: before.brief_measured.usable_m2 } : brief;
+  const plan = api.plan(target, Object.keys(args.brief).length ? retained : undefined);
   env.briefWork = briefBudget(plan, reg);
   const { doc, score } = await commit({ id, brief, north_deg: plan.north_deg, surface: plan.surface,
-    profile: stored?.profile ?? plan.profile, frame: stored?.frame ?? plan.frame, panels: stored?.panels ?? plan.panels }, env);
+    profile: retained?.profile ?? plan.profile, frame: retained?.frame ?? plan.frame, panels: retained?.panels ?? plan.panels }, env);
   const measured = doc.brief_measured!;
   const architecture = api.score(doc);
   return { id, built: { kind: doc.surface.kind, plan_m: measured.plan_m, height_m: measured.height_m, north_deg: measured.north_deg },

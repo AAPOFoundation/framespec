@@ -15,6 +15,8 @@ function tallVault(span_m: number, rise_m: number): CurveProfile {
 
 /** Retain the built proportions for partial edits; sizing remains a geometry-only operation. */
 export function steering(input: Input, brief: Brief, previous: Spec | undefined, get: Get): Input {
+  // A fresh brief fits its own seed to the site; generated geometry never needs a previous build.
+  previous ??= { id: 'brief', ...input, brief };
   if (!previous?.brief || JSON.stringify(previous.brief.form) !== JSON.stringify(brief.form)) return input;
   const old = previous.surface as any, next = input.surface as any, h = headroom(brief), before = headroom(previous.brief);
   if (next.kind !== old.kind) return input;

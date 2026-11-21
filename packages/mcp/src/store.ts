@@ -60,15 +60,22 @@ export function openDesign(workspace: string, tool: string, requested?: string):
   const id = requested ?? all[0]!;
   name(id, tool, 'design');
   if (!all.includes(id)) refuse(tool, 'design', 'design does not exist', `use ${all.join(', ') || 'design_new first'}`);
-  const spec = JSON.parse(readFileSync(inside(workspace, join('designs', id, 'state.json'), tool), 'utf8'));
+  const { brief_only: _briefOnly, ...spec } = JSON.parse(readFileSync(inside(workspace, join('designs', id, 'state.json'), tool), 'utf8'));
   if (spec?.id !== id) refuse(tool, 'design', 'stored id does not match its folder', 'use design_new with replace true to rebuild this design');
   return spec;
 }
+/** Storage-only ownership: hand edits and legacy states keep their existing steering behaviour. */
+export function briefOnly(workspace: string, tool: string, id: string): boolean {
+  return JSON.parse(readFileSync(inside(workspace, join('designs', id, 'state.json'), tool), 'utf8')).brief_only === true;
+}
 export function saveDesign(workspace: string, tool: string, spec: Spec): void {
   name(spec.id, tool, 'name');
-  const data = canonical(spec);
+  const path = join('designs', spec.id, 'state.json');
+  const generated = tool === 'brief_set' && (!stat(inside(workspace, path, tool)) || briefOnly(workspace, tool, spec.id));
+  // Only a successful commit writes ownership; it never enters the exported spec or its hash.
+  const data = canonical({ ...spec, ...(generated ? { brief_only: true } : {}) });
   directory(workspace, join('designs', spec.id), tool);
-  write(workspace, join('designs', spec.id, 'state.json'), data, tool);
+  write(workspace, path, data, tool);
 }
 export type ExportFile = { name: string; content: string | Uint8Array };
 export function writeExports(workspace: string, id: string, out: string, files: ExportFile[], hash?: string) {
