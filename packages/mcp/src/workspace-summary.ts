@@ -1,7 +1,7 @@
 import type { Brief } from '../../core/src/model.ts';
 import { designs, openDesign } from './store.ts';
 
-export function briefSummary(brief: Brief): string {
+function summary(brief: Brief): string {
   const fields: string[] = [];
   for (const key of ['use', 'area_m2', 'headroom_m', 'height_max_m'] as const)
     if (brief[key] !== undefined) fields.push(`${key}:${brief[key]}`);
@@ -24,7 +24,7 @@ export function workspaceSummary(folder: string): string {
   const lines = designs(folder, 'initialize').flatMap(id => {
     try {
       const doc = openDesign(folder, 'initialize', id);
-      return doc.brief ? [`Stored: ${id} ${briefSummary(doc.brief)}`] : [];
+      return doc.brief ? [`Stored: ${id} ${summary(doc.brief)}`] : [];
     } catch { return []; } // One unreadable design must not prevent initialization.
   });
   if (!lines.length) return '';
