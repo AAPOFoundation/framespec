@@ -8,30 +8,33 @@ import { buildDoc, registry } from '../../core/src/design.ts';
 import type { Spec } from '../../core/src/model.ts';
 import { purlinLever, teachingFix } from '../src/levers.ts';
 
-// fs-fix27: the three live pilots of the pavilion with a large entrance (cage-pavilion-B-191734, -193103, -195306) ended at 0.702, 0.704 and 0.699 on the preliminary purlin rows. Each removed a whole long
-// wall or a block of cells reaching the ground, and asked for `supports: perimeter`, which then holds the opening's jambs and head too: the ring purlins end there, are held at their ends only and span 12.9 to
-// 17.2 m round the walls. The reply now names `supports low`, built and judged again with the whole suite, with its total; the agent that follows it is accepted.
-// fs-fix28: the judge reads the near-straight part of an arch stretch as a beam, so the 195306 roof purlins (6.14 m, SHS50x50x3.0) are simple spans under `supports low` too and it alone is refused (0.7131);
-// the reply then names `supports low` with the section its ratios call for (CHS114.3x4.5, 0.9406), and the exported design, scored by judge/check-run.mjs --suite design, reads that total.
-// fs-fix29: fs-judge33 reads every arch stretch by an in-plane analysis, so the roof lines of 195306 are no longer too long under `supports low` (CHS88.9x4.0 is the section its ratios call for, 0.9754) and the
-// ribs that carry the landing lines of 191734 and 193103 are the stretches that remain below 1: `supports low` is accepted at 0.9119 and 0.9734, limited by prelim-purlin-deflection, and the reply on that card
-// then names the rib section that clears the row (RHS100x50x4.0, 0.9734 and 0.9761). The frame-only reply of 191734 names that rib section with `supports low` at once.
+// fs-fix27/fs-judge43: nearby replacements for the three live entrance pilots keep the refusal and the agent's named-remedy path.
+// Perimeter supports hold the opening's jambs and head; the isolated ring spans still fail the native purlin rows. Independent
+// measure-e2 SciPy maxima also exceed 1.05 before repair. Every named repair is accepted natively and has a frame maximum below 1.
+// 191734 names low supports with SHS100 ribs on its card, then RHS150 ribs; its frame-only reply names RHS150 immediately.
+// 193103 names low supports with CHS114 ribs, then RHS150 ribs. 195306 names low supports with CHS114 ribs and clears both rows.
+// The exported designs must match those measured totals. These are preliminary readings, not structural certification.
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const sheet = 'AL5005-3.0-1500x3000';
 const PILOTS: { name: string; surface: object; frame: object; joint_m: number; total: number; after: number; limited: string | null; worst: RegExp; say?: string; early?: { say: string; follow: object; total: number }; follow?: object; then?: { say: string; follow: object; total: number } }[] = [
-  { name: '191734', surface: { kind: 'cage', box_m: [6, 4, 3], divisions: [3, 2, 2], remove: ['bottom-*', 'y0-*'] },
-    frame: { rib_section: 'CHS88.9x4.0', rib_spacing_m: 2.5, purlin_section: 'CHS88.9x4.0', purlin_spacing_m: 2 }, joint_m: 0.01, total: 0.7019, after: 0.9119, limited: 'prelim-purlin-deflection',
-    early: { say: 'supports low with rib_section RHS100x50x4.0 in place of CHS88.9x4.0', follow: { supports: 'low', rib_section: 'RHS100x50x4.0' }, total: 0.9734 },
-    then: { say: 'rib_section RHS100x50x4.0 in place of CHS88.9x4.0', follow: { rib_section: 'RHS100x50x4.0' }, total: 0.9734 },
-    worst: /^y1-1-1:t1 deflects 620 mm against 52 mm \(preliminary\) over a span of 12\.92 m: supports perimeter holds every node of the boundary loop, the opening's jambs and head included \(up to 3 m above the lowest support\)/ },
-  { name: '193103', surface: { kind: 'cage', box_m: [6, 4, 3], divisions: [4, 3, 2], remove: ['bottom-*', 'y0-*'] },
-    frame: { rib_section: 'CHS88.9x4.0', rib_spacing_m: 0.6, purlin_section: 'CHS88.9x4.0', purlin_spacing_m: 1.5 }, joint_m: 0.01, total: 0.7039, after: 0.9734, limited: 'prelim-purlin-deflection',
-    then: { say: 'rib_section RHS100x50x4.0 in place of CHS88.9x4.0', follow: { rib_section: 'RHS100x50x4.0' }, total: 0.9761 },
-    worst: /^y1-1-0:t2 deflects 514 mm against 53 mm \(preliminary\) over a span of 13\.25 m: supports perimeter/ },
-  { name: '195306', surface: { kind: 'cage', box_m: [6.5, 4.5, 3.5], divisions: [4, 3, 3], remove: ['bottom-*', 'y0-1-0', 'y0-2-0', 'y0-1-1', 'y0-2-1'] },
-    frame: { rib_section: 'CHS88.9x4.0', rib_spacing_m: 2, purlin_section: 'SHS50x50x3.0', purlin_spacing_m: 1.5 }, joint_m: 0.012, total: 0.6833, after: 0.9754, limited: null,
-    say: 'supports low with purlin_section CHS88.9x4.0 in place of SHS50x50x3.0', follow: { supports: 'low', purlin_section: 'CHS88.9x4.0' },
-    worst: /^y1-2-1:t1 deflects 12435 mm against 69 mm \(preliminary\) over a span of 17\.19 m: supports perimeter holds every node of the boundary loop, the opening's jambs and head included \(up to 2\.33 m above the lowest support\)/ },
+  // fs-judge43: independent frame maxima 1.571376 before / 0.627343 after the card's remedy; the frame-only reply takes the final rib section directly.
+  { name: '191734', surface: { kind: 'cage', box_m: [8.5, 6, 2.5], divisions: [4, 3, 2], remove: ['bottom-*', 'y0-*'] },
+    frame: { rib_section: 'SHS50x50x3.0', rib_spacing_m: 1.25, purlin_section: 'CHS114.3x4.5', purlin_spacing_m: 1.5 }, joint_m: 0.01, total: 0.6501, after: 0.9101, limited: 'prelim-purlin-deflection',
+    say: 'supports low with rib_section SHS100x100x5.0 in place of SHS50x50x3.0', follow: { supports: 'low', rib_section: 'SHS100x100x5.0' },
+    early: { say: 'supports low with rib_section RHS150x100x5.0 in place of SHS50x50x3.0', follow: { supports: 'low', rib_section: 'RHS150x100x5.0' }, total: 0.9694 },
+    then: { say: 'rib_section RHS150x100x5.0 in place of SHS100x100x5.0', follow: { rib_section: 'RHS150x100x5.0' }, total: 0.9694 },
+    worst: /^E30-31 deflects 11594 mm against 78 mm \(preliminary\) over a span of 19\.42 m: supports perimeter holds every node of the boundary loop, the opening's jambs and head included \(up to 2\.5 m above the lowest support\)/ },
+  // fs-judge43: independent frame maxima 1.442813 before / 0.565499 after supports plus section / 0.233285 after the next section.
+  { name: '193103', surface: { kind: 'cage', box_m: [8, 6, 2.5], divisions: [4, 3, 2], remove: ['bottom-*', 'y0-*'] },
+    frame: { rib_section: 'SHS50x50x3.0', rib_spacing_m: 1, purlin_section: 'CHS114.3x4.5', purlin_spacing_m: 1.5 }, joint_m: 0.01, total: 0.6561, after: 0.936, limited: 'prelim-purlin-deflection',
+    say: 'supports low with rib_section CHS114.3x4.5 in place of SHS50x50x3.0', follow: { supports: 'low', rib_section: 'CHS114.3x4.5' },
+    then: { say: 'rib_section RHS150x100x5.0 in place of CHS114.3x4.5', follow: { rib_section: 'RHS150x100x5.0' }, total: 0.9744 },
+    worst: /^y1-1-0:t1 deflects 10505 mm against 75 mm \(preliminary\) over a span of 18\.87 m: supports perimeter/ },
+  // fs-judge43: measure-e2 SciPy maxima 1.135864 before / 0.365347 after the named rib remedy; both readings retain this flow.
+  { name: '195306', surface: { kind: 'cage', box_m: [7.5, 5.5, 2], divisions: [3, 2, 2], remove: ['bottom-*', 'y0-*'] },
+    frame: { rib_section: 'SHS50x50x3.0', rib_spacing_m: 0.6, purlin_section: 'CHS88.9x4.0', purlin_spacing_m: 1.5 }, joint_m: 0.012, total: 0.6238, after: 0.9677, limited: null,
+    say: 'supports low with rib_section CHS114.3x4.5 in place of SHS50x50x3.0', follow: { supports: 'low', rib_section: 'CHS114.3x4.5' },
+    worst: /^E19-20 deflects 5865 mm against 69 mm \(preliminary\) over a span of 17\.13 m: supports perimeter holds every node of the boundary loop, the opening's jambs and head included \(up to 2 m above the lowest support\)/ },
 ];
 const fixOf = (card: any, id: string) => card.checks.find((c: any) => c.id === id)?.fix as string | undefined;
 
@@ -95,8 +98,9 @@ test('no lever where it has nothing to answer: a cage whose purlin rows read 1, 
 });
 
 test('a deeper section is a candidate only when it meets the worst stretch\'s ratios, and is named only when the whole design built with it is accepted', async () => {
-  const reg = await registry(), p = PILOTS[0]!;
-  // the same pavilion held at the ground (supports low), with its purlins in SHS50x50x3.0 at 2 m: the screen picks the lightest section that meets the ratios (CHS88.9x4.0, 8.38 kg/m, before SHS75x75x4.0 at 8.49), and the design built with it is the pilot's own, accepted with its roof lines still at 1.25 (limited by prelim-purlin-deflection)
+  const reg = await registry(), p = { surface: { kind: 'cage', box_m: [6, 4, 3], divisions: [3, 2, 2], remove: ['bottom-*', 'y0-*'] },
+    frame: { rib_section: 'CHS88.9x4.0', rib_spacing_m: 2.5, purlin_section: 'CHS88.9x4.0', purlin_spacing_m: 2 }, joint_m: 0.01 };
+  // Keep this synthetic section-screen fixture at its original 6x4x3 m inputs, independently of the replacement pilots. With supports low and SHS50 purlins, the screen picks the lightest section meeting its supplied ratios (CHS88.9x4.0, 8.38 kg/m, before SHS75x75x4.0 at 8.49); its real build is accepted at 0.9119, limited by prelim-purlin-deflection.
   const spec = { id: 'q', name: 'q', profile: 'robotic-forming', surface: p.surface, frame: { ...p.frame, supports: 'low', purlin_section: 'SHS50x50x3.0' }, panels: { sheet, joint_m: p.joint_m } } as Spec;
   const doc = buildDoc(spec, reg);
   const card = { rows: [{ id: 'prelim-purlin-deflection', status: 'ok', score: 0.5, evidence: { worst: doc.frame.members.find(m => m.role === 'purlin')!.id, deflection_mm: 60, allowed_mm: 50 } }] };

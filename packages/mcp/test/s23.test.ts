@@ -218,9 +218,9 @@ const cageCalls: [string, any][] = [
   [
     "frame_set",
     {
-      "rib_section": "CHS88.9x4.0",
+      "rib_section": "SHS50x50x3.0",
       "rib_spacing_m": 3,
-      "purlin_section": "CHS88.9x4.0",
+      "purlin_section": "SHS50x50x3.0",
       "purlin_spacing_m": 1.5
     }
   ],
@@ -320,12 +320,13 @@ await test('headroom-low-keep: honest failed door and architecture agree with na
   assert.equal(architecture.rows.find((r: any) => r.id === 'brief-openings').score, 0);
   writeFileSync(join(run, 'headroom-cli.json'), cli.stdout);
 });
-await test('hbox10: design_score fits 2500 bytes and retains measured limit and remedy', async t => {
+// measure-e4 class B: this 10x8x3 m SHS50 cage refuses under both readings (frame ratio 2.1460324014).
+await test('replacement hbox10: design_score fits 2500 bytes and retains measured limit and remedy', async t => {
   const { rows } = await session(cageCalls.slice(0, 4)), row = rows[3]!;
   const bytes = Buffer.byteLength(row.text); assert.ok(bytes <= 2500, `${bytes} B`);
-  assert.equal(row.value.total, 0.714); assert.equal(row.value.accepted, 'no');
+  assert.equal(row.value.total, 0.6002); assert.equal(row.value.accepted, 'no');
   const fix = row.value.checks.find((r: any) => r.id === 'prelim-purlin-deflection').fix;
-  assert.match(fix, /54 mm against 40 mm/); assert.match(fix, /shorten.*span.*deepen.*section/);
+  assert.match(fix, /240 mm against 40 mm/); assert.match(fix, /shorten.*span.*deepen.*section/);
   writeFileSync(join(run, 'hbox10-score.json'), row.text); t.diagnostic(`hbox10: ${bytes} B`);
 });
 await test('contract remains within 9000 bytes', () => assert.ok(Buffer.byteLength(JSON.stringify(definitions) + instructions) <= 9000));

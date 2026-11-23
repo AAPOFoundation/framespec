@@ -1,0 +1,486 @@
+{
+  "base": "2a002527c0e7ab2c7c2189b3a485305179b358df",
+  "preliminary": true,
+  "oracle_method": "measure-e2 independent strain-integrated SciPy sparse solver, 0.2 m mesh, unchanged recheck.py",
+  "oracle_provenance": [
+    {
+      "path": "~/Worktrees/framespec/pkg/measure-e/.agent-work/measure-e/frame.mjs",
+      "sha256": "718f17ebb4b9047066f6fc64be425ed3e337fccc54c84f9c3f09d9665d659823"
+    },
+    {
+      "path": "~/Worktrees/framespec/pkg/measure-e2/.agent-work/measure-e2/recheck-mesh.mjs",
+      "sha256": "11740db9f5fa682d1880b9b73861036bdffb7b50e615b1a37f270be52dc19750"
+    },
+    {
+      "path": "~/Worktrees/framespec/pkg/measure-e2/.agent-work/measure-e2/recheck.py",
+      "sha256": "26fe1045c2ba3feb8a0237257332ad231efffa9bf188bf6d0cd504b6c38009e3"
+    },
+    {
+      "path": ".agent-work/measure-e4/frame.mjs",
+      "sha256": "718f17ebb4b9047066f6fc64be425ed3e337fccc54c84f9c3f09d9665d659823"
+    },
+    {
+      "path": ".agent-work/measure-e4/recheck-mesh.mjs",
+      "sha256": "604e252b858286a2e70113fcaeb7e76219397dce81991184cccdbe3e2ac722bf"
+    },
+    {
+      "path": ".agent-work/measure-e4/recheck.py",
+      "sha256": "26fe1045c2ba3feb8a0237257332ad231efffa9bf188bf6d0cd504b6c38009e3"
+    }
+  ],
+  "ratio_relative_tolerance": 0.02,
+  "fabrication_total_absolute_tolerance": 0.005,
+  "sources": [
+    {
+      "path": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/expected.json",
+      "sha256": "bbb0caa9790b03d71c6bdd42afbd3e6fe785f2b23ed302c938d307243613440b"
+    },
+    {
+      "path": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/REPORT.md",
+      "sha256": "d01c301f754b5eab6237e8a3cb8abb3a73913c37fba47dada4ad8769d40f3c1d"
+    },
+    {
+      "path": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/REFUSALS.md",
+      "sha256": "afdc7c634e284440d96542133649229169566608de637c5e0f296cff4f7c1c6a"
+    },
+    {
+      "path": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/PINS.md",
+      "sha256": "cede5037e478259ccc890da7b0c5baf30be2a9876fc673d3800544e6ae2ec3ac"
+    },
+    {
+      "path": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/both-rows.json",
+      "sha256": "d3983028a1ac3e48d5be3c9659a29b5c640525b2e8bea00762180f506c927f18"
+    },
+    {
+      "path": "~/Worktrees/framespec/pkg/measure-e3/.agent-work/measure-e3/REPORT.md",
+      "sha256": "8a36b6ffeff434e997397d1ad9a6fac6f726c6eb68c004a03ed0aadd9dea1dd7"
+    },
+    {
+      "path": "~/Worktrees/framespec/pkg/measure-e3/.agent-work/measure-e3/reachability.json",
+      "sha256": "c80a3c514fb291cd4acfc66ddfeb13c2c3c15dd47963a28bfab22087d3e6d1e7"
+    },
+    {
+      "path": "~/Worktrees/framespec/pkg/measure-e/.agent-work/measure-e/REPORT.md",
+      "sha256": "e97a0216043c3e28a8035ba2ebc8572525f03f783ecbe1e4faf0aa039e068ae1"
+    },
+    {
+      "path": "~/Worktrees/framespec/pkg/measure-e/.agent-work/measure-e/cases.json",
+      "sha256": "38033ca4d1d413962f97895ff13e44166bc44b7583b050de83b37615714132fa"
+    },
+    {
+      "path": "~/Worktrees/framespec/pkg/measure-e/.agent-work/measure-e/comparison.json",
+      "sha256": "9fbcc67f3fadfe39d47b88691cc941ffcc6c07d4d9fc9d0cdefca6c582d99d69"
+    }
+  ],
+  "cases": [
+    {
+      "id": "hbox10",
+      "file": "hbox10.json",
+      "sha256": "a8b396ac1a77eb3a3f383eb850c0154d2f43b6c1286219812fd23ddf8b753120",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": true,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/hbox10.json",
+      "preliminary": true,
+      "oracle_ratio": 0.53449917493424,
+      "fabrication_total": 0.9382,
+      "deflection_reading": "whole-frame",
+      "bending_reading": "beam",
+      "oracle_status": "residual-checked",
+      "frame_extra_null_gauges": 0,
+      "measurement": {
+        "oracle_ratio": 0.53449917493424,
+        "frame_04_ratio": 0.5340823296695147,
+        "oracle_status": "residual-checked",
+        "frame_status": "residual-checked",
+        "frame_extra_null_gauges": 0
+      }
+    },
+    {
+      "id": "hbox50",
+      "file": "hbox50.json",
+      "sha256": "fe86b09cc076cb9743c9a2d86227e0c823887f0480af5d4295676f5be5009b84",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": true,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/hbox50.json",
+      "preliminary": true,
+      "oracle_ratio": 0.2889656913266767,
+      "fabrication_total": 0.9198,
+      "deflection_reading": "whole-frame",
+      "bending_reading": "beam",
+      "oracle_status": "residual-checked",
+      "frame_extra_null_gauges": 0,
+      "measurement": {
+        "oracle_ratio": 0.2889656913266767,
+        "frame_04_ratio": 0.28945202336813064,
+        "oracle_status": "residual-checked",
+        "frame_status": "residual-checked",
+        "frame_extra_null_gauges": 0
+      }
+    },
+    {
+      "id": "tr1",
+      "file": "tr1.json",
+      "sha256": "29a396d9bdaad4ac1f29ae11cb0fab20b7e38cb6a7f84ef1cbdb10d8d867650c",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": true,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/tr1.json",
+      "preliminary": true,
+      "oracle_ratio": 0.6118158344750125,
+      "fabrication_total": 0.9727,
+      "deflection_reading": "whole-frame",
+      "bending_reading": "beam",
+      "oracle_status": "residual-checked",
+      "frame_extra_null_gauges": 0,
+      "measurement": {
+        "oracle_ratio": 0.6118158344750125,
+        "frame_04_ratio": 0.6117672176227471,
+        "oracle_status": "residual-checked",
+        "frame_status": "residual-checked",
+        "frame_extra_null_gauges": 0
+      }
+    },
+    {
+      "id": "tr2",
+      "file": "tr2.json",
+      "sha256": "4bafcfd2da6aecabd5ec7a4b5ce55c546d583e171e01cfd14eeea01002e9c677",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": true,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/tr2.json",
+      "preliminary": true,
+      "oracle_ratio": 0.6554157733068268,
+      "fabrication_total": 0.9717,
+      "deflection_reading": "whole-frame",
+      "bending_reading": "beam",
+      "oracle_status": "residual-checked",
+      "frame_extra_null_gauges": 0,
+      "measurement": {
+        "oracle_ratio": 0.6554157733068268,
+        "frame_04_ratio": 0.6553125790609834,
+        "oracle_status": "residual-checked",
+        "frame_status": "residual-checked",
+        "frame_extra_null_gauges": 0
+      }
+    },
+    {
+      "id": "tr3",
+      "file": "tr3.json",
+      "sha256": "5aeb7e1fb94820f35bbeeb54d83c9f88c6c9d031f8dca1d733cd3c5a60d16ede",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": true,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/tr3.json",
+      "preliminary": true,
+      "oracle_ratio": 0.8294587537988424,
+      "fabrication_total": 0.9721,
+      "deflection_reading": "whole-frame",
+      "bending_reading": "beam",
+      "oracle_status": "residual-checked",
+      "frame_extra_null_gauges": 0,
+      "measurement": {
+        "oracle_ratio": 0.8294587537988424,
+        "frame_04_ratio": 0.8294587522499951,
+        "oracle_status": "residual-checked",
+        "frame_status": "residual-checked",
+        "frame_extra_null_gauges": 0
+      }
+    },
+    {
+      "id": "cg2",
+      "file": "cg2.json",
+      "sha256": "6832b6a60ca46fa82a59a6db012b9d29ececbc6d47141bd2a9ef98e5bafe05eb",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": true,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/cg2.json",
+      "preliminary": true,
+      "oracle_ratio": 0.7991585341898981,
+      "fabrication_total": 0.9816,
+      "deflection_reading": "whole-frame",
+      "bending_reading": "beam",
+      "oracle_status": "residual-checked",
+      "frame_extra_null_gauges": 0,
+      "measurement": {
+        "oracle_ratio": 0.7991585341898981,
+        "frame_04_ratio": 0.7993948880453837,
+        "oracle_status": "residual-checked",
+        "frame_status": "residual-checked",
+        "frame_extra_null_gauges": 0
+      }
+    },
+    {
+      "id": "htrunk50",
+      "file": "htrunk50.json",
+      "sha256": "4b2f5bbd3d200cf6cf34d06304be2ba423acc63de23f71bbbc429a156a2ff19a",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": true,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/htrunk50.json",
+      "preliminary": true,
+      "oracle_ratio": 0.7999205905461786,
+      "fabrication_total": 0.9025,
+      "deflection_reading": "whole-frame",
+      "bending_reading": "beam",
+      "oracle_status": "residual-checked",
+      "frame_extra_null_gauges": 0,
+      "measurement": {
+        "oracle_ratio": 0.7999205905461786,
+        "frame_04_ratio": 0.7999186870487003,
+        "oracle_status": "residual-checked",
+        "frame_status": "residual-checked",
+        "frame_extra_null_gauges": 0
+      }
+    },
+    {
+      "id": "hent50",
+      "file": "hent50.json",
+      "sha256": "60088bdda46a29591be1af9f66a1d934f0726f1f9997fb0188802990c9c7baaa",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": true,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/hent50.json",
+      "preliminary": true,
+      "oracle_ratio": 0.42296190369098197,
+      "fabrication_total": 0.9196,
+      "deflection_reading": "whole-frame",
+      "bending_reading": "beam",
+      "oracle_status": "residual-checked",
+      "frame_extra_null_gauges": 0,
+      "measurement": {
+        "oracle_ratio": 0.42296190369098197,
+        "frame_04_ratio": 0.4237072977854379,
+        "oracle_status": "residual-checked",
+        "frame_status": "residual-checked",
+        "frame_extra_null_gauges": 0
+      }
+    },
+    {
+      "id": "hv13L45",
+      "file": "hv13L45.json",
+      "sha256": "66e2741bf116361e0c18052753d08d5e0e8bd86db80b50620ff4d3c1a457ad58",
+      "profile": "conventional-2026",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/hv13L45.json",
+      "preliminary": true,
+      "measurement": {
+        "oracle_ratio": 1.023786901443199,
+        "frame_04_ratio": 1.0169975573148637,
+        "oracle_status": "residual-checked",
+        "frame_status": "extra-null-modes",
+        "frame_extra_null_gauges": 1
+      }
+    },
+    {
+      "id": "pavw-8",
+      "file": "pavw-8.json",
+      "sha256": "3b0fed58b7e655ff632170aa5c0ad240293f9582e23be22df8b302e347043bf7",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/pavw-8.json",
+      "preliminary": true,
+      "measurement": {
+        "oracle_ratio": 1.0667984421672585,
+        "frame_04_ratio": 1.066650653269804,
+        "oracle_status": "residual-checked",
+        "frame_status": "residual-checked",
+        "frame_extra_null_gauges": 0
+      }
+    },
+    {
+      "id": "hv10L5",
+      "file": "hv10L5.json",
+      "sha256": "e5d6114bece9a73167d069a9dfc86fa8e6e841f24e4f6b1d1e83d00cd5786ed1",
+      "profile": "conventional-2026",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e/.agent-work/measure-e/ws/hv10L5/designs/x/exports/x/design.json",
+      "preliminary": true
+    },
+    {
+      "id": "hv14L45",
+      "file": "hv14L45.json",
+      "sha256": "9535374f67b82e7cbca1740ce835a3b75e4c8da0af080d450054cf56b26454d7",
+      "profile": "conventional-2026",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e/.agent-work/measure-e/ws/hv14L45/designs/x/exports/x/design.json",
+      "preliminary": true
+    },
+    {
+      "id": "hv10L4",
+      "file": "hv10L4.json",
+      "sha256": "4dc60f610869d28d2b0d408655b0f5bf933e495067cd789d7e5046f4d94b592c",
+      "profile": "conventional-2026",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e/.agent-work/measure-e/ws/hv10L4/designs/x/exports/x/design.json",
+      "preliminary": true
+    },
+    {
+      "id": "hv7L3s50",
+      "file": "hv7L3s50.json",
+      "sha256": "a821cfe97ca6ff90c161999c3cada604ebd51115f3faa34abe3cf007f08a0d9a",
+      "profile": "conventional-2026",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e/.agent-work/measure-e/ws/hv7L3s50/designs/x/exports/x/design.json",
+      "preliminary": true
+    },
+    {
+      "id": "free",
+      "file": "free.json",
+      "sha256": "0187545849a370d893587dc67d866ab59314d29dc91cbe0bea4ea896cc6ce4a3",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e/.agent-work/measure-e/ws/free/designs/free/exports/free/design.json",
+      "preliminary": true,
+      "label": "old four-corner Free (not the perimeter-supported replacement)"
+    },
+    {
+      "id": "va5",
+      "file": "va5.json",
+      "sha256": "5523b722444cfd13c706e8c9a047c3532c0fe912e116970df8993627c210ab05",
+      "profile": "conventional-2026",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e/.agent-work/measure-e/ws/va5/designs/x/exports/x/design.json",
+      "preliminary": true
+    },
+    {
+      "id": "B23",
+      "file": "B23.json",
+      "sha256": "388279ccd5b653ab27d8523d53738ce13962cb8ac3a673889846f24b4645ad8a",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/B23.json",
+      "preliminary": true,
+      "no_whole_frame_reading": true,
+      "measurement": {
+        "oracle_ratio": null,
+        "frame_04_ratio": null,
+        "oracle_status": "no-valid-reading",
+        "frame_status": "loaded_mechanism",
+        "frame_extra_null_gauges": 0
+      }
+    },
+    {
+      "id": "B24",
+      "file": "B24.json",
+      "sha256": "e8b8ca2fee8d4209c1caa6ed4a36ee1705cdf49337b361c7016fce4cd0e47d17",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/B24.json",
+      "preliminary": true,
+      "no_whole_frame_reading": true,
+      "measurement": {
+        "oracle_ratio": null,
+        "frame_04_ratio": null,
+        "oracle_status": "no-valid-reading",
+        "frame_status": "loaded_mechanism",
+        "frame_extra_null_gauges": 0
+      }
+    },
+    {
+      "id": "judge8-hourglass",
+      "file": "judge8-hourglass.json",
+      "sha256": "edb7d83def638601e93f0902ff245e92b6c7a1cc70381488f7d8faa56f5842b3",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/fs-judge43/judge/fixtures/design/base/judge8-hourglass.json",
+      "preliminary": true,
+      "no_whole_frame_reading": true,
+      "label": "judge8-hourglass under robotic-forming (previously accepted despite no bolted reading)"
+    },
+    {
+      "id": "ring-crowned-cap",
+      "file": "ring-crowned-cap.json",
+      "sha256": "d75e67cdcde211f0764d58cf83909f21166abb392690aaa218e6c2d7a6340b2b",
+      "profile": "conventional-2026",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/ring-crowned-cap.json",
+      "preliminary": true,
+      "no_whole_frame_reading": true,
+      "measurement": {
+        "oracle_ratio": null,
+        "frame_04_ratio": null,
+        "oracle_status": "no-valid-reading",
+        "frame_status": "no-valid-reading",
+        "frame_extra_null_gauges": 0
+      },
+      "label": "review7-cap10-20-SHS100; retained explicit interpretation, historical unnamed cap identity unverified"
+    },
+    {
+      "id": "bad-hole",
+      "file": "bad-hole.json",
+      "sha256": "9d2d805425a7b415223bef6fb695cbb3e9a0724e58d62cf7aed081ddb75503c2",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/bad-hole.json",
+      "preliminary": true,
+      "measurement": {
+        "oracle_ratio": 0.9960303556955181,
+        "frame_04_ratio": 0.9958968417242967,
+        "oracle_status": "residual-checked",
+        "frame_status": "extra-null-modes",
+        "frame_extra_null_gauges": 2
+      }
+    },
+    {
+      "id": "bad-hole-selftest",
+      "file": "bad-hole-selftest.json",
+      "sha256": "9d2d805425a7b415223bef6fb695cbb3e9a0724e58d62cf7aed081ddb75503c2",
+      "profile": "robotic-forming",
+      "data": "judge/fixtures/data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/bad-hole-selftest.json",
+      "preliminary": true,
+      "measurement": {
+        "oracle_ratio": 0.9960303556955181,
+        "frame_04_ratio": 0.9958968417242967,
+        "oracle_status": "residual-checked",
+        "frame_status": "extra-null-modes",
+        "frame_extra_null_gauges": 2
+      }
+    },
+    {
+      "id": "bad-near-straight-arc",
+      "file": "bad-near-straight-arc.json",
+      "sha256": "b9032fec4de50e51c5930fb4afe3f95bd0e8ed247ed33a601c35a3c3903c09ff",
+      "profile": "conventional-2026",
+      "data": "judge/fixtures/data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/bad-near-straight-arc.json",
+      "preliminary": true,
+      "measurement": {
+        "oracle_ratio": 0.09040901946268605,
+        "frame_04_ratio": 0.0906025626008713,
+        "oracle_status": "residual-checked",
+        "frame_status": "extra-null-modes",
+        "frame_extra_null_gauges": 2
+      }
+    },
+    {
+      "id": "replacement-s23-hbox10",
+      "file": "replacement-s23-hbox10.json",
+      "sha256": "377789953ffd1e8d3ff1d13cb9e5c88e27be406f9dfa2f6fed3ef49ace23ed74",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e4/.agent-work/measure-e4/inputs/replacement-s23-hbox10.json",
+      "preliminary": true,
+      "native_total": 0.6002,
+      "measured_frame_ratio": 2.1460324014
+    }
+  ]
+}
