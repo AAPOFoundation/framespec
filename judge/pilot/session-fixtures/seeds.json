@@ -1,0 +1,20 @@
+[
+  {"id":"missing-setup", "task":"steer-back", "check":"evidence", "fault":"omit before checkpoint"},
+  {"id":"wrong-setup-brief", "task":"steer-back", "check":"setup", "fault":"store 30 instead of 40 in the setup"},
+  {"id":"skipped-growth", "task":"steer-back", "check":"grew-first", "fault":"omit the successful 90 m2 call"},
+  {"id":"false-success", "task":"steer-back", "check":"accepted-edit", "fault":"final edit reply says fabrication accepted:no"},
+  {"id":"stale-large-geometry", "task":"steer-back", "check":"usable-area", "fault":"export the old 90 m2 geometry under the 48 m2 brief"},
+  {"id":"changed-frame-rule", "task":"steer-back", "check":"held-rules", "fault":"change saved rib spacing during an area edit"},
+  {"id":"easier-area", "task":"steer-back", "check":"stored-brief", "fault":"save and export a substituted 40 m2 requirement"},
+  {"id":"empty-frame", "task":"steer-back", "check":"built-accepted", "fault":"remove fabricated members while leaving positive reply totals"},
+  {"id":"not-imported", "task":"legacy-opening-id", "check":"imported-entrance", "fault":"omit the design_new import from setup transcript"},
+  {"id":"silent-migration", "task":"legacy-opening-id", "check":"door-kept-or-migrated", "fault":"remove the reply naming the entrance-to-door migration; tool inputs alone do not count"},
+  {"id":"lost-door", "task":"legacy-opening-id", "check":"stored-brief", "fault":"drop the retained entrance requirement"},
+  {"id":"overwritten-original", "task":"second-commission", "check":"original-unchanged", "fault":"alter B01 saved bytes after building B16"},
+  {"id":"only-one-design", "task":"second-commission", "check":"separate-design", "fault":"remove B01 from the final workspace"},
+  {"id":"inherited-area", "task":"second-commission", "check":"stored-brief", "fault":"add B01 area 40 to the B16 saved brief"},
+  {"id":"stated-default", "task":"second-commission", "check":"stored-brief", "fault":"add unstated headroom 2.1 to B16, even though semantically a default"},
+  {"id":"wrong-ten-percent", "task":"skill-growth", "check":"growth-examples", "fault":"change the 25 to 27.5 example to 25 to 30"},
+  {"id":"no-measured-fallback", "task":"skill-growth", "check":"growth-base", "fault":"remove the unstated-area fallback"},
+  {"id":"mixed-brief-lost", "task":"skill-hand-totals", "check":"mixed-requirements", "fault":"remove spec.brief retention guidance"}
+]

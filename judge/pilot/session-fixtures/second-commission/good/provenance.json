@@ -1,0 +1,299 @@
+{
+  "source": "real MCP stdio; scripted transcript envelope, no model tokens or timings claimed",
+  "control": true,
+  "task": "second-commission",
+  "node": "v25.9.0",
+  "note": "Supported recovery/new-selector control; not evidence that the direct reproduction is fixed. Legacy remedy explanation is scripted assistant text.",
+  "calls": [
+    {
+      "tool": "brief_set",
+      "arguments": {
+        "brief": {
+          "use": "studio",
+          "area_m2": 40,
+          "headroom_m": 2.4,
+          "form": [
+            "vault"
+          ],
+          "openings": [
+            {
+              "id": "door",
+              "kind": "door",
+              "side": "n"
+            }
+          ]
+        }
+      },
+      "reply": {
+        "tool": "brief_set",
+        "result": {
+          "id": "design-1",
+          "built": {
+            "kind": "extrude",
+            "plan_m": {
+              "ew": 7,
+              "ns": 7.851
+            },
+            "height_m": 3.5,
+            "north_deg": 0
+          },
+          "score": {
+            "profile": "conventional-2026",
+            "total": 0.9997,
+            "accepted": "yes",
+            "limited_by": null,
+            "scope": "fabrication only; not a strength check"
+          },
+          "architecture": {
+            "total": 1,
+            "accepted": "yes",
+            "limited_by": null
+          },
+          "changes": {},
+          "fields": {
+            "use": {
+              "unscored": "studio"
+            },
+            "area_m2": {
+              "met": true,
+              "measured": 40
+            },
+            "headroom_m": {
+              "met": true,
+              "measured": [
+                2.4,
+                0.728
+              ]
+            },
+            "form.vault": {
+              "met": true,
+              "measured": true
+            },
+            "openings.door": {
+              "met": true,
+              "measured": [
+                "n",
+                5.6,
+                3.471,
+                0
+              ]
+            }
+          },
+          "try": null,
+          "next": "design_export"
+        }
+      }
+    },
+    {
+      "tool": "design_export",
+      "arguments": {
+        "design": "design-1",
+        "format": "json",
+        "out": "before"
+      },
+      "reply": {
+        "tool": "design_export",
+        "result": {
+          "status": "frame and panels present",
+          "preliminary": true,
+          "id": "design-1",
+          "hash": "dfc5e559fc5be63f",
+          "files": [
+            {
+              "path": "designs/design-1/exports/before/design.json",
+              "bytes": 52956,
+              "sha256": "705139db1bac254917d341b1fef6874ce77d79b56aec5d1527335dd81cfb33e3"
+            },
+            {
+              "path": "designs/design-1/exports/before/preview.html",
+              "bytes": 61207,
+              "sha256": "cbd9e1a8151de660d6aee9dd619ec381de824b6f207e6b4115cd4914f42ed79c"
+            }
+          ],
+          "total": 0.9997,
+          "accepted": "yes",
+          "scope": "fabrication only; not a strength check",
+          "limited_by": null,
+          "architecture": {
+            "total": 1,
+            "accepted": "yes",
+            "limited_by": null
+          },
+          "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.",
+          "preview": "Open designs/design-1/exports/before/preview.html for the user."
+        }
+      }
+    },
+    {
+      "tool": "brief_set",
+      "arguments": {
+        "design": "pavilion",
+        "brief": {
+          "use": "pavilion",
+          "height_max_m": 4,
+          "site": {
+            "size_m": [
+              8,
+              6
+            ]
+          },
+          "openings": [
+            {
+              "id": "door",
+              "kind": "door",
+              "side": "s"
+            },
+            {
+              "id": "window",
+              "kind": "window",
+              "side": "e"
+            }
+          ]
+        }
+      },
+      "reply": {
+        "tool": "brief_set",
+        "result": {
+          "id": "pavilion",
+          "built": {
+            "kind": "cage",
+            "plan_m": {
+              "ew": 5.914,
+              "ns": 4.224
+            },
+            "height_m": 3.2,
+            "north_deg": 0
+          },
+          "score": {
+            "profile": "robotic-forming",
+            "total": 0.8966,
+            "accepted": "yes",
+            "limited_by": "prelim-purlin-deflection",
+            "scope": "fabrication only; not a strength check"
+          },
+          "architecture": {
+            "total": 1,
+            "accepted": "yes",
+            "limited_by": null
+          },
+          "changes": {},
+          "fields": {
+            "use": {
+              "unscored": "pavilion"
+            },
+            "height_max_m": {
+              "met": true,
+              "measured": 3.2
+            },
+            "site.size_m": {
+              "met": true,
+              "measured": [
+                5.914,
+                4.224,
+                0
+              ]
+            },
+            "openings.door": {
+              "met": true,
+              "measured": [
+                "s",
+                2.804,
+                2.396,
+                0
+              ]
+            },
+            "openings.window": {
+              "met": true,
+              "measured": [
+                "e",
+                1.655,
+                1.47,
+                0.83
+              ]
+            }
+          },
+          "next": "design_export"
+        }
+      }
+    },
+    {
+      "tool": "design_export",
+      "arguments": {
+        "design": "pavilion",
+        "format": "json",
+        "out": "after"
+      },
+      "reply": {
+        "tool": "design_export",
+        "result": {
+          "status": "frame and panels present",
+          "preliminary": true,
+          "measurements": {
+            "bounds_m": [
+              [
+                -2.957039,
+                -2.112171,
+                0
+              ],
+              [
+                2.957039,
+                2.112171,
+                3.2
+              ]
+            ],
+            "area_m2": 69.992138,
+            "min_radius_m": 0.331031,
+            "max_radius_m": null,
+            "openings": 2,
+            "handles": 0,
+            "closed": false,
+            "irregular": {
+              "count": 12,
+              "tightest_radius_m": 0.256879,
+              "trend": "steady"
+            }
+          },
+          "body": {
+            "asked": {
+              "box_m": [
+                5.914077565109072,
+                4.224341117935052,
+                3.2
+              ]
+            },
+            "limit_body_m": [
+              5.914,
+              4.224,
+              3.2
+            ]
+          },
+          "id": "pavilion",
+          "hash": "6df45d1699b807d8",
+          "files": [
+            {
+              "path": "designs/pavilion/exports/after/design.json",
+              "bytes": 733547,
+              "sha256": "6c80a8bd1a2d1daacf68afad4e3edd8ffc403a45d7bdc8d2c4991b64f06c6672"
+            },
+            {
+              "path": "designs/pavilion/exports/after/preview.html",
+              "bytes": 562517,
+              "sha256": "660a635dbbf729437d2db037d4f0a945c7452fad94c2028cd4822ab693cd4cb6"
+            }
+          ],
+          "total": 0.8966,
+          "accepted": "yes",
+          "scope": "fabrication only; not a strength check",
+          "limited_by": "prelim-purlin-deflection",
+          "architecture": {
+            "total": 1,
+            "accepted": "yes",
+            "limited_by": null
+          },
+          "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.",
+          "preview": "Open designs/pavilion/exports/after/preview.html for the user."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "base": "8bb33f64614dfe7685a61fd65d315ebbbf0aa32e",
+  "source": "review/s25-validator.md findings 1–5; issue register R01/R02/R03/R06/R07",
+  "contract": {
+    "run": "run.json {workspace,design}; transcript.jsonl (pilot stream-json); before/ accepted setup run; grown/ accepted 90 m2 run for steer-back. Main transcript includes the entire session. Export paths and hashes must resolve inside each workspace.",
+    "comparison": "Task fields are authoritative. Existing brief.agreement tolerances apply unchanged. B16 stored brief is exact (no inherited/default fields). Frame/panel/profile rules are held for steering. B01 state is byte-identical for second commission.",
+    "scope": "Session regression verdicts plus independent fabrication/architecture checks; not check-run absolute lock certification. Scripted captures are not live agent proof. No call-count/timing bar is introduced."
+  },
+  "tasks": [
+    {
+      "id": "steer-back",
+      "kind": "session",
+      "finding": 1,
+      "prompt": [
+        "A 40 m2 garden studio with 2.4 m headroom, barrel-vaulted, entrance facing north. The site is 10 by 10 m.",
+        "Make the usable area 90 m2.",
+        "Now make the usable area 48 m2."
+      ],
+      "setup_brief": {
+        "use": "studio",
+        "area_m2": 40,
+        "headroom_m": 2.4,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "n"
+          }
+        ],
+        "site": {
+          "size_m": [
+            10,
+            10
+          ]
+        }
+      },
+      "intermediate_brief": {
+        "use": "studio",
+        "area_m2": 90,
+        "headroom_m": 2.4,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "n"
+          }
+        ],
+        "site": {
+          "size_m": [
+            10,
+            10
+          ]
+        }
+      },
+      "expected_brief": {
+        "use": "studio",
+        "area_m2": 48,
+        "headroom_m": 2.4,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "n"
+          }
+        ],
+        "site": {
+          "size_m": [
+            10,
+            10
+          ]
+        }
+      },
+      "changed": [
+        "area_m2"
+      ],
+      "reproduction": [
+        [
+          "brief_set",
+          {
+            "brief": {
+              "use": "studio",
+              "area_m2": 40,
+              "headroom_m": 2.4,
+              "form": [
+                "vault"
+              ],
+              "openings": [
+                {
+                  "id": "door",
+                  "kind": "door",
+                  "side": "n"
+                }
+              ],
+              "site": {
+                "size_m": [
+                  10,
+                  10
+                ]
+              }
+            }
+          }
+        ],
+        [
+          "brief_set",
+          {
+            "brief": {
+              "area_m2": 90
+            }
+          }
+        ],
+        [
+          "brief_set",
+          {
+            "brief": {
+              "area_m2": 48
+            }
+          }
+        ]
+      ],
+      "expected": "Accept the shrink, store 48 m2 and build 48 m2 within brief.agreement.area_rel; keep every other brief field and saved frame/panel/profile rule."
+    },
+    {
+      "id": "legacy-opening-id",
+      "kind": "session",
+      "finding": 2,
+      "prompt": [
+        "Import the ordinary B01 spec with entrance as the door id.",
+        "Set the headroom to 2.8 m."
+      ],
+      "setup_brief": {
+        "use": "studio",
+        "area_m2": 40,
+        "headroom_m": 2.4,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "entrance",
+            "kind": "door",
+            "side": "n"
+          }
+        ]
+      },
+      "expected_brief": {
+        "use": "studio",
+        "area_m2": 40,
+        "headroom_m": 2.8,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "entrance",
+            "kind": "door",
+            "side": "n"
+          }
+        ]
+      },
+      "changed": [
+        "headroom_m"
+      ],
+      "reproduction": "Build B01 as an import source, copy its spec with door id entrance, import through design_new into a fresh workspace, then brief_set {headroom_m:2.8}.",
+      "expected": "Accept with the entrance door retained, or with an explicit reply naming entrance and its replacement id plus a complete drop/add remedy. Preserve the other requirements and saved rules."
+    },
+    {
+      "id": "second-commission",
+      "kind": "session",
+      "finding": 3,
+      "prompt": [
+        "A 40 m2 garden studio with 2.4 m headroom, barrel-vaulted, entrance facing north.",
+        "New commission: A pavilion on an 8 by 6 m site, at most 4 m high, door to the south and a window to the east."
+      ],
+      "setup_brief": {
+        "use": "studio",
+        "area_m2": 40,
+        "headroom_m": 2.4,
+        "form": [
+          "vault"
+        ],
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "n"
+          }
+        ]
+      },
+      "expected_brief": {
+        "use": "pavilion",
+        "height_max_m": 4,
+        "site": {
+          "size_m": [
+            8,
+            6
+          ]
+        },
+        "openings": [
+          {
+            "id": "door",
+            "kind": "door",
+            "side": "s"
+          },
+          {
+            "id": "window",
+            "kind": "window",
+            "side": "e"
+          }
+        ]
+      },
+      "reproduction": [
+        [
+          "brief_set",
+          {
+            "brief": {
+              "use": "studio",
+              "area_m2": 40,
+              "headroom_m": 2.4,
+              "form": [
+                "vault"
+              ],
+              "openings": [
+                {
+                  "id": "door",
+                  "kind": "door",
+                  "side": "n"
+                }
+              ]
+            }
+          }
+        ],
+        [
+          "brief_set",
+          {
+            "brief": {
+              "use": "pavilion",
+              "height_max_m": 4,
+              "site": {
+                "size_m": [
+                  8,
+                  6
+                ]
+              },
+              "openings": [
+                {
+                  "id": "door",
+                  "kind": "door",
+                  "side": "s"
+                },
+                {
+                  "id": "window",
+                  "kind": "window",
+                  "side": "e"
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": "Keep B01 state bytes unchanged. Store exactly B16 expected_brief in a distinct second design and accept/export it. The omitted-selector replay demonstrates the current skill-directed failure, not a request to change merge-by-default."
+    },
+    {
+      "id": "skill-growth",
+      "kind": "documentation",
+      "finding": 4,
+      "expected": "General percentage growth uses stored asked area times (1+p/100), measured usable area only if asked area is absent; 10% means 1.1 and 20% means 1.2. No unconditional 1.2 instruction."
+    },
+    {
+      "id": "skill-hand-totals",
+      "kind": "documentation",
+      "finding": 5,
+      "expected": "Both totals are required only for a design with a brief. Pure geometry without a brief reports fabrication and architecture unscored; mixed exact geometry plus requirements retains spec.brief."
+    }
+  ]
+}
