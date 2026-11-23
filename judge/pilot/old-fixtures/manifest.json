@@ -1,0 +1,54 @@
+{
+  "base": "68e5831",
+  "node": "v25.9.0",
+  "note": "Good controls reference captured accepted exports. The free control was rebuilt from the saved spec, with only the net crown corrected before normal product buildDoc. Seeds are minimal export edits (all original claims retained), except the real entrance-dropped export. Edited seeds have no claimed fabrication acceptance; they prove the geometry gate independently.",
+  "tasks": {
+    "vault": {
+      "good": "old-vault-015938",
+      "fault": "length enlarged by 5%",
+      "check": "length",
+      "good_sha256": "be38c06601c07052c11cb3e5f7097d01b7546a09b288e8e955eb3f2d20bed2dc",
+      "bad_sha256": "2b05a7ae3c84affe0da1d8a40dc0185cff3b38087500b62cf85c9e6c7ff9ee69"
+    },
+    "shell": {
+      "good": "old-shell-020056",
+      "fault": "haunch radius changed to 1.4 m",
+      "check": "haunches",
+      "good_sha256": "210e8ebff3288b69953ddb53ddefb0f72b8411498a7280b79217d40f94c7ad06",
+      "bad_sha256": "a3f72c8e0e84da8e4fa06081c8cd1c6e60837b28f04057c967d92d286f67a95f"
+    },
+    "free": {
+      "good": "rebuilt-free-crown",
+      "fault": "crown lowered to 2.6 m with edges kept at 1 m",
+      "check": "crown",
+      "good_sha256": "6f350b4adf98b19bd4849f42a75890a8581bc03dfad6bc7373e9365b1089b009",
+      "bad_sha256": "84c34072eab28a1bca1b8af4c67306555363f3ca7b323726bc82c772d8292d35"
+    },
+    "formfind": {
+      "good": "old-formfind-024111",
+      "fault": "added support on a free short edge",
+      "check": "supports",
+      "good_sha256": "58ea50af27de9918a2be8faa2dc2487bb99b66efff40cc01d662386465bc2040",
+      "bad_sha256": "edbb17f240e286277273723644335c2e89f942becf3d32fbe3eac223cbffe972"
+    },
+    "cage-pavilion": {
+      "good": "cage-pavilion-B-072637",
+      "fault": "real entrance-dropped saved export",
+      "check": "entrance",
+      "bad_source": "old-cage-pavilion-022420",
+      "good_sha256": "980a139b6ae2b79bd935ee60bf7afd43795aa85ae5ea00275946c07542306ca6",
+      "bad_sha256": "5d5452296e557e1b955076010398fc9b399e68548ba906b93747c0226e0b1e65"
+    },
+    "cage-ring": {
+      "good": "old-cage-ring-001313",
+      "fault": "tube radius reduced by 4%, losing stated thickness",
+      "check": "thickness",
+      "good_sha256": "ee324580b350ebcb68088bc7fe79f95bac1c6472927d6f0a837b811acf2b4439",
+      "bad_sha256": "2b8f5a83e6abfa3b8f6e0ba475e70cbd8a0b5454fc169c625cc21c1a000c1009"
+    }
+  },
+  "free_rebuild": {
+    "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-free-023907/ws/designs/garden-shell/exports/latest/design.json",
+    "recipe": "Clone exported spec. Measure h=patchPoint(spec.surface,0.5,0.5)[2]. For every control point set z=1+(z-1)*2/(h-1). Call buildDoc(spec, await registry()) from packages/core/src/design.ts. Serialize returned document; pass those exact bytes to testlock.sh node25 judge/check-run.mjs --suite design --input /dev/stdin --profile robotic-forming --json. Save bytes only after acceptance. No frame, panel, limit or profile settings changed."
+  }
+}

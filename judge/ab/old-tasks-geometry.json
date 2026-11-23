@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "tolerance_note": "No prompt supplies a numeric tolerance. Every stated dimension, including about, uses the brief-required 2%; no tolerance is inferred from about. Coordinates use the existing task x-span/y-length convention. Dimensions must hold on both the evaluated skin and built frame.",
+  "interpretation_notes": [
+    "tasks.json contains only four tasks at base 68e5831; the two cage sentences are preserved from saved task.txt files. Task ids alone supply no geometric facts.",
+    "A barrel vault and a three-centred arch shell use extrusion; free-form shells use a patch or fitted formfind patch. The rounded pavilion uses the cage representation. A doughnut may equally use cage or a closed full revolution.",
+    "The dispatch explicitly requires double curvature for form-finding. Check evaluated curvature as well as the recorded formfind kind and actual supports.",
+    "No compass side or entrance dimensions are stated. Either long side qualifies. Door means a side opening connected to the open bottom; a roof hole or raised window does not. Large supplies no numerical size target; none is invented.",
+    "Single-storey describes the requested shell, which has no storey-count field; no additional floor or support kind is inferred. The stated 3 mm cladding thickness is checked against the scheduled sheet catalogue entry; other material descriptions, schedules and cost explanation remain outside this geometry gate.",
+    "For the doughnut form, 2 m thick is the overall vertical thickness. The prompt does not specify a circular tube cross-section or a separate radial tube width; those are not additional dimensions."
+  ],
+  "tasks": [
+    {
+      "id": "vault",
+      "profile": "conventional-2026",
+      "prompt": "Design a barrel-vault garden pavilion: 6 m span, 2.4 m rise at the crown, 9 m long. Steel frame from standard hollow sections, 3 mm aluminium cladding panels that fit standard sheet. Deliver the design document with member and panel schedules.",
+      "prompt_source": "judge/ab/tasks.json",
+      "facts": [
+        {
+          "id": "surface",
+          "words": "barrel-vault",
+          "measurement": "surface_kind",
+          "expected": [
+            "extrude"
+          ]
+        },
+        {
+          "id": "span",
+          "words": "6 m span",
+          "measurement": "span_m",
+          "expected_m": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "rise",
+          "words": "2.4 m rise at the crown",
+          "measurement": "rise_m",
+          "expected_m": 2.4,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "length",
+          "words": "9 m long",
+          "measurement": "length_m",
+          "expected_m": 9,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "cladding-thickness",
+          "words": "3 mm aluminium cladding",
+          "measurement": "cladding_thickness_mm",
+          "expected_mm": 3,
+          "tolerance_rel": 0.02
+        }
+      ]
+    },
+    {
+      "id": "shell",
+      "profile": "conventional-2026",
+      "prompt": "Design a single-storey curved house shell on a three-centred arch: 8 m span, 3 m rise, 12 m long, with 1.5 m radius haunches. Steel frame from standard hollow sections, 3 mm aluminium cladding. Deliver the design document with member and panel schedules.",
+      "prompt_source": "judge/ab/tasks.json",
+      "facts": [
+        {
+          "id": "surface",
+          "words": "three-centred arch",
+          "measurement": "surface_kind",
+          "expected": [
+            "extrude"
+          ]
+        },
+        {
+          "id": "span",
+          "words": "8 m span",
+          "measurement": "span_m",
+          "expected_m": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "rise",
+          "words": "3 m rise",
+          "measurement": "rise_m",
+          "expected_m": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "length",
+          "words": "12 m long",
+          "measurement": "length_m",
+          "expected_m": 12,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "arch",
+          "words": "three-centred arch",
+          "measurement": "three_centred_arch",
+          "expected": true
+        },
+        {
+          "id": "haunches",
+          "words": "1.5 m radius haunches",
+          "measurement": "haunch_radius_m",
+          "expected_m": 1.5,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "cladding-thickness",
+          "words": "3 mm aluminium cladding",
+          "measurement": "cladding_thickness_mm",
+          "expected_mm": 3,
+          "tolerance_rel": 0.02
+        }
+      ]
+    },
+    {
+      "id": "free",
+      "profile": "robotic-forming",
+      "prompt": "Design a free-form, double-curved garden shell over a 6 m square plan, rising from 1 m at the edges to about 3 m at the crown, with no straight ridge. State which fabrication profile can build it and what drives its cost. Deliver the design document with member and panel schedules.",
+      "prompt_source": "judge/ab/tasks.json",
+      "facts": [
+        {
+          "id": "surface",
+          "words": "free-form, double-curved",
+          "measurement": "surface_kind",
+          "expected": [
+            "patch",
+            "formfind"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "6 m square plan",
+          "measurement": "span_m",
+          "expected_m": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "6 m square plan",
+          "measurement": "length_m",
+          "expected_m": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "edges",
+          "words": "1 m at the edges",
+          "measurement": "edge_height_m",
+          "expected_m": 1,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "crown",
+          "words": "about 3 m at the crown",
+          "measurement": "top_m",
+          "expected_m": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "curvature",
+          "words": "double-curved",
+          "measurement": "double_curved",
+          "expected": true
+        },
+        {
+          "id": "ridge",
+          "words": "with no straight ridge",
+          "measurement": "no_straight_ridge",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "formfind",
+      "profile": "robotic-forming",
+      "prompt": "Design a form-found garden pavilion shell, 12 by 8 m in plan, supported on its two long edges with the two short edges free, as natural and light as you can make it; give me fabrication files.",
+      "prompt_source": "judge/ab/tasks.json",
+      "facts": [
+        {
+          "id": "surface",
+          "words": "form-found",
+          "measurement": "surface_kind",
+          "expected": [
+            "formfind"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "12 by 8 m in plan",
+          "measurement": "span_m",
+          "expected_m": 12,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "12 by 8 m in plan",
+          "measurement": "length_m",
+          "expected_m": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "supports",
+          "words": "supported on its two long edges with the two short edges free",
+          "measurement": "long_edges_only",
+          "expected": true
+        },
+        {
+          "id": "curvature",
+          "words": "form-found garden pavilion shell",
+          "measurement": "double_curved",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "cage-pavilion",
+      "profile": "robotic-forming",
+      "prompt": "Design a soft, rounded garden pavilion about 6 m by 4 m in plan and 3 m high, as one smooth closed-looking body that is open to the ground underneath, with one large opening on a long side as an entrance. State which fabrication profile can build it and what drives its cost. Deliver the design document with member and panel schedules.",
+      "prompt_source": "~/Worktrees/framespec-scratch/pilot-plugin/old-cage-pavilion-234247/task.txt; independently matches ~/Worktrees/framespec-scratch/tools/cage-tasks.json",
+      "facts": [
+        {
+          "id": "surface",
+          "words": "soft, rounded garden pavilion",
+          "measurement": "surface_kind",
+          "expected": [
+            "cage"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "about 6 m by 4 m in plan",
+          "measurement": "span_m",
+          "expected_m": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "about 6 m by 4 m in plan",
+          "measurement": "length_m",
+          "expected_m": 4,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "height",
+          "words": "3 m high",
+          "measurement": "rise_m",
+          "expected_m": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "smooth",
+          "words": "one smooth closed-looking body",
+          "measurement": "smooth_body",
+          "expected": true
+        },
+        {
+          "id": "underneath",
+          "words": "open to the ground underneath",
+          "measurement": "open_bottom",
+          "expected": true
+        },
+        {
+          "id": "entrance",
+          "words": "one large opening on a long side as an entrance",
+          "measurement": "openings",
+          "expected": [
+            {
+              "kind": "door",
+              "side": "long",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cage-ring",
+      "profile": "robotic-forming",
+      "prompt": "Design a smooth ring-shaped sculpture-shelter: a doughnut form about 8 m across and 2 m thick, framed in steel and clad in aluminium panels. State which fabrication profile can build it and what drives its cost. Deliver the design document with member and panel schedules.",
+      "prompt_source": "~/Worktrees/framespec-scratch/pilot-plugin/old-cage-ring-234919/task.txt; independently matches ~/Worktrees/framespec-scratch/tools/cage-tasks.json",
+      "facts": [
+        {
+          "id": "surface",
+          "words": "smooth ring-shaped sculpture-shelter: a doughnut form",
+          "measurement": "surface_kind",
+          "expected": [
+            "cage",
+            "revolve"
+          ]
+        },
+        {
+          "id": "across-x",
+          "words": "about 8 m across",
+          "measurement": "span_m",
+          "expected_m": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "across-y",
+          "words": "about 8 m across",
+          "measurement": "length_m",
+          "expected_m": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "thickness",
+          "words": "2 m thick",
+          "measurement": "thickness_m",
+          "expected_m": 2,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "ring",
+          "words": "ring-shaped sculpture-shelter: a doughnut form",
+          "measurement": "closed_ring",
+          "expected": true
+        },
+        {
+          "id": "smooth",
+          "words": "smooth ring-shaped",
+          "measurement": "smooth_body",
+          "expected": true
+        }
+      ]
+    }
+  ]
+}

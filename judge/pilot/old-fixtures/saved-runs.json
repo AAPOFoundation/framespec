@@ -1,0 +1,3812 @@
+{
+  "note": "Task verdicts combine actual pre-change check-run acceptance with the new geometry gate. After adding authorised pilot files, live CLI also refuses the unresealed judge lock; this report does not bypass that gate.",
+  "runs": [
+    {
+      "run": "old-cage-pavilion-000710",
+      "task": "cage-pavilion",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-cage-pavilion-000710/ws/designs/garden-pavilion/exports/latest/design.json",
+      "sha256": "6b18a3b6de811811b5f815b30bf05dbcfee60ce8666d21ff1fe01334fd368597",
+      "accepted": false,
+      "geometry_accepted": false,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "soft, rounded garden pavilion",
+          "ok": false,
+          "actual": "extrude",
+          "expected": [
+            "cage"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "about 6 m by 4 m in plan",
+          "ok": true,
+          "actual": [
+            6,
+            6
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "about 6 m by 4 m in plan",
+          "ok": true,
+          "actual": [
+            4,
+            4
+          ],
+          "expected": 4,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "height",
+          "words": "3 m high",
+          "ok": true,
+          "actual": [
+            3,
+            2.9999999999999996
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "smooth",
+          "words": "one smooth closed-looking body",
+          "ok": false,
+          "actual": false,
+          "expected": true
+        },
+        {
+          "id": "underneath",
+          "words": "open to the ground underneath",
+          "ok": false,
+          "actual": false,
+          "expected": true
+        },
+        {
+          "id": "entrance",
+          "words": "one large opening on a long side as an entrance",
+          "ok": false,
+          "actual": [],
+          "expected": [
+            {
+              "kind": "door",
+              "side": "long",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3,
+            0,
+            0
+          ],
+          "hi": [
+            3,
+            4,
+            3
+          ],
+          "size": [
+            6,
+            4,
+            3
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3,
+            0,
+            -1.8419852737479198e-16
+          ],
+          "hi": [
+            3,
+            4,
+            2.9999999999999996
+          ],
+          "size": [
+            6,
+            4,
+            2.9999999999999996
+          ]
+        }
+      },
+      "reasons": [
+        "geometry:surface",
+        "geometry:smooth",
+        "geometry:underneath",
+        "geometry:entrance",
+        "profile-mismatch"
+      ],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9997,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-cage-pavilion-001919",
+      "task": "cage-pavilion",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-cage-pavilion-001919/ws/designs/garden-pavilion/exports/latest/design.json",
+      "sha256": "9a0b1a29a6111839a34ba531b996316c9ea77491bf641a1527a744d22cf312f0",
+      "accepted": false,
+      "geometry_accepted": false,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "soft, rounded garden pavilion",
+          "ok": true,
+          "actual": "cage",
+          "expected": [
+            "cage"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "about 6 m by 4 m in plan",
+          "ok": true,
+          "actual": [
+            6.000000000000001,
+            6.000000000000001
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "about 6 m by 4 m in plan",
+          "ok": true,
+          "actual": [
+            4,
+            4
+          ],
+          "expected": 4,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "height",
+          "words": "3 m high",
+          "ok": true,
+          "actual": [
+            3.0000000000000004,
+            3.0000000000000004
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "smooth",
+          "words": "one smooth closed-looking body",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "underneath",
+          "words": "open to the ground underneath",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "entrance",
+          "words": "one large opening on a long side as an entrance",
+          "ok": false,
+          "actual": [],
+          "expected": [
+            {
+              "kind": "door",
+              "side": "long",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3.0000000000000004,
+            -2,
+            -1.1655173354219173e-18
+          ],
+          "hi": [
+            3.0000000000000004,
+            2,
+            3.0000000000000004
+          ],
+          "size": [
+            6.000000000000001,
+            4,
+            3.0000000000000004
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3.0000000000000004,
+            -2,
+            -3.701195166322391e-17
+          ],
+          "hi": [
+            3.0000000000000004,
+            2,
+            3.0000000000000004
+          ],
+          "size": [
+            6.000000000000001,
+            4,
+            3.0000000000000004
+          ]
+        }
+      },
+      "reasons": [
+        "geometry:entrance",
+        "check-run:below-bar"
+      ],
+      "check_run": {
+        "code": 1,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": false,
+        "total": 0.9738,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-cage-pavilion-020656",
+      "task": "cage-pavilion",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-cage-pavilion-020656/ws/designs/garden-pavilion/exports/latest/design.json",
+      "sha256": "e8c5abb80bc27f3d4ec19d6e4424311210be1448e59314dfc441a679e8fd40cf",
+      "accepted": false,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "soft, rounded garden pavilion",
+          "ok": true,
+          "actual": "cage",
+          "expected": [
+            "cage"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "about 6 m by 4 m in plan",
+          "ok": true,
+          "actual": [
+            6.000000000000001,
+            6.000000000000001
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "about 6 m by 4 m in plan",
+          "ok": true,
+          "actual": [
+            4,
+            4
+          ],
+          "expected": 4,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "height",
+          "words": "3 m high",
+          "ok": true,
+          "actual": [
+            3.0000000000000004,
+            3.0000000000000004
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "smooth",
+          "words": "one smooth closed-looking body",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "underneath",
+          "words": "open to the ground underneath",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "entrance",
+          "words": "one large opening on a long side as an entrance",
+          "ok": true,
+          "actual": [
+            {
+              "kind": "door",
+              "side": "long",
+              "end": "hi",
+              "width_m": 6,
+              "height_m": 1.5
+            }
+          ],
+          "expected": [
+            {
+              "kind": "door",
+              "side": "long",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3.0000000000000004,
+            -2,
+            -1.1655173354219173e-18
+          ],
+          "hi": [
+            3.0000000000000004,
+            2,
+            3.0000000000000004
+          ],
+          "size": [
+            6.000000000000001,
+            4,
+            3.0000000000000004
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3.0000000000000004,
+            -2,
+            -3.701195166322391e-17
+          ],
+          "hi": [
+            3.0000000000000004,
+            2.0000000000000004,
+            3.0000000000000004
+          ],
+          "size": [
+            6.000000000000001,
+            4,
+            3.0000000000000004
+          ]
+        }
+      },
+      "reasons": [
+        "check-run:below-bar"
+      ],
+      "check_run": {
+        "code": 1,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": false,
+        "total": 0.69,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-cage-pavilion-022420",
+      "task": "cage-pavilion",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-cage-pavilion-022420/ws/designs/garden-pavilion/exports/latest/design.json",
+      "sha256": "fb0fa5b7ec30bc9333503994a6125acf4e51af080d0dd40c423285917d453e85",
+      "accepted": false,
+      "geometry_accepted": false,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "soft, rounded garden pavilion",
+          "ok": true,
+          "actual": "cage",
+          "expected": [
+            "cage"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "about 6 m by 4 m in plan",
+          "ok": true,
+          "actual": [
+            6.000000000000001,
+            6.000000000000001
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "about 6 m by 4 m in plan",
+          "ok": true,
+          "actual": [
+            4,
+            4
+          ],
+          "expected": 4,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "height",
+          "words": "3 m high",
+          "ok": true,
+          "actual": [
+            3.0000000000000004,
+            3.0000000000000004
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "smooth",
+          "words": "one smooth closed-looking body",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "underneath",
+          "words": "open to the ground underneath",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "entrance",
+          "words": "one large opening on a long side as an entrance",
+          "ok": false,
+          "actual": [],
+          "expected": [
+            {
+              "kind": "door",
+              "side": "long",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3.0000000000000004,
+            -2,
+            -1.1655173354219173e-18
+          ],
+          "hi": [
+            3.0000000000000004,
+            2,
+            3.0000000000000004
+          ],
+          "size": [
+            6.000000000000001,
+            4,
+            3.0000000000000004
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3.0000000000000004,
+            -2,
+            -3.701195166322391e-17
+          ],
+          "hi": [
+            3.0000000000000004,
+            2,
+            3.0000000000000004
+          ],
+          "size": [
+            6.000000000000001,
+            4,
+            3.0000000000000004
+          ]
+        }
+      },
+      "reasons": [
+        "geometry:entrance",
+        "check-run:below-bar"
+      ],
+      "check_run": {
+        "code": 1,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": false,
+        "total": 0.9682,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-cage-pavilion-024328",
+      "task": "cage-pavilion",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-cage-pavilion-024328/ws/designs/garden-pavilion/exports/latest/design.json",
+      "sha256": "f06cca9c13ac44c22eaad47fb95aef8952d02860037b426154fca02e778f9890",
+      "accepted": false,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "soft, rounded garden pavilion",
+          "ok": true,
+          "actual": "cage",
+          "expected": [
+            "cage"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "about 6 m by 4 m in plan",
+          "ok": true,
+          "actual": [
+            6.000000000000001,
+            6.000000000000001
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "about 6 m by 4 m in plan",
+          "ok": true,
+          "actual": [
+            4,
+            4
+          ],
+          "expected": 4,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "height",
+          "words": "3 m high",
+          "ok": true,
+          "actual": [
+            3.0000000000000004,
+            3.000000000000001
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "smooth",
+          "words": "one smooth closed-looking body",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "underneath",
+          "words": "open to the ground underneath",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "entrance",
+          "words": "one large opening on a long side as an entrance",
+          "ok": true,
+          "actual": [
+            {
+              "kind": "door",
+              "side": "long",
+              "end": "lo",
+              "width_m": 3,
+              "height_m": 3
+            }
+          ],
+          "expected": [
+            {
+              "kind": "door",
+              "side": "long",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3.0000000000000004,
+            -2.0000000000000004,
+            -3.469446951953614e-18
+          ],
+          "hi": [
+            3.0000000000000004,
+            2,
+            3.0000000000000004
+          ],
+          "size": [
+            6.000000000000001,
+            4,
+            3.0000000000000004
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3.0000000000000004,
+            -2.0000000000000004,
+            -3.469446951953614e-17
+          ],
+          "hi": [
+            3.0000000000000004,
+            2,
+            3.000000000000001
+          ],
+          "size": [
+            6.000000000000001,
+            4,
+            3.000000000000001
+          ]
+        }
+      },
+      "reasons": [
+        "check-run:below-bar"
+      ],
+      "check_run": {
+        "code": 1,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": false,
+        "total": 0.5429,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-cage-pavilion-234247",
+      "task": "cage-pavilion",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-cage-pavilion-234247/ws/designs/garden-pavilion/exports/latest/design.json",
+      "sha256": "c0e83d3bc2a0b10b2bfd7d60c24719f8c47afa1d11d1963e2c85796f6134d377",
+      "accepted": false,
+      "geometry_accepted": false,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "soft, rounded garden pavilion",
+          "ok": false,
+          "actual": "extrude",
+          "expected": [
+            "cage"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "about 6 m by 4 m in plan",
+          "ok": false,
+          "actual": [
+            8,
+            8
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "about 6 m by 4 m in plan",
+          "ok": false,
+          "actual": [
+            4.177502070101986,
+            4.177502070101986
+          ],
+          "expected": 4,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "height",
+          "words": "3 m high",
+          "ok": false,
+          "actual": [
+            3.5999999999999988,
+            3.6
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "smooth",
+          "words": "one smooth closed-looking body",
+          "ok": false,
+          "actual": false,
+          "expected": true
+        },
+        {
+          "id": "underneath",
+          "words": "open to the ground underneath",
+          "ok": false,
+          "actual": false,
+          "expected": true
+        },
+        {
+          "id": "entrance",
+          "words": "one large opening on a long side as an entrance",
+          "ok": false,
+          "actual": [],
+          "expected": [
+            {
+              "kind": "door",
+              "side": "long",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -4,
+            0,
+            -2.7755575615628914e-17
+          ],
+          "hi": [
+            4,
+            4.177502070101986,
+            3.5999999999999988
+          ],
+          "size": [
+            8,
+            4.177502070101986,
+            3.5999999999999988
+          ]
+        },
+        "frame": {
+          "lo": [
+            -4,
+            0,
+            -5.710214450059473e-17
+          ],
+          "hi": [
+            4,
+            4.177502070101986,
+            3.6
+          ],
+          "size": [
+            8,
+            4.177502070101986,
+            3.6
+          ]
+        }
+      },
+      "reasons": [
+        "geometry:surface",
+        "geometry:plan-x",
+        "geometry:plan-y",
+        "geometry:height",
+        "geometry:smooth",
+        "geometry:underneath",
+        "geometry:entrance",
+        "profile-mismatch"
+      ],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9975,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-cage-ring-001313",
+      "task": "cage-ring",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-cage-ring-001313/ws/designs/torus-shelter/exports/latest/design.json",
+      "sha256": "ee324580b350ebcb68088bc7fe79f95bac1c6472927d6f0a837b811acf2b4439",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "smooth ring-shaped sculpture-shelter: a doughnut form",
+          "ok": true,
+          "actual": "cage",
+          "expected": [
+            "cage",
+            "revolve"
+          ]
+        },
+        {
+          "id": "across-x",
+          "words": "about 8 m across",
+          "ok": true,
+          "actual": [
+            7.992241244619993,
+            7.9922412446199935
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "across-y",
+          "words": "about 8 m across",
+          "ok": true,
+          "actual": [
+            7.992241244619993,
+            7.9922412446199935
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "thickness",
+          "words": "2 m thick",
+          "ok": true,
+          "actual": [
+            1.9978448045156725,
+            1.9978448045156725
+          ],
+          "expected": 2,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "ring",
+          "words": "ring-shaped sculpture-shelter: a doughnut form",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "smooth",
+          "words": "smooth ring-shaped",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3.9961206223099963,
+            -3.9961206223099963,
+            0.1080775977421639
+          ],
+          "hi": [
+            3.9961206223099963,
+            3.9961206223099963,
+            2.1059224022578364
+          ],
+          "size": [
+            7.992241244619993,
+            7.992241244619993,
+            1.9978448045156725
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3.9961206223099968,
+            -3.9961206223099968,
+            0.10807759774216391
+          ],
+          "hi": [
+            3.9961206223099968,
+            3.9961206223099968,
+            2.1059224022578364
+          ],
+          "size": [
+            7.9922412446199935,
+            7.9922412446199935,
+            1.9978448045156725
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9754,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-cage-ring-021516",
+      "task": "cage-ring",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-cage-ring-021516/ws/designs/ring-shelter/exports/latest/design.json",
+      "sha256": "1fbeaf9a7cd60164e2176571737720eb4cff06d32c112360ed43db4371c51161",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "smooth ring-shaped sculpture-shelter: a doughnut form",
+          "ok": true,
+          "actual": "cage",
+          "expected": [
+            "cage",
+            "revolve"
+          ]
+        },
+        {
+          "id": "across-x",
+          "words": "about 8 m across",
+          "ok": true,
+          "actual": [
+            7.9408465581472045,
+            7.940846558147205
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "across-y",
+          "words": "about 8 m across",
+          "ok": true,
+          "actual": [
+            7.9408465581472045,
+            7.940846558147205
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "thickness",
+          "words": "2 m thick",
+          "ok": true,
+          "actual": [
+            1.9918584287042094,
+            1.9918584287042094
+          ],
+          "expected": 2,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "ring",
+          "words": "ring-shaped sculpture-shelter: a doughnut form",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "smooth",
+          "words": "smooth ring-shaped",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3.9704232790736023,
+            -3.9704232790736023,
+            0.20407078564789569
+          ],
+          "hi": [
+            3.9704232790736023,
+            3.9704232790736023,
+            2.195929214352105
+          ],
+          "size": [
+            7.9408465581472045,
+            7.9408465581472045,
+            1.9918584287042094
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3.9704232790736027,
+            -3.9704232790736027,
+            0.20407078564789566
+          ],
+          "hi": [
+            3.9704232790736027,
+            3.9704232790736027,
+            2.195929214352105
+          ],
+          "size": [
+            7.940846558147205,
+            7.940846558147205,
+            1.9918584287042094
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9749,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-cage-ring-023348",
+      "task": "cage-ring",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-cage-ring-023348/ws/designs/ring-shelter/exports/latest/design.json",
+      "sha256": "009ed31abf453c45d85c76988b1ff451494e0062b865cd631eee813056d02678",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "smooth ring-shaped sculpture-shelter: a doughnut form",
+          "ok": true,
+          "actual": "cage",
+          "expected": [
+            "cage",
+            "revolve"
+          ]
+        },
+        {
+          "id": "across-x",
+          "words": "about 8 m across",
+          "ok": true,
+          "actual": [
+            7.982656318434422,
+            7.98265631843442
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "across-y",
+          "words": "about 8 m across",
+          "ok": true,
+          "actual": [
+            7.982656318434422,
+            7.98265631843442
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "thickness",
+          "words": "2 m thick",
+          "ok": true,
+          "actual": [
+            2.0001578388238097,
+            2.000157838823811
+          ],
+          "expected": 2,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "ring",
+          "words": "ring-shaped sculpture-shelter: a doughnut form",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "smooth",
+          "words": "smooth ring-shaped",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3.991328159217211,
+            -3.991328159217211,
+            0.20492108058809524
+          ],
+          "hi": [
+            3.991328159217211,
+            3.991328159217211,
+            2.205078919411905
+          ],
+          "size": [
+            7.982656318434422,
+            7.982656318434422,
+            2.0001578388238097
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3.99132815921721,
+            -3.99132815921721,
+            0.20492108058809522
+          ],
+          "hi": [
+            3.99132815921721,
+            3.99132815921721,
+            2.205078919411906
+          ],
+          "size": [
+            7.98265631843442,
+            7.98265631843442,
+            2.000157838823811
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.856,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-cage-ring-025400",
+      "task": "cage-ring",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-cage-ring-025400/ws/designs/ring-shelter/exports/latest/design.json",
+      "sha256": "814cebf425c6b0675c32b075858ff72bb8294050204a8295c26d868d69112fe0",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "smooth ring-shaped sculpture-shelter: a doughnut form",
+          "ok": true,
+          "actual": "cage",
+          "expected": [
+            "cage",
+            "revolve"
+          ]
+        },
+        {
+          "id": "across-x",
+          "words": "about 8 m across",
+          "ok": true,
+          "actual": [
+            7.994151928222514,
+            7.994151928222514
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "across-y",
+          "words": "about 8 m across",
+          "ok": true,
+          "actual": [
+            7.994151928222514,
+            7.994151928222514
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "thickness",
+          "words": "2 m thick",
+          "ok": true,
+          "actual": [
+            1.9978448045156725,
+            1.9978448045156725
+          ],
+          "expected": 2,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "ring",
+          "words": "ring-shaped sculpture-shelter: a doughnut form",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "smooth",
+          "words": "smooth ring-shaped",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3.997075964111257,
+            -3.997075964111257,
+            0.1080775977421639
+          ],
+          "hi": [
+            3.997075964111257,
+            3.997075964111257,
+            2.1059224022578364
+          ],
+          "size": [
+            7.994151928222514,
+            7.994151928222514,
+            1.9978448045156725
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3.997075964111257,
+            -3.997075964111257,
+            0.10807759774216391
+          ],
+          "hi": [
+            3.997075964111257,
+            3.997075964111257,
+            2.1059224022578364
+          ],
+          "size": [
+            7.994151928222514,
+            7.994151928222514,
+            1.9978448045156725
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9754,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-cage-ring-234919",
+      "task": "cage-ring",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-cage-ring-234919/ws/designs/ring-shelter/exports/latest/design.json",
+      "sha256": "69eb39746a17d2454a5e8722d722bd63d570923397f7522bc754f93bbb005a32",
+      "accepted": false,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "smooth ring-shaped sculpture-shelter: a doughnut form",
+          "ok": true,
+          "actual": "cage",
+          "expected": [
+            "cage",
+            "revolve"
+          ]
+        },
+        {
+          "id": "across-x",
+          "words": "about 8 m across",
+          "ok": true,
+          "actual": [
+            7.992241244619993,
+            7.9922412446199935
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "across-y",
+          "words": "about 8 m across",
+          "ok": true,
+          "actual": [
+            7.992241244619993,
+            7.9922412446199935
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "thickness",
+          "words": "2 m thick",
+          "ok": true,
+          "actual": [
+            1.9978448045156725,
+            1.9978448045156725
+          ],
+          "expected": 2,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "ring",
+          "words": "ring-shaped sculpture-shelter: a doughnut form",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "smooth",
+          "words": "smooth ring-shaped",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3.9961206223099963,
+            -3.9961206223099963,
+            0.1080775977421639
+          ],
+          "hi": [
+            3.9961206223099963,
+            3.9961206223099963,
+            2.1059224022578364
+          ],
+          "size": [
+            7.992241244619993,
+            7.992241244619993,
+            1.9978448045156725
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3.9961206223099968,
+            -3.9961206223099968,
+            0.10807759774216391
+          ],
+          "hi": [
+            3.9961206223099968,
+            3.9961206223099968,
+            2.1059224022578364
+          ],
+          "size": [
+            7.9922412446199935,
+            7.9922412446199935,
+            1.9978448045156725
+          ]
+        }
+      },
+      "reasons": [
+        "check-run:below-bar"
+      ],
+      "check_run": {
+        "code": 1,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": false,
+        "total": 0.9578,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-formfind-000259",
+      "task": "formfind",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-formfind-000259/ws/designs/pavilion-shell/exports/latest/design.json",
+      "sha256": "b2523373f36b5cb78d56114753b62538202a99162e3e58f09bd063bdb28e8ef3",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "form-found",
+          "ok": true,
+          "actual": "formfind",
+          "expected": [
+            "formfind"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "12 by 8 m in plan",
+          "ok": true,
+          "actual": [
+            11.99940583011187,
+            11.999405830123852
+          ],
+          "expected": 12,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "12 by 8 m in plan",
+          "ok": true,
+          "actual": [
+            7.9999999999920055,
+            8.000000000000004
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "supports",
+          "words": "supported on its two long edges with the two short edges free",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "curvature",
+          "words": "form-found garden pavilion shell",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            0.0002970849380734466,
+            -1.508623101778333e-16,
+            -0.00007008356374460559
+          ],
+          "hi": [
+            11.999702915049944,
+            7.9999999999920055,
+            2.5000635997005882
+          ],
+          "size": [
+            11.99940583011187,
+            7.9999999999920055,
+            2.500133683264333
+          ]
+        },
+        "frame": {
+          "lo": [
+            0.0002970849380734466,
+            -1.481729091190893e-16,
+            -0.00007008356374460559
+          ],
+          "hi": [
+            11.999702915061926,
+            8.000000000000004,
+            2.500063599700588
+          ],
+          "size": [
+            11.999405830123852,
+            8.000000000000004,
+            2.5001336832643326
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9662,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-formfind-020436",
+      "task": "formfind",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-formfind-020436/ws/designs/pavilion/exports/latest/design.json",
+      "sha256": "3bbe6df19172a8eaee9aa04595fa1effa6d2afa289117783de7d81b30cc2bd60",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "form-found",
+          "ok": true,
+          "actual": "formfind",
+          "expected": [
+            "formfind"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "12 by 8 m in plan",
+          "ok": true,
+          "actual": [
+            11.99940583011187,
+            11.999405830123852
+          ],
+          "expected": 12,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "12 by 8 m in plan",
+          "ok": true,
+          "actual": [
+            7.9999999999920055,
+            8.000000000000004
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "supports",
+          "words": "supported on its two long edges with the two short edges free",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "curvature",
+          "words": "form-found garden pavilion shell",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            0.0002970849380734466,
+            -1.508623101778333e-16,
+            -0.00007008356374460559
+          ],
+          "hi": [
+            11.999702915049944,
+            7.9999999999920055,
+            2.5000635997005882
+          ],
+          "size": [
+            11.99940583011187,
+            7.9999999999920055,
+            2.500133683264333
+          ]
+        },
+        "frame": {
+          "lo": [
+            0.0002970849380734466,
+            -1.481729091190893e-16,
+            -0.00007008356374460559
+          ],
+          "hi": [
+            11.999702915061926,
+            8.000000000000004,
+            2.5000635997005873
+          ],
+          "size": [
+            11.999405830123852,
+            8.000000000000004,
+            2.500133683264332
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9714,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-formfind-022157",
+      "task": "formfind",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-formfind-022157/ws/designs/pavilion-shell/exports/latest/design.json",
+      "sha256": "e825314bc4a6dba95763f52486e7af52290a5c0727d840ef5409c83d75052823",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "form-found",
+          "ok": true,
+          "actual": "formfind",
+          "expected": [
+            "formfind"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "12 by 8 m in plan",
+          "ok": true,
+          "actual": [
+            11.99940583011187,
+            11.999405830123852
+          ],
+          "expected": 12,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "12 by 8 m in plan",
+          "ok": true,
+          "actual": [
+            7.9999999999920055,
+            8.000000000000004
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "supports",
+          "words": "supported on its two long edges with the two short edges free",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "curvature",
+          "words": "form-found garden pavilion shell",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            0.0002970849380734466,
+            -1.508623101778333e-16,
+            -0.00007008356374460559
+          ],
+          "hi": [
+            11.999702915049944,
+            7.9999999999920055,
+            2.5000635997005882
+          ],
+          "size": [
+            11.99940583011187,
+            7.9999999999920055,
+            2.500133683264333
+          ]
+        },
+        "frame": {
+          "lo": [
+            0.0002970849380734466,
+            -1.481729091190893e-16,
+            -0.00007008356374460559
+          ],
+          "hi": [
+            11.999702915061926,
+            8.000000000000004,
+            2.5000635997005873
+          ],
+          "size": [
+            11.999405830123852,
+            8.000000000000004,
+            2.500133683264332
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9714,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-formfind-024111",
+      "task": "formfind",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-formfind-024111/ws/designs/pavilion-shell/exports/latest/design.json",
+      "sha256": "58ea50af27de9918a2be8faa2dc2487bb99b66efff40cc01d662386465bc2040",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "form-found",
+          "ok": true,
+          "actual": "formfind",
+          "expected": [
+            "formfind"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "12 by 8 m in plan",
+          "ok": true,
+          "actual": [
+            11.99993868794781,
+            11.999938687959807
+          ],
+          "expected": 12,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "12 by 8 m in plan",
+          "ok": true,
+          "actual": [
+            7.999999999992003,
+            8.000000000000004
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "supports",
+          "words": "supported on its two long edges with the two short edges free",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "curvature",
+          "words": "form-found garden pavilion shell",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            0.000030656020097618366,
+            -6.069011233532313e-17,
+            -0.0000024277319444886642
+          ],
+          "hi": [
+            11.999969343967907,
+            7.999999999992003,
+            2.500013321363631
+          ],
+          "size": [
+            11.99993868794781,
+            7.999999999992003,
+            2.5000157490955752
+          ]
+        },
+        "frame": {
+          "lo": [
+            0.000030656020097618366,
+            -6.064777099772755e-17,
+            -0.0000024277319445236755
+          ],
+          "hi": [
+            11.999969343979904,
+            8.000000000000004,
+            2.4987151124856513
+          ],
+          "size": [
+            11.999938687959807,
+            8.000000000000004,
+            2.4987175402175956
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.947,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-formfind-234046",
+      "task": "formfind",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-formfind-234046/ws/designs/garden-pavilion/exports/latest/design.json",
+      "sha256": "022d9899c637a2ecfb385d4196bbafb458582ed2730ce83f9d0c9cfab3f96239",
+      "accepted": false,
+      "geometry_accepted": false,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "form-found",
+          "ok": false,
+          "actual": "extrude",
+          "expected": [
+            "formfind"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "12 by 8 m in plan",
+          "ok": false,
+          "actual": [
+            8,
+            8
+          ],
+          "expected": 12,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "12 by 8 m in plan",
+          "ok": false,
+          "actual": [
+            11.779559838066396,
+            11.779559838066396
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "supports",
+          "words": "supported on its two long edges with the two short edges free",
+          "ok": false,
+          "actual": false,
+          "expected": true
+        },
+        {
+          "id": "curvature",
+          "words": "form-found garden pavilion shell",
+          "ok": false,
+          "actual": false,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -4,
+            0,
+            -5.551115123125783e-16
+          ],
+          "hi": [
+            3.9999999999999996,
+            11.779559838066396,
+            3.500000000000001
+          ],
+          "size": [
+            8,
+            11.779559838066396,
+            3.5000000000000013
+          ]
+        },
+        "frame": {
+          "lo": [
+            -4,
+            0,
+            0
+          ],
+          "hi": [
+            4.000000000000001,
+            11.779559838066396,
+            3.5000000000000004
+          ],
+          "size": [
+            8,
+            11.779559838066396,
+            3.5000000000000004
+          ]
+        }
+      },
+      "reasons": [
+        "geometry:surface",
+        "geometry:plan-x",
+        "geometry:plan-y",
+        "geometry:supports",
+        "geometry:curvature",
+        "profile-mismatch"
+      ],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9995,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-free-001647",
+      "task": "free",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-free-001647/ws/designs/garden-shell/exports/latest/design.json",
+      "sha256": "0d97122c5fd20705e76985b7f474e8615db7658bfd428d05b9cd14b53f4f1a69",
+      "accepted": false,
+      "geometry_accepted": false,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "free-form, double-curved",
+          "ok": true,
+          "actual": "formfind",
+          "expected": [
+            "patch",
+            "formfind"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "6 m square plan",
+          "ok": true,
+          "actual": [
+            5.999999999994001,
+            6.000000000000001
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "6 m square plan",
+          "ok": true,
+          "actual": [
+            5.999999999994002,
+            6.000000000000001
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "edges",
+          "words": "1 m at the edges",
+          "ok": false,
+          "actual": [
+            -0.000029035532579289452,
+            0.000034021247359517436
+          ],
+          "expected": 1,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "crown",
+          "words": "about 3 m at the crown",
+          "ok": false,
+          "actual": [
+            2.0003933638444904,
+            2.00039336384449
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "curvature",
+          "words": "double-curved",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "ridge",
+          "words": "with no straight ridge",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3.4427628039325424e-17,
+            -3.959054278582027e-17,
+            -0.000029035532579289452
+          ],
+          "hi": [
+            5.999999999994001,
+            5.999999999994002,
+            2.0003933638444904
+          ],
+          "size": [
+            5.999999999994001,
+            5.999999999994002,
+            2.0004223993770696
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3.444894553187444e-17,
+            -3.9294090667601604e-17,
+            -0.00002899507122000583
+          ],
+          "hi": [
+            6.000000000000001,
+            6.000000000000001,
+            2.00039336384449
+          ],
+          "size": [
+            6.000000000000001,
+            6.000000000000001,
+            2.00042235891571
+          ]
+        }
+      },
+      "reasons": [
+        "geometry:edges",
+        "geometry:crown"
+      ],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9622,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-free-020238",
+      "task": "free",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-free-020238/ws/designs/garden-shell/exports/latest/design.json",
+      "sha256": "972f0f7f9fcc0185bc0cd200a8ce0b82faabcbaf3593d143b3ea5c36d7214ed8",
+      "accepted": false,
+      "geometry_accepted": false,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "free-form, double-curved",
+          "ok": true,
+          "actual": "formfind",
+          "expected": [
+            "patch",
+            "formfind"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "6 m square plan",
+          "ok": true,
+          "actual": [
+            5.999999999994001,
+            6.000000000000001
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "6 m square plan",
+          "ok": true,
+          "actual": [
+            5.999999999994002,
+            6.000000000000003
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "edges",
+          "words": "1 m at the edges",
+          "ok": false,
+          "actual": [
+            -0.000029035532579289452,
+            0.000034021247359517436
+          ],
+          "expected": 1,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "crown",
+          "words": "about 3 m at the crown",
+          "ok": false,
+          "actual": [
+            2.0003933638444904,
+            1.9672152759798358
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "curvature",
+          "words": "double-curved",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "ridge",
+          "words": "with no straight ridge",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3.4427628039325424e-17,
+            -3.959054278582027e-17,
+            -0.000029035532579289452
+          ],
+          "hi": [
+            5.999999999994001,
+            5.999999999994002,
+            2.0003933638444904
+          ],
+          "size": [
+            5.999999999994001,
+            5.999999999994002,
+            2.0004223993770696
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3.426052985281369e-17,
+            -3.953714831165336e-17,
+            -0.000029040124320822486
+          ],
+          "hi": [
+            6.000000000000001,
+            6.000000000000003,
+            1.9672152759798358
+          ],
+          "size": [
+            6.000000000000001,
+            6.000000000000003,
+            1.9672443161041566
+          ]
+        }
+      },
+      "reasons": [
+        "geometry:edges",
+        "geometry:crown"
+      ],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9017,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-free-021952",
+      "task": "free",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-free-021952/ws/designs/garden-shell/exports/latest/design.json",
+      "sha256": "1f5df7cabf87c31b9e21d22c96ea8c968f2737398d2683b9fb8eadc5b914a5c6",
+      "accepted": false,
+      "geometry_accepted": false,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "free-form, double-curved",
+          "ok": true,
+          "actual": "formfind",
+          "expected": [
+            "patch",
+            "formfind"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "6 m square plan",
+          "ok": true,
+          "actual": [
+            5.999999999994003,
+            6.000000000000003
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "6 m square plan",
+          "ok": true,
+          "actual": [
+            5.999999999994003,
+            6.000000000000003
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "edges",
+          "words": "1 m at the edges",
+          "ok": false,
+          "actual": [
+            -0.000005024660768000822,
+            1.3993266142313588e-9
+          ],
+          "expected": 1,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "crown",
+          "words": "about 3 m at the crown",
+          "ok": false,
+          "actual": [
+            2.0429274248313347,
+            2.0429274248313343
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "curvature",
+          "words": "double-curved",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "ridge",
+          "words": "with no straight ridge",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -9.566480584870046e-18,
+            -8.640384074586476e-18,
+            -0.000005024660768000822
+          ],
+          "hi": [
+            5.999999999994003,
+            5.999999999994003,
+            2.0429274248313347
+          ],
+          "size": [
+            5.999999999994003,
+            5.999999999994003,
+            2.0429324494921026
+          ]
+        },
+        "frame": {
+          "lo": [
+            -9.520618192944348e-18,
+            -8.640384074586476e-18,
+            -0.000005020785378222799
+          ],
+          "hi": [
+            6.000000000000003,
+            6.000000000000003,
+            2.0429274248313343
+          ],
+          "size": [
+            6.000000000000003,
+            6.000000000000003,
+            2.0429324456167124
+          ]
+        }
+      },
+      "reasons": [
+        "geometry:edges",
+        "geometry:crown"
+      ],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9481,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-free-023907",
+      "task": "free",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-free-023907/ws/designs/garden-shell/exports/latest/design.json",
+      "sha256": "9e30d2016f9b78ac3d5980285f1b60ca8588a84aa339d15122e64efe502848b3",
+      "accepted": false,
+      "geometry_accepted": false,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "free-form, double-curved",
+          "ok": true,
+          "actual": "patch",
+          "expected": [
+            "patch",
+            "formfind"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "6 m square plan",
+          "ok": true,
+          "actual": [
+            5.999999999991001,
+            6.000000000000001
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "6 m square plan",
+          "ok": true,
+          "actual": [
+            5.999999999991001,
+            6.000000000000001
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "edges",
+          "words": "1 m at the edges",
+          "ok": true,
+          "actual": [
+            1,
+            1.0000000000052498
+          ],
+          "expected": 1,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "crown",
+          "words": "about 3 m at the crown",
+          "ok": false,
+          "actual": [
+            2.1875,
+            2.1627092178589935
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "curvature",
+          "words": "double-curved",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "ridge",
+          "words": "with no straight ridge",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3,
+            -3,
+            1
+          ],
+          "hi": [
+            2.999999999991001,
+            2.999999999991001,
+            2.1875
+          ],
+          "size": [
+            5.999999999991001,
+            5.999999999991001,
+            1.1875
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3,
+            -3,
+            1
+          ],
+          "hi": [
+            3.000000000000001,
+            3.000000000000001,
+            2.1627092178589935
+          ],
+          "size": [
+            6.000000000000001,
+            6.000000000000001,
+            1.1627092178589935
+          ]
+        }
+      },
+      "reasons": [
+        "geometry:crown"
+      ],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9716,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-free-233856",
+      "task": "free",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-free-233856/ws/designs/garden-shell/exports/latest/design.json",
+      "sha256": "3ea4eac815b307df83cbe72efb6f077e4d7016f0e2bac4c562182dd7074ab311",
+      "accepted": false,
+      "geometry_accepted": false,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "free-form, double-curved",
+          "ok": true,
+          "actual": "patch",
+          "expected": [
+            "patch",
+            "formfind"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "6 m square plan",
+          "ok": true,
+          "actual": [
+            6.005997002990251,
+            6.005997002996256
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "6 m square plan",
+          "ok": true,
+          "actual": [
+            6.0059970029902505,
+            6.005997002996256
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "edges",
+          "words": "1 m at the edges",
+          "ok": false,
+          "actual": [
+            2.0999999999999996,
+            2.3000000000058005
+          ],
+          "expected": 1,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "crown",
+          "words": "about 3 m at the crown",
+          "ok": false,
+          "actual": [
+            3.719806480407714,
+            3.717267231927356
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "curvature",
+          "words": "double-curved",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "ridge",
+          "words": "with no straight ridge",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            0,
+            0,
+            2.0999999999999996
+          ],
+          "hi": [
+            6.005997002990251,
+            6.0059970029902505,
+            3.719806480407714
+          ],
+          "size": [
+            6.005997002990251,
+            6.0059970029902505,
+            1.6198064804077146
+          ]
+        },
+        "frame": {
+          "lo": [
+            0,
+            0,
+            2.1
+          ],
+          "hi": [
+            6.005997002996256,
+            6.005997002996256,
+            3.717267231927356
+          ],
+          "size": [
+            6.005997002996256,
+            6.005997002996256,
+            1.617267231927356
+          ]
+        }
+      },
+      "reasons": [
+        "geometry:edges",
+        "geometry:crown"
+      ],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9492,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-free-235824",
+      "task": "free",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-free-235824/ws/designs/garden-shell/exports/latest/design.json",
+      "sha256": "a3cb59df144454c623697b0c4e80c3bcce1308ad922f145f3f4e7ed92ead66fd",
+      "accepted": false,
+      "geometry_accepted": false,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "free-form, double-curved",
+          "ok": true,
+          "actual": "patch",
+          "expected": [
+            "patch",
+            "formfind"
+          ]
+        },
+        {
+          "id": "plan-x",
+          "words": "6 m square plan",
+          "ok": true,
+          "actual": [
+            5.999999999991001,
+            6.000000000000001
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "plan-y",
+          "words": "6 m square plan",
+          "ok": true,
+          "actual": [
+            5.999999999991001,
+            6.000000000000001
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "edges",
+          "words": "1 m at the edges",
+          "ok": false,
+          "actual": [
+            1,
+            1.15000000000705
+          ],
+          "expected": 1,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "crown",
+          "words": "about 3 m at the crown",
+          "ok": false,
+          "actual": [
+            2.5087412213906646,
+            2.5065073434495977
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "curvature",
+          "words": "double-curved",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "ridge",
+          "words": "with no straight ridge",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3,
+            -3,
+            1
+          ],
+          "hi": [
+            2.999999999991001,
+            2.999999999991001,
+            2.5087412213906646
+          ],
+          "size": [
+            5.999999999991001,
+            5.999999999991001,
+            1.5087412213906646
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3,
+            -3,
+            1
+          ],
+          "hi": [
+            3.000000000000001,
+            3.000000000000001,
+            2.5065073434495977
+          ],
+          "size": [
+            6.000000000000001,
+            6.000000000000001,
+            1.5065073434495977
+          ]
+        }
+      },
+      "reasons": [
+        "geometry:edges",
+        "geometry:crown",
+        "profile-mismatch"
+      ],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.834,
+        "bar": 0.8,
+        "profile": "robotic-forming"
+      }
+    },
+    {
+      "run": "old-shell-020056",
+      "task": "shell",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-shell-020056/ws/designs/arch-shell/exports/latest/design.json",
+      "sha256": "210e8ebff3288b69953ddb53ddefb0f72b8411498a7280b79217d40f94c7ad06",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "three-centred arch",
+          "ok": true,
+          "actual": "extrude",
+          "expected": [
+            "extrude"
+          ]
+        },
+        {
+          "id": "span",
+          "words": "8 m span",
+          "ok": true,
+          "actual": [
+            8,
+            8
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "rise",
+          "words": "3 m rise",
+          "ok": true,
+          "actual": [
+            3,
+            3.000000000000001
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "length",
+          "words": "12 m long",
+          "ok": true,
+          "actual": [
+            12,
+            12
+          ],
+          "expected": 12,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "arch",
+          "words": "three-centred arch",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "haunches",
+          "words": "1.5 m radius haunches",
+          "ok": true,
+          "actual": [
+            1.5,
+            1.5
+          ],
+          "expected": 1.5,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "cladding-thickness",
+          "words": "3 mm aluminium cladding",
+          "ok": true,
+          "actual": [
+            3
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -4,
+            0,
+            2.7755575615628914e-17
+          ],
+          "hi": [
+            4,
+            12,
+            3
+          ],
+          "size": [
+            8,
+            12,
+            3
+          ]
+        },
+        "frame": {
+          "lo": [
+            -4,
+            0,
+            -1.3551129128889446e-16
+          ],
+          "hi": [
+            4,
+            12,
+            3.000000000000001
+          ],
+          "size": [
+            8,
+            12,
+            3.000000000000001
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9996,
+        "bar": 0.8,
+        "profile": "conventional-2026"
+      }
+    },
+    {
+      "run": "old-shell-021843",
+      "task": "shell",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-shell-021843/ws/designs/arch-house/exports/latest/design.json",
+      "sha256": "5381d9b0be4cb58a4d0a01d362b4ec3354063fd722164b9e2fc33f326cabd202",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "three-centred arch",
+          "ok": true,
+          "actual": "extrude",
+          "expected": [
+            "extrude"
+          ]
+        },
+        {
+          "id": "span",
+          "words": "8 m span",
+          "ok": true,
+          "actual": [
+            8,
+            8
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "rise",
+          "words": "3 m rise",
+          "ok": true,
+          "actual": [
+            3,
+            3.000000000000001
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "length",
+          "words": "12 m long",
+          "ok": true,
+          "actual": [
+            12,
+            12
+          ],
+          "expected": 12,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "arch",
+          "words": "three-centred arch",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "haunches",
+          "words": "1.5 m radius haunches",
+          "ok": true,
+          "actual": [
+            1.5,
+            1.5
+          ],
+          "expected": 1.5,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "cladding-thickness",
+          "words": "3 mm aluminium cladding",
+          "ok": true,
+          "actual": [
+            3
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -4,
+            0,
+            2.7755575615628914e-17
+          ],
+          "hi": [
+            4,
+            12,
+            3
+          ],
+          "size": [
+            8,
+            12,
+            3
+          ]
+        },
+        "frame": {
+          "lo": [
+            -4,
+            0,
+            -1.3551129128889446e-16
+          ],
+          "hi": [
+            4,
+            12,
+            3.000000000000001
+          ],
+          "size": [
+            8,
+            12,
+            3.000000000000001
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9995,
+        "bar": 0.8,
+        "profile": "conventional-2026"
+      }
+    },
+    {
+      "run": "old-shell-023752",
+      "task": "shell",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-shell-023752/ws/designs/three-centre-arch/exports/latest/design.json",
+      "sha256": "64067b54817c261456936db67ab01f60be8514504d2416aa5dd6fa7fc2b704f1",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "three-centred arch",
+          "ok": true,
+          "actual": "extrude",
+          "expected": [
+            "extrude"
+          ]
+        },
+        {
+          "id": "span",
+          "words": "8 m span",
+          "ok": true,
+          "actual": [
+            8,
+            8
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "rise",
+          "words": "3 m rise",
+          "ok": true,
+          "actual": [
+            3,
+            3.000000000000001
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "length",
+          "words": "12 m long",
+          "ok": true,
+          "actual": [
+            12,
+            12
+          ],
+          "expected": 12,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "arch",
+          "words": "three-centred arch",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "haunches",
+          "words": "1.5 m radius haunches",
+          "ok": true,
+          "actual": [
+            1.5,
+            1.5
+          ],
+          "expected": 1.5,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "cladding-thickness",
+          "words": "3 mm aluminium cladding",
+          "ok": true,
+          "actual": [
+            3
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -4,
+            0,
+            2.7755575615628914e-17
+          ],
+          "hi": [
+            4,
+            12,
+            3
+          ],
+          "size": [
+            8,
+            12,
+            3
+          ]
+        },
+        "frame": {
+          "lo": [
+            -4,
+            0,
+            -1.3551129128889446e-16
+          ],
+          "hi": [
+            4,
+            12,
+            3.000000000000001
+          ],
+          "size": [
+            8,
+            12,
+            3.000000000000001
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9995,
+        "bar": 0.8,
+        "profile": "conventional-2026"
+      }
+    },
+    {
+      "run": "old-shell-233554",
+      "task": "shell",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-shell-233554/ws/designs/arch-house/exports/latest/design.json",
+      "sha256": "1e9d6933ee50296f181960b26d96be44914feef6ce560a46633a2254a7a173d9",
+      "accepted": false,
+      "geometry_accepted": false,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "three-centred arch",
+          "ok": true,
+          "actual": "extrude",
+          "expected": [
+            "extrude"
+          ]
+        },
+        {
+          "id": "span",
+          "words": "8 m span",
+          "ok": true,
+          "actual": [
+            8,
+            8
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "rise",
+          "words": "3 m rise",
+          "ok": false,
+          "actual": [
+            3.5000000000000013,
+            3.5000000000000004
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "length",
+          "words": "12 m long",
+          "ok": true,
+          "actual": [
+            11.779559838066396,
+            11.779559838066396
+          ],
+          "expected": 12,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "arch",
+          "words": "three-centred arch",
+          "ok": false,
+          "actual": false,
+          "expected": true
+        },
+        {
+          "id": "haunches",
+          "words": "1.5 m radius haunches",
+          "ok": false,
+          "actual": [],
+          "expected": 1.5,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "cladding-thickness",
+          "words": "3 mm aluminium cladding",
+          "ok": true,
+          "actual": [
+            3
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -4,
+            0,
+            -5.551115123125783e-16
+          ],
+          "hi": [
+            3.9999999999999996,
+            11.779559838066396,
+            3.500000000000001
+          ],
+          "size": [
+            8,
+            11.779559838066396,
+            3.5000000000000013
+          ]
+        },
+        "frame": {
+          "lo": [
+            -4,
+            0,
+            0
+          ],
+          "hi": [
+            4.000000000000001,
+            11.779559838066396,
+            3.5000000000000004
+          ],
+          "size": [
+            8,
+            11.779559838066396,
+            3.5000000000000004
+          ]
+        }
+      },
+      "reasons": [
+        "geometry:rise",
+        "geometry:arch",
+        "geometry:haunches"
+      ],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9998,
+        "bar": 0.8,
+        "profile": "conventional-2026"
+      }
+    },
+    {
+      "run": "old-shell-235715",
+      "task": "shell",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-shell-235715/ws/designs/curved-house/exports/latest/design.json",
+      "sha256": "d71b2eefc3b55f61ec29aa7d74e88a7a1c7bca32b1defe22ee5f75808ab59860",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "three-centred arch",
+          "ok": true,
+          "actual": "extrude",
+          "expected": [
+            "extrude"
+          ]
+        },
+        {
+          "id": "span",
+          "words": "8 m span",
+          "ok": true,
+          "actual": [
+            8,
+            8
+          ],
+          "expected": 8,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "rise",
+          "words": "3 m rise",
+          "ok": true,
+          "actual": [
+            3,
+            3.000000000000001
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "length",
+          "words": "12 m long",
+          "ok": true,
+          "actual": [
+            12,
+            12
+          ],
+          "expected": 12,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "arch",
+          "words": "three-centred arch",
+          "ok": true,
+          "actual": true,
+          "expected": true
+        },
+        {
+          "id": "haunches",
+          "words": "1.5 m radius haunches",
+          "ok": true,
+          "actual": [
+            1.5,
+            1.5
+          ],
+          "expected": 1.5,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "cladding-thickness",
+          "words": "3 mm aluminium cladding",
+          "ok": true,
+          "actual": [
+            3
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -4,
+            0,
+            2.7755575615628914e-17
+          ],
+          "hi": [
+            4,
+            12,
+            3
+          ],
+          "size": [
+            8,
+            12,
+            3
+          ]
+        },
+        "frame": {
+          "lo": [
+            -4,
+            0,
+            -1.3551129128889446e-16
+          ],
+          "hi": [
+            4,
+            12,
+            3.000000000000001
+          ],
+          "size": [
+            8,
+            12,
+            3.000000000000001
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9933,
+        "bar": 0.8,
+        "profile": "conventional-2026"
+      }
+    },
+    {
+      "run": "old-vault-015938",
+      "task": "vault",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-vault-015938/ws/designs/barrel-vault-pavilion/exports/latest/design.json",
+      "sha256": "be38c06601c07052c11cb3e5f7097d01b7546a09b288e8e955eb3f2d20bed2dc",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "barrel-vault",
+          "ok": true,
+          "actual": "extrude",
+          "expected": [
+            "extrude"
+          ]
+        },
+        {
+          "id": "span",
+          "words": "6 m span",
+          "ok": true,
+          "actual": [
+            6,
+            6
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "rise",
+          "words": "2.4 m rise at the crown",
+          "ok": true,
+          "actual": [
+            2.4000000000000004,
+            2.399999999999999
+          ],
+          "expected": 2.4,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "length",
+          "words": "9 m long",
+          "ok": true,
+          "actual": [
+            9,
+            9
+          ],
+          "expected": 9,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "cladding-thickness",
+          "words": "3 mm aluminium cladding",
+          "ok": true,
+          "actual": [
+            3
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3,
+            0,
+            -8.881784197001252e-16
+          ],
+          "hi": [
+            3,
+            9,
+            2.3999999999999995
+          ],
+          "size": [
+            6,
+            9,
+            2.4000000000000004
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3,
+            0,
+            0
+          ],
+          "hi": [
+            3,
+            9,
+            2.399999999999999
+          ],
+          "size": [
+            6,
+            9,
+            2.399999999999999
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.997,
+        "bar": 0.8,
+        "profile": "conventional-2026"
+      }
+    },
+    {
+      "run": "old-vault-021729",
+      "task": "vault",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-vault-021729/ws/designs/barrel-vault-pavilion/exports/latest/design.json",
+      "sha256": "9b2053918e59fc3ba5b10f835c2f703551e8fea0af2738a61bb83aacfbb0e0d5",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "barrel-vault",
+          "ok": true,
+          "actual": "extrude",
+          "expected": [
+            "extrude"
+          ]
+        },
+        {
+          "id": "span",
+          "words": "6 m span",
+          "ok": true,
+          "actual": [
+            6,
+            6
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "rise",
+          "words": "2.4 m rise at the crown",
+          "ok": true,
+          "actual": [
+            2.4000000000000004,
+            2.399999999999999
+          ],
+          "expected": 2.4,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "length",
+          "words": "9 m long",
+          "ok": true,
+          "actual": [
+            9,
+            9
+          ],
+          "expected": 9,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "cladding-thickness",
+          "words": "3 mm aluminium cladding",
+          "ok": true,
+          "actual": [
+            3
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3,
+            0,
+            -8.881784197001252e-16
+          ],
+          "hi": [
+            3,
+            9,
+            2.3999999999999995
+          ],
+          "size": [
+            6,
+            9,
+            2.4000000000000004
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3,
+            0,
+            0
+          ],
+          "hi": [
+            3,
+            9,
+            2.399999999999999
+          ],
+          "size": [
+            6,
+            9,
+            2.399999999999999
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9998,
+        "bar": 0.8,
+        "profile": "conventional-2026"
+      }
+    },
+    {
+      "run": "old-vault-023648",
+      "task": "vault",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-vault-023648/ws/designs/barrel-vault-pavilion/exports/latest/design.json",
+      "sha256": "b80ea785dca74702c59c94ff662554afb2671c69250d6d269b0490046ad99447",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "barrel-vault",
+          "ok": true,
+          "actual": "extrude",
+          "expected": [
+            "extrude"
+          ]
+        },
+        {
+          "id": "span",
+          "words": "6 m span",
+          "ok": true,
+          "actual": [
+            6,
+            6
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "rise",
+          "words": "2.4 m rise at the crown",
+          "ok": true,
+          "actual": [
+            2.4000000000000004,
+            2.399999999999999
+          ],
+          "expected": 2.4,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "length",
+          "words": "9 m long",
+          "ok": true,
+          "actual": [
+            9,
+            9
+          ],
+          "expected": 9,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "cladding-thickness",
+          "words": "3 mm aluminium cladding",
+          "ok": true,
+          "actual": [
+            3
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3,
+            0,
+            -8.881784197001252e-16
+          ],
+          "hi": [
+            3,
+            9,
+            2.3999999999999995
+          ],
+          "size": [
+            6,
+            9,
+            2.4000000000000004
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3,
+            0,
+            0
+          ],
+          "hi": [
+            3,
+            9,
+            2.399999999999999
+          ],
+          "size": [
+            6,
+            9,
+            2.399999999999999
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9999,
+        "bar": 0.8,
+        "profile": "conventional-2026"
+      }
+    },
+    {
+      "run": "old-vault-233224",
+      "task": "vault",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-vault-233224/ws/designs/design-1/exports/latest/design.json",
+      "sha256": "38277e178754b692d485e0835f975d6f2c7bc16445c2d4fdb4c78e3e7d91d97a",
+      "accepted": false,
+      "geometry_accepted": false,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "barrel-vault",
+          "ok": true,
+          "actual": "extrude",
+          "expected": [
+            "extrude"
+          ]
+        },
+        {
+          "id": "span",
+          "words": "6 m span",
+          "ok": false,
+          "actual": [
+            7,
+            7
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "rise",
+          "words": "2.4 m rise at the crown",
+          "ok": false,
+          "actual": [
+            3.8,
+            3.8
+          ],
+          "expected": 2.4,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "length",
+          "words": "9 m long",
+          "ok": false,
+          "actual": [
+            9.642857142857142,
+            9.642857142857142
+          ],
+          "expected": 9,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "cladding-thickness",
+          "words": "3 mm aluminium cladding",
+          "ok": true,
+          "actual": [
+            3
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3.5,
+            0,
+            0
+          ],
+          "hi": [
+            3.5,
+            9.642857142857142,
+            3.8
+          ],
+          "size": [
+            7,
+            9.642857142857142,
+            3.8
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3.5,
+            0,
+            0
+          ],
+          "hi": [
+            3.5,
+            9.642857142857142,
+            3.8
+          ],
+          "size": [
+            7,
+            9.642857142857142,
+            3.8
+          ]
+        }
+      },
+      "reasons": [
+        "geometry:span",
+        "geometry:rise",
+        "geometry:length"
+      ],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.9994,
+        "bar": 0.8,
+        "profile": "conventional-2026"
+      }
+    },
+    {
+      "run": "old-vault-235613",
+      "task": "vault",
+      "source": "~/Worktrees/framespec-scratch/pilot-plugin/old-vault-235613/ws/designs/barrel-vault-pavilion/exports/latest/design.json",
+      "sha256": "bfeb489e8e6fae54571cc706e23a6f3d39b6f0b7dc71ffe028076c9c5b72b773",
+      "accepted": true,
+      "geometry_accepted": true,
+      "checks": [
+        {
+          "id": "surface",
+          "words": "barrel-vault",
+          "ok": true,
+          "actual": "extrude",
+          "expected": [
+            "extrude"
+          ]
+        },
+        {
+          "id": "span",
+          "words": "6 m span",
+          "ok": true,
+          "actual": [
+            6,
+            6
+          ],
+          "expected": 6,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "rise",
+          "words": "2.4 m rise at the crown",
+          "ok": true,
+          "actual": [
+            2.4000000000000004,
+            2.399999999999999
+          ],
+          "expected": 2.4,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "length",
+          "words": "9 m long",
+          "ok": true,
+          "actual": [
+            9,
+            9
+          ],
+          "expected": 9,
+          "tolerance_rel": 0.02
+        },
+        {
+          "id": "cladding-thickness",
+          "words": "3 mm aluminium cladding",
+          "ok": true,
+          "actual": [
+            3
+          ],
+          "expected": 3,
+          "tolerance_rel": 0.02
+        }
+      ],
+      "bounds": {
+        "skin": {
+          "lo": [
+            -3,
+            0,
+            -8.881784197001252e-16
+          ],
+          "hi": [
+            3,
+            9,
+            2.3999999999999995
+          ],
+          "size": [
+            6,
+            9,
+            2.4000000000000004
+          ]
+        },
+        "frame": {
+          "lo": [
+            -3,
+            0,
+            0
+          ],
+          "hi": [
+            3,
+            9,
+            2.399999999999999
+          ],
+          "size": [
+            6,
+            9,
+            2.399999999999999
+          ]
+        }
+      },
+      "reasons": [],
+      "check_run": {
+        "code": 0,
+        "instrument_intact": true,
+        "absolute": [],
+        "accepted": true,
+        "total": 0.999,
+        "bar": 0.8,
+        "profile": "conventional-2026"
+      }
+    }
+  ]
+}
