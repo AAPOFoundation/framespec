@@ -1,0 +1,296 @@
+{
+  "dev": [
+    {
+      "id": "U01",
+      "prompt": "I need to build a metal shed about 10' high and 6x6 in floor space.",
+      "original": "I need to build a metal shed about 10' high and 6x6 in floor space which must be able to withstand 175 MPH winds.",
+      "url": "https://diy.stackexchange.com/questions/133400/how-can-i-make-sure-a-shed-is-hurricane-rated",
+      "source": "diy.stackexchange",
+      "source_verified": true,
+      "expected_brief": {
+        "use": "shelter",
+        "height_max_m": 3.05
+      },
+      "split": "dev",
+      "targets": {
+        "use": "shelter",
+        "height_max_m": 3.05
+      }
+    },
+    {
+      "id": "U18",
+      "prompt": "I chose a 4V dome because i could make it bigger with smaller triangles so that it fits the polycarbonate sheets to avoid too much losses. I like that its 4 meters tall",
+      "original": "I chose a 4V dome because i could make it bigger with smaller triangles so that it fits the polycarbonate sheets to avoid too much losses.Also because its a 4V and more complicated rhan a 2V or a 3V it has more strength and i could use less wood and thinner struts. I like that its 4 meters tall",
+      "url": "https://permies.com/t/130857/Geodesic-dome-greenhouse-build",
+      "source": "forum",
+      "source_verified": true,
+      "expected_brief": {
+        "form": [
+          "dome"
+        ],
+        "height_max_m": 4.0
+      },
+      "split": "dev",
+      "targets": {
+        "form": [
+          "dome"
+        ],
+        "height_max_m": 4.0
+      }
+    },
+    {
+      "id": "U21",
+      "prompt": "Pergola dimensions are 10X12 foot with 9 foot height using four 6x6 inch posts located at each of the 4 corners.",
+      "original": "Pergola dimensions are 10X12 foot with 9 foot height using four 6x6 inch posts located at each of the 4 corners. I figured I could use the \"Titan\" post anchors to anchor the posts to the concrete patio, which I think are really cool.",
+      "url": "https://www.garagejournal.com/forum/threads/any-math-wizards-figuring-pier-diameter-to-encompass-a-20x20-square.204150/",
+      "source": "forum",
+      "source_verified": true,
+      "expected_brief": {
+        "use": "pavilion",
+        "area_m2": 11.15,
+        "height_max_m": 2.74
+      },
+      "split": "dev",
+      "targets": {
+        "use": "pavilion",
+        "area_m2": 11.15,
+        "height_max_m": 2.74
+      }
+    },
+    {
+      "id": "U34",
+      "prompt": "The finished pergola measures 20\u2019 W x 13\u2019-2\u201d D x 11\u2019 H. As designed, this provides over 200 square feet of coverage, including over 9 feet of head space (to the rafters).",
+      "original": "The finished pergola measures 20\u2019 W x 13\u2019-2\u201d D x 11\u2019 H. As designed, this provides over 200 square feet of coverage, including over 9 feet of head space (to the rafters).",
+      "url": "https://www.remodelaholic.com/how-to-build-a-pergola-diy-on-a-concrete-patio/",
+      "source": "blog",
+      "source_verified": true,
+      "expected_brief": {
+        "use": "pavilion",
+        "area_m2": 24.46,
+        "height_max_m": 3.35,
+        "headroom_m": 2.74
+      },
+      "split": "dev",
+      "targets": {
+        "use": "pavilion",
+        "area_m2": 24.46,
+        "height_max_m": 3.35,
+        "headroom_m": 2.74
+      }
+    },
+    {
+      "id": "U36",
+      "prompt": "We made a 4V Octahedron Geodesic Dome Greenhouse, 7m diameter by 3.5m height. Daily breakdown, pics + video.",
+      "original": "We made a 4V Octahedron Geodesic Dome Greenhouse, 7m diameter by 3.5m height. Daily breakdown, pics + video.",
+      "url": "https://www.reddit.com/r/Greenhouses/comments/11v6t3/we_made_a_4v_octahedron_geodesic_dome_greenhouse/",
+      "source": "reddit",
+      "source_verified": false,
+      "expected_brief": {
+        "use": "shelter",
+        "form": [
+          "dome"
+        ],
+        "area_m2": 38.48,
+        "height_max_m": 3.5
+      },
+      "split": "dev",
+      "targets": {
+        "use": "shelter",
+        "form": [
+          "dome"
+        ],
+        "area_m2": 38.48,
+        "height_max_m": 3.5
+      }
+    },
+    {
+      "id": "U37",
+      "prompt": "I built a very similar dome for my greenhouse, 22' diameter 2v 3/8 design",
+      "original": "I built a very similar dome for my greenhouse, 22' diameter 2v 3/8 design",
+      "url": "https://www.reddit.com/r/gardening/comments/k2t9iv/truly_excited_to_conquer_fourseason_growing_in/",
+      "source": "reddit",
+      "source_verified": false,
+      "expected_brief": {
+        "use": "shelter",
+        "form": [
+          "dome"
+        ],
+        "area_m2": 35.32
+      },
+      "split": "dev",
+      "targets": {
+        "use": "shelter",
+        "form": [
+          "dome"
+        ],
+        "area_m2": 35.32
+      }
+    },
+    {
+      "id": "U38",
+      "prompt": "Looking at building a garden office (where the trampoline currently is). Looking at approx 4m x 3m (and max 2.5m tall) for building regs...",
+      "original": "Looking at building a garden office (where the trampoline currently is). So many options online, varying sizes, build quality, costs etc. Any of my friends built one? Any tips/advice? Looking at approx 4m x 3m (and max 2.5m tall) for building regs...",
+      "url": "https://x.com/damiendavis/status/1358714308490887170",
+      "source": "x",
+      "source_verified": false,
+      "expected_brief": {
+        "use": "room",
+        "area_m2": 12.0,
+        "height_max_m": 2.5
+      },
+      "split": "dev",
+      "targets": {
+        "use": "room",
+        "area_m2": 12.0,
+        "height_max_m": 2.5
+      }
+    },
+    {
+      "id": "U28",
+      "prompt": "I'd like to submit construction of a sugar shack (place where you boil maple sap). This structure is a 14' by 34' (476 sq ft) pole building with conventional trusses and a metal roof.",
+      "original": "I'd like to submit construction of a sugar shack (place where you boil maple sap). This structure is a 14' by 34' (476 sq ft) pole building with conventional trusses and a metal roof.",
+      "url": "https://permies.com/wiki/147134/pep-homesteading/Build-Free-Standing-Shop-Barn",
+      "source": "forum",
+      "source_verified": true,
+      "expected_brief": {
+        "use": "workshop",
+        "area_m2": 44.22
+      },
+      "split": "dev",
+      "targets": {
+        "use": "workshop",
+        "area_m2": 44.22
+      }
+    },
+    {
+      "id": "U06",
+      "prompt": "I'm turning a 20X40 ft pig pen into a woodshop. The pen has a 4ft concrete knee wall and then 2X4 framing on top of that to 8 ft.",
+      "original": "I'm turning a 20X40 ft pig pen into a woodshop. The pen has a 4ft concrete knee wall and then 2X4 framing on top of that to 8 ft. It has a 2X6 framed ceiling.",
+      "url": "https://diy.stackexchange.com/questions/290693/vapor-barrier-along-concrete-wall",
+      "source": "diy.stackexchange",
+      "source_verified": true,
+      "expected_brief": {
+        "use": "workshop",
+        "area_m2": 74.32
+      },
+      "split": "dev",
+      "targets": {
+        "use": "workshop",
+        "area_m2": 74.32
+      }
+    },
+    {
+      "id": "U09",
+      "prompt": "The cabin would mostly be used during the summertime (June to August), when the building doesn't need to be heated. The cabin is 70 m\u00b2 (750 sq ft).",
+      "original": "The cabin would mostly be used during the summertime (June to August), when the building doesn't need to be heated. For May and September-October, some heating will be required, and for the winter months, a lot of heating. The cabin is 70 m\u00b2 (750 sq ft).",
+      "url": "https://diy.stackexchange.com/questions/84537/fill-heat-tank-with-glycol-in-off-grid-system",
+      "source": "diy.stackexchange",
+      "source_verified": true,
+      "expected_brief": {
+        "use": "room",
+        "area_m2": 70
+      },
+      "split": "dev",
+      "targets": {
+        "use": "room",
+        "area_m2": 70
+      }
+    },
+    {
+      "id": "U04",
+      "prompt": "I just added on to my pole-barn garage, it now has 1500 square feet.",
+      "original": "I just added on to my pole-barn garage, it now has 1500 square feet. There is a single flourecent (and door opener) lighting it currently.",
+      "url": "https://diy.stackexchange.com/questions/39/what-are-my-lighting-options-for-a-pole-barn-garage",
+      "source": "diy.stackexchange",
+      "source_verified": true,
+      "expected_brief": {
+        "use": "shelter",
+        "area_m2": 139.35
+      },
+      "split": "dev",
+      "targets": {
+        "use": "shelter",
+        "area_m2": 139.35
+      }
+    },
+    {
+      "id": "U10",
+      "prompt": "I am planning on building a free standing 12'x20' lean-to patio cover over my ground level back deck.",
+      "original": "I am planning on building a free standing 12'x20' lean-to patio cover over my ground level back deck. I was planning on doing six 12\"x16\" piers (located near Atlanta, GA) for the six 6x6 posts and attach them to the piers with Simpson adjustable base plate with J bolts set in the pier.",
+      "url": "https://diy.stackexchange.com/questions/299007/free-standing-lean-to-patio-cover-stability-question",
+      "source": "diy.stackexchange",
+      "source_verified": true,
+      "expected_brief": {
+        "use": "pavilion",
+        "area_m2": 22.3
+      },
+      "split": "dev",
+      "targets": {
+        "use": "pavilion",
+        "area_m2": 22.3
+      }
+    },
+    {
+      "id": "U11",
+      "prompt": "I'm building a goat shed - total size is 16' x 24'. The tin roof (lean-to) will run the 16' length.",
+      "original": "I'm building a goat shed - total size is 16' x 24'. The tin roof (lean-to) will run the 16' length. Can I use a 2x6 for the rafters?",
+      "url": "https://diy.stackexchange.com/questions/179914/2x6-span-as-rafter-for-shed-with-tin-roof",
+      "source": "diy.stackexchange",
+      "source_verified": true,
+      "expected_brief": {
+        "use": "shelter",
+        "area_m2": 35.67
+      },
+      "split": "dev",
+      "targets": {
+        "use": "shelter",
+        "area_m2": 35.67
+      }
+    },
+    {
+      "id": "U13",
+      "prompt": "I'm building a garden shed 11x7 with a roof 7/12 pitch. The wall height is 8 feet with another 2 feet to the peak.",
+      "original": "I'm building a garden shed 11x7 with a roof 7/12 pitch. The wall height is 8 feet with another 2 feet to the peak.",
+      "url": "https://diy.stackexchange.com/questions/123591/garden-shed-height",
+      "source": "diy.stackexchange",
+      "source_verified": true,
+      "expected_brief": {
+        "use": "shelter",
+        "height_max_m": 3.05
+      },
+      "split": "dev",
+      "targets": {
+        "use": "shelter",
+        "height_max_m": 3.05
+      }
+    },
+    {
+      "id": "U42",
+      "prompt": "You know we have 24 acres of dense woods and a 20x40 foot open Quonset hut, right?",
+      "original": "You know we have 24 acres of dense woods and a 20x40 foot open Quonset hut, right? Outside of city limits, so no use restrictions. The perfect venue for a trail-based Midsummer.",
+      "url": "https://x.com/AmberElby/status/1551227967673597952",
+      "source": "x",
+      "source_verified": false,
+      "expected_brief": {
+        "use": "shelter",
+        "area_m2": 74.32
+      },
+      "majority": "2 of 3",
+      "split": "dev",
+      "targets": {
+        "use": "shelter",
+        "area_m2": 74.32
+      }
+    }
+  ],
+  "sealed": {
+    "sealed-a": {
+      "count": 16,
+      "sha256": "4ab85d77a5532b690db06622bbd6310f00fbe678d22d6a0ddbf7ef96ed033373"
+    },
+    "sealed-b": {
+      "count": 7,
+      "sha256": "76c6bb594064cab4d423b560a3814a9b427ee03475a5d6608c4511a2a4128c57"
+    }
+  }
+}
