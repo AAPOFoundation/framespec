@@ -12,14 +12,14 @@ export default handler('brief_set', async (args, env) => {
   const id = args.design ?? all[0] ?? `design-${index}`;
   const stored = all.includes(id) ? openDesign(env.workspace, env.tool, id) : undefined;
   const brief = api.merge(stored?.brief, args.brief);
-  // Existing ids remain merge keys after a drop; new openings take the first free id of their kind.
+  // Stored ids, including legacy names, remain merge keys; only new openings need canonical ids.
   const previous = stored?.brief?.openings ?? [];
   const allocated = new Set(previous.filter(o => brief.openings?.some((next: { id: string }) => next.id === o.id)).map(o => o.id));
   for (const opening of brief.openings ?? []) {
-    const existing = previous.some(o => o.id === opening.id);
+    if (previous.some(o => o.id === opening.id)) continue;
     let expected = opening.kind, number = 2;
-    if (!existing) while (allocated.has(expected)) expected = `${opening.kind}-${number++}`;
-    if (existing ? !new RegExp(`^${opening.kind}(?:-[2-8])?$`).test(opening.id) : opening.id !== expected) {
+    while (allocated.has(expected)) expected = `${opening.kind}-${number++}`;
+    if (opening.id !== expected) {
       const sent = args.brief.openings?.findIndex((entry: { id?: string }) => entry.id === opening.id) ?? -1;
       refuse(env.tool, sent < 0 ? 'brief.openings' : `brief.openings[${sent}].id`, 'noncanonical opening id',
         `use ${opening.kind} (first ${opening.kind}), ${opening.kind}-2 (second), ${opening.kind}-3 (third), etc.`);
