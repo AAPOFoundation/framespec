@@ -97,8 +97,23 @@ export class MassingRefusal extends Error {
 }
 const finish = (candidate: Plan) => { if (candidate.unmet.length) throw new MassingRefusal(candidate); return candidate; };
 
-/** At most six geometry evaluations, with multiplicative area correction and an opening-clearance correction. No fabricated geometry is cached as a claim. */
+/** Retain accepted proportions; only a refused existing extrusion gets one fresh-brief attempt. */
 export function plan(brief: Brief, get: Get, previous?: Spec, read: typeof measure = measure): Plan {
+  try { return search(brief, get, previous, read); } catch (error) {
+    if (!(error instanceof MassingRefusal) || !previous?.brief || previous.surface.kind !== 'extrude' ||
+      error.closest.surface.kind !== 'extrude' || JSON.stringify(previous.brief.form) !== JSON.stringify(brief.form)) throw error;
+    try {
+      const fresh = search(brief, get, undefined, read);
+      return { ...fresh, evaluations: error.closest.evaluations + fresh.evaluations };
+    } catch {
+      // Neither geometry meets the same requirements; retain the original refusal and saved state.
+      throw error;
+    }
+  }
+}
+
+/** At most six geometry evaluations, with multiplicative area correction and an opening-clearance correction. No fabricated geometry is cached as a claim. */
+function search(brief: Brief, get: Get, previous?: Spec, read: typeof measure = measure): Plan {
   const start = previous?.brief && previous.surface.kind === 'extrude' && JSON.stringify(previous.brief.form) === JSON.stringify(brief.form) ?
     { ...brief, headroom_m: Math.min(2.1, headroom(previous.brief)) } : brief;
   let input = steering(seed(start, get), brief, previous, get), best: Plan | undefined;
