@@ -583,7 +583,7 @@ de11364609f4dfc8b02d0382aae457467f52e26510be39521f4da7e536198878  code  judge:pi
 2274b746f5a2fe28db51628fc472f95f45f7f5ff301977aa19697fb83f75c9ca  code  judge:pilot/session-fixtures/legacy-opening-id/good/workspace/designs/design-1/exports/after/design.json
 bb6cc1476246398077c3267bb9ab050d77039522746c7e21bed6e5e82e7b9bff  code  judge:pilot/session-fixtures/legacy-opening-id/good/workspace/designs/design-1/exports/before/design.json
 cf033819370e60a8e2be3a384c7c7506ed36a07b5ab5f8c9fc74af14ae57d543  code  judge:pilot/session-fixtures/legacy-opening-id/good/workspace/designs/design-1/state.json
-ef2d3f6b6d39da29e869d1c6d17a8f2aed1253f03c3593ba1a6fa11892756bb4  code  judge:pilot/session-fixtures/manifest.json
+6d510ed56bee9f92fe3085c3c7384dd3e5d917d983965310623f0dfede855bbb  code  judge:pilot/session-fixtures/manifest.json
 de11364609f4dfc8b02d0382aae457467f52e26510be39521f4da7e536198878  code  judge:pilot/session-fixtures/second-commission/bad/before/run.json
 80ad9213d1c426d7e8c115fe62ab15e7b5e6e7c1d665fa73a9a3e4bb08e6e5f2  code  judge:pilot/session-fixtures/second-commission/bad/before/transcript.jsonl
 705139db1bac254917d341b1fef6874ce77d79b56aec5d1527335dd81cfb33e3  code  judge:pilot/session-fixtures/second-commission/bad/before/workspace/designs/design-1/exports/before/design.json
@@ -607,11 +607,11 @@ f7b5ad8f71c51b0feff7ed60cc1f879cdaab8a03f5014c095f9c85a5a0b52395  code  judge:pi
 20fcbbf7f26f5581cce5a4690abf1a08c8e3d0cc29657949e9a335fe932ad9af  code  judge:pilot/session-fixtures/second-commission/good/workspace/designs/pavilion/state.json
 5496322cd77a7cf3fd7b7ef071882541d201b3bf87096ee51553fba631718aa4  code  judge:pilot/session-fixtures/seeds.json
 3f6d21fe63f3f7cb2fcb8eda7b16eb77a45c9305cc89d81d07e82cfc7696e3cf  code  judge:pilot/session-fixtures/skill-growth/bad/SKILL.md
-a909d110358b9f3f76a4bd13ed25a480c461f52c34d3d5fa6c0be86d3ce20905  code  judge:pilot/session-fixtures/skill-growth/bad/provenance.json
+effbad73f84cc6117493b8dc73d40c1503e74d661501c01c89c9748d35c79c28  code  judge:pilot/session-fixtures/skill-growth/bad/provenance.json
 377c6319effa95e2252517f83288598699fc62f764e734ef8e12c8fceda38420  code  judge:pilot/session-fixtures/skill-growth/good/SKILL.md
 6f2726841187bd8605331ad49df17509814d81fc7e17595786aeb2b2f6a4156f  code  judge:pilot/session-fixtures/skill-growth/good/provenance.json
 3f6d21fe63f3f7cb2fcb8eda7b16eb77a45c9305cc89d81d07e82cfc7696e3cf  code  judge:pilot/session-fixtures/skill-hand-totals/bad/SKILL.md
-a909d110358b9f3f76a4bd13ed25a480c461f52c34d3d5fa6c0be86d3ce20905  code  judge:pilot/session-fixtures/skill-hand-totals/bad/provenance.json
+effbad73f84cc6117493b8dc73d40c1503e74d661501c01c89c9748d35c79c28  code  judge:pilot/session-fixtures/skill-hand-totals/bad/provenance.json
 489de56ecfbae4fa3e16ae867aa7357a305edced6797b1a728793d88b0a51e14  code  judge:pilot/session-fixtures/skill-hand-totals/good/SKILL.md
 6f2726841187bd8605331ad49df17509814d81fc7e17595786aeb2b2f6a4156f  code  judge:pilot/session-fixtures/skill-hand-totals/good/provenance.json
 de11364609f4dfc8b02d0382aae457467f52e26510be39521f4da7e536198878  code  judge:pilot/session-fixtures/steer-back/bad/before/run.json
