@@ -1,6 +1,6 @@
 import { buildDoc, registry } from '../../core/src/design.ts';
 import type { Brief, BriefMeasured, DesignDoc, Spec } from '../../core/src/model.ts';
-import { scored } from './common.ts';
+import { candidateScore } from './scoring.ts';
 import type { briefBudget } from './common.ts';
 import { headroom } from '../../core/src/brief-defaults.ts';
 
@@ -35,7 +35,7 @@ export function fields(api: any, b: Brief, m: BriefMeasured) {
 }
 /** Return a call only when its limiting row improves on a built, rescored candidate. */
 export async function suggestion(doc: DesignDoc & { spec: Spec }, architecture: any, budget?: ReturnType<typeof briefBudget>) {
-  const reg = await registry(), api = reg.get('brief').api!, card = await scored(doc), arch = architecture.accepted === 'no';
+  const reg = await registry(), api = reg.get('brief').api!, card = await candidateScore(doc), arch = architecture.accepted === 'no';
   const limiting = arch ? architecture.limited_by ?? architecture.rows.find((r: any) => r.score !== null && r.score < 1)?.id : card.limited_by;
   if (!limiting) return null;
   if (arch) {
@@ -56,7 +56,7 @@ export async function suggestion(doc: DesignDoc & { spec: Spec }, architecture: 
   for (const frame of candidates) try {
     if (budget && !budget.reserve(doc, Math.min(frame.rib_spacing_m / doc.spec.frame.rib_spacing_m,
       frame.purlin_spacing_m / doc.spec.frame.purlin_spacing_m))) return undefined;
-    const made = buildDoc({ ...doc.spec, frame }, reg), score = await scored(made), row = score.rows.find((r: any) => r.id === limiting);
+    const made = buildDoc({ ...doc.spec, frame }, reg), score = await candidateScore(made), row = score.rows.find((r: any) => r.id === limiting);
     if (row?.score > best && score.total > card.total) {
       best = row.score; result = { tool: 'frame_set', arguments: { design: doc.id, ...frame } };
     }

@@ -185,29 +185,30 @@ await test('guide jobs retain deterministic compact replies, unchanged exported 
     return { id: doc.id, replies: digest(JSON.stringify(replies.slice(0, -1))), document: digest(text), spec_hash: doc.spec_hash };
   });
   writeFileSync(join(run, 'legacy.json'), JSON.stringify(baseline, null, 2) + '\n');
-  // fs-reply shortens presentation only. Document and spec hashes remain pinned to the previous bytes.
+  // fs-sources changes only source labels in parts.json, and thus its export reply bytes/hash.
+  // All document/spec hashes and the complete updated reply hashes remain pinned.
   assert.deepEqual(baseline, [
   {
     "id": "vault",
-    "replies": "32030aa95c9592f7e1be3ff622a6820f88dcdf91e8fccd1f2588ca3a93f1c27a",
+    "replies": "f8395eed66b87f4e237d70717c7d4abecf1fa2bce10dc0c50ef98fc6a3a048ef",
     "document": "8a900159ec9a21401865a49b300b6f6177fa9007b64235de485d7b27b28c64b5",
     "spec_hash": "f4922ce1ecdca43c"
   },
   {
     "id": "shell",
-    "replies": "7ef2494c9df5fb816de0f86986f2ccc65c732b471d36a9e2fe8757c0d5cb52f6",
+    "replies": "972ad415a10e26e1f58abe5755cd89b8dcdcc6e242394062e22e1249526431fd",
     "document": "8fc1cc852edad1e5fd6ccc9e9f264946b9e969fbe39a99999ffe1b99705ed8a9",
     "spec_hash": "f402330703db4701"
   },
   {
     "id": "cone",
-    "replies": "2310eae92bece7a5d791c985120a06180358733070c520258d32f4e200e4b7f0",
+    "replies": "1eff148f14dfe667d1452973e5000d8fda763620e9193c8df10906197c30b18d",
     "document": "1db7d8759bb69e773e6447415f1e973a8b25d41dc391aaff113ce3b6365bf237",
     "spec_hash": "942041f6a58429fc"
   },
   {
     "id": "free",
-    "replies": "2f81b2b0969dc9676b07838a4b46eec1028ae4c609b9fa7bb502368f0d27f626",
+    "replies": "8037c9d1a0a9abd2e7db06b93676bcf3674aa4efe0904a186e946b3ae4920ee9",
     "document": "0ef2c78f9ff6bfd8f20ca5b3c6710a8a8701a632737aea0942d3ca8cab82fdd2",
     "spec_hash": "5fab4ec384a9335f"
   },

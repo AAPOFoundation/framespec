@@ -3,13 +3,15 @@ import type { registry } from '../../core/src/design.ts';
 import type { DesignDoc, Spec } from '../../core/src/model.ts';
 import { cageSeconds, overBudget, tenths } from '../../core/src/budget.ts';
 import { REMEDY_REAL_OVER_ESTIMATE } from './clash.ts';
+import { solveSeconds } from './scoring.ts';
 import { refuse } from './validate.ts';
 
 /** One deterministic allowance covers planning, the retained build/score and optional improvements. No clock controls the reply. */
 export function briefBudget(plan: { surface: Spec['surface']; frame?: Spec['frame']; evaluations: number }, reg: Awaited<ReturnType<typeof registry>>) {
-  // B16 before reuse: 9.1 s / two evaluations / 70 faces. Keep that conservative planning allowance after clipping reuse.
+  // After clipping reuse, B21's two evaluations / 78 faces take 6.29 s (load 9.4).
+  // Reserve 7.02 s for that planning work; the cold retained reading is charged separately below.
   const cage = plan.surface.kind === 'cage';
-  const planning_s = plan.evaluations * (cage ? 0.065 * reg.get('cage').api!.cage(plan.surface).faces.length : 0.5);
+  const planning_s = plan.evaluations * (cage ? 0.045 * reg.get('cage').api!.cage(plan.surface).faces.length : 0.5);
   let spent_s = planning_s;
   // The retained build, guard and optional search share immutable documents within this call.
   const work = new WeakMap<DesignDoc, number>();
@@ -30,12 +32,12 @@ export function briefBudget(plan: { surface: Spec['surface']; frame?: Spec['fram
   // Both the guard and its remedy read the document brief_set will build, with the same planning and section costs.
   const estimate = (doc: DesignDoc) => {
     const scoring_s = doc.surface.kind === 'cage' ? scoring(doc) : 0;
-    return Math.max(planning_s + cost(doc, scoring_s), scoring_s);
+    return Math.max(planning_s + cost(doc, scoring_s), scoring_s) + solveSeconds(doc);
   };
   return {
     get seconds() { return spent_s; },
     estimate,
-    built(doc: DesignDoc) { spent_s = planning_s + cost(doc); },
+    built(doc: DesignDoc) { spent_s = planning_s + cost(doc) + solveSeconds(doc); },
     refuse(spec: Spec, doc: DesignDoc, what: string): never {
       const frame = spec.frame && plan.frame ? { ...spec.frame, rib_section: plan.frame.rib_section, purlin_section: plan.frame.purlin_section } : undefined;
       let repaired_s = Infinity;
@@ -48,6 +50,7 @@ export function briefBudget(plan: { surface: Spec['surface']; frame?: Spec['fram
       refuse('brief_set', 'brief.area_m2', what, 'reduce brief.area_m2 or change brief.form, then repeat brief_set');
     },
     reserve(doc: DesignDoc, scale = 1) {
+      // spent_s already reserves the retained solve; candidate scores remain beam-only.
       // Smaller bays can grow both the member/panel count and their pair checks; reserve before constructing the candidate.
       const next_s = cost(doc) / (doc.surface.kind === 'cage' ? scale ** 4 : 1);
       if (spent_s + next_s > 12) return false;

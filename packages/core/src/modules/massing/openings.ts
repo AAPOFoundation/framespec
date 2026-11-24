@@ -5,6 +5,14 @@ import type { Raster } from './mesh.ts';
 type Polygon = Point3[];
 /** Clip the skin, not its boundary loops, against the swept rectangle. */
 export function clip(poly: Polygon, axis: number, value: number, sign: number): Polygon {
+  let inside = true, outside = true;
+  for (const p of poly) {
+    const d = sign * (p[axis]! - value);
+    inside &&= d >= 0; outside &&= d < -1e-9;
+  }
+  // Uncut polygons are read-only here; crossing edges retain the original interpolation below.
+  if (inside) return poly;
+  if (outside) return [];
   const out: Polygon = [];
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i]!, b = poly[(i + 1) % poly.length]!, da = sign * (a[axis]! - value), db = sign * (b[axis]! - value);
@@ -15,7 +23,8 @@ export function clip(poly: Polygon, axis: number, value: number, sign: number): 
 }
 const band = (poly: Polygon, axis: number, lo: number, hi: number) => clip(clip(poly, axis, lo, 1), axis, hi, -1);
 const nearest = (poly: Polygon, axis: number, c: number) => {
-  const values = poly.map(p => p[axis]!), a = Math.min(...values), b = Math.max(...values);
+  let a = Infinity, b = -Infinity;
+  for (const p of poly) { a = Math.min(a, p[axis]!); b = Math.max(b, p[axis]!); }
   return c < a ? a - c : c > b ? c - b : 0;
 };
 export function meshOpenings(triangles: Triangle[], r: Raster, openings: Opening[], headroom: number): OpeningMeasure[] {

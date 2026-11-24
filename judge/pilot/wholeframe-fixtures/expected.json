@@ -394,11 +394,14 @@
       "sha256": "edb7d83def638601e93f0902ff245e92b6c7a1cc70381488f7d8faa56f5842b3",
       "profile": "robotic-forming",
       "data": "data",
-      "accepted": false,
+      "accepted": true,
       "source": "~/Worktrees/framespec/pkg/fs-judge43/judge/fixtures/design/base/judge8-hourglass.json",
       "preliminary": true,
       "no_whole_frame_reading": true,
-      "label": "judge8-hourglass under robotic-forming (previously accepted despite no bolted reading)"
+      "label": "judge8-hourglass under robotic-forming: accepted by beam, no whole-frame reading",
+      "fabrication_total": 0.9938,
+      "deflection_reading": "beam",
+      "bending_reading": "beam"
     },
     {
       "id": "ring-crowned-cap",
@@ -481,6 +484,23 @@
       "preliminary": true,
       "native_total": 0.6002,
       "measured_frame_ratio": 2.1460324014
+    },
+    {
+      "id": "frame-only-longo",
+      "file": "frame-only-longo.json",
+      "sha256": "8849b53355f6bf2ec8c710c96b96dcac9d3572e2e5ef3ecf4783752c3df3678f",
+      "profile": "robotic-forming",
+      "data": "data",
+      "accepted": false,
+      "source": "~/Worktrees/framespec/pkg/measure-e3/.agent-work/measure-e3/package-docs/longo-1.json",
+      "preliminary": true,
+      "no_whole_frame_reading": true,
+      "native_total": 0.5128,
+      "native_rows": {
+        "prelim-purlin-deflection": 0.339,
+        "prelim-purlin-bending": 0.3448
+      },
+      "label": "frame-only longo keeps both native beam rows (measure-h census 1269)"
     }
   ]
 }

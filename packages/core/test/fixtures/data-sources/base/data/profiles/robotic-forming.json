@@ -1,0 +1,227 @@
+{
+  "id": "robotic-forming",
+  "title": "Robotic bending of members along free 3D paths and incremental forming of double-curved sheet",
+  "source": "placeholder parameter, not a published limit; owner to verify",
+  "verified": false,
+  "rules": {
+    "catalogue_only": false,
+    "member_shapes": [
+      "straight",
+      "arc",
+      "spline"
+    ],
+    "panel_classes": [
+      "flat",
+      "single",
+      "double"
+    ],
+    "printed_nodes": true
+  },
+  "limits": {
+    "roll": {
+      "min_radius_per_depth": {
+        "SHS": {
+          "value": 3,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        },
+        "RHS": {
+          "value": 3,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        },
+        "CHS": {
+          "value": 3,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        },
+        "I": {
+          "value": 3,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        }
+      },
+      "stock_length_m": {
+        "value": 12,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      }
+    },
+    "cladding": {
+      "edge_allowance_m": {
+        "value": 0.02,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      },
+      "surface_tolerance_m": {
+        "value": 0.005,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      },
+      "support_tolerance_m": {
+        "value": 0.05,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      },
+      "min_form_radius_m": {
+        "value": 0.3,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      }
+    }
+  },
+  "weights": {
+    "section-in-catalog": 1,
+    "member-unique-types": 2,
+    "panel-unique-types": 2,
+    "developable-share": 1
+  },
+  "not_critical": [
+    "section-in-catalog"
+  ],
+  "rationalise": {
+    "processes": [
+      "flat",
+      "cold-bent",
+      "moulded",
+      "robotic"
+    ],
+    "min_family": {
+      "value": 1,
+      "source": "profile rule: bespoke panels allowed, scored on formability (ROADMAP stage 8)",
+      "verified": false
+    },
+    "mould_fit_m": {
+      "value": 0.003,
+      "source": "placeholder: half the 6 mm divergence placeholder, so two neighbours each within it cannot open a wider gap",
+      "verified": false
+    },
+    "mould_margin_share": {
+      "value": null,
+      "source": "no limit: robotic-forming may make every panel bespoke, so the mould count is not held to the greedy count",
+      "verified": false
+    },
+    "kink_deg": {
+      "value": 3,
+      "source": "placeholder from glass practice (Eigensatz et al. 2010 default target); not a metal value",
+      "verified": false
+    },
+    "divergence_m": {
+      "value": 0.006,
+      "source": "placeholder from glass practice (Eigensatz et al. 2010 default target); not a metal value",
+      "verified": false
+    },
+    "strain": {
+      "cold-bent": {
+        "value": 0.002,
+        "source": "placeholder: sigma_y / E for a 5xxx alloy in a work-hardened temper, about 140 MPa / 69 GPa [R]; no fabricator confirmed",
+        "verified": false
+      },
+      "moulded": {
+        "value": 0.05,
+        "source": "placeholder: membrane strain a stretch press delivers to aluminium sheet; no source opened",
+        "verified": false
+      },
+      "robotic": {
+        "value": 0.1,
+        "source": "placeholder: membrane strain for incremental sheet forming; no source opened",
+        "verified": false
+      }
+    },
+    "envelope": {
+      "flat": {
+        "length_m": {
+          "value": 4.0,
+          "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+          "verified": false
+        },
+        "width_m": {
+          "value": 2.0,
+          "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+          "verified": false
+        },
+        "depth_m": {
+          "value": 0.05,
+          "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+          "verified": false
+        },
+        "allowance_m": {
+          "value": 0.0,
+          "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+          "verified": false
+        }
+      },
+      "cold-bent": {
+        "length_m": {
+          "value": 4.0,
+          "source": "placeholder: the cold-bend jig; no shop confirmed",
+          "verified": false
+        },
+        "width_m": {
+          "value": 2.0,
+          "source": "placeholder: the cold-bend jig; no shop confirmed",
+          "verified": false
+        },
+        "depth_m": {
+          "value": 0.3,
+          "source": "placeholder: the cold-bend jig; no shop confirmed",
+          "verified": false
+        },
+        "allowance_m": {
+          "value": 0.0,
+          "source": "placeholder: the cold-bend jig; no shop confirmed",
+          "verified": false
+        }
+      },
+      "moulded": {
+        "length_m": {
+          "value": 4.0,
+          "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+          "verified": false
+        },
+        "width_m": {
+          "value": 2.0,
+          "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+          "verified": false
+        },
+        "depth_m": {
+          "value": 0.6,
+          "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+          "verified": false
+        },
+        "allowance_m": {
+          "value": 0.15,
+          "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+          "verified": false
+        }
+      },
+      "robotic": {
+        "length_m": {
+          "value": 3.7,
+          "source": "length from Machina Labs capabilities (3.7 m parts, research note S13 [V]); width, depth and the 0.05 m clamp per side are placeholders",
+          "verified": false
+        },
+        "width_m": {
+          "value": 1.8,
+          "source": "length from Machina Labs capabilities (3.7 m parts, research note S13 [V]); width, depth and the 0.05 m clamp per side are placeholders",
+          "verified": false
+        },
+        "depth_m": {
+          "value": 0.6,
+          "source": "length from Machina Labs capabilities (3.7 m parts, research note S13 [V]); width, depth and the 0.05 m clamp per side are placeholders",
+          "verified": false
+        },
+        "allowance_m": {
+          "value": 0.05,
+          "source": "length from Machina Labs capabilities (3.7 m parts, research note S13 [V]); width, depth and the 0.05 m clamp per side are placeholders",
+          "verified": false
+        }
+      }
+    },
+    "wall_angle_deg": {
+      "value": 60,
+      "source": "placeholder below the SPIF wall-angle limit 8.5 t + 60.7 degrees for AA3003-O (IMEKO TC10 2019, research note S12 [V]); no fabricator confirmed",
+      "verified": false
+    }
+  }
+}

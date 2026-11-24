@@ -81,15 +81,28 @@ for (const name of ['longo', 'hcg']) test(`${name}: frame_set returns within 30 
     const frames = result.timings.filter(timing => timing.tool === 'frame_set');
     assert.equal(frames.length, 1);
     t.diagnostic(`run ${index + 1} frame_set: ${(frames[0]!.ms / 1000).toFixed(3)} s`);
+    if (name === 'longo') {
+      const cards = result.replies.toString('utf8').trimEnd().split('\n').map(line => JSON.parse(JSON.parse(line).result.content[0].text));
+      // measure-h census 1271: independent oracle promotes both purlin rows; the span-depth limiter remains.
+      for (const card of [cards[2].score, cards[3], cards[4]]) {
+        assert.equal(card.total, 0.8179);
+        assert.equal(card.accepted, 'yes');
+        assert.equal(card.limited_by, 'prelim-span-depth');
+      }
+      for (const id of ['prelim-purlin-deflection', 'prelim-purlin-bending']) {
+        assert.equal(cards[3].checks.find((row: { id: string }) => row.id === id)?.score, 1);
+      }
+    }
   }
 });
 
-test('pilot: all 19 stdio replies match the compact baseline and preserve the pre-compact document/spec', async t => {
+test('pilot: all 19 stdio replies match the oracle-repinned compact baseline and preserve the pre-compact document/spec', async t => {
   const expected = readFileSync(join(fixtures, 'pilot-before.ndjson'));
   const after = await replay('pilot', 120000);
   assert.equal(after.timings.length, 19);
   assert.ok(expected.equals(after.replies), 'pilot replies differ from the compact-reply fixture');
-  // Pinned by the pre-fs-reply replay (1725590), which reproduced the original 19-line fixture exactly.
+  // measure-h census 1283: 0.9759 retained total; all 19 replies still compare byte-for-byte.
+  // The preview hash follows from that oracle total in the unchanged renderer. Geometry/spec keep the pre-fs-reply (1725590) hashes.
   const doc = readFileSync(join(after.workspace, 'designs/pavilion-garden/exports/latest/design.json'));
   const spec = readFileSync(join(after.workspace, 'designs/pavilion-garden/state.json'));
   const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');

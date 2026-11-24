@@ -20,20 +20,22 @@ const curve = nested({ start: point, segments: array(nested({ to: point,
   radius_m: positive, bulge: { enum: ['left', 'right'],
     description: 'Arcs: left of x-z travel.' } }, ['to']), 1) }, ['start', 'segments']);
 const profile = { $ref: '#/$defs/curve' };
-export const frame = nested({ rib_section: text, rib_spacing_m: { ...number(0.3, 12), description: 'Max; revolve: largest ring. Patch/formfind: ribs v, purlins u.' },
+export const frame = nested({ rib_section: text, rib_spacing_m: { ...number(0.3, 12), description: 'Max; revolve largest ring; patch/formfind ribs v, purlins u.' },
   purlin_section: text, purlin_spacing_m: number(0.3, 6), supports: { enum: ['perimeter', 'low'], default: 'low',
     description: 'Patch/formfind/cage only. low: ends <=0.05 m above perimeter min (cage: lowest node); perimeter: boundary ends (cage: needs opening).' } }, ['rib_section', 'rib_spacing_m', 'purlin_section', 'purlin_spacing_m']);
 export const panels = nested({ sheet: text, max_width_m: number(0.2, 3), max_length_m: number(0.2, 12), joint_m: number(0, 0.05) }, ['sheet']);
 /** The brief module validates ranges and merged openings; null clears a stated field. Detailed limits live in docs/BRIEF.md. */
 const nullable = (type: string) => ({ type: [type, 'null'] });
-export const brief = nested({ use: { enum: ['studio', 'room', 'workshop', 'pavilion', 'shelter', 'kiosk', 'other', null] }, area_m2: nullable('number'), headroom_m: nullable('number'),
-  height_max_m: nullable('number'), form: { ...nullable('array'),
+const dimension = { type: ['number', 'object', 'null'] };
+export const brief = nested({ use: { enum: ['studio', 'room', 'workshop', 'pavilion', 'shelter', 'kiosk', 'other', null] },
+  area_m2: { ...dimension, description: 'm2|{ft2:n}|{rect:[L,L]}|{diameter:L}' }, headroom_m: dimension,
+  height_max_m: dimension, form: { ...nullable('array'),
     items: { enum: ['vault', 'shell', 'dome', 'free', 'box', 'ring', 'lantern', 'low', 'tall'] }, maxItems: 3 },
   openings: { ...nullable('array'), maxItems: 8, items: {},
-    description: 'Ids: door/window/skylight, door-2 etc. New: kind+side n|e|s|w|top; stated sizes; drop:true removes.' },
-  site: { ...nullable('object'), description: 'size_m:[a,b],long_axis:ns|ew|any; merge keys.' },
-  axis: { enum: ['ns', 'ew', null], description: 'Only if stated.' }, north_deg: nullable('number') });
-export const briefSchema = object({ design, brief: { ...brief, description: 'Stated only; null clears; docs/BRIEF.md.' } }, ['brief']);
+    description: 'Ids door/window/skylight, door-2 etc; new: kind+side n|e|s|w|top; sizes L; drop:true removes.' },
+  site: { ...nullable('object'), description: 'size_m:[L,L],long_axis:ns|ew|any.' },
+  axis: { enum: ['ns', 'ew', null] }, north_deg: nullable('number') });
+export const briefSchema = object({ design, brief: { ...brief, description: 'Null clears. L=m|{ft:n,in:n}, either key; reply converted.' } }, ['brief']);
 export const surface = { oneOf: [
   nested({ kind: { const: 'formfind' }, plan: nested({ size_m: pair }, ['size_m']),
     grid: array({ type: 'integer', minimum: 2, maximum: 61 }, 2, 2),
@@ -50,7 +52,7 @@ export const surface = { oneOf: [
       description: '[i][j]=[x,y,z,weight?]; i=u,j=v; max 64x64.' },
     size_m: array({ type: 'number', exclusiveMinimum: 0, maximum: 1e6 }, 2, 2),
     heights_m: { ...array(array(coordinate, 4), 4),
-      description: '[i][j]: i advances x,j advances y over size_m, centred at 0. Max 64x64.' } }),
+      description: '[i][j]: i advances x,j advances y; size_m centred; max 64x64.' } }),
   { ...nested({ kind: { const: 'cage' }, box_m: array(number(0.5, 200), 3, 3), torus_m: array(number(0.25, 100), 2, 2),
     divisions: array({ type: 'integer', minimum: 1, maximum: 12 }, 2, 3),
     remove: { ...ids, description: 'Face ids or prefix*: bottom-*.' },

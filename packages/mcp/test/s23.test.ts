@@ -139,7 +139,8 @@ const baselines = [
         ]
       }
     },
-    "reply": "ffdcec0e895ce6f7ab481ebb84a1f8bdddc7fcf24437a9922e5532a9fdf1afdb",
+    // The work-product gate admits this frame; independent 0.2 m SciPy ratios promote deflection, giving total 0.968.
+    "reply": "13a19fdebfc4ed04919c46e753dcaab3c716b63d820645dd26af1f7eada5bead",
     "document": "355e5af8bfd8753648613004f27a369446627438bc44697b9ca5be0f393b21c7",
     "before_s": 57.91204220800001,
     "try": null

@@ -8,8 +8,6 @@
  *  - scoring time: the judge scores every call's result before it returns, so the call also costs SCORE_OVERHEAD_S plus
  *    a per-panel time that depends on the surface class (a patch or form-found panel is tested against the spline surface
  *    by closest-point search, a ruled panel is analytic).
- * The measurements are tabled in .agent-work/pr-body.md; the scoring constants belong to the judge's speed and are the
- * numbers to re-measure when the judge changes.
  */
 export const CORE_LIMIT_S = 5;
 export const CORE_SAMPLES_PER_S = 1_000_000; // measured 0.74e6 to 4.4e6 on panelling, 1.5e6 or more on framing
@@ -219,9 +217,12 @@ export const CAGE_CREASE_FACTOR = 1.3;
 export type CageWork = { points: number; face: number; face2: number; edge_open: number; edge_closed: number; regular: number; members?: number; sharp?: number };
 /** The seconds the sample points of the members cost in one scoring of the design. */
 export const cageMemberSeconds = (work: CageWork): number => (Object.keys(CAGE_POINT_S) as (keyof typeof CAGE_POINT_S)[]).reduce((s, k) => s + CAGE_POINT_S[k] * work[k], 0) + CAGE_MEMBER_SQ_S * (work.members ?? 0) ** 2;
-/** Estimated seconds of one cage call that scores a frame and panels `scores` times (one per profile: design_score scores each, a frame_set or panels_set the profile of the design). */
-export const cageSeconds = (work: CageWork, panels: number, scores = 1): number =>
-  CAGE_FIXED_S + scores * (work.sharp ? CAGE_CREASE_FACTOR : 1) * (CAGE_PER_PANEL_S * panels + CAGE_PANEL_SQ_S * panels ** 2 + cageMemberSeconds(work));
+/** Cold retained reading: preparation once, no CHS discount (measure-h). */
+export const wholeFrameSeconds = (size: { dofs: number; band: number } | null): number =>
+  size && size.dofs > 0 && size.dofs * size.band <= 14_000_000 ? 2.03 + 0.38 * (size.dofs * size.band / 1e6) : 0;
+/** Cage call cost: one native score per profile, plus one retained reading. */
+export const cageSeconds = (work: CageWork, panels: number, scores = 1, retained_s = 0): number =>
+  retained_s + CAGE_FIXED_S + scores * (work.sharp ? CAGE_CREASE_FACTOR : 1) * (CAGE_PER_PANEL_S * panels + CAGE_PANEL_SQ_S * panels ** 2 + cageMemberSeconds(work));
 /** A change named as a remedy for a cage call must be estimated inside this share of the limit (a change estimated at 14 to 17 s took 3 to 13 s timed), because the estimate's error is wider than the 20 % of the patch fits. */
 export const CAGE_REMEDY_S = 0.85 * CALL_LIMIT_S;
 /** Candidate builds a cage refusal may run (each 0.1 to 0.4 s of core time: the search is held to about 3 s, as REMEDY_LIMIT_S holds the patch searches). */

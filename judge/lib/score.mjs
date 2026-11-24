@@ -3,15 +3,27 @@
 import { join } from 'node:path';
 import { JUDGE, aggregate, loadChecks, loadContext, profileIds, runCheck } from './api.mjs';
 import { curvatureClass, memberGeom, panelGeom } from './geom.mjs';
+import { wholeFrameRows, withWholeFrameCache } from './wholeframe.mjs';
+export { wholeFrameWork, withWholeFrameCache, CONNECTED_CROSSINGS } from './wholeframe.mjs';
 let cache;
 export const designChecks = async () => (cache ??= await loadChecks(join(JUDGE, 'checks', 'design')));
-export async function scoreDesign(doc, ctx, { best = null, quarantined = [] } = {}) {
+export async function scoreDesign(doc, ctx, { best = null, quarantined = [], reading = 'retained' } = {}) {
+  return withWholeFrameCache(async () => {
   const rows = [];
   // A form-found surface retains its inputs for the new checks; established geometry
   // checks see the fitted patch, as required by the shared form-finding contract.
   const fitted = doc.surface?.kind === 'formfind' ? { ...doc, surface: { kind: 'patch', control: doc.surface.control } } : doc;
   for (const check of await designChecks()) rows.push(await runCheck(check, check.id.startsWith('formfind-') ? doc : fitted, ctx));
-  return { profile: ctx.profile.id, ...aggregate(rows, ctx.thresholds.suites.design, best, quarantined, ctx.profile.not_critical ?? []), rows };
+  const card = { profile: ctx.profile.id, ...aggregate(rows, ctx.thresholds.suites.design, best, quarantined, ctx.profile.not_critical ?? []), rows };
+  return reading === 'beam' ? card : retainedScore(fitted, ctx, card, { best, quarantined });
+  });
+}
+/** Apply the retained reading to a beam card without repeating the design checks. */
+export function retainedScore(doc, ctx, card, { best = null, quarantined = [] } = {}) {
+  return withWholeFrameCache(() => {
+    const rows = wholeFrameRows(doc, ctx, card.rows);
+    return { ...card, ...aggregate(rows, ctx.thresholds.suites.design, best, quarantined, ctx.profile.not_critical ?? []), rows };
+  });
 }
 // fs-judge38: the architecture suite (checks/architecture/, the brief rows of brief-contract.md section 6) on its own total and bar
 // (thresholds.json suites.architecture), never blended into scoreDesign's. A document without a brief has no architecture total:
@@ -34,9 +46,11 @@ export function drivers(doc, ctx) {
 }
 // The same design against every fabrication profile in the data folder: what is buildable under which, and why not.
 export async function scoreProfiles(doc, { data, root, thresholds } = {}) {
+  return withWholeFrameCache(async () => {
   const first = loadContext({ data, root, thresholds }), out = {};
   for (const id of profileIds(first.dataDir)) { const r = await scoreDesign(doc, loadContext({ data: first.dataDir, thresholds, profile: id })); out[id] = { total: r.total, accepted: r.accepted, limited_by: r.limited_by }; }
   return { profiles: out, drivers: drivers(doc, first) };
+  });
 }
 // The compact block every edit result carries: the total, the bar and the three lowest weighted checks with their fixes.
 export function scoreSummary(result) {

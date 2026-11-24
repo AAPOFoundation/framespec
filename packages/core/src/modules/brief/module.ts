@@ -1,6 +1,8 @@
 import type { Brief, BriefMeasured, BriefOpening, Spec } from '../../model.ts';
 import { headroom } from '../../brief-defaults.ts';
 import { architecture } from './architecture.ts';
+import { dimension } from './units.ts';
+import type { Conversions } from './units.ts';
 
 const fault = (field: string, what: string, fix: string): never => { throw new Error(`brief.${field}: ${what}; ${fix}`); };
 const object = (v: any) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -31,10 +33,13 @@ const forms: Record<string, string[]> = {
 const set = (target: any, patch: any) => {
   for (const [k, v] of Object.entries(patch)) { if (v === null) delete target[k]; else target[k] = structuredClone(v); }
 };
-function validate(b: Brief): Brief {
+function validate(b: Brief, converted: Conversions): Brief {
   choice(b.use, ['studio', 'room', 'workshop', 'pavilion', 'shelter', 'kiosk', 'other'], 'use');
-  range(b.area_m2, 4, 400, 'area_m2'); range(b.headroom_m, 1.8, 6, 'headroom_m');
-  range(b.height_max_m, Number((headroom(b) + 0.3).toFixed(10)), 20, 'height_max_m'); range(b.north_deg, 0, 360, 'north_deg');
+  if (b.area_m2 !== undefined) b.area_m2 = dimension(b.area_m2, 4, 400, 'area_m2', converted);
+  if (b.headroom_m !== undefined) b.headroom_m = dimension(b.headroom_m, 1.8, 6, 'headroom_m', converted);
+  // Unstated headroom can lower to 1.8 m; the height object must be converted before defaults read it.
+  if (b.height_max_m !== undefined) b.height_max_m = dimension(b.height_max_m, Number(((b.headroom_m ?? 1.8) + 0.3).toFixed(10)), 20, 'height_max_m', converted);
+  range(b.north_deg, 0, 360, 'north_deg');
   if (b.north_deg === 360) fault('north_deg', '360 is outside [0,360)', 'use 0 for north');
   choice(b.axis, ['ns', 'ew'], 'axis');
   if (b.form !== undefined) {
@@ -51,7 +56,7 @@ function validate(b: Brief): Brief {
   }
   if (b.site !== undefined) {
     if (!Array.isArray(b.site.size_m) || b.site.size_m.length !== 2) fault('site.size_m', 'expected two site lengths', 'supply [a,b] in metres');
-    b.site.size_m.forEach((n, i) => range(n, 2, 100, `site.size_m[${i}]`));
+    b.site.size_m = b.site.size_m.map((n, i) => dimension(n, 2, 100, `site.size_m[${i}]`, converted)) as [number, number];
     choice(b.site.long_axis, ['ns', 'ew', 'any'], 'site.long_axis');
   }
   if ((b.openings?.length ?? 0) > 8) fault('openings', 'more than eight openings', 'drop an opening before adding another');
@@ -62,7 +67,9 @@ function validate(b: Brief): Brief {
     if (!o.side) fault(`${path}.side`, 'opening needs a side', 'supply n, e, s, w or top');
     choice(o.side, ['n', 'e', 's', 'w', 'top'], `${path}.side`);
     if ((o.kind === 'skylight') !== (o.side === 'top')) fault(`${path}.side`, 'top is only for skylights', 'use top for skylight; n, e, s or w for door/window');
-    range(o.width_m, 0.5, 6, `${path}.width_m`); range(o.height_m, 0.5, 4, `${path}.height_m`); range(o.sill_m, 0, 3, `${path}.sill_m`);
+    if (o.width_m !== undefined) o.width_m = dimension(o.width_m, 0.5, 6, `${path}.width_m`, converted);
+    if (o.height_m !== undefined) o.height_m = dimension(o.height_m, 0.5, 4, `${path}.height_m`, converted);
+    if (o.sill_m !== undefined) o.sill_m = dimension(o.sill_m, 0, 3, `${path}.sill_m`, converted);
     const height = o.height_m ?? (o.kind === 'door' ? 2.1 : 1.2), sill = o.sill_m ?? (o.kind === 'window' ? 0.9 : 0);
     if (o.kind !== 'skylight' && b.height_max_m !== undefined && sill + height > b.height_max_m)
       fault(path, 'sill plus height exceeds height_max_m', 'lower the opening or raise height_max_m');
@@ -70,7 +77,7 @@ function validate(b: Brief): Brief {
   return b;
 }
 /** Merge only stated values; null removes a field. Generated opening ids are merge keys, not dimension defaults. */
-export function merge(previous: Brief | undefined, patch: any): Brief {
+export function merge(previous: Brief | undefined, patch: any, converted: Conversions = {}): Brief {
   keys(patch, fields, 'fields');
   const b = structuredClone(previous ?? {}) as Brief, { openings, site, ...scalars } = patch;
   set(b, scalars);
@@ -104,7 +111,7 @@ export function merge(previous: Brief | undefined, patch: any): Brief {
     }
     b.openings = result;
   }
-  return validate(b);
+  return validate(b, converted);
 }
 let get: (id: string) => { api?: Record<string, any> };
 function plan(b: Brief, previous?: Spec) {

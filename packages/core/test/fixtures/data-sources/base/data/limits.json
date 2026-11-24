@@ -1,0 +1,52 @@
+{
+  "steel": {
+    "density_kg_m3": {
+      "value": 7850,
+      "source": "owner brief, 12 Nov 2026",
+      "verified": true,
+      "checked_by": "owner",
+      "checked_on": "2026-11-12"
+    },
+    "e_mpa": {
+      "value": 200000,
+      "source": "placeholder parameter, not a published limit; owner to verify",
+      "verified": false
+    }
+  },
+  "cladding": {
+    "density_kg_m3": {
+      "value": 2700,
+      "source": "placeholder parameter, not a published limit; owner to verify",
+      "verified": false
+    }
+  },
+  "prelim": {
+    "roof_live_kpa": {
+      "value": 0.25,
+      "source": "placeholder parameter, not a published limit; owner to verify",
+      "verified": false
+    },
+    "deflection_span_ratio": {
+      "value": 250,
+      "source": "placeholder parameter, not a published limit; owner to verify",
+      "verified": false
+    },
+    "capacity_factor": {
+      "value": 0.9,
+      "source": "placeholder parameter, not a published limit; owner to verify",
+      "verified": false
+    }
+  },
+  "economy": {
+    "steel_good_kg_m2": {
+      "value": 20,
+      "source": "placeholder band for steel mass per skin area; to be set by a structural engineer",
+      "verified": false
+    },
+    "steel_bad_kg_m2": {
+      "value": 40,
+      "source": "placeholder band for steel mass per skin area; to be set by a structural engineer",
+      "verified": false
+    }
+  }
+}

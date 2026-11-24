@@ -52,6 +52,7 @@ async function session(id: string, work: (call: (tool: string, args?: any) => Pr
     const response = JSON.parse(line.value!); assert.equal(response.id, serial); assert.equal(response.error, undefined);
     const reply = response.result; assert.equal(reply.isError, undefined, `${id}/${tool}: ${reply.content[0].text}`);
     const text = reply.content[0].text;
+    if (tool === 'catalog_find') assert.doesNotMatch(text, /https?:\/\//, 'catalogue replies keep source URLs in data files');
     records.push({ case: id, tool, args, bytes: Buffer.byteLength(text), reply: JSON.parse(text), paged: tool === 'catalog_find' || (tool === 'design_describe' && (args.list !== undefined || args.limit !== undefined)) });
     return JSON.parse(text);
   };

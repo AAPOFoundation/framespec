@@ -22,6 +22,8 @@ Use `design_score` for both sets of rows and fabrication fixes. JSON exports car
 
 All brief fields are optional. Store only what the sentence states. Numeric dimensions are metres unless the name ends in m2 or deg.
 
+**Stated imperial figures.** In `brief_set` (including steers) and `design_new.spec.brief`, every length accepts metres or `{"ft":n,"in":n}` (either key may be omitted; present values must be finite and nonnegative). Area accepts m2 or exactly one of `{"ft2":n}`, `{"rect":[L,L]}`, `{"diameter":L}`, with L a metre number or length object. The server uses 0.3048 m/ft, 0.0254 m/in and 0.09290304 m2/ft2; rectangle sides stay exact through multiplication and discs use πd²/4. Object results round half-up to 0.01 before limits apply; metric numbers stay unchanged. Thus `{"rect":[{"ft":20},{"ft":13,"in":2}]}` stores 24.46 m2 and `{"diameter":{"ft":22}}` stores 35.32 m2. Only metric numbers are saved; replies include `converted` only when needed, mapping brief-relative paths (for example `area_m2`, `site.size_m[0]`, `openings[door].width_m`) to `{stated,stored}`.
+
 | Field | Values and limits |
 |---|---|
 | use | studio, room, workshop, pavilion, shelter, kiosk, other; unscored |

@@ -9,44 +9,99 @@
     },
     "e_mpa": {
       "value": 200000,
-      "source": "placeholder parameter, not a published limit; owner to verify",
-      "verified": false
+      "source": "design assumption; see basis",
+      "verified": false,
+      "basis": {
+        "kind": "design-assumption",
+        "searched": "2026-11-24",
+        "queries": "two Antigravity web passes; 3 candidate rows; none states this entry value",
+        "nearest_unverified": [
+          "https://store.standards.org.au/explore-standards/popular-standards?page=20",
+          "https://store.standards.org.au"
+        ]
+      }
     }
   },
   "cladding": {
     "density_kg_m3": {
       "value": 2700,
-      "source": "placeholder parameter, not a published limit; owner to verify",
-      "verified": false
+      "source": "see sources",
+      "verified": false,
+      "sources": [
+        {
+          "url": "https://www.edconsteel.com.au/store/storage/pdf/5005.pdf",
+          "publisher": "Edcon Steel",
+          "document": "5005 Aluminium, October 2021",
+          "quote": "Density | 2700 kg/m³",
+          "value": "2700 kg/m³",
+          "method": "antigravity search; curl+pdftotext quote check; Neon verdict 20261124"
+        }
+      ]
     }
   },
   "prelim": {
     "roof_live_kpa": {
       "value": 0.25,
-      "source": "placeholder parameter, not a published limit; owner to verify",
-      "verified": false
+      "source": "see sources",
+      "verified": false,
+      "sources": [
+        {
+          "url": "https://www.metalcraftgroup.co.nz/media/544081/21154-5-warmroofdevelopmentsv10.pdf",
+          "publisher": "Metalcraft Roofing (Industrial Investment Group Ltd / Redco NZ Ltd)",
+          "document": "Built-Up Warm Roof System Design & PS1 Loadspan Tables Structural Report, Project No. 21154-5, Issue No. 10 (19 September 2024)",
+          "quote": "Roofs are typically required to carry the minimum imposed UDL (Uniformly Distributed Load) roof load defined by NZS 1170.1: i.e. 0.25kPa.",
+          "value": "0.25kPa",
+          "method": "antigravity search; curl+pdftotext quote check; Neon verdict 20261124",
+          "scope_note": "Source gives a uniform 0.25 kPa figure; the AS/NZS 1170.1 tributary-area formula (1.8/A + 0.12) is not applied."
+        }
+      ]
     },
     "deflection_span_ratio": {
       "value": 250,
-      "source": "placeholder parameter, not a published limit; owner to verify",
-      "verified": false
+      "source": "design assumption; see basis",
+      "verified": false,
+      "basis": {
+        "kind": "standard-reference",
+        "reference": "AS/NZS 1170.0 Appendix C Table C1: span/250 mid-span deflection for facades and cladding (no open copy cited)",
+        "searched": "2026-11-24"
+      }
     },
     "capacity_factor": {
       "value": 0.9,
-      "source": "placeholder parameter, not a published limit; owner to verify",
-      "verified": false
+      "source": "see sources",
+      "verified": false,
+      "sources": [
+        {
+          "url": "https://www.austubemills.com.au/wp-content/uploads/sites/9/2022/02/atm_dct_sshs_aug13_new-1.pdf",
+          "document": "atm_dct_sshs_aug13_new-1.pdf",
+          "quote": "d from Clauses 5.1 and 5.2.1 of AS 4100 using: W E*S = 5 qMs = qfy Ze 8 where q = 0.9 (Table 3.4 of AS 4100) = (10 + 0.7 x 30) 5 fy = yield stress used in design = 49.6 kN Ze = effective s",
+          "method": "bounded re-extraction (pdftotext -layout), anchored match: capacity factor 0.9, AS 4100 Table 3.4; Neon verdict 20261124; advisor review 24 Nov"
+        }
+      ]
     }
   },
   "economy": {
     "steel_good_kg_m2": {
       "value": 20,
-      "source": "placeholder band for steel mass per skin area; to be set by a structural engineer",
-      "verified": false
+      "source": "design assumption; see basis",
+      "verified": false,
+      "basis": {
+        "kind": "design-assumption",
+        "searched": "2026-11-24",
+        "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+        "nearest_unverified": []
+      }
     },
     "steel_bad_kg_m2": {
       "value": 40,
-      "source": "placeholder band for steel mass per skin area; to be set by a structural engineer",
-      "verified": false
+      "source": "design assumption; see basis",
+      "verified": false,
+      "basis": {
+        "kind": "design-assumption",
+        "searched": "2026-11-24",
+        "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+        "nearest_unverified": []
+      }
     }
   }
 }

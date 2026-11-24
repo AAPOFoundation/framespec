@@ -1,0 +1,637 @@
+[
+  {
+    "id": "F061",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"min_family\"][\"value\"]",
+    "value": 2,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F062",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"mould_fit_m\"][\"value\"]",
+    "value": 0.003,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F063",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"mould_margin_share\"][\"value\"]",
+    "value": 0.1,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F064",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"kink_deg\"][\"value\"]",
+    "value": 3,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F065",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"divergence_m\"][\"value\"]",
+    "value": 0.006,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F066",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"strain\"][\"cold-bent\"][\"value\"]",
+    "value": 0.002,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://www.phd.eng.br/wp-content/uploads/2014/11/en.1999.1.1.2007.pdf",
+        "https://f.machineryhost.com/53adaf494dc89ef7196d73636eb2451b/01596f1b8cb905a92af310e4adaac2b7/Alum%20Standards%20and%20Data-2003.pdf"
+      ],
+      "scope_note": "Material discrepancy under review (R50): AA5005-H34/H14 elastic yield strain is about 0.0015-0.0016, below the stored 0.002."
+    },
+    "verified": false
+  },
+  {
+    "id": "F067",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"strain\"][\"moulded\"][\"value\"]",
+    "value": 0.05,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F068",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"flat\"][\"length_m\"][\"value\"]",
+    "value": 4,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://www.trumpf.com/filestorage/TRUMPF_Processed/_processed_/f/3/csm_Product-Enhancements-TruLaser-Camera-range-en_79ae89fc28.pdf",
+        "https://www.directindustry.com/prod/trumpf-machines-systems/product-5691-1025206.html"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F069",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"flat\"][\"width_m\"][\"value\"]",
+    "value": 2,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://www.trumpf.com/filestorage/TRUMPF_Processed/_processed_/f/3/csm_Product-Enhancements-TruLaser-Camera-range-en_79ae89fc28.pdf",
+        "https://www.directindustry.com/prod/trumpf-machines-systems/product-5691-1025206.html"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F070",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"flat\"][\"depth_m\"][\"value\"]",
+    "value": 0.05,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://www.trumpf.com/filestorage/TRUMPF_Processed/_processed_/f/3/csm_Product-Enhancements-TruLaser-Camera-range-en_79ae89fc28.pdf",
+        "https://www.directindustry.com/prod/trumpf-machines-systems/product-5691-1025206.html"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F071",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"flat\"][\"allowance_m\"][\"value\"]",
+    "value": 0,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://www.trumpf.com/filestorage/TRUMPF_Processed/_processed_/f/3/csm_Product-Enhancements-TruLaser-Camera-range-en_79ae89fc28.pdf",
+        "https://www.directindustry.com/prod/trumpf-machines-systems/product-5691-1025206.html"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F072",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"cold-bent\"][\"length_m\"][\"value\"]",
+    "value": 4,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F073",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"cold-bent\"][\"width_m\"][\"value\"]",
+    "value": 2,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F074",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"cold-bent\"][\"depth_m\"][\"value\"]",
+    "value": 0.3,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F075",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"cold-bent\"][\"allowance_m\"][\"value\"]",
+    "value": 0,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F076",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"moulded\"][\"length_m\"][\"value\"]",
+    "value": 4,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://centurymachinery.com/shiridan-gray-sdp-250-120-60-sheet-extrusion-stretch-draw-forming-press/",
+        "https://www.hzjcc.com"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F077",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"moulded\"][\"width_m\"][\"value\"]",
+    "value": 2,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://centurymachinery.com/shiridan-gray-sdp-250-120-60-sheet-extrusion-stretch-draw-forming-press/",
+        "https://www.hzjcc.com"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F078",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"moulded\"][\"depth_m\"][\"value\"]",
+    "value": 0.6,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://centurymachinery.com/shiridan-gray-sdp-250-120-60-sheet-extrusion-stretch-draw-forming-press/",
+        "https://www.hzjcc.com"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F079",
+    "file": "data/profiles/conventional-2026.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"moulded\"][\"allowance_m\"][\"value\"]",
+    "value": 0.15,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://centurymachinery.com/shiridan-gray-sdp-250-120-60-sheet-extrusion-stretch-draw-forming-press/",
+        "https://www.hzjcc.com"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F093",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"min_family\"][\"value\"]",
+    "value": 1,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F094",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"mould_fit_m\"][\"value\"]",
+    "value": 0.003,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F095",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"kink_deg\"][\"value\"]",
+    "value": 3,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F096",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"divergence_m\"][\"value\"]",
+    "value": 0.006,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F097",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"strain\"][\"cold-bent\"][\"value\"]",
+    "value": 0.002,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://www.phd.eng.br/wp-content/uploads/2014/11/en.1999.1.1.2007.pdf",
+        "https://f.machineryhost.com/53adaf494dc89ef7196d73636eb2451b/01596f1b8cb905a92af310e4adaac2b7/Alum%20Standards%20and%20Data-2003.pdf"
+      ],
+      "scope_note": "Material discrepancy under review (R50): AA5005-H34/H14 elastic yield strain is about 0.0015-0.0016, below the stored 0.002."
+    },
+    "verified": false
+  },
+  {
+    "id": "F098",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"strain\"][\"moulded\"][\"value\"]",
+    "value": 0.05,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F099",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"strain\"][\"robotic\"][\"value\"]",
+    "value": 0.1,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://dinco.ae/files/aluminium-alloy-5005H34-data-sheet.pdf",
+        "https://espace.library.uq.edu.au/view/UQ:334185/s4312693_thesis_submit.pdf"
+      ],
+      "scope_note": "Under review (R50): stored 0.10 forming strain exceeds AA5005 uniaxial elongation (~5 %); incremental forming may exceed uniaxial limits."
+    },
+    "verified": false
+  },
+  {
+    "id": "F100",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"flat\"][\"length_m\"][\"value\"]",
+    "value": 4,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://www.trumpf.com/filestorage/TRUMPF_Processed/_processed_/f/3/csm_Product-Enhancements-TruLaser-Camera-range-en_79ae89fc28.pdf",
+        "https://www.directindustry.com/prod/trumpf-machines-systems/product-5691-1025206.html"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F101",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"flat\"][\"width_m\"][\"value\"]",
+    "value": 2,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://www.trumpf.com/filestorage/TRUMPF_Processed/_processed_/f/3/csm_Product-Enhancements-TruLaser-Camera-range-en_79ae89fc28.pdf",
+        "https://www.directindustry.com/prod/trumpf-machines-systems/product-5691-1025206.html"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F102",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"flat\"][\"depth_m\"][\"value\"]",
+    "value": 0.05,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://www.trumpf.com/filestorage/TRUMPF_Processed/_processed_/f/3/csm_Product-Enhancements-TruLaser-Camera-range-en_79ae89fc28.pdf",
+        "https://www.directindustry.com/prod/trumpf-machines-systems/product-5691-1025206.html"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F103",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"flat\"][\"allowance_m\"][\"value\"]",
+    "value": 0,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://www.trumpf.com/filestorage/TRUMPF_Processed/_processed_/f/3/csm_Product-Enhancements-TruLaser-Camera-range-en_79ae89fc28.pdf",
+        "https://www.directindustry.com/prod/trumpf-machines-systems/product-5691-1025206.html"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F104",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"cold-bent\"][\"length_m\"][\"value\"]",
+    "value": 4,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F105",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"cold-bent\"][\"width_m\"][\"value\"]",
+    "value": 2,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F106",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"cold-bent\"][\"depth_m\"][\"value\"]",
+    "value": 0.3,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F107",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"cold-bent\"][\"allowance_m\"][\"value\"]",
+    "value": 0,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+      "nearest_unverified": []
+    },
+    "verified": false
+  },
+  {
+    "id": "F108",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"moulded\"][\"length_m\"][\"value\"]",
+    "value": 4,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://centurymachinery.com/shiridan-gray-sdp-250-120-60-sheet-extrusion-stretch-draw-forming-press/",
+        "https://www.hzjcc.com"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F109",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"moulded\"][\"width_m\"][\"value\"]",
+    "value": 2,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://centurymachinery.com/shiridan-gray-sdp-250-120-60-sheet-extrusion-stretch-draw-forming-press/",
+        "https://www.hzjcc.com"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F110",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"moulded\"][\"depth_m\"][\"value\"]",
+    "value": 0.6,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://centurymachinery.com/shiridan-gray-sdp-250-120-60-sheet-extrusion-stretch-draw-forming-press/",
+        "https://www.hzjcc.com"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F111",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"moulded\"][\"allowance_m\"][\"value\"]",
+    "value": 0.15,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://centurymachinery.com/shiridan-gray-sdp-250-120-60-sheet-extrusion-stretch-draw-forming-press/",
+        "https://www.hzjcc.com"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F112",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"robotic\"][\"width_m\"][\"value\"]",
+    "value": 1.8,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://machinalabs.ai/capabilities",
+        "https://3dprint.com/303301/us-air-force-buys-machina-labs-deployable-roboforming-system/"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F113",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"robotic\"][\"depth_m\"][\"value\"]",
+    "value": 0.6,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://machinalabs.ai/capabilities",
+        "https://3dprint.com/303301/us-air-force-buys-machina-labs-deployable-roboforming-system/"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F114",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"envelope\"][\"robotic\"][\"allowance_m\"][\"value\"]",
+    "value": 0.05,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://machinalabs.ai/capabilities",
+        "https://3dprint.com/303301/us-air-force-buys-machina-labs-deployable-roboforming-system/"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F115",
+    "file": "data/profiles/robotic-forming.json",
+    "json_path": "$[\"rationalise\"][\"wall_angle_deg\"][\"value\"]",
+    "value": 60,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://www.imeko.org",
+        "https://espace.library.uq.edu.au/view/UQ:336780"
+      ]
+    },
+    "verified": false
+  },
+  {
+    "id": "F116",
+    "file": "judge/thresholds.json",
+    "json_path": "$[\"frame\"][\"node_min_angle_deg\"]",
+    "value": 30,
+    "basis": {
+      "kind": "design-assumption",
+      "searched": "2026-11-24",
+      "queries": "two Antigravity web passes; 7 candidate rows; none states this entry value",
+      "nearest_unverified": [
+        "https://standards.iteh.ai/catalog/standards/cen/9cb1750c-40cb-4ab5-847f-afbd8078a733/en-1993-1-8-2024",
+        "https://www.standards.govt.nz/"
+      ],
+      "reference": "EN 1993-1-8 hollow-section joint validity ranges: angle between members (paywalled, not fetched)"
+    },
+    "verified": false
+  }
+]

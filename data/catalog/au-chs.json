@@ -3,7 +3,7 @@
   "standard": "AS/NZS 1163",
   "grade": "C350L0",
   "fy_mpa": 350,
-  "source": "designation dimensions; to be confirmed against a manufacturer's table to AS/NZS 1163",
+  "source": "see sources",
   "verified": false,
   "sections": [
     {
@@ -20,6 +20,32 @@
       "name": "CHS168.3x6.4",
       "od_mm": 168.3,
       "t_mm": 6.4
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.austubemills.com.au/wp-content/uploads/sites/9/2022/02/atm_dct_sshs_aug13_new-1.pdf",
+      "document": "atm_dct_sshs_aug13_new-1.pdf",
+      "quote": ".28 10.4 32.0 15700 305 1500 1970 139 609 3000 1.00 C 1970 2. For Grade C350L0: fy = 350 MPa and fu = 430 MPa; fy = yield stress used in design; fu = tensile strength 9.5 C",
+      "method": "bounded re-extraction (pdftotext -layout), anchored match: fy = 350 MPa; Neon verdict 20261124; advisor review 24 Nov"
+    },
+    {
+      "url": "https://www.austubemills.com.au/wp-content/uploads/sites/9/2022/02/atm_dct_sshs_aug13_new-1.pdf",
+      "document": "atm_dct_sshs_aug13_new-1.pdf",
+      "quote": "101.6 x 5.0 CHS 101.6 x 4.0 CHS 20 48.3 x 4.0 CHS 88.9 x 5.0 CHS 48.3 x 3.2 CHS 88.9 x 4.0 CHS 42.4 x 4.0 CHS 10 33.7 x 3.2 CHS 42.4 x 3.2 CHS 100 76.1 x 5.9 CHS 8 80 76.1 x ",
+      "method": "bounded re-extraction (pdftotext -layout), anchored match: section designation CHS88.9x4.0; Neon verdict 20261124; advisor review 24 Nov"
+    },
+    {
+      "url": "https://www.austubemills.com.au/wp-content/uploads/sites/9/2022/02/atm_dct_sshs_aug13_new-1.pdf",
+      "document": "atm_dct_sshs_aug13_new-1.pdf",
+      "quote": " in Axial Compression fNc (kN) 60 88.9 x 5.9 CHS 114.3 x 5.4 CHS 60.3 x 5.4 CHS 114.3 x 4.5 CHS 40 200 60.3 x 3.6 CHS 101.6 x 5.0 CHS 101.6 x 4.0 CHS 20 48.3 x 4.0 CHS 88.9 x ",
+      "method": "bounded re-extraction (pdftotext -layout), anchored match: section designation CHS114.3x4.5; Neon verdict 20261124; advisor review 24 Nov"
+    },
+    {
+      "url": "https://www.austubemills.com.au/wp-content/uploads/sites/9/2022/02/atm_dct_sshs_aug13_new-1.pdf",
+      "document": "atm_dct_sshs_aug13_new-1.pdf",
+      "quote": "HS 600 273.1 x 6.4 CHS 273.1 x 4.8 CHS 2000 457.0 x 6.4 CHS 400 219.1 x 8.2 CHS 168.3 x 6.4 CHS 355.6 x 9.5 CHS 219.1 x 6.4 CHS 406.4 x 6.4 CHS 219.1 x 4.8 CHS 200 355.6 x 6.4",
+      "method": "bounded re-extraction (pdftotext -layout), anchored match: section designation CHS168.3x6.4; Neon verdict 20261124; advisor review 24 Nov"
     }
   ]
 }

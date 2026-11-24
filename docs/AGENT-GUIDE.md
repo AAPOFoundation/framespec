@@ -4,7 +4,7 @@ Read this first section, extract the user's brief, call `brief_set`, read its re
 
 ## Sentence to brief
 
-Send only stated requirements inside `brief`; the server does not parse prose. Lengths: m; area: m2; bearings: degrees. Convert user units; z is up.
+Stated fields only. L: metres or `{ft:n,in:n}`; area: m2 or `{ft2:n}`, `{rect:[L,L]}`, `{diameter:L}`. Server converts; bearings in degrees; z up.
 
 | Field | Extract from the sentence |
 |---|---|

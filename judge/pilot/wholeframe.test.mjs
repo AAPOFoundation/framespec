@@ -31,13 +31,15 @@ for (const fixture of expected.cases) {
     };
 
     await t.test(fixture.accepted ? 'accepted' : 'refused', () => assert.equal(score.accepted, fixture.accepted));
-    if (fixture.accepted) {
+    if (fixture.accepted && !fixture.no_whole_frame_reading) {
       await t.test('whole-frame maximum agrees with the independent SciPy oracle within 2%', () => {
         const ratio = row('prelim-purlin-deflection').evidence?.whole_frame_maximum_ratio;
         assert.ok(Number.isFinite(ratio), `score must report a finite whole-frame maximum, got ${ratio}`);
         assert.ok(Math.abs(ratio / fixture.oracle_ratio - 1) <= 0.02, `${ratio} against oracle ${fixture.oracle_ratio}`);
       });
-      await t.test('fabrication total agrees with measure-e3/e4 within 0.005', () => {
+    }
+    if (fixture.accepted) {
+      await t.test('fabrication total agrees with the independent measurements within 0.005', () => {
         assert.ok(Math.abs(score.total - fixture.fabrication_total) <= 0.005, `${score.total} against ${fixture.fabrication_total}`);
       });
       await t.test('passing rows name beam or whole-frame', () => {
@@ -52,7 +54,19 @@ for (const fixture of expected.cases) {
     }
     if (fixture.no_whole_frame_reading) {
       await t.test('neither beam row reports a whole-frame reading', () => {
-        for (const id of purlinRows) assert.equal(row(id).evidence?.whole_frame_maximum_ratio, null, `${id}: inadmissible frame must explicitly report no reading`);
+        for (const id of purlinRows) assert.equal(row(id).evidence?.whole_frame_maximum_ratio, null, `${id}: no whole-frame reading must be explicit`);
+      });
+    }
+    if (fixture.native_rows) {
+      await t.test('frame-only document keeps both native beam rows and its total', () => {
+        assert.equal(doc.panels?.items?.length ?? 0, 0);
+        assert.equal(score.total, fixture.native_total);
+        for (const id of purlinRows) {
+          assert.equal(row(id).status, 'ok');
+          assert.equal(row(id).score, fixture.native_rows[id]);
+          assert.equal(row(id).preliminary, true);
+          assert.equal(row(id).evidence?.reading, null, 'a failing beam row is not promoted');
+        }
       });
     }
     if (fixture.id === 'replacement-s23-hbox10') {

@@ -371,7 +371,7 @@ f5b6fa0242fcb11464b36f778d03ea4e50a1909df6d6d819085a3bf45e239b8b  data  judge:fi
 24d786a8252c51bdf775bbd725fa3692e8c90d0114db9ea7bd33efe729c51d9b  data  judge:fixtures/design/panel-surface-deviation.cases.json
 579bd92ce5d0f068cac9b1303d5db4f890c1d1309502f4c05d3f5a4d4805564d  data  judge:fixtures/design/panel-unique-types.cases.json
 0a7a6210659ea2511136df15d08fe3c387ad78c0a1ad643803262bfe35b8f5e3  data  judge:fixtures/design/prelim-purlin-bending.cases.json
-1b55b1c23b0d991c4fd7b5999654eb0c661efedfe355f9342c7a71173060de7d  data  judge:fixtures/design/prelim-purlin-deflection.cases.json
+641e3dba70a2ec33a14068721e257ae74aa937f296b8600e25761f901d37e649  data  judge:fixtures/design/prelim-purlin-deflection.cases.json
 007cc9e16e3113fb1c30d65d5c68e558e9ffd4d2fd6a95560aaf96405c8ce6db  data  judge:fixtures/design/prelim-span-depth.cases.json
 a045fda8b0479d119576ecfee91e03df15c98c0f0182200595ca6c3c26cc43be  data  judge:fixtures/design/section-in-catalog.cases.json
 b8b4d041ac4f3e15115a0b08965ccc3b22b519bc967f5c421533432e48748c0b  data  judge:fixtures/design/steel-excess.cases.json
@@ -536,7 +536,7 @@ d9b4a30c848c370bcb186195e1d63d0e61e2812ba3052816e61e608088551d43  code  judge:li
 934afbd2f3f28afad7fb9f2ff600a3b017c2400c45eb798ba09342384670eec2  code  judge:lib/preview.mjs
 d5d1618be95c7c60039fb4ed770c1f169456faf443c56fea610dfb6856588356  code  judge:lib/probes.mjs
 4c16eb435fffdca02bdcec8b327fdcf245a9b92121c85e174f34da94481af2d9  code  judge:lib/rationalise.mjs
-111091237c8f832aacc69b71f7335cbda68d240b6f81eb8724e31d289e6815b9  code  judge:lib/score.mjs
+e79c080113eb394a0a41679d2ad70c90b4b1c8485ef25513ecb2e1bc1b21d788  code  judge:lib/score.mjs
 5c0be8ab9e708a032c3c755418ac6f155212f05946d5345d08645dbeaea995c8  code  judge:lib/section.mjs
 d29873390c65cd5ba0ea1d7b4489bd5c1a364d9455c1a20cc1f7e31a94672df5  code  judge:lib/seeded.mjs
 f065e1d4b6868d9f94199aa7571c56a54ebf27102d7600f1834a689246409998  code  judge:lib/skin.mjs
@@ -546,6 +546,7 @@ d335ca7312d08033960444c3cb52548c683b8b1b37307e0b19703bf281dcee33  code  judge:li
 7254e8ee2c7eb125910acde31c3bb70e0441c7d30d9fa99189706c9967c5dc3d  code  judge:lib/surface.mjs
 f2efe1173a721e15cf669c831aa6f22715e101589a14355a44efaf038ec8bd63  code  judge:lib/table.mjs
 53fa90619a68d42d949f00f6669d58c21ce4fb2bdb2ef9ef18a4309a4183744d  code  judge:lib/vocabulary.mjs
+25d49d862e2f52434046c58c944ae758f7ef500676b8f3628abd5e6a2508ef08  code  judge:lib/wholeframe.mjs
 a59f88e6b5094a2461533cc46ddff32648de392571fe377bef9609e843875572  code  judge:lint.mjs
 bf507601c8b19ffe5a79e3cbbf963a7dff929f4af3f33c078816ba2b46fd4f96  data  judge:lock-paths.json
 c1d4239cfc6ebdf5b7d2a4ecf55153222e31eafafa4ef70b8184f55eb177091f  code  judge:lock.mjs
@@ -715,7 +716,8 @@ e8b8ca2fee8d4209c1caa6ed4a36ee1705cdf49337b361c7016fce4cd0e47d17  code  judge:pi
 9d2d805425a7b415223bef6fb695cbb3e9a0724e58d62cf7aed081ddb75503c2  code  judge:pilot/wholeframe-fixtures/bad-hole.json
 b9032fec4de50e51c5930fb4afe3f95bd0e8ed247ed33a601c35a3c3903c09ff  code  judge:pilot/wholeframe-fixtures/bad-near-straight-arc.json
 6832b6a60ca46fa82a59a6db012b9d29ececbc6d47141bd2a9ef98e5bafe05eb  code  judge:pilot/wholeframe-fixtures/cg2.json
-e68630cd4c778a07d51fc4bba502b855ad432988b1fd11bb28c9cce4320b7481  code  judge:pilot/wholeframe-fixtures/expected.json
+b55edb366c940c51e06cb81fee3c8fdf507a7c5f37a85ecb20af69d6c32ec631  code  judge:pilot/wholeframe-fixtures/expected.json
+8849b53355f6bf2ec8c710c96b96dcac9d3572e2e5ef3ecf4783752c3df3678f  code  judge:pilot/wholeframe-fixtures/frame-only-longo.json
 0187545849a370d893587dc67d866ab59314d29dc91cbe0bea4ea896cc6ce4a3  code  judge:pilot/wholeframe-fixtures/free.json
 a8b396ac1a77eb3a3f383eb850c0154d2f43b6c1286219812fd23ddf8b753120  code  judge:pilot/wholeframe-fixtures/hbox10.json
 fe86b09cc076cb9743c9a2d86227e0c823887f0480af5d4295676f5be5009b84  code  judge:pilot/wholeframe-fixtures/hbox50.json
@@ -734,7 +736,7 @@ d75e67cdcde211f0764d58cf83909f21166abb392690aaa218e6c2d7a6340b2b  code  judge:pi
 4bafcfd2da6aecabd5ec7a4b5ce55c546d583e171e01cfd14eeea01002e9c677  code  judge:pilot/wholeframe-fixtures/tr2.json
 5aeb7e1fb94820f35bbeeb54d83c9f88c6c9d031f8dca1d733cd3c5a60d16ede  code  judge:pilot/wholeframe-fixtures/tr3.json
 5523b722444cfd13c706e8c9a047c3532c0fe912e116970df8993627c210ab05  code  judge:pilot/wholeframe-fixtures/va5.json
-74d42dca3f9d249013995feeb365760372ee9ef8756ee17adaba89e9d174adca  code  judge:pilot/wholeframe.test.mjs
+8f1f50524352efcfbf055392451f70aeae1d7536429376e3eef8441617048d23  code  judge:pilot/wholeframe.test.mjs
 b53d4bacb8fcf153316f2968cf5608e34eadc3cc4185da244bb1db0ae505168e  data  judge:ratchet.json
 89259c66977b31ed6557535048b7c9366012e96837fa88b4b4d6c229fc0c6e58  code  judge:selftest.mjs
 8c7b783724164da9185e8b7bb103fdc73a683673bd4b6ac4146d08c72258e41f  code  judge:stub/probe-bad.mjs
@@ -745,10 +747,11 @@ ce24a0c6a3918fa1760e43e167768f8e26a633d1b90172e5091876fb7874d5b0  code  judge:st
 916e9e053aeb215c71d718bcd8db2bb8f3486ec968b6c05f21f5ab4303b98c85  code  judge:stub/table.mjs
 2420d03c3eeaa801463b2209ab3001f0b4cb7547e9a8fe977c2ece68ba33a471  code  judge:taste-rubric.mjs
 d9826a6e77e3268bfe2b300970a2530a9b1350d34b63f617f36f6bb07f9a4242  data  judge:thresholds.json
-ddf910075814e9ef10450c78faa1d688f9d3dd32a795b91eca051552f5f3f7b7  product-data  repo:data/catalog/au-chs.json
-d932d2728770ca0f29d8578c37ac097df1adbb0a9d14c273455aa6e6c8763c47  product-data  repo:data/catalog/au-rhs.json
-3812eb474a040537a13f4d34e2ac291f84315425c0e654d649d022560eb510aa  product-data  repo:data/catalog/au-shs.json
-1fd757c9c47a9fd8e9c807dd15b9e832ef920b4aa19ea0307be438c41b1fa5f4  product-data  repo:data/cladding/au-aluminium.json
-93fd21e1110f75a0ad9a88d943f82e4a99a929275b15cbb27c7e68d521e91066  product-data  repo:data/limits.json
-c7044a70e74f929e1341c29238f36b687133ad27e6e242ce1153e0c392c3c1c8  product-data  repo:data/profiles/conventional-2026.json
-51435dfe3935f671c287b62e36ce86765979cc68615afb8ca1d46a191b9ddf87  product-data  repo:data/profiles/robotic-forming.json
+ef7bac2765e063db9734d8468142e30731bb338c63438b44d30b80c132bde058  product-data  repo:data/catalog/au-chs.json
+0660a5e8afadf69423f47d0b247f1786ccb8158b1e063396be446bf58f27d7f9  product-data  repo:data/catalog/au-rhs.json
+29b75ba65be7b5c3ed6ee7fff28e53bacb4ba46a535459e6bcc2d97731061bb2  product-data  repo:data/catalog/au-shs.json
+90bbbabb671c191acf8d56df977ed160adf77ea6adc5f61da4aa17dab54165f1  product-data  repo:data/cladding/au-aluminium.json
+49035580749174117075997ec7bbaaeb44498c46cdf06e5303902099ad2d96ad  product-data  repo:data/limits.json
+72ff558da7d2d6d6ce835f825befd289a55a578cc6a04486ccef22c4b5f84d6a  product-data  repo:data/profiles/conventional-2026.json
+891eb07df8badc9739e5fc97ef6983c32aeb6f4fa9f9ac0f332be5699aeaf046  product-data  repo:data/profiles/robotic-forming.json
+888a3f236fdd3f6dee056e7861b74bf33ea0428e6125c4ac69a317d8ee96b7ae  product-data  repo:data/sources-mirrored.json

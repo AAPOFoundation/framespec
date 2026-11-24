@@ -1,0 +1,180 @@
+{
+  "id": "conventional-2026",
+  "title": "Section rolling and sheet rolling as a general fabricator offers them today",
+  "source": "placeholder parameter, not a published limit; owner to verify",
+  "verified": false,
+  "rules": {
+    "catalogue_only": true,
+    "member_shapes": [
+      "straight",
+      "arc"
+    ],
+    "panel_classes": [
+      "flat",
+      "single"
+    ],
+    "printed_nodes": false
+  },
+  "limits": {
+    "roll": {
+      "min_radius_per_depth": {
+        "SHS": {
+          "value": 10,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        },
+        "RHS": {
+          "value": 10,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        },
+        "CHS": {
+          "value": 8,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        },
+        "I": {
+          "value": 20,
+          "source": "placeholder parameter, not a published limit; owner to verify",
+          "verified": false
+        }
+      },
+      "stock_length_m": {
+        "value": 12,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      }
+    },
+    "cladding": {
+      "edge_allowance_m": {
+        "value": 0.02,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      },
+      "surface_tolerance_m": {
+        "value": 0.005,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      },
+      "support_tolerance_m": {
+        "value": 0.05,
+        "source": "placeholder parameter, not a published limit; owner to verify",
+        "verified": false
+      }
+    }
+  },
+  "weights": {},
+  "not_critical": [],
+  "rationalise": {
+    "processes": [
+      "flat",
+      "cold-bent",
+      "moulded"
+    ],
+    "min_family": {
+      "value": 2,
+      "source": "profile rule: double panels only in a reused-mould family or within cold-bend limits (ROADMAP stage 8)",
+      "verified": false
+    },
+    "mould_fit_m": {
+      "value": 0.003,
+      "source": "placeholder: half the 6 mm divergence placeholder, so two neighbours each within it cannot open a wider gap",
+      "verified": false
+    },
+    "mould_margin_share": {
+      "value": 0.1,
+      "source": "placeholder: moulds allowed beyond the judge's greedy count, as a share of it, rounded down",
+      "verified": false
+    },
+    "kink_deg": {
+      "value": 3,
+      "source": "placeholder from glass practice (Eigensatz et al. 2010 default target); not a metal value",
+      "verified": false
+    },
+    "divergence_m": {
+      "value": 0.006,
+      "source": "placeholder from glass practice (Eigensatz et al. 2010 default target); not a metal value",
+      "verified": false
+    },
+    "strain": {
+      "cold-bent": {
+        "value": 0.002,
+        "source": "placeholder: sigma_y / E for a 5xxx alloy in a work-hardened temper, about 140 MPa / 69 GPa [R]; no fabricator confirmed",
+        "verified": false
+      },
+      "moulded": {
+        "value": 0.05,
+        "source": "placeholder: membrane strain a stretch press delivers to aluminium sheet; no source opened",
+        "verified": false
+      }
+    },
+    "envelope": {
+      "flat": {
+        "length_m": {
+          "value": 4.0,
+          "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+          "verified": false
+        },
+        "width_m": {
+          "value": 2.0,
+          "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+          "verified": false
+        },
+        "depth_m": {
+          "value": 0.05,
+          "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+          "verified": false
+        },
+        "allowance_m": {
+          "value": 0.0,
+          "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+          "verified": false
+        }
+      },
+      "cold-bent": {
+        "length_m": {
+          "value": 4.0,
+          "source": "placeholder: the cold-bend jig; no shop confirmed",
+          "verified": false
+        },
+        "width_m": {
+          "value": 2.0,
+          "source": "placeholder: the cold-bend jig; no shop confirmed",
+          "verified": false
+        },
+        "depth_m": {
+          "value": 0.3,
+          "source": "placeholder: the cold-bend jig; no shop confirmed",
+          "verified": false
+        },
+        "allowance_m": {
+          "value": 0.0,
+          "source": "placeholder: the cold-bend jig; no shop confirmed",
+          "verified": false
+        }
+      },
+      "moulded": {
+        "length_m": {
+          "value": 4.0,
+          "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+          "verified": false
+        },
+        "width_m": {
+          "value": 2.0,
+          "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+          "verified": false
+        },
+        "depth_m": {
+          "value": 0.6,
+          "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+          "verified": false
+        },
+        "allowance_m": {
+          "value": 0.15,
+          "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+          "verified": false
+        }
+      }
+    }
+  }
+}

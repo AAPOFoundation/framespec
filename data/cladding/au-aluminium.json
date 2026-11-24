@@ -1,6 +1,6 @@
 {
   "material": "aluminium sheet",
-  "source": "common stock sizes; roll radius is a placeholder parameter",
+  "source": "design assumption; see basis",
   "verified": false,
   "sheets": [
     {
@@ -24,5 +24,43 @@
       "length_m": 3,
       "min_roll_radius_m": 0.6
     }
-  ]
+  ],
+  "sources": [
+    {
+      "url": "https://brand.vulcan.co/asset/6c29e078-ef60-4a39-a9ed-17b85d2cdd55/NZ-Aluminium-Plate-Data-Sheet.pdf",
+      "publisher": "Vulcan",
+      "document": "Vulcan Aluminium Product Guide – Rolled Product: Aluminium Sheet & Plate – SA & PAL (November 2025)",
+      "quote": "T (mm) W (mm) L (mm) Alloy-Temper Finish Nominal Mass/Piece: 3.0 1200 2400 5005-H34 Mill Finish 23.414; 3.0 1200 3000 5005-H34 Mill Finish 29.268; 3.0 1500 3000 5005-H34 Mill Finish 36.585",
+      "value": "3.0 mm 5005-H34 Mill Finish sheets: 1200 x 2400 mm (23.414 kg), 1200 x 3000 mm (29.268 kg), 1500 x 3000 mm (36.585 kg)",
+      "method": "antigravity search; curl+pdftotext quote check; Neon verdict 20261124",
+      "scope_note": "stock row \"3.0 1200 2400 5005\" stated in the supplier table"
+    },
+    {
+      "url": "https://brand.vulcan.co/asset/6c29e078-ef60-4a39-a9ed-17b85d2cdd55/NZ-Aluminium-Plate-Data-Sheet.pdf",
+      "publisher": "Vulcan",
+      "document": "Vulcan Aluminium Product Guide – Rolled Product: Aluminium Sheet & Plate – SA & PAL (November 2025)",
+      "quote": "T (mm) W (mm) L (mm) Alloy-Temper Finish Nominal Mass/Piece: 3.0 1200 2400 5005-H34 Mill Finish 23.414; 3.0 1200 3000 5005-H34 Mill Finish 29.268; 3.0 1500 3000 5005-H34 Mill Finish 36.585",
+      "value": "3.0 mm 5005-H34 Mill Finish sheets: 1200 x 2400 mm (23.414 kg), 1200 x 3000 mm (29.268 kg), 1500 x 3000 mm (36.585 kg)",
+      "method": "antigravity search; curl+pdftotext quote check; Neon verdict 20261124",
+      "scope_note": "stock row \"3.0 1200 3000 5005\" stated in the supplier table"
+    },
+    {
+      "url": "https://brand.vulcan.co/asset/6c29e078-ef60-4a39-a9ed-17b85d2cdd55/NZ-Aluminium-Plate-Data-Sheet.pdf",
+      "publisher": "Vulcan",
+      "document": "Vulcan Aluminium Product Guide – Rolled Product: Aluminium Sheet & Plate – SA & PAL (November 2025)",
+      "quote": "T (mm) W (mm) L (mm) Alloy-Temper Finish Nominal Mass/Piece: 3.0 1200 2400 5005-H34 Mill Finish 23.414; 3.0 1200 3000 5005-H34 Mill Finish 29.268; 3.0 1500 3000 5005-H34 Mill Finish 36.585",
+      "value": "3.0 mm 5005-H34 Mill Finish sheets: 1200 x 2400 mm (23.414 kg), 1200 x 3000 mm (29.268 kg), 1500 x 3000 mm (36.585 kg)",
+      "method": "antigravity search; curl+pdftotext quote check; Neon verdict 20261124",
+      "scope_note": "stock row \"3.0 1500 3000 5005\" stated in the supplier table"
+    }
+  ],
+  "basis": {
+    "kind": "design-assumption",
+    "searched": "2026-11-24",
+    "queries": "two Antigravity web passes; 8 candidate rows; none states this entry value",
+    "nearest_unverified": [
+      "https://www.bluescopedistribution.com.au/wp-content/uploads/2022/10/Aluminium-5005-Data-Sheet-BlueScope-Distribution.pdf",
+      "https://www.australwright.com.au/wp-content/uploads/2019/01/Austral-Wright-Metals-Aluminium-Catalogue.pdf"
+    ]
+  }
 }

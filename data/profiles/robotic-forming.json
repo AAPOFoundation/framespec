@@ -1,7 +1,7 @@
 {
   "id": "robotic-forming",
   "title": "Robotic bending of members along free 3D paths and incremental forming of double-curved sheet",
-  "source": "placeholder parameter, not a published limit; owner to verify",
+  "source": "design assumption; see basis",
   "verified": false,
   "rules": {
     "catalogue_only": false,
@@ -22,51 +22,115 @@
       "min_radius_per_depth": {
         "SHS": {
           "value": 3,
-          "source": "placeholder parameter, not a published limit; owner to verify",
-          "verified": false
+          "source": "design assumption; see basis",
+          "verified": false,
+          "basis": {
+            "kind": "design-assumption",
+            "searched": "2026-11-24",
+            "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+            "nearest_unverified": []
+          }
         },
         "RHS": {
           "value": 3,
-          "source": "placeholder parameter, not a published limit; owner to verify",
-          "verified": false
+          "source": "design assumption; see basis",
+          "verified": false,
+          "basis": {
+            "kind": "design-assumption",
+            "searched": "2026-11-24",
+            "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+            "nearest_unverified": []
+          }
         },
         "CHS": {
           "value": 3,
-          "source": "placeholder parameter, not a published limit; owner to verify",
-          "verified": false
+          "source": "design assumption; see basis",
+          "verified": false,
+          "basis": {
+            "kind": "design-assumption",
+            "searched": "2026-11-24",
+            "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+            "nearest_unverified": []
+          }
         },
         "I": {
           "value": 3,
-          "source": "placeholder parameter, not a published limit; owner to verify",
-          "verified": false
+          "source": "design assumption; see basis",
+          "verified": false,
+          "basis": {
+            "kind": "design-assumption",
+            "searched": "2026-11-24",
+            "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+            "nearest_unverified": []
+          }
         }
       },
       "stock_length_m": {
         "value": 12,
-        "source": "placeholder parameter, not a published limit; owner to verify",
-        "verified": false
+        "source": "see sources",
+        "verified": false,
+        "sources": [
+          {
+            "url": "https://orrconmanufacturing.com.au/app/uploads/OM-Orrcon-Structural-2026.pdf",
+            "document": "OM-Orrcon-Structural-2026.pdf",
+            "quote": "ack / Pack / Pack (mm) (mm) COTE ALLGAL SPEC C350 C450 Mass Tonne 6500mm 8000mm 12000mm GAL (Kg/m) 6500mm Lengths Standard 20 x 20 1.6 ü ü ü ü — 0.87 1146 100 - - 25 x",
+            "method": "bounded re-extraction (pdftotext -layout), anchored match: 12000 mm stock length column; Neon verdict 20261124; advisor review 24 Nov"
+          }
+        ]
       }
     },
     "cladding": {
       "edge_allowance_m": {
         "value": 0.02,
-        "source": "placeholder parameter, not a published limit; owner to verify",
-        "verified": false
+        "source": "design assumption; see basis",
+        "verified": false,
+        "basis": {
+          "kind": "design-assumption",
+          "searched": "2026-11-24",
+          "queries": "two Antigravity web passes; 4 candidate rows; none states this entry value",
+          "nearest_unverified": [
+            "https://vivalda.co.uk/wp-content/uploads/2024/09/FINAL-VitralDual-Brochure-V.3-August-2024.pdf"
+          ]
+        }
       },
       "surface_tolerance_m": {
         "value": 0.005,
-        "source": "placeholder parameter, not a published limit; owner to verify",
-        "verified": false
+        "source": "design assumption; see basis",
+        "verified": false,
+        "basis": {
+          "kind": "design-assumption",
+          "searched": "2026-11-24",
+          "queries": "two Antigravity web passes; 7 candidate rows; none states this entry value",
+          "nearest_unverified": [
+            "https://www.parkertools.co.uk/shared/media/pdf/standards/JPSBS0015.pdf",
+            "https://www.cwct.co.uk/pages/facets#!articles/1222-9024-0307-cladding-tolerances"
+          ]
+        }
       },
       "support_tolerance_m": {
         "value": 0.05,
-        "source": "placeholder parameter, not a published limit; owner to verify",
-        "verified": false
+        "source": "design assumption; see basis",
+        "verified": false,
+        "basis": {
+          "kind": "design-assumption",
+          "searched": "2026-11-24",
+          "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+          "nearest_unverified": []
+        }
       },
       "min_form_radius_m": {
         "value": 0.3,
-        "source": "placeholder parameter, not a published limit; owner to verify",
-        "verified": false
+        "source": "design assumption; see basis",
+        "verified": false,
+        "basis": {
+          "kind": "design-assumption",
+          "searched": "2026-11-24",
+          "queries": "two Antigravity web passes; 2 candidate rows; none states this entry value",
+          "nearest_unverified": [
+            "https://atlassteels.com.au/wp-content/uploads/2021/08/Aluminium-Alloy-5005-Data-Sheet-24-06-21.pdf",
+            "https://www.bluescopedistribution.com.au/products/aluminium/aluminium-5005-data-sheet/"
+          ]
+        }
       }
     }
   },
@@ -223,5 +287,11 @@
       "source": "placeholder below the SPIF wall-angle limit 8.5 t + 60.7 degrees for AA3003-O (IMEKO TC10 2019, research note S12 [V]); no fabricator confirmed",
       "verified": false
     }
+  },
+  "basis": {
+    "kind": "design-assumption",
+    "searched": "2026-11-24",
+    "queries": "two Antigravity web passes; 0 candidate rows; none states this entry value",
+    "nearest_unverified": []
   }
 }

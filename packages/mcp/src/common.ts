@@ -1,6 +1,6 @@
 import { buildDoc, registry } from '../../core/src/design.ts';
 import type { DesignDoc, Spec } from '../../core/src/model.ts';
-import { drivers, scoreDesign, scoreSummary } from '../../../judge/lib/score.mjs';
+import { drivers, scoreSummary, withWholeFrameCache } from '../../../judge/lib/score.mjs';
 import { definitions } from './tools/index.ts';
 import { openDesign, saveDesign } from './store.ts';
 import { refuse, translate, validate } from './validate.ts';
@@ -14,17 +14,8 @@ import { leversOf, teachingFix } from './levers.ts';
 import { architectureSummary, conciseFix } from './reply.ts';
 import type { briefBudget } from './brief-budget.ts';
 export { briefBudget } from './brief-budget.ts';
-const cards = new Map<string, Promise<any>>();
-export function scored(doc: DesignDoc, profile = doc.profile!) {
-  const key = `${doc.spec_hash}:${profile}`;
-  if (!cards.has(key)) {
-    const pending = scoreDesign(doc, context(profile));
-    cards.set(key, pending);
-    pending.catch(() => { if (cards.get(key) === pending) cards.delete(key); });
-    while (cards.size > 32) cards.delete(cards.keys().next().value!);
-  }
-  return cards.get(key)!;
-}
+import { scored, unscoredProfiles, solveSeconds } from './scoring.ts';
+export { scored } from './scoring.ts';
 /** The tool a result names next: design_export only for a design at or over the bar; below it design_score, which lists what to change (review s15 finding 5: a design below the bar was offered export). */
 export const after = (accepted: string | undefined, step: string): string => (step === 'design_export' && accepted === 'no' ? 'design_score' : step);
 export const verdict = (passes: boolean) => passes ? 'yes' : 'no';
@@ -83,7 +74,7 @@ export function handler(tool: string, run: (args: any, env: Env) => Promise<obje
   return async (input: any, env: Env): Promise<object> => {
     try {
       validate(tool, input, definitions.find(d => d.name === tool)!.inputSchema);
-      const result = await run(structuredClone(input), { workspace: env.workspace, tool });
+      const result = await withWholeFrameCache(() => run(structuredClone(input), { workspace: env.workspace, tool }));
       if (Buffer.byteLength(JSON.stringify(result)) > 8192) {
         refuse(tool, tool === 'design_new' ? 'surface' : tool === 'catalog_find' ? 'kind' : 'design', 'result exceeds 8192 bytes', 'use design_describe with limit 1, or catalog_find with a family filter');
       }
@@ -99,7 +90,7 @@ export async function opened(env: Env, design?: string) {
 type Trial = { text: string; members: number; panels: number; seconds: number };
 /** The estimate of a cage call (budget.ts `cageSeconds`) for the document and the number of scorings the tool makes; a caller may pass its own (the tests do, to run the refusal on a design the real estimate lets through). */
 export type Estimate = (doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, scores: number) => number;
-const estimate: Estimate = (doc, reg, scores) => cageSeconds(reg.get('cage').api!.work(doc.surface, doc.frame.members) as CageWork, doc.panels.items.length, scores);
+const estimate: Estimate = (doc, reg, scores) => cageSeconds(reg.get('cage').api!.work(doc.surface, doc.frame.members) as CageWork, doc.panels.items.length, scores, scores ? solveSeconds(doc) : 0);
 const compact = (x: number) => Number(x.toPrecision(4));
 type Search = { trial?: Trial; spacingHolds: boolean };
 /** What set the count of a layout refused past the ceiling (core CageOverBudget): where the surface tolerance or the sheet set it, a wider spacing (and for the tolerance a larger sheet) leaves it where it was, so none is tried. */
@@ -207,7 +198,7 @@ function cageRefusal(spec: Spec, reg: Awaited<ReturnType<typeof registry>>, env:
 }
 /** Scorings a call makes that are not already held: design_score scores each profile, the other tools the design's own (a profile scored by an earlier call in this server costs nothing). */
 function scorings(doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, tool: string): number {
-  return tool === 'design_score' ? reg.get('profiles').api!.list().filter((id: string) => !cards.has(`${doc.spec_hash}:${id}`)).length : 1;
+  return tool === 'design_score' ? unscoredProfiles(doc, reg.get('profiles').api!.list()) : 1;
 }
 export function cageBudget(spec: Spec, doc: DesignDoc, reg: Awaited<ReturnType<typeof registry>>, env: Env, estimateOf: Estimate = estimate): void {
   if (doc.surface.kind !== 'cage' || !doc.frame.members.length) return;

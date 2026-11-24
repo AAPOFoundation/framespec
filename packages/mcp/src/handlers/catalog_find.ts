@@ -11,7 +11,9 @@ const unit = (path: string): string => {
   return 'dimensionless';
 };
 const provenance = (row: any) => ({ source: row.source, verified: row.verified,
-  ...(row.checked_by ? { checked_by: row.checked_by } : {}), ...(row.checked_on ? { checked_on: row.checked_on } : {}) });
+  ...(row.checked_by ? { checked_by: row.checked_by } : {}), ...(row.checked_on ? { checked_on: row.checked_on } : {}),
+  ...(Array.isArray(row.sources) && row.sources.length ? { sources: row.sources.length } : {}),
+  ...(row.basis?.kind ? { basis: row.basis.kind } : {}) });
 
 export default handler('catalog_find', async (args, env) => {
   const reg = await registry(), catalog = reg.get('catalog').api!, profiles = reg.get('profiles').api!, kind = args.kind ?? 'sections';

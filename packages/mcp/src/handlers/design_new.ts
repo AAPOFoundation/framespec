@@ -31,6 +31,8 @@ export default handler('design_new', async (args, env) => {
   // Hand shaping changes geometry/rules; brief_set remains the way to steer the task's brief.
   const spec = { ...(args.spec ?? { ...stored, surface: args.surface }), id, profile,
     ...(previous?.brief !== undefined ? { brief: previous.brief, north_deg: previous.north_deg } : {}) };
+  const converted = {};
+  if (spec.brief !== undefined) spec.brief = reg.get('brief').api!.merge(undefined, spec.brief, converted);
   // Check dimensions before form finding, meshing, or judge work. Patch bounds
   // are the positive-weight control hull; swept bounds include arc extrema.
   const source = spec.surface, prefix = args.spec ? 'spec.surface' : 'surface', cage = source.kind === 'cage';
@@ -77,6 +79,7 @@ export default handler('design_new', async (args, env) => {
   const result = await commit(spec, env), cageApi = cage ? reg.get('cage').api! : undefined;
   return { ...state(result.doc), ...(cageApi ? { ...cageApi.view(result.doc, true), measurements: cageMeasurements(result.doc) } : {}),
     id, hash: result.hash, summary: cageApi ? cageApi.inputs(result.doc.surface) : surfaceSummary(result.doc, reg),
+    ...(Object.keys(converted).length ? { converted } : {}),
     legend: { units: result.doc.units,
       ...(cage ? { limits: { box_m: [0.5, 200], torus_m: [0.25, 100], divisions: [1, 12], extrude_entries: 16, by_m: [-50, 50], scale: [0, 4], faces: 400 } } : {}),
       data_verified: false }, score: cageApi && !(spec.frame && spec.panels) ? { stage_score: state(result.doc).status } : result.score, notes: result.doc.notes, structure_note: await structureNote(result.doc),

@@ -38,7 +38,8 @@ export function validate(tool: string, value: any, schema: Schema, arg = 'argume
   if (tool === 'design_new' && schema.properties === undefined && specParts[arg]) schema = specParts[arg];
   if (Array.isArray(schema.type)) {
     if (value === null && schema.type.includes('null')) return;
-    schema = { ...schema, type: schema.type.find((t: string) => t !== 'null') };
+    const actual = Array.isArray(value) ? 'array' : typeof value;
+    schema = { ...schema, type: schema.type.includes(actual) ? actual : schema.type.find((t: string) => t !== 'null') };
   }
   const primary = tool === 'design_new' ? 'surface' : tool === 'catalog_find' ? 'kind' : tool === 'design_export' ? 'format' : 'design';
   const fail = (what: string, fix: string): never => refuse(tool, arg === 'arguments' ? primary : arg, what, fix);

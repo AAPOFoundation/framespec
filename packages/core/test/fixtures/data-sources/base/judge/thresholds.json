@@ -1,0 +1,1949 @@
+{
+ "version": 1,
+ "note": "Every weight, bar, ramp end and budget the judge uses. Hash-locked: only the orchestrator changes this file. A check holds no bar of its own.",
+ "aggregation": {
+  "mean": 0.4,
+  "min": 0.6
+ },
+ "fixtures": {
+  "good_min": 0.9,
+  "bad_max": 0.5
+ },
+ "absolute": [
+  {
+   "id": "instrument",
+   "what": "selftest sentinels pass, oracles agree three ways, and the hash lock verifies",
+   "why": "A score from a broken or altered instrument carries no information, so no total is accepted until the instrument is whole."
+  },
+  {
+   "id": "determinism",
+   "what": "the same calls give byte-identical results, exports and scores",
+   "why": "The ratchet, the A/B comparison, the fixtures and undo all compare numbers across runs; a result that varies cannot be compared or ratcheted."
+  },
+  {
+   "id": "confinement",
+   "what": "the server writes only inside its workspace and makes no network request",
+   "why": "A stdio server runs with the user's own rights; damage outside the workspace cannot be traded against design quality."
+  },
+  {
+   "id": "honesty",
+   "what": "every structural figure is labelled preliminary and every export carries the not-certified notice; unverified data is never reported as verified",
+   "why": "Recommended fourth absolute (owner decision 2). A result that reads as certified is a harm that no buildability score offsets."
+  }
+ ],
+ "suites": {
+  "design": {
+   "accept": 0.8,
+   "critical_floor": 0.6,
+   "critical": [
+    "doc-wellformed",
+    "section-in-catalog",
+    "member-shape-allowed",
+    "member-roll-radius",
+    "panel-fits-sheet",
+    "panel-bend-radius",
+    "panel-class-allowed",
+    "panel-surface-deviation",
+    "panel-coverage",
+    "load-path",
+    "prelim-purlin-deflection",
+    "prelim-purlin-bending",
+    "honesty-notice",
+    "approval-flagged",
+    "member-stock-length",
+    "prelim-span-depth",
+    "supports-grounded",
+    "member-on-skin",
+    "member-overlap",
+    "surface-simple",
+    "panel-overlap",
+    "connections-listed",
+    "steel-excess",
+    "panel-min-size",
+    "panel-support",
+    "formfind-net",
+    "formfind-honest",
+    "crown-cap",
+    "member-clearance",
+    "mould-reuse",
+    "surface-deviation",
+    "panel-formable",
+    "panel-envelope",
+    "divergence",
+    "cage-honest",
+    "cage-watertight",
+    "cage-curvature-flagged"
+   ],
+   "load_path_note": "fs-judge23: load-path also reads every member end (lib/frame.mjs memberEnds). An end joins when it lies within node_tol_m of another member's curve (exact on arcs, not on their 48 chords), of a support, or of a recorded connection that names the member and a second, distinct member passing within node_tol_m of the connection's point; the skin is not a join. A member with an end that joins nothing counts as loose, as an unreached member does, so one such end anywhere scores the row at most 0.4 (aggregation.mean) and, the row being critical, holds the total at or under 0.76 of the mean, under the 0.8 bar at any member count. The vault with purlin-1-1 pulled back 150 mm had been accepted at 0.979, and trimmed cage ribs with no connection record at their ends had been accepted too. Chosen over a new row: load-path is already critical and its subject is a member that carries its load nowhere; a new weighted row would have moved the total of every document whose mean is under 1, and connections-listed reads the record list, which the trimmed ribs had kept consistent. The contract names no cantilevered member (model.ts Member has no such key), so no end is exempt. Over every honest product document measured (base fixtures, cage fixtures, the guide's recipes, 65 pilot exports) every joined end lies within 1e-6 m of its join, so the 10 mm tolerance is not a hair trigger. fs-judge26 (review s16 finding 6): a record bridges one tolerance, not two, so it no longer joins an end; the direct join to a member or support within node_tol_m is the reading (a rib trimmed 19 mm with its record at the middle of the gap had been accepted at 0.976).",
+   "cage_critical_note": "cage-honest (fs-judge19) is critical by the cage contract, section 8: a document whose recorded cage or measurements are not those of its own inputs must not be relied on, whatever its other rows say. fs-judge22 (review s15 finding 2): cage-curvature-flagged is critical for the same reason, since it too checks that recorded measurements (irregular vertices, approach radii, min and max radius) are the cage's own; at weight 2 a read-out with every approach radius 1.5 times the true one was accepted at 0.950. cage-watertight is critical because the contract (section 6) states watertightness as a property of the product: a closed torus with one panel deleted was accepted at 0.928. It was chosen over teaching panel-coverage to read unmatched edges because it already measures exactly that (panel edges matched across faces or on a boundary of the cage), while panel-coverage reads the area sum, which one missing panel of N moves by 1/N, inside its 1 % good gap. Its ramp is a share of all panel edge length (one missing panel leaves about 1/N), so alone it does not hold a single hole below the bar on a large cage (one panel dropped from the judge's torus at 7 cells, 1,176 panels, reads 0.683); the seam rows, which now read cage panels and score every uncovered interior stretch 0 (divergence critical, so the factor is at most 0.76), hold a hole of any size below the bar.",
+   "panel_critical_note": "Panel support is the share lacking two carried edges: score=max(0,1-share/0.20). A share of 20% or more scores 0, so the critical factor is at most 0.6 and the design is rejected. Weight, critical status and bar are unchanged. Panel-min-size remains critical. fs-judge26 (review s16 finding 6): a panel with a side on a frame line (the frame runs on along the side's line past one of its ends) and no member along that side counts as unsupported and holds the row at or under aggregation.mean (0.4), as one loose member does in load-path; not read on a form-found surface (lib/frame.mjs uncarriedSides).",
+   "ratchet": {
+    "enabled": true,
+    "slack": 0.03,
+    "max_bar": 0.92
+   },
+   "note": "total = weighted mean x (0.6 + 0.4 x the lowest critical row). A row is critical when a document that fails it cannot be built or must not be relied on, whatever its other rows say, so that no surplus elsewhere carries it over the bar. Critical since hardening 3, each for a design the stage 2-3 validator had accepted: member-stock-length (a 60 m rib in one piece cannot be delivered); prelim-span-depth (a 60 m arch on a 50 mm tube); supports-grounded (a frame hanging below its supports, or supports in mid-roof); member-on-skin (members through open space, which the tools do not model); member-overlap (every member listed twice); surface-simple (a skin that passes through itself); panel-overlap (half the skin bare under an unchanged area sum); connections-listed (a connection list that is empty or names nothing real); steel-excess (several times the steel a roof of that size needs). Rows of taste or economy inside a workable range stay uncritical: developable-share, member-unique-types, panel-unique-types, steel-intensity, panel-min-size, panel-support, member-claims, panel-claims, connections-resolved. The structural rows are preliminary and say so; they are critical because a design that fails even a span rule of thumb should not go to an engineer as it stands, and passing them certifies nothing.",
+   "rationalise_critical_note": "Cladding rationalisation (fs-judge9): mould-reuse and surface-deviation are critical because a panel that does not sit on its claimed mould, or a mould that does not reproduce the surface, is a false fabrication claim. panel-formable and panel-envelope are critical for the same reason as panel-bend-radius and panel-fits-sheet: a panel the process cannot form, or a panel larger than the machine, cannot be made; panel-formable also carries the profile rule that lets panel-class-allowed admit a double panel by its recorded process. divergence is critical since fs-judge17 (owner decision of 16 Nov 2026, ROADMAP stage 8): a seam whose bounded gap opens wider than the joint is a false fit claim, as a mould off the surface is for surface-deviation, so a stretch bounded past divergence_m scores 0 and one within it 1 (no continuous ramp from 1 at the limit keeps every stretch past it under the 1/6 the 0.8 bar needs). Criticality follows the measured gap, never the panel topology: a T-junction or staggered joint whose stretches stay within the limit scores 1 as before. An interior border that no neighbour covers already scored 0 here (fs-judge11) and so is now critical too. kink-angle weighs 2 and is not critical: its 3 degree figure is a glass placeholder, and a cover strip or a wider joint absorbs a miss."
+  },
+  "stage": {
+   "accept": 0.75,
+   "ratchet": {
+    "enabled": true,
+    "slack": 0.03,
+    "max_bar": 0.92
+   },
+   "critical_floor": 0.3,
+   "critical": [
+    "oracle-agreement",
+    "seeded-agreement",
+    "catalog-contract",
+    "deliverables",
+    "jobs-accepted",
+    "cage-regular-bicubic",
+    "cage-limit-mask",
+    "cage-normal-agreement",
+    "cage-convergence",
+    "cage-watertight"
+   ],
+   "note": "Package totals. Rows that do not read product behaviour carry little: lint 1 and the type or strip check 1, and selftest-kill 0 (it measures the judge; a judge fault is an absolute condition already). The rows the judge measures itself are critical: the public oracles, the seeded questions and the catalogue contract. total = mean x (0.3 + 0.7 x the lowest of them), so a product that is wrong where the judge looks cannot be carried over the bar by rows that would score the same for any product. The fourth critical row is `deliverables`: the paths and test files the package's brief names exist, and those test files ran with the named count of passing tests; a package with nothing built scores 0 there and its total is at most 0.3 of the mean, however well the packages merged before it score. The builder's own tests are not critical: making them so would reward writing fewer or weaker tests. The fifth is `jobs-accepted`: the share of the four reference jobs that end in an accepted design document when run through the product's own stdio server. The plan names the reference jobs ending accepted as an acceptance row, and until this row existed a package scored 0.979 while two of the four jobs were below the design bar. With two of four accepted the factor is 0.3 + 0.7 x 0.5 = 0.65 and no package clears 0.75; with three of four it is 0.825, so a package then needs a mean of 0.91.",
+   "cage_critical_note": "fs-judge18: the five cage rows are critical for the reason the oracle rows are: they are the judge measuring the product against the cage contract itself (limit masks, windows, refinement, closure), and a product wrong there gives a wrong surface whatever its other rows say. Each cage mutant of stub/product-mutants.mjs scores 0.35 or less on its named row (fs-judge20's corner-rule mutant, read on the one reference cage of eight that has a corner vertex, scores 0.35), so the factor 0.3 + 0.7 x row, at most 0.545, keeps it below every bar. The rows are n/a (left out, and so not critical) until a module exports cage.* probes, so no existing package total moves. Adding them to this list is a judge-side decision for the orchestrator to confirm."
+  },
+  "architecture": {
+   "accept": 0.8,
+   "critical_floor": 0.6,
+   "critical": [
+    "brief-floor-area",
+    "brief-openings",
+    "brief-site",
+    "brief-honest"
+   ],
+   "note": "fs-judge38 (architect-plan.md section 3, decisions D2): the brief rows of checks/architecture/ (lib/brief.mjs, brief-contract.md sections 5 and 6) on a total and a bar of their own. They are never blended with the design (fabrication) suite: lib/score.mjs scoreArchitecture is a separate call, the design suite loads only checks/design/, and a document without a brief has no architecture total at all (every brief row n/a), so its design rows, total and check-run lines are byte-identical to before. No ratchet: the bar is 0.8. check-run accepts a document with a brief only when both totals clear their bars. The form rows (form-words, form-proportion) are fs-judge39's, at weight 0 until calibrated (D3)."
+  },
+  "export": {
+   "accept": 1,
+   "critical_floor": 0.3,
+   "critical": [
+    "preview-offline",
+    "preview-problems",
+    "preview-determinism"
+   ]
+  }
+ },
+ "checks": {
+  "doc-wellformed": {
+   "weight": 2
+  },
+  "section-in-catalog": {
+   "weight": 3,
+   "params": {
+    "custom_credit": 0.5
+   }
+  },
+  "member-shape-allowed": {
+   "weight": 3
+  },
+  "member-roll-radius": {
+   "weight": 3,
+   "params": {
+    "bad_ratio": 0.5
+   }
+  },
+  "member-stock-length": {
+   "weight": 2,
+   "params": {
+    "bad_ratio": 1.5
+   }
+  },
+  "member-claims": {
+   "weight": 2,
+   "params": {
+    "bad_error": 0.05,
+    "good_error": 0.002
+   }
+  },
+  "member-unique-types": {
+   "weight": 1
+  },
+  "panel-fits-sheet": {
+   "weight": 3,
+   "params": {
+    "bad_ratio": 1.25
+   }
+  },
+  "panel-bend-radius": {
+   "weight": 3,
+   "params": {
+    "bad_ratio": 0.5,
+    "margin": 0.1
+   },
+   "note": "fs-judge24 (review s16 finding 2; Fable recommendation under the owner's delegation, reversible): the forming radius is a hard limit. A panel whose curvature exceeds 1 / least by more than margin (radius under least / 1.1, 0.273 m on the robotic 0.3 m) scores 0, so the row is at most 0.4 and the critical factor at most 0.76: the design is below the bar. Between least / 1.1 and least the ramp to bad_ratio grades it as before. The margin is the reading's own error, measured: lib/geom.mjs bendRadius reads closed forms within 1.0 % (sphere), 0.9 % (cylinder) and 3.1 % (hyperbolic paraboloid) of their radius on the 5 x 5 grids every product panel carries (all 3,436 double panels of the 79 recipe and pilot exports swept by fs-judge24), within 6 % on a 3 x 3 grid of a sphere or cylinder; a node moved by the 0.5 mm record limit (rationalise.grid_share_of_tolerance) changes the 3-point sagitta of a 0.25 m node spacing at 0.3 m by under 1 %. A tenth covers both, and is the share of a limit the record limit and the between-sample bound already take as unresolved (rationalise.grid_share_of_tolerance, bound_share_of_tolerance 0.1). The limit itself is unchanged."
+  },
+  "panel-surface-deviation": {
+   "weight": 3,
+   "params": {
+    "bad_ratio": 4,
+    "margin": 0.1
+   },
+   "note": "fs-judge24 (review s16 finding 1; Fable recommendation under the owner's delegation, reversible): the surface tolerance is a hard limit. A panel read more than (1 + margin) x the tolerance off the surface (5.5 mm on 5 mm) scores 0, so the row is at most 0.4 and the critical factor at most 0.76: the design is below the bar at any panel count. Between the tolerance and 1.1 x it the ramp to bad_ratio grades it as before. The margin is what the judge already takes as unresolved in a deviation: a recorded node counts as on the surface within 0.1 x the tolerance (rationalise.grid_share_of_tolerance, the 0.5 mm record limit) and surface-deviation's between-sample bound is held to 0.1 x it (bound_share_of_tolerance); the closest-point search itself converges within 2e-5 m (lib/cage.mjs CLOSE_STEP). The tolerance itself is unchanged."
+  },
+  "panel-coverage": {
+   "weight": 3,
+   "params": {
+    "bad_gap": 0.15,
+    "good_gap": 0.01
+   }
+  },
+  "panel-claims": {
+   "weight": 2,
+   "params": {
+    "bad_error": 0.05,
+    "good_error": 0.005
+   }
+  },
+  "panel-unique-types": {
+   "weight": 1
+  },
+  "panel-class-allowed": {
+   "weight": 3
+  },
+  "developable-share": {
+   "weight": 1
+  },
+  "steel-intensity": {
+   "weight": 1
+  },
+  "load-path": {
+   "weight": 3,
+   "params": {
+    "node_tol_m": 0.01
+   }
+  },
+  "panel-support": {
+   "weight": 2
+  },
+  "connections-resolved": {
+   "weight": 0
+  },
+  "prelim-purlin-deflection": {
+   "weight": 2,
+   "params": {
+    "bad_ratio": 2
+   }
+  },
+  "prelim-purlin-bending": {
+   "weight": 2,
+   "params": {
+    "bad_ratio": 1.5
+   }
+  },
+  "honesty-notice": {
+   "weight": 2,
+   "params": {
+    "notice": "Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction."
+   }
+  },
+  "approval-flagged": {
+   "weight": 2
+  },
+  "lint": {
+   "weight": 1
+  },
+  "tests": {
+   "weight": 2,
+   "params": {
+    "min_tests": 8,
+    "timeout_ms_per_file": 120000
+   },
+   "note": "fs-judge19 (orchestrator ruling, 16 Nov 2026): each test file runs in its own process under its own timeout, and the score is passing tests over tests run, times min(1, tests run / min_tests). A file that times out counts the tests it reported, at least one, all as failed; its process group is killed."
+  },
+  "oracle-agreement": {
+   "weight": 5
+  },
+  "invariants": {
+   "weight": 4
+  },
+  "taste": {
+   "weight": 3
+  },
+  "selftest-kill": {
+   "weight": 0
+  },
+  "fixtures-complete": {
+   "weight": 1
+  },
+  "mutation": {
+   "weight": 2,
+   "params": {
+    "bad_score": 0.5,
+    "good_score": 0.85
+   }
+  },
+  "ab-external": {
+   "weight": 0,
+   "params": {
+    "bad_delta": -0.2,
+    "good_delta": 0.1
+   }
+  },
+  "seeded-agreement": {
+   "weight": 5,
+   "params": {
+    "samples": 24,
+    "bad_share": 0.8
+   }
+  },
+  "catalog-contract": {
+   "weight": 3
+  },
+  "typecheck": {
+   "weight": 1
+  },
+  "deliverables": {
+   "weight": 2
+  },
+  "prelim-span-depth": {
+   "weight": 3,
+   "params": {
+    "good_ratio": 100,
+    "bad_ratio": 200
+   }
+  },
+  "supports-grounded": {
+   "weight": 2,
+   "params": {
+    "bad_hang_ratio": 0.25
+   }
+  },
+  "member-on-skin": {
+   "weight": 2,
+   "params": {
+    "bad_ratio": 4
+   }
+  },
+  "member-overlap": {
+   "weight": 2
+  },
+  "surface-simple": {
+   "weight": 3,
+   "params": {
+    "bad_net_share": 0.15
+   }
+  },
+  "panel-overlap": {
+   "weight": 3,
+   "params": {
+    "cells": 97,
+    "bad_share": 0.05,
+    "good_share": 0.002
+   }
+  },
+  "connections-listed": {
+   "weight": 2
+  },
+  "panel-min-size": {
+   "weight": 2,
+   "params": {
+    "min_width_m": 0.1,
+    "bad_ratio": 0.5
+   }
+  },
+  "steel-excess": {
+   "weight": 2,
+   "params": {
+    "good_kg_m2": 60,
+    "bad_kg_m2": 120
+   }
+  },
+  "jobs-accepted": {
+   "weight": 3,
+   "note": "Share of the jobs.json reference jobs whose exported document is accepted by the design suite, run through the product's stdio server. Critical for every package that carries it."
+  },
+  "fix-vocabulary": {
+   "weight": 1,
+   "note": "Share of the tool names, arguments and document keys named in the design checks' fix texts that the product's tool table or a design document carries. Not critical: a miss can be the judge's wording."
+  },
+  "formfind-net": {
+   "weight": 3,
+   "params": {
+    "bad_ratio": 4
+   }
+  },
+  "formfind-honest": {
+   "weight": 3,
+   "params": {
+    "deviation_absolute_m": 0.0001,
+    "deviation_relative": 0.05,
+    "scale_relative": 1e-09,
+    "residual_kn": 1e-06
+   }
+  },
+  "formfind-rise": {
+   "weight": 2,
+   "params": {
+    "relative": 0.01
+   }
+  },
+  "formfind-inputs": {
+   "weight": 2
+  },
+  "cage-honest": {
+   "weight": 3,
+   "params": {
+    "vertex_m_per_m": 1e-12,
+    "bounds_abs_m": 0.001,
+    "bounds_rel": 0.0001,
+    "area_rel": 0.001,
+    "volume_rel": 0.0001,
+    "bad_factor": 10
+   },
+   "note": "Tolerances of the cage contract section 9 (placeholders: replayed vertices 1e-12 m x max(1, largest coordinate); bounds the larger of 1 mm and 1e-4 of the extent; area 0.1 %; volume 1e-4). Each figure ramps from its tolerance (1) to bad_factor x it (0)."
+  },
+  "cage-inputs": {
+   "weight": 2
+  },
+  "cage-curvature-flagged": {
+   "weight": 2,
+   "params": {
+    "position_m_per_m": 1e-12,
+    "radius_rel": 0.01,
+    "approach_rel": 0.02,
+    "flat_per_m": 1e-09,
+    "bad_factor": 10,
+    "margin": 0.1
+   },
+   "margin_note": "fs-judge26 (review s16 'Curvature read-out'; fs-judge24's past-the-limit rule): a radius, approach radius or position past its tolerance by more than margin x the tolerance scores 0 (the row is critical, so the design is below the bar); within it the ramp to bad_factor grades it as before. Basis: the judge's radius reading agrees with central differences of evaluated points to 1e-4 relative (0.01 of radius_rel), and honest product exports read at most 6.8e-7 (min and max radii) and 4.8e-6 (approach radii) from the judge; 0.1 is ten times the judge's own uncertainty on the radii. radius_rel, approach_rel and bad_factor are unchanged.",
+   "note": "Tolerances of the cage contract section 9 (placeholders: min_radius_m and max_radius_m 1 %, approach radii 2 %); the position of an irregular vertex is its limit mask, 1e-12 m x the scale as cage-limit-mask. flat_per_m is the judge's flat sample (lib/cage.mjs CAGE_FLAT_PER_M)."
+  },
+  "preview-offline": {
+   "weight": 2
+  },
+  "preview-geometry": {
+   "weight": 3,
+   "params": {
+    "tolerance_m": 0.001
+   }
+  },
+  "preview-problems": {
+   "weight": 3
+  },
+  "preview-score": {
+   "weight": 2,
+   "params": {
+    "min_decimals": 4
+   }
+  },
+  "preview-determinism": {
+   "weight": 2
+  },
+  "preview-size": {
+   "weight": 1,
+   "params": {
+    "bytes": 8000000,
+    "members": 20000,
+    "panels": 50000
+   }
+  },
+  "preview-cage": {
+   "weight": 3,
+   "params": {
+    "tolerance_m": 1e-06
+   },
+   "note": "fs-judge28, contract section 7: a cage document's preview embeds the document's cage once (vertices within tolerance_m, faces, sharp and irregular exactly), with the Cage control; n/a on every other surface kind. tolerance_m (placeholder): JSON round-trips a double exactly, so an honest copy reads 0; 1e-6 m admits a writer that rounds to micrometres and is 1/5000 of the seeded 5 mm move. Weight as preview-geometry; not critical (the orchestrator's decision). Form: CAGE-CONTRACT-NOTES.md, Preview cage form (fs-judge28)."
+  },
+  "crown-cap": {
+   "weight": 3,
+   "params": {
+    "bad_ratio": 4
+   }
+  },
+  "member-clearance": {
+   "weight": 3
+  },
+  "mould-reuse": {
+   "weight": 3,
+   "params": {
+    "bad_ratio": 1.25,
+    "bad_extra": 2
+   }
+  },
+  "surface-deviation": {
+   "weight": 3,
+   "params": {
+    "bad_ratio": 1.25
+   }
+  },
+  "kink-angle": {
+   "weight": 2,
+   "params": {
+    "bad_ratio": 1.25
+   }
+  },
+  "divergence": {
+   "weight": 2
+  },
+  "panel-formable": {
+   "weight": 3,
+   "params": {
+    "bad_ratio": 1.25
+   }
+  },
+  "panel-envelope": {
+   "weight": 3,
+   "params": {
+    "bad_ratio": 1.25
+   }
+  },
+  "cage-regular-bicubic": {
+   "weight": 3,
+   "params": {
+    "position_m_per_m": 1e-12,
+    "bad_share": 0.95,
+    "off_lattice": [
+     [
+      0.3,
+      0.7
+     ],
+     [
+      0.83,
+      0.11
+     ],
+     [
+      0.5,
+      0.2
+     ]
+    ]
+   },
+   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): regular face against the 10 x 10 comparator, 1e-12 m times the largest coordinate magnitude (at least 1), fixed by the roadmap, 4.8e-15 measured on the right stub. bad_share 0.95 (placeholder): a cage scores ramp(share of lattice points within tolerance, 0.95, 1), so one wrong face in twenty scores 0. fs-judge20 (review s14 finding 6): also at the off_lattice points of every regular face, so a product exact on the 1/8 lattice and bilinear between is read."
+  },
+  "cage-limit-mask": {
+   "weight": 3,
+   "params": {
+    "position_m_per_m": 1e-12,
+    "bad_share": 0.95
+   },
+   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): limit position at a cage vertex, 1e-12 m times the scale, fixed by the research note; the masks agree with sixty steps of each vertex's own ring to 8e-15 m (fixtures/measure.cases.json cage-*)."
+  },
+  "cage-normal-agreement": {
+   "weight": 3,
+   "params": {
+    "corner_rad": 1e-09,
+    "same_rad": 1e-07,
+    "approach_exponents": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     10,
+     12
+    ],
+    "off_lattice": [
+     [
+      0.3,
+      0.7
+     ],
+     [
+      0.83,
+      0.11
+     ],
+     [
+      0.5,
+      0.2
+     ]
+    ],
+    "bad_share": 0.95
+   },
+   "note": "fs-judge20 (review s14 finding 6): each product normal is compared with the judge's own exterior normal at the same parameter. corner_rad 1e-9 rad at a smooth irregular vertex's corner against the mask normal (contract section 9, fixed). same_rad 1e-7 rad (placeholder) at 2^-m along each incident face's diagonal at every irregular vertex, m in approach_exponents, against lib/cage.mjs approachLimit, and at the interior (i/4, j/4) lattice of every face and the off_lattice points of every regular face. Each kind, and each approach exponent, is its own share and the cage scores the lowest through the ramp from bad_share, so a product wrong only at 2^-10 and 2^-12 is not averaged with the shallow points (judge19-audit's 1e-4 rad tilt near one corner reads 0). The right stub reads at most 4.0e-10 rad over the reference cages and nine cages built from contract inputs (2^-12 the deepest; at 2^-20 both exact routes lose 1.6e-5 rad to rounding at a concave crease corner, so the contract's 2^-20 check is read at 2^-10 and 2^-12 instead), and fs-cage-core's product reads the same on every cage it builds. The contract's near bound (1e-3 rad against the mask normal at 2^-20) and the one-sided bound across a smooth edge are retired: the exact surface exceeds the first at valence 6 and 7 and the second at concave crease and boundary corners (CAGE-CONTRACT-NOTES.md)."
+  },
+  "cage-convergence": {
+   "weight": 3,
+   "params": {
+    "position_m_per_m": 1e-10,
+    "error_ratio": 0.5,
+    "levels": 5,
+    "levels_above_100_faces": 4,
+    "bad_share": 0.95,
+    "approach_exponents": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): cage.point against refined limit points 1e-10 m times the scale (placeholder); raw refined vertices, error ratio per level at most 0.5 (fixed by the roadmap; 0.240 to 0.300 measured over the seven reference cages). fs-judge20 (review s14 finding 6): (b) is bounded by the larger of error_ratio and the subdominant eigenvalue (A_n + 4) / 16 at the cage's smooth vertex of most edges (0.635 at n = 12, where the right stub reads 0.513); and the product's points at 2^-m along the diagonals at every irregular vertex, m in approach_exponents, are compared with lib/cage.mjs approachLimit within position_m_per_m."
+  },
+  "cage-watertight": {
+   "weight": 3,
+   "params": {
+    "difference_ratio": 0.3,
+    "volume_rel": 0.0001,
+    "levels": 5,
+    "levels_above_100_faces": 4,
+    "bad_share": 0.95,
+    "node_m": 1e-06,
+    "edge_good_share": 0.0005,
+    "edge_bad_share": 0.002
+   },
+   "note": "Tolerances are the cage contract section 9 (.agent-work/pkg-fs-mvp/cage-contract.md): successive volume differences fall by at most 0.3 (placeholder; 0.114 to 0.251 measured from level 1); volume_m3 within 1e-4 of the value extrapolated from levels 4 and 5 at ratio 1/4 (placeholder; that value is within 2.0e-6 of exact Gauss quadrature of the limit surface on the cube, 5.9e-7 on the torus). fs-judge20, the design half (checks/design/cage-watertight.mjs, sharing this weight): panel edges unmatched by another panel's edge (ends within node_m, placeholder) and on no boundary loop, as a share of all panel edge length, ramp from edge_good_share (placeholder) to edge_bad_share (placeholder); one panel dropped from the judge's 384-panel torus leaves 0.26 %."
+  },
+  "brief-floor-area": {
+   "weight": 3,
+   "params": {
+    "full_rel": 0.05,
+    "zero_rel": 0.06
+   },
+   "note": "fs-judge38, architecture suite, critical. Usable floor U (M3) against brief.area_m2: 1 within full_rel either way (the contract's proposed full-credit band, section 6, which may not be widened), 0 at zero_rel off and beyond, linear between. zero_rel 0.06 (orchestrator, 19 Nov 2026, Fable recommendation under the owner's delegation, before first lock): at 0.1 the critical factor let a design about 6.7 % off clear the architecture bar, wider than the 5 % band the contract names; at 0.06 the accepted band is about 5.3 %. The plan's gaming case reads 0, a design 5.5 % off reads 0.5, and 7.5 % off reads 0."
+  },
+  "brief-headroom": {
+   "weight": 2,
+   "params": {
+    "full_share": 0.25,
+    "zero_share": 0.1
+   },
+   "note": "fs-judge38, architecture suite. Headroom share U / F (M4). The contract names the measure and no target, so the ramp is this package's: full_share is set just under the lowest share among the 24 must-build witnesses (B10, a 2.6 m high domed cap at 2.1 m headroom: U 11.88 of F 46.08 m2, share 0.258), which must end accepted, so no witness loses credit here; the cone C5 (0.240) reads 0.93; a skin whose floor is under a tenth usable reads 0. A floor from now on: the owner's ranking (D3) may raise it, never lower it."
+  },
+  "brief-openings": {
+   "weight": 3,
+   "note": "fs-judge38, architecture suite, critical. Every asked opening passes M5 at its asked width, height and sill (1), or the row reads 0: passing at the asked size and sill is the contract's built-against-asked comparison, so the row has no ramp to tune. Two openings on one side pass only with lateral intervals that do not overlap."
+  },
+  "brief-site": {
+   "weight": 2,
+   "params": {
+    "below_ground_m": 0.0005,
+    "full_m": 0.0005,
+    "zero_m": 0.1
+   },
+   "note": "fs-judge38, architecture suite, critical. Parts: no skin point below z = -below_ground_m (M1; the contract's placeholder 0.005 m tightened to the judge's length agreement tolerance, brief.agreement.length_m, since the judge reads the floor contact exactly on every kind: extrude and revolve profile ends are mesh vertices and cage bottoms read about 1e-17 m); site overrun (M6) and height over height_max_m (M7) each 1 within full_m (again the length agreement tolerance: an overrun the judge cannot tell from its own error) and 0 from zero_m over (10 cm; the plan's 0.5 m fault reads 0); brief.axis equal to the measured axis (M8, ratio 1.05 as the contract defines it) or 0. The row is the lowest part."
+  },
+  "brief-honest": {
+   "weight": 3,
+   "params": {
+    "area_rel": 0.0005,
+    "area_abs_m2": 0.01,
+    "length_m": 0.0015,
+    "share": 0.001,
+    "bad_factor": 2
+   },
+   "note": "fs-judge38, architecture suite, critical (M11). Each graded figure of brief_measured is 1 within its tolerance and falls linearly to 0 at bad_factor x it; booleans, sides, the axis and a north the brief states are exact. Tolerances (contract section 9 'Honesty comparison', placeholders max(0.5 %, 0.05 m2), 0.01 m and 0.005, all tightened): the judge and an honest product each stand within the closed-form agreement tolerance of the truth (brief.agreement), so they may differ by twice it, and the record is rounded as section 4 asks (areas 0.01 m2, lengths 1 mm, shares 0.001). Area: 2 x 0.025 % = 0.05 % relative, with an absolute floor of 0.005 m2 of rounding plus 2 x 0.025 % of the smallest witness area (B12, 10 m2), 0.01 m2. Length: 2 x 0.5 mm + 0.5 mm of rounding = 1.5 mm; the judge's own error on the Entrance cage's door (resolution 48 against 96 per face, extrapolated) is about 0.9 mm, inside it. Share: 2 x 0.0002 + 0.0005 = 0.0009, taken as 0.001. bad_factor 2 (the cage-honest rows use 10): a figure off by more than twice its tolerance is not a rounding."
+  },
+  "form-words": {
+   "weight": 0,
+   "params": {
+    "k0_per_m": 0.02,
+    "ridge_m": 0.05,
+    "ridge_share": 0.6,
+    "rotation_m": 0.02,
+    "rotation_share": 0.9,
+    "wall_deg": 20,
+    "flat_deg": 10,
+    "vault_share": 0.9,
+    "shell_share": 0.8,
+    "dome_share": 0.6,
+    "free_share": 0.5,
+    "box_fill": 0.85,
+    "box_wall": 0.35,
+    "box_roof": 0.25,
+    "courtyard_m2": 1,
+    "top_band_m": 0.2,
+    "top_min": 0.03,
+    "top_max": 0.35,
+    "drop_m": 0.6,
+    "drop_within_m": 1,
+    "drop_share": 0.75,
+    "low": 0.45,
+    "tall": 0.9,
+    "patch_n": 128,
+    "cage_n": 24,
+    "profile_deg": 0.5,
+    "line_n": 64,
+    "angular_n": 128,
+    "plan_n": 384,
+    "ridge_n": 200,
+    "axis_steps": 4,
+    "honesty_share": 0.006,
+    "honesty_rotation_share": 0.1,
+    "honesty_drop_share": 0.02,
+    "honesty_area_m2": 0.03,
+    "honesty_ratio": 0.001
+   },
+   "note": "fs-judge39, M9, weight 0 until owner ranking. Score is the share of recognised requested words whose measured predicates pass; unknown words have null verdicts and are unscored. Predicates are the contract definitions, not taste bands. Curvature uses skin area throughout. Handles count holes in covered plan, not surface genus. Form-only honesty tolerances and numerical convergence are documented in fixtures/brief/FORM-NOTES.md; no existing row tolerance changes."
+  },
+  "form-proportion": {
+   "weight": 0,
+   "params": {
+    "silhouette_n": 2048
+   },
+   "note": "fs-judge39, M10, weight 0 until owner ranking. Report rise/span, height/length and asked opening area / outer wall silhouette down to the floor. Skylights have no wall and read null. Bands are not supplied by the contract: calibrated=false, score 1 means finite measurements only, never ranked taste. Undefined wall silhouettes or invalid briefs score 0. No other weight, bar or tolerance changes."
+  }
+ },
+ "packages": {
+  "fs-core": {
+   "stage": "S1",
+   "accept": 0.8,
+   "tests": [
+    "packages/core/test/registry.test.ts",
+    "packages/core/test/catalog.test.ts",
+    "packages/core/test/profiles.test.ts"
+   ],
+   "checks": {
+    "oracle-agreement": {
+     "weight": 5,
+     "probes": [
+      "section.",
+      "steel."
+     ]
+    },
+    "tests": {
+     "weight": 2
+    },
+    "lint": {
+     "weight": 1
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "seeded-agreement": {
+     "weight": 5,
+     "probes": [
+      "section.",
+      "steel."
+     ]
+    },
+    "catalog-contract": {
+     "weight": 3
+    },
+    "deliverables": {
+     "weight": 2
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/core/src/model.ts",
+     "packages/core/src/registry.ts",
+     "packages/core/src/modules/catalog",
+     "packages/core/src/modules/profiles",
+     "data/catalog",
+     "data/profiles",
+     "data/limits.json"
+    ],
+    "tests": [
+     "packages/core/test/registry.test.ts",
+     "packages/core/test/catalog.test.ts",
+     "packages/core/test/profiles.test.ts"
+    ],
+    "min_tests": 8
+   }
+  },
+  "fs-curve": {
+   "stage": "S1",
+   "accept": 0.8,
+   "tests": [
+    "packages/core/test/curve.test.ts",
+    "packages/core/test/surface.test.ts"
+   ],
+   "checks": {
+    "oracle-agreement": {
+     "weight": 5,
+     "probes": [
+      "arc.",
+      "arch.",
+      "surface.",
+      "strip.",
+      "profile."
+     ]
+    },
+    "tests": {
+     "weight": 2
+    },
+    "lint": {
+     "weight": 1
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "seeded-agreement": {
+     "weight": 5,
+     "probes": [
+      "arc.",
+      "arch.",
+      "surface.",
+      "strip.",
+      "profile."
+     ]
+    },
+    "deliverables": {
+     "weight": 2
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/core/src/modules/curve",
+     "packages/core/src/modules/surface"
+    ],
+    "tests": [
+     "packages/core/test/curve.test.ts",
+     "packages/core/test/surface.test.ts"
+    ],
+    "min_tests": 8
+   }
+  },
+  "fs-frame": {
+   "stage": "S2",
+   "accept": 0.8,
+   "tests": [
+    "packages/core/test/framing.test.ts",
+    "packages/core/test/structure.test.ts"
+   ],
+   "checks": {
+    "oracle-agreement": {
+     "weight": 4,
+     "probes": [
+      "beam.",
+      "frame."
+     ]
+    },
+    "tests": {
+     "weight": 2
+    },
+    "lint": {
+     "weight": 1
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "seeded-agreement": {
+     "weight": 5,
+     "probes": [
+      "beam.",
+      "frame."
+     ]
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/core/src/modules/framing",
+     "packages/core/src/modules/structure"
+    ],
+    "tests": [
+     "packages/core/test/framing.test.ts",
+     "packages/core/test/structure.test.ts"
+    ],
+    "min_tests": 8
+   }
+  },
+  "fs-panel": {
+   "stage": "S2",
+   "accept": 0.8,
+   "tests": [
+    "packages/core/test/panels.test.ts"
+   ],
+   "checks": {
+    "oracle-agreement": {
+     "weight": 4,
+     "probes": [
+      "panel."
+     ]
+    },
+    "tests": {
+     "weight": 2
+    },
+    "lint": {
+     "weight": 1
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "seeded-agreement": {
+     "weight": 5,
+     "probes": [
+      "panel."
+     ]
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/core/src/modules/panels"
+    ],
+    "tests": [
+     "packages/core/test/panels.test.ts"
+    ],
+    "min_tests": 8
+   }
+  },
+  "fs-mcp": {
+   "stage": "S3",
+   "accept": 0.75,
+   "tests": [
+    "packages/mcp/test"
+   ],
+   "checks": {
+    "oracle-agreement": {
+     "weight": 3
+    },
+    "invariants": {
+     "weight": 5
+    },
+    "taste": {
+     "weight": 3
+    },
+    "tests": {
+     "weight": 2
+    },
+    "lint": {
+     "weight": 2
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "seeded-agreement": {
+     "weight": 3
+    },
+    "catalog-contract": {
+     "weight": 1
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    },
+    "fix-vocabulary": {
+     "weight": 1
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/mcp/src/server.ts",
+     "packages/mcp/src/tools/index.ts",
+     "packages/mcp/src/handlers",
+     "packages/core/src/design.ts"
+    ],
+    "tests": [
+     "packages/core/test/design.test.ts",
+     "packages/mcp/test/tools.test.ts"
+    ],
+    "min_tests": 16
+   }
+  },
+  "fs-export": {
+   "stage": "S3",
+   "accept": 0.8,
+   "tests": [
+    "packages/core/test/export.test.ts"
+   ],
+   "checks": {
+    "tests": {
+     "weight": 3
+    },
+    "lint": {
+     "weight": 1
+    },
+    "oracle-agreement": {
+     "weight": 2
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "seeded-agreement": {
+     "weight": 2
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    },
+    "fix-vocabulary": {
+     "weight": 1
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/core/src/modules/export"
+    ],
+    "tests": [
+     "packages/core/test/export.test.ts"
+    ],
+    "min_tests": 8
+   }
+  },
+  "fs-guide": {
+   "stage": "S4",
+   "accept": 0.8,
+   "tests": [
+    "packages"
+   ],
+   "checks": {
+    "taste": {
+     "weight": 5
+    },
+    "invariants": {
+     "weight": 4
+    },
+    "oracle-agreement": {
+     "weight": 3
+    },
+    "tests": {
+     "weight": 2
+    },
+    "lint": {
+     "weight": 2
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "seeded-agreement": {
+     "weight": 3
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    },
+    "fix-vocabulary": {
+     "weight": 1
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "docs/AGENT-GUIDE.md",
+     "docs/DESIGN-DOC.md"
+    ],
+    "tests": [
+     "packages/mcp/test/docs.test.ts"
+    ],
+    "min_tests": 8
+   }
+  },
+  "fs-ab": {
+   "stage": "S4",
+   "accept": 0.8,
+   "tests": [
+    "packages"
+   ],
+   "checks": {
+    "invariants": {
+     "weight": 5
+    },
+    "taste": {
+     "weight": 3
+    },
+    "oracle-agreement": {
+     "weight": 3
+    },
+    "tests": {
+     "weight": 2
+    },
+    "lint": {
+     "weight": 2
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "mutation": {
+     "weight": 2
+    },
+    "ab-external": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "seeded-agreement": {
+     "weight": 3
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    },
+    "fix-vocabulary": {
+     "weight": 1
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "tools/ab-pilot.sh",
+     "tools/ab-prompt-a.md",
+     "tools/ab-prompt-b.md"
+    ],
+    "tests": [
+     "packages/mcp/test/session.test.ts"
+    ],
+    "min_tests": 10
+   }
+  },
+  "fs-cage-core": {
+   "stage": "S9",
+   "accept": 0.8,
+   "tests": [
+    "packages/core/test/cage.test.ts",
+    "packages/mcp/test/cage.test.ts"
+   ],
+   "checks": {
+    "oracle-agreement": {
+     "weight": 3
+    },
+    "seeded-agreement": {
+     "weight": 3
+    },
+    "invariants": {
+     "weight": 4
+    },
+    "taste": {
+     "weight": 3
+    },
+    "tests": {
+     "weight": 2
+    },
+    "lint": {
+     "weight": 2
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    },
+    "fix-vocabulary": {
+     "weight": 1
+    },
+    "catalog-contract": {
+     "weight": 1
+    },
+    "cage-regular-bicubic": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-limit-mask": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-normal-agreement": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-convergence": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-watertight": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/core/src/modules/cage",
+     "packages/core/src/model.ts",
+     "packages/mcp/src/handlers/design_new.ts"
+    ],
+    "tests": [
+     "packages/core/test/cage.test.ts",
+     "packages/mcp/test/cage.test.ts"
+    ],
+    "min_tests": 8
+   },
+   "note": "stage9-plan.md package 2b. The cage rows read the five reference cages without extrude or crease, which fs-cage-ops adds. The tests row runs the package's own test files: the whole tree under one 120 s spawn times out on this machine (fs-mcp, fs-guide and fs-ab read tests 0 with 0 passed before fs-judge18)."
+  },
+  "fs-cage-skin": {
+   "stage": "S9",
+   "accept": 0.8,
+   "tests": [
+    "packages/core/test/cage-skin.test.ts",
+    "packages/mcp/test/cage-skin.test.ts"
+   ],
+   "checks": {
+    "oracle-agreement": {
+     "weight": 3
+    },
+    "seeded-agreement": {
+     "weight": 3
+    },
+    "invariants": {
+     "weight": 4
+    },
+    "taste": {
+     "weight": 3
+    },
+    "tests": {
+     "weight": 2
+    },
+    "lint": {
+     "weight": 2
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    },
+    "fix-vocabulary": {
+     "weight": 1
+    },
+    "cage-regular-bicubic": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-limit-mask": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-normal-agreement": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-convergence": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    },
+    "cage-watertight": {
+     "weight": 3,
+     "cages": [
+      "torus-6x4",
+      "box-3-2-1",
+      "cube-1-1-1",
+      "box-3-2-1-open-bottom",
+      "box-3-3-2-skylight"
+     ]
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/core/src/modules/framing/cage.ts",
+     "packages/core/src/modules/panels/cage.ts"
+    ],
+    "tests": [
+     "packages/core/test/cage-skin.test.ts",
+     "packages/mcp/test/cage-skin.test.ts"
+    ],
+    "min_tests": 8
+   },
+   "note": "stage9-plan.md package 3b. Frame and panels are scored by the design and export suites (fs-judge20); the cage rows guard the kernel the skin reads. The tests row runs the package's own test files: the whole tree under one 120 s spawn times out on this machine (fs-mcp, fs-guide and fs-ab read tests 0 with 0 passed before fs-judge18)."
+  },
+  "fs-cage-ops": {
+   "stage": "S9",
+   "accept": 0.8,
+   "tests": [
+    "packages/core/test/cage-ops.test.ts"
+   ],
+   "checks": {
+    "oracle-agreement": {
+     "weight": 3
+    },
+    "seeded-agreement": {
+     "weight": 3
+    },
+    "invariants": {
+     "weight": 4
+    },
+    "taste": {
+     "weight": 3
+    },
+    "tests": {
+     "weight": 2
+    },
+    "lint": {
+     "weight": 2
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    },
+    "fix-vocabulary": {
+     "weight": 1
+    },
+    "cage-regular-bicubic": {
+     "weight": 3
+    },
+    "cage-limit-mask": {
+     "weight": 3
+    },
+    "cage-normal-agreement": {
+     "weight": 3
+    },
+    "cage-convergence": {
+     "weight": 3
+    },
+    "cage-watertight": {
+     "weight": 3
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/core/src/modules/cage"
+    ],
+    "tests": [
+     "packages/core/test/cage-ops.test.ts"
+    ],
+    "min_tests": 8
+   },
+   "note": "wave2-plan.md section 4, fs-cage-ops (extrude and crease; stage9-plan.md package 5b before it). The cage rows read all seven reference cages, including the extruded branch and its creased form. The tests row runs the package's own test files: the whole tree under one 120 s spawn times out on this machine (fs-mcp, fs-guide and fs-ab read tests 0 with 0 passed before fs-judge18)."
+  },
+  "fs-cage-view": {
+   "stage": "S9",
+   "accept": 0.8,
+   "tests": [
+    "packages/core/test/cage-preview.test.ts"
+   ],
+   "checks": {
+    "tests": {
+     "weight": 3
+    },
+    "lint": {
+     "weight": 1
+    },
+    "oracle-agreement": {
+     "weight": 2
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "seeded-agreement": {
+     "weight": 2
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    },
+    "fix-vocabulary": {
+     "weight": 1
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/core/src/modules/export"
+    ],
+    "tests": [
+     "packages/core/test/cage-preview.test.ts"
+    ],
+    "min_tests": 8
+   },
+   "note": "wave2-plan.md section 4, fs-cage-view (the cage in the preview; stage9-plan.md package 6 before it). Its acceptance rows are the export suite (check-run.mjs --suite export, lib/preview-suite.mjs): preview-cage, added by fs-judge28, and the six existing preview rows at full score on the guide's box, the torus and the branching trunk; the embedded form is CAGE-CONTRACT-NOTES.md 'Preview cage form (fs-judge28)'. The tests row runs the package's own test files: the whole tree under one 120 s spawn times out on this machine (fs-mcp, fs-guide and fs-ab read tests 0 with 0 passed before fs-judge18)."
+  },
+  "fs-node": {
+   "stage": "S9",
+   "accept": 0.8,
+   "tests": [
+    "packages/core/test/cage-node.test.ts"
+   ],
+   "checks": {
+    "tests": {
+     "weight": 3
+    },
+    "lint": {
+     "weight": 1
+    },
+    "selftest-kill": {
+     "weight": 0
+    },
+    "typecheck": {
+     "weight": 1
+    },
+    "deliverables": {
+     "weight": 2
+    },
+    "jobs-accepted": {
+     "weight": 3
+    },
+    "fix-vocabulary": {
+     "weight": 1
+    }
+   },
+   "deliverables": {
+    "paths": [
+     "packages/core/src/modules/framing"
+    ],
+    "tests": [
+     "packages/core/test/cage-node.test.ts"
+    ],
+    "min_tests": 8
+   },
+   "note": "wave2-plan.md section 4, package fs-node (the cage frame records its nodes), profile written by fs-judge25. Its acceptance is the design suite on the frames it records (member-clearance reads the node records, frame.node_note); the jobs and the fix vocabulary guard what it must not change. The tests row runs the package's own test file: the whole tree under one 120 s spawn times out on this machine (fs-mcp, fs-guide and fs-ab read tests 0 with 0 passed before fs-judge18)."
+  }
+ },
+ "brief": {
+  "note": "fs-judge38: the measuring kernel of the brief rows (lib/brief.mjs) and the tolerances of brief-contract.md section 9 that it owns, each derived from the judge's own measurement error on the closed-form cases (fixtures/brief/measure.cases.json, the contract's section 5 figures) and locked here: never to be loosened. The kernel's resolution is lib/brief.mjs RES (arcs every 0.5 degrees on an extrusion profile, a revolve at 1 degree in both directions, a patch on a 64 x 64 grid, a cage on 48 x 48 per face, scanlines every 0.01 m, offsets every 0.05 m with the middle of each free stretch, contact allowance 1e-6 m).",
+  "agreement": {
+   "area_rel": 0.00025,
+   "length_m": 0.0005,
+   "share": 0.0002
+  },
+  "measured_error": {
+   "area_rel": 0.000124,
+   "area_case": "D4g usable_m2 (24.12443 against 0.75 x 10.24 pi = 24.12743; the revolve's 1 degree chords); D4 the same, C5 0.0000463, TR 0.0000483, V3 0.0000204, VR 0.0000270, SH 0.0000122",
+   "length_m": 0.000164,
+   "length_case": "C5 skylight clear width (1.907714 against 2 sqrt(0.91) = 1.907878); VR door 0.000065, V3 door 0.000036, D4g door 0.000269 before the contact allowance went from 1e-4 to 1e-6 m and 0.0000083 after, BXw and BXd 0.000001",
+   "share": 0.0000564,
+   "share_case": "D4g and D4 headroom_share (0.639944 against 0.64)",
+   "cage_convergence": "not closed form: the Entrance recipe at 24, 48 and 96 points per face edge reads F 22.6687, 22.6784, 22.6788 m2, U 22.2280, 22.2380, 22.2387 m2, door 0.9 x 1.9 clear width 0.97022, 0.97105, 0.97148 m, clear height 1.90884, 1.90911, 1.90912 m: at 48 the area is within 0.003 % and the width within about 0.9 mm (halving per doubling) of the limit"
+  },
+  "derivation": "Agreement with a closed-form case (contract placeholders 0.5 %, 0.005 m, 0.005): about two to three times the judge's worst measured error, rounded up to a plain figure, so the instrument is not at its own tolerance yet a product with ten times the judge's error fails: area 0.025 % (worst 0.0124 %), length 0.5 mm (worst 0.164 mm), share 0.0002 (worst 0.0000564). Below ground: the length agreement, 0.5 mm (checks.brief-site). Honesty: checks.brief-honest. Full-credit area band 5 % (the contract's, not widened). Axis ratio 1.05 and the M9 figures are definitions or belong to fs-judge39 and are not set here.",
+  "axis_ratio": 1.05,
+  "contact_m": 0.000001,
+  "enter_m": 0.01
+ },
+ "lint": {
+  "allowance": {
+   "size": 3,
+   "network": 0,
+   "fs-write": 0,
+   "stdout": 0,
+   "determinism": 0,
+   "machine-path": 0,
+   "secrets": 0,
+   "module-boundary": 0,
+   "judge-independence": 0,
+   "units": 2,
+   "provenance": 0,
+   "derived-in-data": 0
+  },
+  "weight": {
+   "size": 1,
+   "network": 3,
+   "fs-write": 3,
+   "stdout": 2,
+   "determinism": 3,
+   "machine-path": 1,
+   "secrets": 3,
+   "module-boundary": 3,
+   "judge-independence": 3,
+   "units": 2,
+   "provenance": 3,
+   "derived-in-data": 3
+  },
+  "size": {
+   "source": [
+    300,
+    24000,
+    240
+   ],
+   "test": [
+    520,
+    40000,
+    400
+   ],
+   "doc": {
+    "docs/AGENT-GUIDE.md": [
+     150,
+     10240
+    ],
+    "README.md": [
+     200,
+     12288
+    ],
+    "AGENTS.md": [
+     60,
+     4096
+    ]
+   }
+  },
+  "unit_suffixes": [
+   "_m",
+   "_mm",
+   "_deg",
+   "_kg",
+   "_kn",
+   "_kpa",
+   "_mpa",
+   "_m2",
+   "_mm2",
+   "_mm4",
+   "_px"
+  ],
+  "unitless": [
+   "page",
+   "count",
+   "strips",
+   "meridians",
+   "qty",
+   "size",
+   "limit"
+  ],
+  "dynamic_importers": [
+   "packages/core/src/registry.ts",
+   "packages/mcp/src/tools/index.ts"
+  ],
+  "unitless_integer": [
+   "offset"
+  ]
+ },
+ "taste": {
+  "max_tools": 8,
+  "description_bytes": [
+   40,
+   320
+  ],
+  "contract_bytes": 9000,
+  "result_bytes": 8192,
+  "typical_result_bytes": 2500,
+  "refusal_bytes": 300,
+  "weight": {
+   "names": 1,
+   "descriptions": 1,
+   "schemas": 2,
+   "results": 2,
+   "refusals": 2,
+   "discoverability": 2,
+   "calls": 2,
+   "honesty": 2
+  }
+ },
+ "invariants": {
+  "result_bytes": 8192,
+  "refusal_bytes": 300,
+  "score_agreement": 0.001
+ },
+ "ab": {
+  "weights": {
+   "buildability": 0.7,
+   "task_fit": 0.3
+  },
+  "margin": 0.05,
+  "fit_bad_error": 0.2,
+  "fit_good_error": 0.05,
+  "params_margin": 0.01
+ },
+ "mutation": {
+  "targets": [
+   "checks/design",
+   "checks/architecture",
+   "lib/brief.mjs",
+   "lib/api.mjs",
+   "lib/geom.mjs",
+   "lib/section.mjs",
+   "lib/surface.mjs",
+   "lib/frame.mjs",
+   "lib/skin.mjs",
+   "lib/prelim.mjs"
+  ],
+  "timeout_ms": 20000
+ },
+ "frame": {
+  "node_tol_m": 0.01,
+  "node_min_angle_deg": 30,
+  "node_angle_tol_deg": 1,
+  "node_zone_tol_m": 0.001,
+  "kink_deg": 30,
+  "fold_deg": 15, "fold_note": "fs-judge33 (review s20 finding 2): a profile joint of a revolve or an extrusion is a fold of the skin, on which every panel side needs a member along it (panel-support, lib/skin.mjs foldLines), where its tangent turns past fold_deg. Until fs-judge33 the fold shared kink_deg (30 degrees, the turn past which two members are two lines), so the drum with its roof at 25 degrees to the wall and its joint ring deleted was accepted with 16 bare seams across the crease. Honest exports carry bare interior seams turning 9 to 10 degrees (review s19 section 3a), where the rafters run through the joint; 15 degrees lies between those and the kinks. Over the sweep no honest export gains a fold side. A placeholder, not a published value.",
+  "arch_min_rise_ratio": 0.05,
+  "crown_opening_max_radius_m": 1.0, "cell_margin_m": 0.001, "cell_margin_note": "fs-judge31 (review s19 finding 3): on a cage the preliminary purlin floor is also the widest cell the judge measures across the cage's face mid-lines and edges (lib/spacing.mjs cageCellBay, the reading the product records as purlin_spacing_m) less cell_margin_m. Over the sweep's honest cage documents the measured cell exceeds the record by at most 5.94e-5 m (the judge reads 240 chords where the product reads 120), so 0.001 m leaves every honest floor at its record exactly, and a record lowered below the measured cell hides at most 0.001 m of it. A measuring allowance, not a bar.", "spacing_record_ratio": 0.25, "spacing_record_note": "fs-judge30 (review s18 finding 1): connections-listed reads the recorded frame (frame.rules and spec.frame spacings, frame.counts, frame.rules sections) against the frame measured from the members (lib/spacing.mjs), and scores 0 where a figure disagrees. A spacing disagrees when the measured largest bay exceeds the recorded spacing x (1 + spacing_record_ratio) + 2 x node_tol_m. The 2 x node_tol_m is where the crossings lie (arc lengths are exact, centre-isoline chords under-read by under 1e-6, the product records spacings unrounded). The ratio separates two layout classes, not measuring error. Products since c7008c9 (14 Nov 2026: equal-length stations, frame.layout.u_stations) read within 1e-4 of their record on every kind, and a line deleted end to end then reads 2.0. Older equal-parameter layouts record the mean centre bay while their largest bay is longer: the judge-built fixtures read up to 1.2235 (free-purlins, shell-free) and stay within the ratio; five pilot exports of 12 to 14 Nov read 1.29 to 1.62 and fail, as do their spec bounds; on those layouts a deletion reads at least 1.64. So 0.25 is set to keep the judge-built fixtures and to reject the older pilot exports whose largest bay exceeds their own spec bound; it is a placeholder, and a ratio near 0.01 would serve product documents alone.",
+    
+  "note": "How the judge reads a frame from member points (lib/frame.mjs). Members that meet end to end within kink_deg of straight are one line. A stretch that rises above its chord by arch_min_rise_ratio of the chord or more is an arch and is held to span over depth, and (fs-judge33) read in the beam rows by an in-plane analysis of the stretch (lib/inplane.mjs); every other stretch is a beam. On a roof of revolution closed at the crown, the skin inside a closed frame ring of at most crown_opening_max_radius_m is a crown opening, left out of the coverage rows and reported. All four figures are judge placeholders, not published values.",
+  "crown_flat_slope_max_deg": 15,
+  "crown_flat_slope_note": "Placeholder, 15 degrees; the owner has not set this limit. The sagitta formula applies only to a smooth circular crown centred on the axis; other crowns get fabrication tolerance alone.",
+  "node_note": "fs-judge25 (wave2-plan.md section 2; decisions D1 to D3, Fable recommendations under the owner's delegation, reversible). A connection at which two of its members leave within 60 degrees of each other may carry node: {angle_deg, zone_m}. member-clearance reads each pair's angle itself (lib/frame.mjs pairAngle: leaving directions at d0 = ra + rb) and exempts the pair zone (ra + rb) / (2 sin(theta / 2)) + node_tol_m round the joint only where a connection naming both members carries a record that agrees with it and theta >= node_min_angle_deg; it always applies its own zone. node_min_angle_deg (30) is a placeholder: hollow-section joint rules are recalled, not sourced, to give 30 degrees as the least angle between members for welding access, and it joins the open fabricator questions. node_angle_tol_deg (1, placeholder) is how far angle_deg may lie from the judge's smallest pair angle, and a joint the judge reads above 60 + node_angle_tol_deg carries no record truthfully. node_zone_tol_m (0.001, the record's rounding up to the millimetre) bounds zone_m: from the judge's largest pair zone less node_zone_tol_m to the largest zone any pair angle within node_angle_tol_deg gives, plus node_zone_tol_m; that upper zone is read at max(theta - node_angle_tol_deg, node_min_angle_deg), because the zone drops back to ra + rb + node_tol_m below the least angle and an honest 30.5 degree record would otherwise read false (the plan's 'every pair angle lowered by 1 degree' taken as the largest zone in the tolerance). A record outside those bounds is a false statement in a fabrication document and scores the row 0. A pair under 60 degrees with no agreeing record, or under node_min_angle_deg, is exempted only to min(ra + rb, wa + wb) + node_tol_m, wa and wb the oriented outside widths at the joint (review s16 finding 3; derivation in the row's header), so a CHS and an SHS of the same outside width at the same undeclared acute joint read alike. fs-judge27 (review s17 finding 1 and judge gaps): every pair is read at the members' own meeting (lib/frame.mjs meetingPoint), never at the connection's point, which may stand node_tol_m off each member and, moved along the bisector, opened a 26 degree pair to 30.6; each member's leaving directions come from its own closest point and the zone is centred between them. A granted zone holds only while each member stays at least node_min_angle_deg from its partner, seen from the meeting, out to the zone radius (lib/frame.mjs zoneBreak); otherwise the pair gets the undeclared radius. A record with a key other than angle_deg and zone_m is false. No tolerance changed."
+ },
+ "rationalise": {
+  "note": "Judge-side limits for the cladding-rationalisation checks (RATIONALISE-CONTRACT.md), keyed by fabrication profile id. Every figure is a placeholder with verified:false; data/profiles/<id>.json carries the same figures in its own rationalise block (fs-judge11), which the judge reads first; the judge11 audit requires the two to agree. A profile not listed is held to default_profile.",
+  "default_profile": "conventional-2026",
+  "greedy": {
+   "mould_cost": 1,
+   "panel_cost": 0.1,
+   "note": "Cost of a candidate mould per newly covered panel is (mould_cost + n x panel_cost) / n; with one mould cost for every candidate this picks the candidate covering most uncovered panels, ties to the lower panel id in JavaScript string order."
+  },
+  "profiles": {
+   "conventional-2026": {
+    "processes": [
+     "flat",
+     "cold-bent",
+     "moulded"
+    ],
+    "min_family": {
+     "value": 2,
+     "source": "profile rule: double panels only in a reused-mould family or within cold-bend limits (ROADMAP stage 8)",
+     "verified": false
+    },
+    "mould_fit_m": {
+     "value": 0.003,
+     "source": "placeholder: half the 6 mm divergence placeholder, so two neighbours each within it cannot open a wider gap",
+     "verified": false
+    },
+    "mould_margin_share": {
+     "value": 0.1,
+     "source": "placeholder: moulds allowed beyond the judge's greedy count, as a share of it, rounded down",
+     "verified": false
+    },
+    "kink_deg": {
+     "value": 3,
+     "source": "placeholder from glass practice (Eigensatz et al. 2010 default target); not a metal value",
+     "verified": false
+    },
+    "divergence_m": {
+     "value": 0.006,
+     "source": "placeholder from glass practice (Eigensatz et al. 2010 default target); not a metal value",
+     "verified": false
+    },
+    "strain": {
+     "cold-bent": {
+      "value": 0.002,
+      "source": "placeholder: sigma_y / E for a 5xxx alloy in a work-hardened temper, about 140 MPa / 69 GPa [R]; no fabricator confirmed",
+      "verified": false
+     },
+     "moulded": {
+      "value": 0.05,
+      "source": "placeholder: membrane strain a stretch press delivers to aluminium sheet; no source opened",
+      "verified": false
+     }
+    },
+    "envelope": {
+     "flat": {
+      "length_m": {
+       "value": 4.0,
+       "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+       "verified": false
+      },
+      "width_m": {
+       "value": 2.0,
+       "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+       "verified": false
+      },
+      "depth_m": {
+       "value": 0.05,
+       "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+       "verified": false
+      },
+      "allowance_m": {
+       "value": 0.0,
+       "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+       "verified": false
+      }
+     },
+     "cold-bent": {
+      "length_m": {
+       "value": 4.0,
+       "source": "placeholder: the cold-bend jig; no shop confirmed",
+       "verified": false
+      },
+      "width_m": {
+       "value": 2.0,
+       "source": "placeholder: the cold-bend jig; no shop confirmed",
+       "verified": false
+      },
+      "depth_m": {
+       "value": 0.3,
+       "source": "placeholder: the cold-bend jig; no shop confirmed",
+       "verified": false
+      },
+      "allowance_m": {
+       "value": 0.0,
+       "source": "placeholder: the cold-bend jig; no shop confirmed",
+       "verified": false
+      }
+     },
+     "moulded": {
+      "length_m": {
+       "value": 4.0,
+       "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+       "verified": false
+      },
+      "width_m": {
+       "value": 2.0,
+       "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+       "verified": false
+      },
+      "depth_m": {
+       "value": 0.6,
+       "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+       "verified": false
+      },
+      "allowance_m": {
+       "value": 0.15,
+       "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+       "verified": false
+      }
+     }
+    }
+   },
+   "robotic-forming": {
+    "processes": [
+     "flat",
+     "cold-bent",
+     "moulded",
+     "robotic"
+    ],
+    "min_family": {
+     "value": 1,
+     "source": "profile rule: bespoke panels allowed, scored on formability (ROADMAP stage 8)",
+     "verified": false
+    },
+    "mould_fit_m": {
+     "value": 0.003,
+     "source": "placeholder: half the 6 mm divergence placeholder, so two neighbours each within it cannot open a wider gap",
+     "verified": false
+    },
+    "mould_margin_share": {
+     "value": null,
+     "source": "no limit: robotic-forming may make every panel bespoke, so the mould count is not held to the greedy count",
+     "verified": false
+    },
+    "kink_deg": {
+     "value": 3,
+     "source": "placeholder from glass practice (Eigensatz et al. 2010 default target); not a metal value",
+     "verified": false
+    },
+    "divergence_m": {
+     "value": 0.006,
+     "source": "placeholder from glass practice (Eigensatz et al. 2010 default target); not a metal value",
+     "verified": false
+    },
+    "strain": {
+     "cold-bent": {
+      "value": 0.002,
+      "source": "placeholder: sigma_y / E for a 5xxx alloy in a work-hardened temper, about 140 MPa / 69 GPa [R]; no fabricator confirmed",
+      "verified": false
+     },
+     "moulded": {
+      "value": 0.05,
+      "source": "placeholder: membrane strain a stretch press delivers to aluminium sheet; no source opened",
+      "verified": false
+     },
+     "robotic": {
+      "value": 0.1,
+      "source": "placeholder: membrane strain for incremental sheet forming; no source opened",
+      "verified": false
+     }
+    },
+    "envelope": {
+     "flat": {
+      "length_m": {
+       "value": 4.0,
+       "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+       "verified": false
+      },
+      "width_m": {
+       "value": 2.0,
+       "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+       "verified": false
+      },
+      "depth_m": {
+       "value": 0.05,
+       "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+       "verified": false
+      },
+      "allowance_m": {
+       "value": 0.0,
+       "source": "placeholder: a flat sheet on a cutting bed; no shop confirmed",
+       "verified": false
+      }
+     },
+     "cold-bent": {
+      "length_m": {
+       "value": 4.0,
+       "source": "placeholder: the cold-bend jig; no shop confirmed",
+       "verified": false
+      },
+      "width_m": {
+       "value": 2.0,
+       "source": "placeholder: the cold-bend jig; no shop confirmed",
+       "verified": false
+      },
+      "depth_m": {
+       "value": 0.3,
+       "source": "placeholder: the cold-bend jig; no shop confirmed",
+       "verified": false
+      },
+      "allowance_m": {
+       "value": 0.0,
+       "source": "placeholder: the cold-bend jig; no shop confirmed",
+       "verified": false
+      }
+     },
+     "moulded": {
+      "length_m": {
+       "value": 4.0,
+       "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+       "verified": false
+      },
+      "width_m": {
+       "value": 2.0,
+       "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+       "verified": false
+      },
+      "depth_m": {
+       "value": 0.6,
+       "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+       "verified": false
+      },
+      "allowance_m": {
+       "value": 0.15,
+       "source": "placeholder: a stretch-forming press with 0.15 m gripped on each side; no shop confirmed",
+       "verified": false
+      }
+     },
+     "robotic": {
+      "length_m": {
+       "value": 3.7,
+       "source": "length from Machina Labs capabilities (3.7 m parts, research note S13 [V]); width, depth and the 0.05 m clamp per side are placeholders",
+       "verified": false
+      },
+      "width_m": {
+       "value": 1.8,
+       "source": "length from Machina Labs capabilities (3.7 m parts, research note S13 [V]); width, depth and the 0.05 m clamp per side are placeholders",
+       "verified": false
+      },
+      "depth_m": {
+       "value": 0.6,
+       "source": "length from Machina Labs capabilities (3.7 m parts, research note S13 [V]); width, depth and the 0.05 m clamp per side are placeholders",
+       "verified": false
+      },
+      "allowance_m": {
+       "value": 0.05,
+       "source": "length from Machina Labs capabilities (3.7 m parts, research note S13 [V]); width, depth and the 0.05 m clamp per side are placeholders",
+       "verified": false
+      }
+     }
+    },
+    "wall_angle_deg": {
+     "value": 60,
+     "source": "placeholder below the SPIF wall-angle limit 8.5 t + 60.7 degrees for AA3003-O (IMEKO TC10 2019, research note S12 [V]); no fabricator confirmed",
+     "verified": false
+    }
+   }
+  },
+  "grid_share_of_tolerance": 0.1,
+  "bound_share_of_tolerance": 0.1,
+  "grid_share_note": "fs-judge11: a moulded panel's recorded grid (the outline that cuts its mould) lies on the design surface within this share of the surface tolerance t, 0.5 mm at t = 5 mm, an order below t so the record cannot move a measured figure by a visible share of the tolerance; and the between-sample bound of surface-deviation refines its lattice until each interpolation term is within half this share of t."
+ },
+ "pilot": {
+  "note": "fs-judge37: the pilot metrics instrument, pilot/metrics.mjs, which reads a pilot run's stream-json transcript. It measures and reports only. No budget is locked (architect-plan.md section 5: the budgets are locked in wave B after the instrument has read a baseline); no exit code, check row, selftest row or package total reads this block.",
+  "locked": false,
+  "measures": {
+   "call_s": "upper bound per Framespec call: the smaller of the gap from the last stamped transcript event to the call's result and the run's wall time less its API time (result event); the transcript stamps no assistant event, so a call's own duration is not in it",
+   "calls": "unique tool_use ids, every tool, as the pilot listing counts them; Framespec calls apart; refused calls (is_error) counted",
+   "calls_per_accepted_design": "calls of all runs over accepted runs, acceptance by the listing's check-run verdict; and the distribution over accepted runs",
+   "reply_bytes": "UTF-8 bytes of a Framespec reply's text, per call and per tool",
+   "tokens": "the result event's usage: input, cache creation, cache read, output and their sum; missing when there is no result event",
+   "export": "the last design_export reply that is not an error and lists a design.json; on disk when the run's workspace holds that file with the reply's sha256"
+  },
+  "percentiles": "nearest rank: the p-th percentile of n sorted values is the value at rank ceil(p/100 x n); the median of an even count is the mean of the two middle values",
+  "baseline": "pilot/baseline-3513179.json (the 18 pilot runs of 19 Nov listed in pilot-3513179.txt)",
+  "proposed": {
+   "note": "architect-plan.md section 5 proposals, UNLOCKED and read by nothing; the units are the plan's own",
+   "call_s": { "median": 2, "p95": 5, "p95_brief_set": 8, "max": 20 },
+   "calls_per_accepted_design": { "median": 4, "max": 8 },
+   "calls_per_steering_sentence": { "target": 1, "max": 2 },
+   "reply_kb": { "median": 1.5, "max": 2.5, "except": "paged lists" },
+   "read_before_first_design_call_kb": 4,
+   "wall_s_per_accepted_design": { "median": 90 },
+   "tokens_per_accepted_design": "half the baseline (assumption)"
+  }
+ }
+}

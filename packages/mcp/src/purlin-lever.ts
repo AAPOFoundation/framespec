@@ -5,7 +5,7 @@ import { designChecks } from '../../../judge/lib/score.mjs';
 import { CAGE_REMEDY_S } from '../../core/src/budget.ts';
 import { criticalOf, REMEDY_REAL_OVER_ESTIMATE, seconds } from './clash.ts';
 import { context } from './context.ts';
-import { scored } from './common.ts';
+import { candidateScore, remedyScore, samePanelInputs, scored, solveSeconds } from './scoring.ts';
 // The lever for a purlin row that deflects or bends too far (split from levers.ts by the size rule, fs-fix30); levers.ts re-exports purlinLever and PURLIN_ROWS.
 /** What the levers found, by design and row: kept for the design (a design_score after a panels_set reads it again), at most 16. */
 export const levers = new Map<string, string | null>();
@@ -56,7 +56,10 @@ export async function purlinLever(doc: DesignDoc, card: any): Promise<string | n
     options.splice(options.indexOf(option) + 1, 0, { what: `supports low with ${deeper.field} ${deeper.to} in place of ${was}`, frame: frameOf, from: was });
   };
   const chs = (d: DesignDoc) => d.frame.members.every(m => catalog.section(m.section)?.od_mm !== undefined);
-  let spent = seconds(doc, reg) ?? 0, stopped = false;
+  const factor = (d: DesignDoc) => REMEDY_REAL_OVER_ESTIMATE[chs(d) ? 'chs' : 'other'];
+  const beam = panels ? await candidateScore(doc) : card;
+  let retained_s = solveSeconds(doc);
+  let spent = factor(doc) * (seconds(doc, reg) ?? 0), stopped = false;
   const named: string[] = [], left: string[] = [];
   // A total can reach the bar only when no critical row is under (accept - critical_floor) / (1 - critical_floor) (aggregate: total = mean x (floor + (1 - floor) x the lowest critical row), mean at most 1), so a candidate whose
   // purlin rows are read first (two rows, no panels needed) is scored by the whole suite only when they leave it a chance: with a frame alone it is named when they read 1. A candidate that fails there is not charged.
@@ -65,7 +68,10 @@ export async function purlinLever(doc: DesignDoc, card: any): Promise<string | n
   for (const option of options) {
     if (!(kind === 'cage') && named.length) break; // a patch or an arch is scored in full for each candidate: the first that is accepted is named
     try {
-      const made = buildDoc({ ...spec, frame: { ...frame, ...option.frame } } as Spec, reg), cost = seconds(made, reg) ?? 0;
+      const made = buildDoc({ ...spec, frame: { ...frame, ...option.frame } } as Spec, reg);
+      const reuse = panels && samePanelInputs(doc, made), cost = factor(made) * (seconds(made, reg, reuse ? 0 : made.panels.items.length) ?? 0);
+      // Reserve the retained solve before even the direct beam-only candidate screens.
+      if (retained_s + spent > CAGE_REMEDY_S) { stopped = true; break; }
       const read: any[] = []; for (const check of purlinChecks) { const result = await runCheck(check, made, ctx); read.push({ ...result, id: check.id }); }
       const low = read.filter(r => r.status === 'ok' && r.score < 1), hopeless = panels && low.some(r => critical.has(r.id) && r.score < reach - 1e-9);
       if (low.length && (!panels || hopeless)) {
@@ -75,12 +81,19 @@ export async function purlinLever(doc: DesignDoc, card: any): Promise<string | n
         left.push(`${option.what}: ${panels ? `${low.map(r => `${r.id} ${Number(r.score.toFixed(4))}`).join(' and ')}, too low for any total to reach the bar` : `${low.map(r => r.id).join(' and ')} still below 1`}`);
         continue;
       }
-      const factor = chs(doc) && chs(made) ? REMEDY_REAL_OVER_ESTIMATE.chs : REMEDY_REAL_OVER_ESTIMATE.other;
-      if (factor * (spent + cost) > CAGE_REMEDY_S) { stopped = true; break; }
+      if (retained_s + spent + cost > CAGE_REMEDY_S) { stopped = true; break; }
       spent += cost;
-      const got = await scored(made), row = (id: string) => got.rows.find((r: any) => r.id === id);
+      const got = reuse ? await remedyScore(made, doc, beam) : await candidateScore(made), row = (id: string) => got.rows.find((r: any) => r.id === id);
       if (panels) {
-        if (got.accepted) named.push(`frame_set ${option.what} (judged ${got.total}, accepted${got.limited_by ? `, limited by ${got.limited_by}` : ''})`);
+        if (got.accepted) {
+          // Only a remedy selected by the native screen receives a retained reading.
+          // Reserve its cold work once before solving and printing the total the agent will reach.
+          const remedy_s = solveSeconds(made);
+          if (retained_s + remedy_s + spent > CAGE_REMEDY_S) { stopped = true; break; }
+          retained_s += remedy_s;
+          const retained = await scored(made);
+          named.push(`frame_set ${option.what} (judged ${retained.total}, accepted${retained.limited_by ? `, limited by ${retained.limited_by}` : ''})`);
+        }
         else {
           left.push(`${option.what}: judged ${got.total}, limited by ${got.limited_by}`);
           const deeper = (option.frame as { supports?: string }).supports === 'low' ? deeperFor(made, got.rows) : null, was = option.from ?? deeper?.from;

@@ -46,7 +46,7 @@ test('all nine required sections resolve with the designation dimensions', () =>
     const row = catalog.api.section(name)!;
     assert.ok(row.family === 'SHS' || row.family === 'RHS');
     assert.deepEqual([row.d_mm, row.b_mm, row.t_mm, row.r_out_mm], [d_mm, b_mm, t_mm, (t_mm > 3 ? 2.5 : 2) * t_mm]);
-    assert.equal(row.source, "placeholder corner radius (2.5 t above 3 mm, 2 t otherwise), recalled and unverified; to be confirmed against a manufacturer's table to AS/NZS 1163");
+    assert.equal(row.source, 'see sources');
   }
   for (const [name, od_mm, t_mm] of [['CHS88.9x4.0', 88.9, 4], ['CHS114.3x4.5', 114.3, 4.5], ['CHS168.3x6.4', 168.3, 6.4]] as const) {
     const row = catalog.api.section(name)!;
@@ -153,7 +153,7 @@ test('all three sheets inherit provenance and have the requested stock dimension
   ]);
   for (const row of rows) {
     assert.equal(row.thickness_mm, 3); assert.equal(row.min_roll_radius_m, 0.6);
-    assert.equal(row.verified, false); assert.match(row.source, /placeholder parameter/);
+    assert.equal(row.verified, false); assert.equal(row.source, 'design assumption; see basis');
     assert.deepEqual(catalog.api.sheet(row.name), row);
   }
   assert.equal(catalog.api.sheet('absent'), undefined);

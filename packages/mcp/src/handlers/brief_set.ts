@@ -12,7 +12,7 @@ export default handler('brief_set', async (args, env) => {
   while (all.includes(`design-${index}`)) index++;
   const id = args.design ?? all[0] ?? `design-${index}`;
   const stored = all.includes(id) ? openDesign(env.workspace, env.tool, id) : undefined;
-  const brief = api.merge(stored?.brief, args.brief);
+  const converted = {}, brief = api.merge(stored?.brief, args.brief, converted);
   // Stored ids, including legacy names, remain merge keys; only new openings need canonical ids.
   const previous = stored?.brief?.openings ?? [];
   const allocated = new Set(previous.filter(o => brief.openings?.some((next: { id: string }) => next.id === o.id)).map(o => o.id));
@@ -40,6 +40,7 @@ export default handler('brief_set', async (args, env) => {
     score: { profile: doc.profile, total: score.total, accepted: score.accepted, limited_by: score.limited_by, scope: score.scope },
     architecture: { total: architecture.total, accepted: architecture.accepted, limited_by: architecture.limited_by },
     changes: changes(before, doc), fields: fields(api, brief, measured), try: await suggestion(doc, architecture, env.briefWork),
+    ...(Object.keys(converted).length ? { converted } : {}),
     ...(lowered ? { defaults: { headroom_m: { value: headroom(brief),
       rule: 'Unstated headroom is lowered to height_max_m minus 0.30 m; stated headroom is unchanged.' } } } : {}),
     ...(score.accepted === 'yes' && architecture.accepted === 'yes' ? { next: 'design_export' } : {}) };

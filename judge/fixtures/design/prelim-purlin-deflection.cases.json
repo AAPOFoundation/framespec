@@ -1865,7 +1865,7 @@
   "kind": "graded",
   "base": "pavlow-s21-191734",
   "profile": "robotic-forming",
-  "why": "fs-judge36 (review s22 finding 1b): review s21's pavlow-191734 'low' export (base/pavlow-s21-191734.json), a cage pavilion accepted at 0.9119. Its head E23-24 stands on supports at both feet with 22 lines landing on it, read at 30 mm against 24 mm (1.25; fe3d 0.46 bolted). Its landing lines go to supports, back to E23-24 itself or to lines that are not footed arches, so it is not one-way and keeps the graded ramp: the row stays 0.8482, as before this package.",
+  "why": "fs-judge36 (review s22 finding 1b): review s21's pavlow-191734 'low' export (base/pavlow-s21-191734.json), a cage pavilion accepted at 0.9743 under the retained whole-frame reading (native beam total 0.9119). Its head E23-24 stands on supports at both feet with 22 lines landing on it, read at 30 mm against 24 mm (1.25; fe3d 0.46 bolted). Its landing lines go to supports, back to E23-24 itself or to lines that are not footed arches, so it is not one-way and keeps the graded ramp: the row stays 0.8482, as before this package.",
   "evidence": {
    "worst": "E23-24",
    "landing": 22,
