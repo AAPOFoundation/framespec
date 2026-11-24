@@ -19,9 +19,12 @@ export const api = {
     }
     const measured = structuredClone(measurements.get(key)!);
     measured.form = Object.fromEntries(form.map(word => [word, measured.form[word]!]));
+    // Disclose a ceiling-lowered default without changing existing records for stated or ordinary headroom.
+    if (brief.headroom_m === undefined && headroom(brief) < headroom({ ...brief, height_max_m: undefined }))
+      measured.headroom_m = headroom(brief);
     return measured;
   },
   plan: (brief: Brief, previous?: Spec) => plan(brief, dependencies, previous, (doc, brief) => api.measure(doc, brief)),
 };
-export default { id: 'massing', kind: 'design-planner', version: 1, requires: ['curve', 'surface', 'cage', 'formfind'],
+export default { id: 'massing', kind: 'design-planner', version: 1, requires: ['curve', 'surface', 'cage', 'formfind', 'catalog', 'profiles'],
   init(get: Get) { dependencies = get; }, api, probes: {} };

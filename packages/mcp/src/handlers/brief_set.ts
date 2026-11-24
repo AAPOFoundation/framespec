@@ -3,6 +3,7 @@ import { briefBudget, commit, handler } from '../common.ts';
 import { designs, openDesign } from '../store.ts';
 import { refuse } from '../validate.ts';
 import { changes, fields, suggestion } from '../steering.ts';
+import { headroom } from '../../../core/src/brief-defaults.ts';
 
 export default handler('brief_set', async (args, env) => {
   const reg = await registry(), all = designs(env.workspace, env.tool), api = reg.get('brief').api!;
@@ -34,9 +35,12 @@ export default handler('brief_set', async (args, env) => {
     profile: stored?.profile ?? plan.profile, frame: stored?.frame ?? plan.frame, panels: stored?.panels ?? plan.panels }, env);
   const measured = doc.brief_measured!;
   const architecture = api.score(doc);
+  const lowered = brief.headroom_m === undefined && headroom(brief) < headroom({ ...brief, height_max_m: undefined });
   return { id, built: { kind: doc.surface.kind, plan_m: measured.plan_m, height_m: measured.height_m, north_deg: measured.north_deg },
     score: { profile: doc.profile, total: score.total, accepted: score.accepted, limited_by: score.limited_by, scope: score.scope },
     architecture: { total: architecture.total, accepted: architecture.accepted, limited_by: architecture.limited_by },
     changes: changes(before, doc), fields: fields(api, brief, measured), try: await suggestion(doc, architecture, env.briefWork),
+    ...(lowered ? { defaults: { headroom_m: { value: headroom(brief),
+      rule: 'Unstated headroom is lowered to height_max_m minus 0.30 m; stated headroom is unchanged.' } } } : {}),
     ...(score.accepted === 'yes' && architecture.accepted === 'yes' ? { next: 'design_export' } : {}) };
 });

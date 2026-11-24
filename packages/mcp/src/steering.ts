@@ -2,8 +2,8 @@ import { buildDoc, registry } from '../../core/src/design.ts';
 import type { Brief, BriefMeasured, DesignDoc, Spec } from '../../core/src/model.ts';
 import { scored } from './common.ts';
 import type { briefBudget } from './common.ts';
+import { headroom } from '../../core/src/brief-defaults.ts';
 
-const headroom = (b: Brief) => b.headroom_m ?? (['pavilion', 'shelter', 'kiosk'].includes(b.use ?? '') ? 2.1 : 2.4);
 const dims = (o: any) => [o.side, o.clear_width_m, o.clear_height_m, o.sill_m];
 /** Public steering measures. Detailed form/proportion diagnostics remain in the exported record. */
 export function measures(b: Brief, m: BriefMeasured) {

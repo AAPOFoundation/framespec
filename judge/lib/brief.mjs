@@ -27,7 +27,12 @@ export const SIDES = Object.freeze({ n: 0, e: 90, s: 180, w: 270 });
 export const USES = Object.freeze(['studio', 'room', 'workshop', 'pavilion', 'shelter', 'kiosk', 'other']);
 export const FORM_WORDS = Object.freeze(['vault', 'shell', 'dome', 'free', 'box', 'ring', 'lantern', 'low', 'tall']);
 export const OPENING_DEFAULTS = Object.freeze({ door: { width_m: 0.9, height_m: 2.1, sill_m: 0 }, window: { width_m: 1.2, height_m: 1.2, sill_m: 0.9 }, skylight: { width_m: 0.6, height_m: 0.6 } });
-export const headroomOf = brief => brief.headroom_m ?? (['pavilion', 'shelter', 'kiosk'].includes(brief.use) ? 2.1 : 2.4);
+export const headroomOf = brief => {
+  if (brief.headroom_m !== undefined) return brief.headroom_m;
+  const standard = ['pavilion', 'shelter', 'kiosk'].includes(brief.use) ? 2.1 : 2.4;
+  // A stated height limit may lower only an unstated default; validation still enforces the 1.8 m floor.
+  return brief.height_max_m === undefined ? standard : Math.max(1.8, Math.min(standard, brief.height_max_m - 0.3));
+};
 
 // ---------- the brief's own well-formedness (contract section 2.1), read by doc-wellformed
 const num = (x, lo, hi) => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi;
@@ -42,7 +47,7 @@ export function briefFault(b) {
   if (b.use !== undefined && !USES.includes(b.use)) return 'brief.use';
   if (b.area_m2 !== undefined && !num(b.area_m2, 4, 400)) return 'brief.area_m2';
   if (b.headroom_m !== undefined && !num(b.headroom_m, 1.8, 6)) return 'brief.headroom_m';
-  if (b.height_max_m !== undefined && !num(b.height_max_m, headroomOf(b) + 0.3, 20)) return 'brief.height_max_m';
+  if (b.height_max_m !== undefined && !num(b.height_max_m, Math.max(1.8, headroomOf(b)) + 0.3, 20)) return 'brief.height_max_m';
   if (b.form !== undefined) {
     if (!Array.isArray(b.form) || b.form.length > 3 || !b.form.every(w => typeof w === 'string' && w.length > 0) || new Set(b.form).size !== b.form.length) return 'brief.form';
     if ((b.form.includes('low') && b.form.includes('tall')) || b.form.filter(w => CONFLICT.includes(w)).length > 1) return 'brief.form: a refused pair';

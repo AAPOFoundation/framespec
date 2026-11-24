@@ -1,4 +1,5 @@
 import type { Brief, BriefMeasured, BriefOpening, Spec } from '../../model.ts';
+import { headroom } from '../../brief-defaults.ts';
 import { architecture } from './architecture.ts';
 
 const fault = (field: string, what: string, fix: string): never => { throw new Error(`brief.${field}: ${what}; ${fix}`); };
@@ -9,7 +10,7 @@ function keys(v: any, allowed: string[], path: string) {
 }
 function range(v: any, low: number, high: number, path: string) {
   if (v !== undefined && (typeof v !== 'number' || !Number.isFinite(v) || v < low || v > high))
-    fault(path, 'number outside the allowed range', `use ${low} to ${high}`);
+    fault(path, 'number outside the allowed range', `use ${low.toFixed(2)} to ${high.toFixed(2)}`);
 }
 function choice(v: any, values: string[], path: string) {
   if (v !== undefined && !values.includes(v)) fault(path, 'unknown value', `use ${values.join(', ')}`);
@@ -27,14 +28,13 @@ const forms: Record<string, string[]> = {
   lantern: ['roof lantern', 'clerestory', 'roof monitor'],
   low: ['squat', 'ground hugging'], tall: ['lofty', 'high'],
 };
-const headroom = (b: Brief) => b.headroom_m ?? (['pavilion', 'shelter', 'kiosk'].includes(b.use ?? '') ? 2.1 : 2.4);
 const set = (target: any, patch: any) => {
   for (const [k, v] of Object.entries(patch)) { if (v === null) delete target[k]; else target[k] = structuredClone(v); }
 };
 function validate(b: Brief): Brief {
   choice(b.use, ['studio', 'room', 'workshop', 'pavilion', 'shelter', 'kiosk', 'other'], 'use');
   range(b.area_m2, 4, 400, 'area_m2'); range(b.headroom_m, 1.8, 6, 'headroom_m');
-  range(b.height_max_m, headroom(b) + 0.3, 20, 'height_max_m'); range(b.north_deg, 0, 360, 'north_deg');
+  range(b.height_max_m, Number((headroom(b) + 0.3).toFixed(10)), 20, 'height_max_m'); range(b.north_deg, 0, 360, 'north_deg');
   if (b.north_deg === 360) fault('north_deg', '360 is outside [0,360)', 'use 0 for north');
   choice(b.axis, ['ns', 'ew'], 'axis');
   if (b.form !== undefined) {

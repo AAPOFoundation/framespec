@@ -18,7 +18,7 @@ export type FormValues = {
   courtyard_m2: number; top_share: number; lantern_drop_share: number; height_over_sqrt_footprint: number;
 };
 export type Measured = {
-  north_deg: number; footprint_m2: number; usable_m2: number; headroom_share: number; plan_m: { ew: number; ns: number };
+  north_deg: number; footprint_m2: number; usable_m2: number; headroom_m?: number; headroom_share: number; plan_m: { ew: number; ns: number };
   height_m: number; lowest_m: number; axis: 'ns' | 'ew' | 'none'; site_overrun_m: number; openings: OpeningMeasure[];
   form: Record<string, boolean | null>; form_values: FormValues;
   proportions: { rise_over_span: number; height_over_length: number; opening_wall_share: Record<string, number | null> };
@@ -26,7 +26,7 @@ export type Measured = {
 export type Dependency = { api: Record<string, any>; probes?: Record<string, (input: any) => any> };
 export type Get = (id: string) => Dependency;
 export const round = (n: number, digits = 3) => Number(n.toFixed(digits));
-export const headroom = (b: Brief) => b.headroom_m ?? (['pavilion', 'shelter', 'kiosk'].includes(b.use ?? '') ? 2.1 : 2.4);
+export { headroom } from '../../brief-defaults.ts';
 export const dimensions = (o: Opening) => ({ width_m: o.width_m ?? (o.kind === 'door' ? 0.9 : o.kind === 'window' ? 1.2 : 0.6),
   height_m: o.height_m ?? (o.kind === 'door' ? 2.1 : o.kind === 'window' ? 1.2 : 0.6), sill_m: o.sill_m ?? (o.kind === 'window' ? 0.9 : 0) });
 export const bearing: Record<Side, number> = { n: 0, e: 90, s: 180, w: 270, top: 0 };

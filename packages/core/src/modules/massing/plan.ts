@@ -30,20 +30,45 @@ export function seed(b: Brief, get: Get): Input {
       if (!low) rise = width / 2;
       p = curve.segmental(width, rise);
     }
+    if (b.height_max_m !== undefined && rise > b.height_max_m) {
+      rise = b.height_max_m;
+      p = kind === 'shell' ? curve.threeCentred(width, rise, low ? 1.2 : 1.5) : curve.segmental(width, rise);
+    }
     const usableWidth = section(p, curve).width(h);
     if (!(usableWidth > 0)) fault('headroom_m', `${h} m reaches the crown of the ${kind}; lower headroom or choose a taller form`);
     surface = { kind: 'extrude', profile: p, length_m: area / usableWidth };
   } else if (kind === 'dome') {
     profile = 'robotic-forming';
-    const sweep = 330, crown = b.openings?.some(o => o.kind === 'skylight') ? 0.5 : 0;
-    const R = low ? (16 + 2.6 ** 2) / (2 * 2.6) : Math.sqrt(h * h + crown * crown + area / (sweep / 360 * Math.PI));
-    const rise = low ? 2.6 : R, base = low ? 4 : R, zc = rise - R;
+    // An entrance needs a meridian gap; without one, close the ring that carries the crown cap.
+    const sweep = door ? 330 : 360, crown = b.openings?.some(o => o.kind === 'skylight') ? 0.5 : 0;
+    let R = low ? (16 + 2.6 ** 2) / (2 * 2.6) : Math.sqrt(h * h + crown * crown + area / (sweep / 360 * Math.PI));
+    let rise = low ? 2.6 : R, base = low ? 4 : R, zc = rise - R;
+    const height = b.height_max_m;
+    if (!low && height !== undefined && zc + Math.sqrt(R * R - crown * crown) > height) {
+      // Solve the circle through the crown at the ceiling and the usable radius at headroom.
+      // The usable annular sector has area fraction*pi*(radius_at_headroom^2 - crown^2).
+      const delta = height - h;
+      if (delta <= 0) fault('headroom_m', 'headroom reaches the dome crown; lower headroom or raise height_max_m');
+      zc = (height + h - area / (sweep / 360 * Math.PI * delta)) / 2;
+      R = Math.hypot(crown, height - zc);
+      base = Math.sqrt(R * R - zc * zc);
+    }
     surface = { kind: 'revolve', sweep_deg: sweep, profile: { start: [base, 0],
       segments: [{ to: [crown, zc + Math.sqrt(R * R - crown * crown)], radius_m: R, bulge: 'right' }] } };
     north = b.north_deg ?? norm((door ? bearing[door.side] : 0) + 90 + sweep / 2);
     if (b.openings?.some(o => o.side !== 'top' && norm(bearing[o.side] - north + 90 + sweep / 2) !== 0))
       fault('openings', 'the dome has one gap; use box for openings on different sides, or change north_deg');
     frame = { rib_section: 'SHS75x75x4.0', purlin_section: 'CHS88.9x4.0', rib_spacing_m: 1.2, purlin_spacing_m: 2.5 };
+    if (crown === 0) {
+      // Wider caps need fewer rafters at the crown, with clearance from the actual section and forming limits.
+      const catalog = get('catalog').api, fabrication = get('profiles').api.get(profile);
+      const rib = catalog.section(frame.rib_section), ring = catalog.section(frame.purlin_section);
+      const sheetRadius_m = fabrication.limits.cladding?.min_form_radius_m?.value ?? catalog.sheet(sheet.sheet).min_roll_radius_m ?? 0.3;
+      const radius_m = Math.max(sheetRadius_m, ring.depth_mm / 1000 * catalog.limit(`roll.min_radius_per_depth.${ring.family}`, fabrication));
+      const width_m = (rib.od_mm ?? rib.b_mm) / 1000, turn_rad = sweep * Math.PI / 180;
+      const count = Math.floor(turn_rad / (2 * Math.asin(Math.min(1, width_m / (2 * radius_m)))) + 1e-9);
+      frame.rib_spacing_m = Math.max(frame.rib_spacing_m, Math.ceil(turn_rad * base / count * 100) / 100);
+    }
   } else {
     profile = 'robotic-forming'; north = b.north_deg ?? 0;
     frame = { rib_section: 'CHS88.9x4.0', purlin_section: 'CHS88.9x4.0', rib_spacing_m: 3, purlin_spacing_m: 1.5 };

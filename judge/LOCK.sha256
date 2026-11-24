@@ -514,7 +514,7 @@ f417f52a48d476b49a8db7ba17009a4577f930ba64e188d348a14caa0963f298  data  judge:fi
 6413ec864af67f4e772df97999e697a0d8c6a5259c4674778adeadcc767dfb5a  data  judge:jobs.json
 4709e38b2fbd6765266f3dc56c1f8ff8a0e6f1f741c09b97315ca6e7bdc9f796  code  judge:lib/api.mjs
 d1bd20d27c491ba77f3eebdf1f69250e5143cfbec514d84782f35a1cf3924034  code  judge:lib/bilinear.mjs
-d4ced49a67d77bb156db0af209b9aea344e0e3c425934b6f31fc12dbe8754095  code  judge:lib/brief.mjs
+1effa55a615780262ee5e9e8d008bde7e605e6783e20b3c2f3a20c04eea65934  code  judge:lib/brief.mjs
 73b64cd4066d4b56dc9c2fe970571015194253c5be888e19c73d53fa8133a395  code  judge:lib/cage.mjs
 b336a6dfb5cf6fef363e55c353c348232880897d49e1f5421bd29025facc5664  code  judge:lib/cases.mjs
 c9516b7b78c6a1f6bab44a028d7ea89f921906e14e54a99262b535e135c16c3e  code  judge:lib/contract.mjs
@@ -554,6 +554,7 @@ a56674b736b4159a822771bac732d0c47c991b99e18a7607754c6ee35ea4d488  code  judge:mu
 56cd40313f157aecd47ae4897c7e31341c7c3e1ac0c63bd0bfb5e0e01ad2651e  data  judge:oracles.json
 79cca7eedba4ce2ce20fe65b8e88549a94d91b38e5c5884581686d498afa4367  code  judge:pilot/BRIEF-PILOT.md
 05ccd78e34c2908e937be7bf6569e12624f5b2059d9bbdd60ace81cebacd8c36  data  judge:pilot/baseline-3513179.json
+ce274c7721d820de10a0e8c414e2e16901c2db7d28a8d0dc628783862a1f8d08  code  judge:pilot/brief-headroom.test.mjs
 31e09a5899c96e5a22defe83856e07931079e8b4498524eea647bb12398da292  code  judge:pilot/brief-score.mjs
 a336abecf84e43c1496745b4abce258ea42c721165f29c19097978ea4c0d4934  code  judge:pilot/brief-unseen.test.mjs
 85944ae5e87e433b941d056e6457af8615075a22e5f5174337a767308fa9d9f2  code  judge:pilot/cases.mjs

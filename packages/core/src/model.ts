@@ -68,7 +68,7 @@ export type Brief = {
   site?: { size_m: [number, number]; long_axis?: 'ns' | 'ew' | 'any' }; axis?: 'ns' | 'ew'; north_deg?: number;
 };
 export type BriefMeasured = {
-  north_deg: number; footprint_m2: number; usable_m2: number; headroom_share: number; plan_m: { ew: number; ns: number };
+  north_deg: number; footprint_m2: number; usable_m2: number; headroom_m?: number; headroom_share: number; plan_m: { ew: number; ns: number };
   height_m: number; lowest_m: number; axis: 'ns' | 'ew' | 'none'; site_overrun_m: number;
   openings: { id: string; side: BriefOpening['side']; pass: boolean; clear_width_m: number; clear_height_m: number; sill_m: number }[];
   form: Record<string, boolean | null>;
