@@ -74,6 +74,11 @@ function bodyOf(surface: unknown, m: Measurements, note = false): Record<string,
 }
 const STATUS = 'cage only; not yet scored as a building: run frame_set, then panels_set';
 export const api = { build: (input: unknown) => { const h = open(input); return { cage: structuredClone(h.built.cage), measurements: structuredClone(full(input)) }; },
+  // A sampling pass holds one surface and face; resolve their inputs once.
+  facePoint: (input: unknown, face: string) => {
+    const S = open(input).surface, f = S.faceIndex(face);
+    return (s: number, t: number) => S.point(f, ...at2([s, t]));
+  },
   cage, work: workOf, measure: (input: unknown) => structuredClone(full(input)), short: (m: Measurements) => shortForm(m),
   /**
    * What a cage design adds to a tool result: its status line while it has neither frame nor panels (state() gives it otherwise), its measurements, in full on design_new and the summary of
@@ -89,7 +94,7 @@ export const api = { build: (input: unknown) => { const h = open(input); return 
 const where = (i: { surface: unknown; face: string; at: unknown }) => { const h = open(i.surface); return { S: h.surface, f: h.surface.faceIndex(i.face), at: at2(i.at) }; };
 export const probes = {
   'cage.build': ({ surface }: { surface: CageSurface }) => cage(surface),
-  'cage.point': (i: { surface: unknown; face: string; at: unknown }) => { const { S, f, at } = where(i); return S.jet(f, ...at).p; },
+  'cage.point': (i: { surface: unknown; face: string; at: unknown }) => { const { S, f, at } = where(i); return S.point(f, ...at); },
   'cage.normal': (i: { surface: unknown; face: string; at: unknown }) => { const { S, f, at } = where(i); return S.normal(f, ...at); },
   'cage.curvature': (i: { surface: unknown; face: string; at: unknown }) => {
     const { S, f, at } = where(i), e = S.jet(f, ...at);

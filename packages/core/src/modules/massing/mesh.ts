@@ -43,8 +43,9 @@ export function skin(doc: Document, get: Get, north: number): Skin {
     const surface = cage ? raw : mod.api.normalise(raw.kind === 'formfind' ? { kind: 'patch', control: raw.control } : raw);
     const faces: string[] = cage ? mod.api.cage(surface).faces.map((f: { id: string }) => f.id) : [''];
     for (const face of faces) {
+      const onFace = cage ? mod.api.facePoint(surface, face) : undefined;
       const point = (u: number, v: number): Point3 => compass(cage ?
-        mod.probes!['cage.point']!({ surface, face, at: [u, v] }) : mod.api.point(surface, u, v), north);
+        onFace(u, v) : mod.api.point(surface, u, v), north);
       const n = cage ? 48 : 256;
       gridMesh(Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n + 1 }, (_, j) => point(i / n, j / n))));
       samples.push(...sampleSurface(point, cage ? 24 : 128));

@@ -99,22 +99,29 @@ export function createSurface(cage: Cage) {
   const { mesh, adj, root } = nodeCache(cage), ids = new Map(cage.faces.map((f, i) => [f.id, i]));
   const faceIndex = (id: string) => { const f = ids.get(id); if (f === undefined) throw new Error(`surface.face: no live face ${String(id).slice(0, 40)}; use an id from the cage`); return f; };
   /** The limit surface at (s, t) of face f, with derivatives in the face's own parameters; within CUT of an irregular corner the vertex mask. */
-  function jet(f: number, s: number, t: number): Eval {
+  function evaluate(f: number, s: number, t: number, pointOnly: boolean): Eval | Vec3 {
     let node = root(f), u = s, v = t, M: Matrix = [[1, 0], [0, 1]];
     for (let level = 0; level <= 70; level++) {
       const cyc = node.mesh.F[node.f]!, scale = 2 ** -node.depth;
       for (let c = 0; c < 4; c++) if (Math.max(Math.abs(u - CU[c]!), Math.abs(v - CV[c]!)) * scale <= CUT) {
         const info = vertexInfo(node.mesh, node.adj, cyc[c]!); if (info.cls !== 'irregular') continue;
+        if (pointOnly) return limitPoint(node.mesh, node.adj, cyc[c]!);
         const z: Vec3 = [0, 0, 0];
         return { p: limitPoint(node.mesh, node.adj, cyc[c]!), su: z, sv: z, suu: z, suv: z, svv: z, n: maskNormal(node.mesh, node.adj, cyc[c]!), corner: { vertex: node.orig[c] ?? -1, edges: info.n, sharp: info.k } };
       }
       const W = node.window();
-      if (W) { const d = carry(bspline(W, u, v), M); return { ...d, n: unit(cross(d.su, d.sv)) }; }
+      if (W) {
+        if (pointOnly) return sum2(W, B0(u), B0(v));
+        const d = carry(bspline(W, u, v), M); return { ...d, n: unit(cross(d.su, d.sv)) };
+      }
       const q = u > 0.5 ? (v > 0.5 ? 2 : 1) : v > 0.5 ? 3 : 0;
-      [u, v] = CHILD[q]!(u, v) as [number, number]; M = times(TURN[q]!, M); node = node.kid(q);
+      [u, v] = CHILD[q]!(u, v) as [number, number]; if (!pointOnly) M = times(TURN[q]!, M); node = node.kid(q);
     }
     throw new Error('surface.evaluate: the evaluation did not reach a regular face; use a cage with fewer sharp irregular corners');
   }
+  const jet = (f: number, s: number, t: number) => evaluate(f, s, t, false) as Eval;
+  // Position-only sampling uses the exact same sum; it needs no derivatives or normal.
+  const point = (f: number, s: number, t: number) => evaluate(f, s, t, true) as Vec3;
   /** Exterior normal: at a corner with a sharp edge, where the mask gives none, the one-sided normal a hair inside the face. */
   function normal(f: number, s: number, t: number): Vec3 {
     const e = jet(f, s, t); if (e.n) return e.n;
@@ -136,5 +143,5 @@ export function createSurface(cage: Cage) {
     // a boundary vertex has one tangent plane; a vertex with a crease across it has two, and a vertex with three sharp edges none: null
     return { info, p: limitPoint(mesh, adj, v), n: smooth ?? (info.k === 2 && info.boundary ? normal(info.around[0]!.f, CU[info.around[0]!.c]!, CV[info.around[0]!.c]!) : null) };
   }
-  return { cage, mesh, adj, faceIndex, jet, normal, leaves, vertex };
+  return { cage, mesh, adj, faceIndex, point, jet, normal, leaves, vertex };
 }
