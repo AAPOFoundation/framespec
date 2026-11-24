@@ -272,7 +272,9 @@ test('Cage, Trunk, Roof and Region instructions replay over MCP stdio at their s
       : tool === 'frame_set' ? { rib_section: args.rib_section, purlin_section: args.purlin_section, rib_spacing_m: 3, purlin_spacing_m: 1.5 } : args]);
     const { results } = await replay(calls);
     const totals = results.slice(1).map(r => Number((r.score ?? r).total.toFixed(4))).join(', ');
-    const line = name === 'cage' ? totalLines[6] : recipeDoc.match(new RegExp(`^${name[0].toUpperCase() + name.slice(1)}: (.+)$`, 'm'))![1];
+    // Cage retains separate Totals and Frame lines for the cage-skin documentation contract.
+    const line = name === 'cage' ? recipeDoc.match(/^### Cage:[\s\S]*?^(Totals: .+\nFrame: .+)$/m)![1].replace('\n', ' ')
+      : recipeDoc.match(new RegExp(`^${name[0].toUpperCase() + name.slice(1)}: (.+)$`, 'm'))![1];
     assert.ok(line.includes(`${totals}. Frame: ${results[1].members} members, ${results[1].unique_types} types, ${results[1].mass_kg.toFixed(2)} kg. Panels: ${results[2].panels}, ${results[2].unique_types} types.`), line);
     assert.equal(results.at(-1).accepted, 'yes');
   }

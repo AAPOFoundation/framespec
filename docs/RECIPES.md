@@ -36,15 +36,15 @@ Totals: 0.3938, 0.5533, 0.9683, 0.9683, 0.9683.
 ```json
 {"kind":"cage","box_m":[6,4,3],"divisions":[3,2,1],"remove":["bottom-*"]}
 ```
-Totals: 0.5567, 0.979, 0.979, 0.979. Frame: 101 members, 12 types, 1679.80 kg. Panels: 144, 21 types. conventional-2026: 0.5467, not accepted (member-shape-allowed).
+Totals: 0.5567, 0.979, 0.979, 0.979.
+Frame: 101 members, 12 types, 1679.80 kg. Panels: 144, 21 types. conventional-2026: 0.5467, not accepted (member-shape-allowed).
 Use Free's first five calls with this surface, omit `supports`, ribs 3 m/purlins 1.5 m. Edge classes refine to fit sheets/skin; `panels_set` fills cells without T-junctions.
 ### Ring: dimensioned sculpture, about 8 m across and 2 m thick
-Use these calls with no spec.brief: architecture is unscored. Infer no floor/headroom requirement for a dimensioned sculpture; keep explicit building requirements on the brief path.
 ```json
 [["design_new",{"name":"ring","profile":"robotic-forming","surface":{"kind":"cage","torus_m":[3.5,1.5],"divisions":[8,4]}}],["frame_set",{"rib_section":"CHS88.9x4.0","rib_spacing_m":3,"purlin_section":"CHS88.9x4.0","purlin_spacing_m":1.5,"supports":"low"}],["panels_set",{"sheet":"AL5005-3.0-1500x3000"}],["design_score",{}],["design_export",{"format":"json"}],["design_export",{"format":"schedule","out":"pack"}]]
 ```
-Ring: 0.5498, 0.9764, 0.9764, 0.9764, 0.9764. Frame: 288 members, 11 types, 4361.41 kg. Panels: 576, 14 types. Skin/frame: 8.121 x 8.121 x 2 m (within 2%).
-`box_m` and `torus_m` size controls; body measures the limit body. Boxes fill box_m; toruses shrink. For diameter D/thickness T, use r=T/(2 x thickness factor), R=D/(2 x outer factor)-r from body.limit_over_cage; read body again. Wider spacings may not reduce cells set by sheet/skin tolerance.
+Ring: 0.5498, 0.9764, 0.9764, 0.9764, 0.9764. Frame: 288 members, 11 types, 4361.41 kg. Panels: 576, 14 types. Skin/frame (body 8.121 x 8.121 x 2 m), within 2%: 288 members, 576 panels, 0.9764 accepted.
+No spec.brief for a dimensioned sculpture: architecture is unscored; infer no floor/headroom. Use the brief path for explicit building requirements. `box_m` and `torus_m` size controls; body measures the limit body. Boxes fill box_m; toruses shrink. For diameter D/thickness T, use r=T/(2 x thickness factor), R=D/(2 x outer factor)-r from body.limit_over_cage; read body again. Wider spacings may not reduce cells set by sheet/skin tolerance.
 ### Entrance: 6 x 4 x 3 m cage, long-side entrance
 Retain y0-1-2, the wall band above the two removed faces. Use low supports; a brief alone cannot cut a cage. Boundary opening: 2 x 2 m; steel reduces clear passage.
 ```json

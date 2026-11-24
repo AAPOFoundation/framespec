@@ -202,10 +202,7 @@ for (const [id, brief] of briefs.slice(8)) await test(`${id} initial witness (be
   } catch (error: any) { const row = witnesses.find(x => x.id === id); if (row) row.error = error.message; else witnesses.push({ id, input, error: error.message }); }
   save();
 });
-// Known failures, listed not hidden (19 Nov 2026): the ring briefs meet the geometry but the cage is refused on fabrication
-// (B23 0.535, B24 0.502; the s22 cage-top reading). Node reports them as todo; remove an entry when it passes.
-const KNOWN_FAIL: Record<string, string> = { B23: 'ring cage refused on fabrication (0.535, s22 cage tops)', B24: 'ring cage refused on fabrication (0.502, s22 cage tops)' };
-for (const [id, brief] of briefs) await test(`${id} plan/build/measure/fabrication and determinism`, { todo: KNOWN_FAIL[id] }, () => {
+for (const [id, brief] of briefs) await test(`${id} plan/build/measure/fabrication and determinism`, () => {
   let result: any = { id, brief };
   try {
     const attempt = (b: Brief) => { try { return api.plan(b); } catch (e) { if (e instanceof MassingRefusal) return e.closest; throw e; } };
@@ -214,11 +211,23 @@ for (const [id, brief] of briefs) await test(`${id} plan/build/measure/fabricati
     Object.assign(result, { plan, measured: plan.measured, unmet: plan.unmet });
     const { profile, surface, frame, panels } = plan;
     const doc = buildDoc({ id: id.toLowerCase(), profile, surface, frame, panels }, reg), m = api.measure({ ...doc, north_deg: plan.north_deg }, brief);
+    if (brief.form?.includes('ring')) {
+      const supports = doc.frame.supports.map(s => s.at);
+      assert.ok(supports.length >= 3, `${id}: at least three supports`);
+      const a = supports[0]!, b = supports.find(p => Math.hypot(p[0] - a[0], p[1] - a[1]) > 1e-6)!;
+      assert.ok(b, `${id}: distinct support positions`);
+      const offset_m = Math.max(...supports.map(p => Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / Math.hypot(b[0] - a[0], b[1] - a[1])));
+      assert.ok(offset_m > 1e-3, `${id}: supports must not lie on one plan line`);
+      const angles = supports.map(p => Math.atan2(p[1], p[0])).sort((x, y) => x - y);
+      const gaps = angles.map((angle, i) => (angles[i + 1] ?? angles[0]! + 2 * Math.PI) - angle);
+      assert.ok(Math.max(...gaps) < Math.PI, `${id}: supports must surround the courtyard`);
+    }
     assert.equal(JSON.stringify(m), JSON.stringify(api.measure({ ...doc, north_deg: plan.north_deg }, brief)), 'measure is byte-identical');
     Object.assign(result, { plan, measured: m, unmet: unmet(m, brief) }); results.push(result); save();
     const report = score(id, 'plan', { ...doc, brief, brief_measured: m }).reports[0];
     Object.assign(result, { total: report.total, accepted: report.accepted, limited_by: report.limited_by }); save();
     assert.deepEqual(result.unmet, [], `${id} unmet requirements`); assert.ok(report.accepted && report.total >= 0.8, `${id} fabrication ${report.total}: ${report.limited_by}`);
+    assert.equal(report.architecture.accepted, true, `${id}: architecture accepted`);
     const honest = report.architecture.rows.find((row: any) => row.id === 'brief-honest');
     assert.equal(honest.score, 1, `${id}: ${JSON.stringify(honest)}`);
   } catch (error: any) {

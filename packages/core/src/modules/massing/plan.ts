@@ -8,6 +8,9 @@ const norm = (d: number) => (d % 360 + 360) % 360;
 const sheet = { sheet: 'AL5005-3.0-1500x3000', joint_m: 0.01 };
 const fault = (field: string, what: string): never => { throw new Error(`massing.plan.brief.${field}: ${what}`); };
 export type Input = Omit<Spec, 'id'> & { north_deg: number };
+/** Alternating live faces crease every shared edge of the ring's quad grid. */
+const ringFolds = (remove: string[]) => Array.from({ length: 8 }, (_, a) => Array.from({ length: 8 }, (_, j) =>
+  (a + j) % 2 === 0 && !remove.includes(`ring-${a}-${j}`) ? `ring-${a}-${j}` : null)).flat().filter((id): id is string => id !== null);
 /** Section 8 starting witnesses selected by brief requirements, not by id or use labels. */
 export function seed(b: Brief, get: Get): Input {
   const words = b.form ?? [], h = headroom(b), area = b.area_m2 ?? 24, curve = get('curve').api;
@@ -82,13 +85,16 @@ export function seed(b: Brief, get: Get): Input {
         [6.5 * i / 3, 6.5 * j / 3, h + (i === 0 || i === 3 || j === 0 || j === 3 ? 0.2 * i / 3 : 2.6 + 0.4 * j / 3)])) };
       if (door) frame.supports = 'low';
     } else if (kind === 'ring') {
+      // The underside bridge preserves the handle but its lowest nodes lie on one chord.
+      // Carry the ring around its open boundary; crease the cage into buildable planar bays.
+      frame.supports = 'perimeter';
       const remove: string[] = [];
       for (let a = 0; a < 8; a++) for (let j = 4; j < 8; j++) remove.push(`ring-${a}-${j}`);
       for (const o of b.openings ?? []) if (o.side !== 'top') {
         const angle = norm(90 - bearing[o.side] + north), index = Math.floor(angle / 45) % 8;
         remove.push(`ring-${index}-0`, `ring-${(index + 7) % 8}-0`);
       }
-      surface = { kind: 'cage', torus_m: [area > 50 ? 3.8 : 3, 1.9], divisions: [8, 8], remove: [...new Set(remove)] };
+      surface = { kind: 'cage', torus_m: [area > 50 ? 3.8 : 3, 1.9], divisions: [8, 8], remove: [...new Set(remove)], crease: ringFolds(remove) };
     } else {
       let x = area <= 12 ? 4.8 : area <= 16 ? 4.8 : area <= 20 ? 6 : kind === 'lantern' && area <= 24 ? 6.5 : 7;
       let y = area <= 12 ? 3.8 : area <= 16 ? 4.8 : area <= 20 ? 4.5 : 5;
@@ -172,6 +178,7 @@ function search(brief: Brief, get: Get, previous?: Spec, read: typeof measure = 
       if (evaluation === 1 && get('cage').api.measure(s).handles === 0) {
         const bridge = Array.from({ length: 8 }, (_, i) => i).find(i => !s.remove.includes(`ring-${i}-0`))!;
         next.remove = s.remove.filter((id: string) => ![4, 5, 6, 7].some(j => id === `ring-${bridge}-${j}`));
+        next.crease = ringFolds(next.remove);
       }
     }
     else {

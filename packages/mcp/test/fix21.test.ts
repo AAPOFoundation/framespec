@@ -68,11 +68,12 @@ test('every reply that returns a cage states its limit body beside the input: a 
 });
 
 test('docs/RECIPES.md states the pilot ring as it builds: at its asked size it is accepted (the pilot pavilion is now the entrance recipe, replayed in docs.test.ts)', async () => {
-  const recipes = readFileSync(join(root, 'docs/RECIPES.md'), 'utf8'), SHEET = { sheet: 'AL5005-3.0-1500x3000' }, calls = async (name: string, surface: object) => {
-    const ws = workspace(); await call(ws, 'design_new', { ...FREE[0]![1], name, surface }); const frame = await call(ws, 'frame_set', FRAME);
-    return { frame, panels: await call(ws, 'panels_set', SHEET) };
-  };
-  const ring = await calls('ring', JSON.parse(recipes.match(/^### Sizing a cage[^\n]*\n[\s\S]*?```json\n([\s\S]*?)^```/m)![1]));
+  const recipes = readFileSync(join(root, 'docs/RECIPES.md'), 'utf8');
+  // fs-recipes replaced the surface-only sizing example with explicit Ring calls, including low supports.
+  const steps: [string, any][] = JSON.parse(recipes.match(/^### Ring: dimensioned sculpture, about 8 m across and 2 m thick\n```json\n([\s\S]*?)^```/m)![1]);
+  const ws = workspace(), results = [];
+  for (const [tool, args] of steps.slice(0, 3)) results.push(await call(ws, tool, args));
+  const ring = { frame: results[1], panels: results[2] };
   assert.ok(recipes.includes(`(body ${ring.panels.body.limit_body_m[0]} x ${ring.panels.body.limit_body_m[1]} x ${ring.panels.body.limit_body_m[2]} m)`));
   assert.ok(recipes.includes(`${ring.frame.members} members, ${ring.panels.panels} panels, ${ring.panels.score.total.toFixed(4)} accepted.`) && ring.panels.score.accepted === 'yes');
 });

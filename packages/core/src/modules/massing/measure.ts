@@ -29,7 +29,7 @@ export function measure(doc: Document, brief: Brief, get: Get): Measured {
   if (!exact) for (const side of ['n', 'e', 's', 'w'] as const) if (!asked.some(o => o.side === side))
     all.push({ id: `unasked-${side}`, kind: 'door', side });
   const walls = all.filter(o => o.side !== 'top');
-  const wallOpenings = exact ? walls.map(exact.opening) : meshOpenings(geometry.triangles, sampled, walls, h);
+  const wallOpenings = exact ? walls.map(exact.opening) : meshOpenings(geometry.triangles, sampled, walls, h, asked);
   const hull = all.some(o => o.side === 'top') ? integrated.hull.map(p => compass([p[0], p[1], 0], north).slice(0, 2) as [number, number]) : [];
   // The entire roof passage counts, including an open meridian gap joined to the crown hole.
   let wallIndex = 0;

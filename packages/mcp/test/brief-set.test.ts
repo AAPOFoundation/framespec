@@ -186,7 +186,9 @@ await test('guide jobs retain deterministic compact replies, unchanged exported 
   });
   writeFileSync(join(run, 'legacy.json'), JSON.stringify(baseline, null, 2) + '\n');
   // fs-sources changes only source labels in parts.json, and thus its export reply bytes/hash.
-  // All document/spec hashes and the complete updated reply hashes remain pinned.
+  // This replays live docs, not locked jobs: fs-recipes changed Free's controls to 1/4.6 m
+  // (document/spec hashes), added JSON + schedule-to-pack exports (reply hash), and added
+  // explicit Ring/Entrance call arrays. Pin all eight recipes; the other five are unchanged.
   assert.deepEqual(baseline, [
   {
     "id": "vault",
@@ -208,9 +210,9 @@ await test('guide jobs retain deterministic compact replies, unchanged exported 
   },
   {
     "id": "free",
-    "replies": "8037c9d1a0a9abd2e7db06b93676bcf3674aa4efe0904a186e946b3ae4920ee9",
-    "document": "0ef2c78f9ff6bfd8f20ca5b3c6710a8a8701a632737aea0942d3ca8cab82fdd2",
-    "spec_hash": "5fab4ec384a9335f"
+    "replies": "9d5f8a2478815494a216644da210fc791070b80935fc569a0e03faf884986d4a",
+    "document": "66c56847b252a1b7d5d5c3a5b61dd51ff98ff4d137fdb988e9b590118ef4a52d",
+    "spec_hash": "811914c655a9ce78"
   },
   {
     "id": "four-edges",
@@ -223,6 +225,18 @@ await test('guide jobs retain deterministic compact replies, unchanged exported 
     "replies": "88a53d751b7ae3bf87975c1bea2ae47add3f49dcc660f8e797fe33c9f6cec790",
     "document": "e489a811cb5aaa7adddad916647c9e0a93ae7456fe0bba13ef327a98fe16c451",
     "spec_hash": "f170632d544f3af5"
+  },
+  {
+    "id": "ring",
+    "replies": "502f720cd61166fedd003b8060226965ea2d102ca996cb855f6bd84eb7ba69c6",
+    "document": "27dd91a8e06b7c1e80bee34be6372a29f2d6cf88b8f36e63e5fbba969cadf0c2",
+    "spec_hash": "570697a45feff10c"
+  },
+  {
+    "id": "entrance",
+    "replies": "228ddb7e3ab064309dedcb6d98ed7dbd23f1dc51b47bdef9ddbebf3d63867161",
+    "document": "9c03de0491ef3fb79b15d3e1812f3593399adf3aff775f0e20d00913e5f0ed11",
+    "spec_hash": "644e138e9675bab7"
   }
 ]);
 });

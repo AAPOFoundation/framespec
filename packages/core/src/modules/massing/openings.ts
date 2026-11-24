@@ -27,7 +27,7 @@ const nearest = (poly: Polygon, axis: number, c: number) => {
   for (const p of poly) { a = Math.min(a, p[axis]!); b = Math.max(b, p[axis]!); }
   return c < a ? a - c : c > b ? c - b : 0;
 };
-export function meshOpenings(triangles: Triangle[], r: Raster, openings: Opening[], headroom: number): OpeningMeasure[] {
+export function meshOpenings(triangles: Triangle[], r: Raster, openings: Opening[], headroom: number, requested: Opening[]): OpeningMeasure[] {
   const used = new Map<string, [number, number][]>(), out: OpeningMeasure[] = [];
   for (const o of openings) {
     const d = dimensions(o), top = o.side === 'top', lateral = o.side === 'e' || o.side === 'w' ? 1 : 0;
@@ -77,7 +77,8 @@ export function meshOpenings(triangles: Triangle[], r: Raster, openings: Opening
     for (const candidate of candidates) {
       const { c, target } = candidate;
       if (!top && occupied.some(([a, b]) => c + d.width_m / 2 > a && c - d.width_m / 2 < b)) continue;
-      let width = 2 * Math.min(c - r.lo[lateral]!, r.hi[lateral]! - c), height = r.hi[2] - d.sill_m;
+      // Requested clearance follows the skin, capped at 100 m when unobstructed. Suggested entrances stay within the plan.
+      let width = requested.some(a => a.id === o.id) ? 100 : 2 * Math.min(c - r.lo[lateral]!, r.hi[lateral]! - c), height = r.hi[2] - d.sill_m;
       if (top) { width = r.hi[0] - r.lo[0]; height = r.hi[1] - r.lo[1]; }
       let minimumSill = 0;
       for (const triangle of near) {
