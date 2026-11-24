@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContext } from '../../../judge/lib/api.mjs';
@@ -17,9 +17,9 @@ const firstCall = guide.split('## Optional hand shaping')[0]!;
 const jobs = JSON.parse(read('judge/jobs.json'));
 const thresholds = JSON.parse(read('judge/thresholds.json'));
 const blocks = (text: string): any[] => [...text.matchAll(/^```json\n([\s\S]*?)^```/gm)].map(m => JSON.parse(m[1]));
-// The per-kind recipes (vault, shell, cone, free, the two form-found, the cage) live in docs/RECIPES.md; the guide keeps the pointer and the contract.
+// Read the executable calls from the document, including the explicit Ring and Entrance recipes.
 const recipes = blocks(recipeDoc).filter(Array.isArray), totalLines = recipeDoc.match(/^Totals: .+$/gm)!;
-const scratch = join(root, '.agent-work/fs-guide');
+const scratch = join(root, '.agent-work/fs-recipes');
 mkdirSync(scratch, { recursive: true });
 const run = mkdtempSync(join(scratch, 'docs-tests-'));
 const workspace = () => mkdtempSync(join(run, 'ws-'));
@@ -28,8 +28,28 @@ const call = async (ws: string, tool: string, args: object = {}): Promise<any> =
   return (await load[tool]()).default(args, { workspace: ws, tool });
 };
 async function replay(recipe: any[], ws = workspace()) {
-  const results = [];
-  for (const [tool, args] of recipe) results.push(await call(ws, tool, args));
+  const messages = [
+    { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25' } },
+    { jsonrpc: '2.0', method: 'notifications/initialized' },
+    { jsonrpc: '2.0', id: 2, method: 'tools/list' },
+    ...recipe.map(([name, args], i) => ({ jsonrpc: '2.0', id: i + 3, method: 'tools/call', params: { name, arguments: args } })),
+  ];
+  const input = messages.map(m => JSON.stringify(m)).join('\n') + '\n';
+  const child = spawnSync(process.execPath, [join(root, 'packages/mcp/src/server.ts'), '--workspace', ws], {
+    input, encoding: 'utf8', timeout: 30000,
+  });
+  writeFileSync(join(ws, 'requests.jsonl'), input);
+  writeFileSync(join(ws, 'replies.jsonl'), child.stdout);
+  assert.equal(child.error, undefined); assert.equal(child.status, 0, child.stderr); assert.equal(child.stderr, '');
+  const replies = child.stdout.trim().split('\n').map(line => JSON.parse(line));
+  assert.deepEqual(replies.map(r => r.id), [1, 2, ...recipe.map((_, i) => i + 3)]);
+  assert.equal(replies[0].result.protocolVersion, '2025-11-25');
+  const names = new Set(replies[1].result.tools.map((tool: any) => tool.name));
+  for (const [name] of recipe) assert.ok(names.has(name), `undiscovered recipe tool ${name}`);
+  const results = replies.slice(2).map(r => {
+    assert.equal(r.error, undefined); assert.equal(r.result.isError, undefined, r.result.content[0].text);
+    return JSON.parse(r.result.content[0].text);
+  });
   return { ws, results };
 }
 async function document(ws: string, design?: string) {
@@ -94,7 +114,7 @@ test('B01 from the guide replays over MCP stdio to both accepted totals and the 
   t.diagnostic(`B01 fabrication ${fabrication.total}; architecture ${architecture.total}; ${names.size} discovered tools`);
 });
 
-test('all JSON fences parse, and the four reference recipes are exact copies of the locked jobs', () => {
+test('all JSON fences parse; reference jobs stay exact apart from the measured Free heights and exports', () => {
   for (const text of [guide, handGuide, reference, recipeDoc, read('README.md')]) {
     const fences = [...text.matchAll(/^```(\w*)\n([\s\S]*?)^```/gm)];
     for (const [, language, body] of fences) {
@@ -102,9 +122,15 @@ test('all JSON fences parse, and the four reference recipes are exact copies of 
       if (language === 'json') assert.doesNotThrow(() => JSON.parse(body));
     }
   }
-  assert.equal(recipes.length, 6);
-  assert.deepEqual(recipes.slice(0, 4), jobs.jobs.map((j: any) => j.steps));
-  assert.ok(recipes.slice(4).every(r => r[0][1].surface.kind === 'formfind'));
+  assert.equal(recipes.length, 8);
+  assert.deepEqual(recipes.slice(0, 3), jobs.jobs.slice(0, 3).map((j: any) => j.steps));
+  const free = recipes[3], historical = jobs.jobs[3].steps;
+  assert.deepEqual({ ...free[0][1], surface: { ...free[0][1].surface, heights_m: historical[0][1].surface.heights_m } }, historical[0][1]);
+  assert.deepEqual(free[0][1].surface.heights_m, [[1, 1, 1, 1], [1, 4.6, 4.6, 1], [1, 4.6, 4.6, 1], [1, 1, 1, 1]]);
+  assert.deepEqual(free.slice(1, 4), historical.slice(1, 4));
+  assert.deepEqual(free.slice(4), [['design_export', { format: 'json' }], ['design_export', { format: 'schedule', out: 'pack' }]]);
+  assert.ok(recipes.slice(4, 6).every(r => r[0][1].surface.kind === 'formfind'));
+  assert.deepEqual(recipes.slice(6).map(r => r[0][1].name), ['ring', 'entrance']);
   assert.equal(totalLines.length, 7, 'one Totals line per recipe, the cage last');
   assert.equal(blocks(guide).filter(Array.isArray).length, 0, 'the guide holds no recipe');
 });
@@ -115,7 +141,7 @@ for (const [index, job] of jobs.jobs.entries()) test(`${job.id}: guide calls rep
   const card = results[3], frame = results[1], panels = results[2];
   assert.equal(card.profile, job.steps[0][1].profile ?? 'conventional-2026');
   assert.equal(card.bar, thresholds.suites.design.accept); assert.equal(card.limited_by, null);
-  assert.deepEqual(results.map((r: any) => (r.score ?? r).accepted === 'yes'), [false, false, true, true, true]);
+  assert.deepEqual(results.map((r: any) => (r.score ?? r).accepted === 'yes'), index === 3 ? [false, false, true, true, true, true] : [false, false, true, true, true]);
   const totals = results.map((r: any) => (r.score ?? r).total.toFixed(4)).join(', ');
   const reported = totalLines[index]!;
   assert.ok(reported.includes(`Totals: ${totals}.`), reported);
@@ -126,8 +152,8 @@ for (const [index, job] of jobs.jobs.entries()) test(`${job.id}: guide calls rep
     assert.ok(r.score.worst.length <= 3);
     assert.ok(r.score.worst.every((row: any) => row.fix && row.score < 1));
   }
-  assert.deepEqual(results[4].files.map((f: any) => f.path.split('/').at(-1)), ['members.csv', 'panels.csv', 'types.csv', 'parts.json', 'bending.csv', '*.nc1', 'preview.html']);
-  for (const f of results[4].files) {
+  assert.deepEqual(results.at(-1).files.map((f: any) => f.path.split('/').at(-1)), ['members.csv', 'panels.csv', 'types.csv', 'parts.json', 'bending.csv', '*.nc1', 'preview.html']);
+  for (const f of results.at(-1).files) {
     if (f.path.endsWith('/*.nc1')) {
       const folder = f.path.slice(0, -5), names = readdirSync(join(ws, folder)).filter(name => name.endsWith('.nc1'));
       assert.equal(f.count, frame.unique_types);
@@ -183,8 +209,77 @@ for (const index of [4, 5]) test(`formfind recipe ${index - 3}: live measurement
   assert.deepEqual(second.results[4].files.map((f: any) => f.sha256), results[4].files.map((f: any) => f.sha256));
 });
 
-test('the documented free profile block equals live results under both profiles', async () => {
-  const { ws, results } = await replay(recipes[3]);
+for (const [index, task] of [[3, 'free'], [6, 'cage-ring'], [7, 'cage-pavilion']] as const) test(`${task}: recipe over MCP stdio meets its stated dimensions and exports accepted schedules`, async t => {
+  const folder = join(run, task), ws = join(folder, 'ws');
+  mkdirSync(ws, { recursive: true });
+  const recipe = recipes[index], { results } = await replay(recipe, ws);
+  assert.deepEqual(recipe.slice(4), [['design_export', { format: 'json' }], ['design_export', { format: 'schedule', out: 'pack' }]]);
+  const exported = results[4].files.find((f: any) => f.path.endsWith('/design.json'));
+  const doc = JSON.parse(readFileSync(join(ws, exported.path), 'utf8'));
+  writeFileSync(join(folder, 'run.json'), JSON.stringify({ task, export: join('ws', exported.path) }) + '\n');
+  if (task === 'free') {
+    assert.equal(doc.spec.surface.kind, 'patch');
+    assert.deepEqual(doc.spec.surface.control.map((row: number[][]) => row.map(p => p[2])), recipe[0][1].surface.heights_m);
+  } else assert.deepEqual(doc.spec.surface, recipe[0][1].surface);
+  assert.equal(doc.spec.brief, undefined); assert.equal(doc.brief, undefined);
+  assert.equal(doc.spec.frame.supports, task === 'free' ? 'perimeter' : 'low');
+  const within = (actual: number, target: number) => assert.ok(Math.abs(actual - target) <= target * 0.02, `${actual} versus ${target} m`);
+  assert.ok(doc.frame.members.every((m: any) => m.shape === 'spline' && m.path.length >= 2));
+  const points: number[][] = doc.frame.members.flatMap((m: any) => m.path);
+  const lo = [0, 1, 2].map(axis => Math.min(...points.map(p => p[axis]!)));
+  const hi = [0, 1, 2].map(axis => Math.max(...points.map(p => p[axis]!)));
+  const size = task === 'free' ? [6, 6] : task === 'cage-ring' ? [8, 8, 2] : [6, 4, 3];
+  size.forEach((target, axis) => within(hi[axis]! - lo[axis]!, target));
+  if (task === 'free') {
+    // At the centre, a bicubic Bezier net has tensor weights [1,3,3,1]/8.
+    const control: number[][][] = doc.surface.control, weights = [1, 3, 3, 1];
+    const crown = control.reduce((sum, row, i) => sum + row.reduce((s, p, j) => s + p[2]! * weights[i]! * weights[j]! / 64, 0), 0);
+    for (let i = 0; i < 4; i++) for (const p of [control[0]![i]!, control[3]![i]!, control[i]![0]!, control[i]![3]!]) within(p[2]!, 1);
+    within(crown, 3); within(hi[2]!, 3);
+  } else {
+    size.forEach((target, axis) => within(doc.measurements.bounds_m[1][axis] - doc.measurements.bounds_m[0][axis], target));
+    if (task === 'cage-ring') {
+      assert.equal(doc.measurements.closed, true); assert.equal(doc.measurements.handles, 1);
+    } else {
+      const faces = new Set(doc.surface.cage.faces.map((f: any) => f.id));
+      assert.equal(doc.measurements.openings, 1);
+      assert.ok(faces.has('y0-1-2'), 'retain the upper wall band');
+      assert.ok(!faces.has('y0-1-0') && !faces.has('y0-1-1'), 'remove both lower long-side faces');
+      assert.ok([...faces].every(id => !(id as string).startsWith('bottom-')), 'open bottom connects the entrance to ground');
+    }
+  }
+  for (const result of results.slice(2)) {
+    assert.equal((result.score ?? result).accepted, 'yes');
+    assert.equal(result.architecture, undefined, 'no invented building brief: architecture stays unscored');
+    assert.equal((result.score ?? result).total, results[3].total);
+  }
+  if (task !== 'free') {
+    const label = task === 'cage-ring' ? 'Ring' : 'Entrance';
+    const line = recipeDoc.match(new RegExp(`^${label}: (.+)$`, 'm'))![1];
+    const totals = results.slice(1).map(r => Number((r.score ?? r).total.toFixed(4))).join(', ');
+    assert.ok(line.startsWith(`${totals}. Frame: ${results[1].members} members, ${results[1].unique_types} types, ${results[1].mass_kg.toFixed(2)} kg. Panels: ${results[2].panels}, ${results[2].unique_types} types.`), line);
+  }
+  for (const file of ['members.csv', 'panels.csv', 'types.csv', 'parts.json', 'bending.csv', 'preview.html']) {
+    assert.ok(readFileSync(join(ws, 'designs', recipe[0][1].name, 'exports/pack', file), 'utf8').includes(NOTICE));
+  }
+  t.diagnostic(`score-old run folder: ${folder}; fabrication ${results[3].total}; dimensions within 2%; architecture unscored`);
+});
+
+test('Cage, Trunk, Roof and Region instructions replay over MCP stdio at their stated totals', async () => {
+  const box = blocks(recipeDoc).find(b => b.kind === 'cage'), variants = blocks(recipeDoc).find(b => b.trunk);
+  for (const [name, surface] of [['cage', box], ...Object.entries(variants)] as [string, any][]) {
+    const calls = recipes[3].slice(0, 5).map(([tool, args]: [string, any]) => [tool, tool === 'design_new' ? { ...args, name, surface }
+      : tool === 'frame_set' ? { rib_section: args.rib_section, purlin_section: args.purlin_section, rib_spacing_m: 3, purlin_spacing_m: 1.5 } : args]);
+    const { results } = await replay(calls);
+    const totals = results.slice(1).map(r => Number((r.score ?? r).total.toFixed(4))).join(', ');
+    const line = name === 'cage' ? totalLines[6] : recipeDoc.match(new RegExp(`^${name[0].toUpperCase() + name.slice(1)}: (.+)$`, 'm'))![1];
+    assert.ok(line.includes(`${totals}. Frame: ${results[1].members} members, ${results[1].unique_types} types, ${results[1].mass_kg.toFixed(2)} kg. Panels: ${results[2].panels}, ${results[2].unique_types} types.`), line);
+    assert.equal(results.at(-1).accepted, 'yes');
+  }
+});
+
+test('the historical free job in HAND-SHAPING retains its profile results under both profiles', async () => {
+  const { ws, results } = await replay(jobs.jobs[3].steps);
   assert.deepEqual(blocks(handGuide).find(b => b.profiles), { profiles: results[3].profiles });
   const doc = await document(ws);
   const card = await scoreDesign(doc, loadContext({ root, profile: 'conventional-2026' }));
@@ -267,7 +362,8 @@ test('all current refusal cases are documented and the live refusals name a faul
 });
 
 test('the worked rationalisation follows one change per step and reproduces types, steel intensity and scores', async () => {
-  const { ws } = await replay(recipes[3]);
+  // HAND-SHAPING's unchanged worked example uses the historical locked job.
+  const { ws } = await replay(jobs.jobs[3].steps);
   const before = await document(ws);
   const surface = blocks(handGuide).find(b => b.kind === 'extrude');
   const { supports, ...frame } = before.spec.frame; // an extrusion takes no supports: the guide says to copy free's spec without them

@@ -6,20 +6,22 @@ The pilot baseline is all 19 raw tools/call JSON-RPC reply lines, re-recorded th
 
 The original fixture was recorded at e04accc43dd88d78dda461dd6538962c1a9df984 before either slow-call fix (call 11 frame_set: 42.547 s). For this refresh, a fresh 19-call replay at 17255904cad02be26f6c0a7b6dea3d3f4c7b1893, the parent of fs-reply, reproduced every original reply byte (SHA-256 `3ea3652c04c986fbc6b81445cb04c5acfd5f25d96387a496258d2700e6e6f011`). Replaying this tree changed only reply presentation: the exported document, stored spec and preview remain byte-identical. The test also pins the historical document/spec hashes, independently of the reply fixture.
 
-Unchanged SHA-256 values:
+Current SHA-256 values (document/spec unchanged; preview includes the already-pinned W4 retained score):
 
 - exported design.json (619,652 bytes): `42949d5bbea5c1e935780c9cf8f2590d75cb0dd934a3c989fdc0238617184ba8`
 - stored state.json (360 bytes): `e6dd695cca3e88f2a8cf5fcfde4ad378c8791118b14abd787d6b20fb7bd0e9ae`
-- exported preview.html (484,449 bytes): `9fc1d18255672bbd9317b1f3676e5b33e86d30abef5862bc61cd2a9b3314fab0`
+- exported preview.html (484,449 bytes): `3099fc568dc914a55edd0fc1d0ecdba78f6f7f7045d15da18f4804b945806924`
 - document's spec_hash: `988d6a23d4db44aa`
 
 Comparison report and both replay workspaces: `.agent-work/feedback-1/replay-comparison.json`. The original fixture is preserved in Git history and `.agent-work/feedback-1/archive/pilot-before.ndjson`.
 
 Cases longo and hcg previously exceeded the measuring package's 600 s timeout; compare two fresh complete replays and require each frame_set to return within 30 s.
 
+Merge refresh at a4d27c6 on Node v26.13.1: the W4-repinned fixture hash was `1d78c9641fc8090044432787b96b523e2f07c979d672122c2468e2dc7dafd8a8`. Exactly 68 fs-sources metadata fields change in catalogue calls 1–4: the robotic profile source/basis, section sources/counts, sheet sources, and limit sources/counts/basis kinds. All numeric values and verification flags remain unchanged, including the existing owner-verified steel density. Calls 5–19 and the exported document, spec and preview remain byte-identical to that W4 baseline. fs-units changes no reply in this replay. The new fixture was derived by applying only those enumerated fields to the old fixture, then compared byte-for-byte with a fresh stdio replay. Field-level evidence is in `.agent-work/fs-mergefix/pilot-comparison.json` and `.agent-work/HANDOFF.md`.
+
 SHA-256:
 
 - longo.json: 4aa4926c1eba36312ac5ab5644cebab43a822a0bffa6abfc5d1b6ea6f6e664b0
 - hcg.json: f2a5c0221a4a87ac4435a84b453b5279f4335aba9037052d180f190bea464160
 - pilot.json: c5c5c2ac8de534cc59761d4441b30366500a3a582bfdd5cb04917d6f291df1a6
-- pilot-before.ndjson: a0ec64f726d8c566794a5d1de66cf9d7ff1d1fe17d0157069f09915789d903e1
+- pilot-before.ndjson: 4bd80873dfe14b3d2e1dedacc9b515c9cd00b01547920390d57f923b3f4cae11

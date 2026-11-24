@@ -10,7 +10,7 @@ const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const recipeDoc = read('docs/RECIPES.md');
 const blocks = (text: string): any[] => [...text.matchAll(/^```json\n([\s\S]*?)^```/gm)].map(m => JSON.parse(m[1]));
 const recipes = blocks(recipeDoc).filter(Array.isArray);
-const scratch = join(root, '.agent-work/fs-guide');
+const scratch = join(root, '.agent-work/fs-recipes');
 mkdirSync(scratch, { recursive: true });
 const run = mkdtempSync(join(scratch, 'cages-tests-'));
 const workspace = () => mkdtempSync(join(run, 'ws-'));
@@ -28,21 +28,22 @@ async function document(ws: string, design?: string) {
   return JSON.parse(readFileSync(join(ws, output.files[0].path), 'utf8'));
 }
 
-// The entrance, trunk, roof and region cages (fs-guide3): the fence in docs/RECIPES.md is replayed as Free's five calls without `supports` (a patch's perimeter supports; a cage takes none) with the cage as the surface, ribs 3 m and purlins 1.5 m.
-const cages = blocks(recipeDoc).find((b: any) => !Array.isArray(b) && b.entrance) as Record<string, any>;
+// Entrance now has explicit calls; the other surfaces inherit Cage's first five calls.
+const entrance = recipes.find(r => r[0][1].name === 'entrance')!;
+const cages = { ...blocks(recipeDoc).find((b: any) => b.trunk), entrance: entrance[0][1].surface } as Record<string, any>;
 const cageCalls = (name: string, surface: object, steps = 5) => (recipes[3] as any[]).slice(0, steps).map(([tool, args]: [string, any]) => [tool,
   tool === 'design_new' ? { ...args, name, surface } : tool === 'frame_set' ? (({ supports, ...rest }) => ({ ...rest, rib_spacing_m: 3, purlin_spacing_m: 1.5 }))(args) : args]);
 const recipeLine = (label: string) => recipeDoc.match(new RegExp(`^${label}: (.+)$`, 'm'))![1];
 const totalsOf = (...replies: any[]) => replies.map(r => Number((r.score ?? r).total.toFixed(4))).join(', ');
 
 for (const [key, label] of [['entrance', 'Entrance'], ['trunk', 'Trunk'], ['roof', 'Roof'], ['region', 'Region']] as const) test(`${key} recipe: replayed from the text it ends accepted under robotic-forming at the totals the recipes print`, async () => {
-  const { results } = await replay(cageCalls(key, cages[key]));
+  const { results } = await replay(key === 'entrance' ? entrance : cageCalls(key, cages[key]));
   const [made, frame, panels, card, exported] = results;
   assert.equal(made.next, 'frame_set'); assert.equal(made.score.accepted, undefined);
   assert.equal(card.profile, 'robotic-forming'); assert.equal(card.limited_by, null);
   assert.deepEqual([frame, panels, card, exported].map((r: any) => (r.score ?? r).accepted), ['no', 'yes', 'yes', 'yes']);
   const line = recipeLine(label);
-  assert.ok(line.startsWith(`${totalsOf(frame, panels, card, exported)}. Frame: ${frame.members} members, ${frame.unique_types} types, ${frame.mass_kg.toFixed(2)} kg. Panels: ${panels.panels}, ${panels.unique_types} types.`), line);
+  assert.ok(line.startsWith(`${totalsOf(...results.slice(1))}. Frame: ${frame.members} members, ${frame.unique_types} types, ${frame.mass_kg.toFixed(2)} kg. Panels: ${panels.panels}, ${panels.unique_types} types.`), line);
   if (key === 'entrance') {
     const nodes = frame.notes.find((n: string) => n.startsWith('Cage nodes'));
     assert.match(nodes, /2 connections where members meet at under 60 degrees, the smallest 39\.8 degrees/);

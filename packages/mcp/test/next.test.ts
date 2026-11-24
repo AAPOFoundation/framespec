@@ -134,7 +134,9 @@ const baselines = [
         ]
       }
     },
-    "reply": "ffdcec0e895ce6f7ab481ebb84a1f8bdddc7fcf24437a9922e5532a9fdf1afdb",
+    // W4b's oracle-backed retained reading changes only score.total (0.8121 -> 0.968)
+    // and score.limited_by (prelim-purlin-deflection -> null); the document is unchanged.
+    "reply": "13a19fdebfc4ed04919c46e753dcaab3c716b63d820645dd26af1f7eada5bead",
     "document": "355e5af8bfd8753648613004f27a369446627438bc44697b9ca5be0f393b21c7"
   }
 ];

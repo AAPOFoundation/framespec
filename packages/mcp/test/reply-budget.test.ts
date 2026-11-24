@@ -60,7 +60,12 @@ async function session(id: string, work: (call: (tool: string, args?: any) => Pr
 }
 
 const jobs = JSON.parse(read('judge/jobs.json')).jobs;
-assert.deepEqual(recipes.slice(0, 4), jobs.map((j: any) => j.steps));
+// The target-height Free recipe changes only its controls and adds the JSON export.
+assert.deepEqual(recipes.slice(0, 3), jobs.slice(0, 3).map((j: any) => j.steps));
+assert.deepEqual({ ...recipes[3]![0]![1], surface: jobs[3].steps[0][1].surface }, jobs[3].steps[0][1]);
+assert.deepEqual(recipes[3]![0]![1].surface, { kind: 'patch', size_m: [6, 6], heights_m: [[1, 1, 1, 1], [1, 4.6, 4.6, 1], [1, 4.6, 4.6, 1], [1, 1, 1, 1]] });
+assert.deepEqual(recipes[3]!.slice(1, 4), jobs[3].steps.slice(1, 4));
+assert.deepEqual(recipes[3]!.slice(4), [['design_export', { format: 'json' }], ['design_export', { format: 'schedule', out: 'pack' }]]);
 assert.equal(cases.length, 18);
 let offered = 0;
 
