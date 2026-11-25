@@ -1,4 +1,5 @@
 import type { DesignDoc } from '../../model.ts';
+import { JOINT_STIFFNESS_REQUIREMENT } from '../../model.ts';
 import type { File } from './format.ts';
 import type { CurveApi } from './geometry.ts';
 import { schedule, scheduleTotals } from './schedule.ts';
@@ -16,7 +17,7 @@ function curve(): CurveApi {
   return dependency;
 }
 export const formats: Record<'json' | 'schedule' | 'dxf' | 'svg', (doc: DesignDoc) => File[]> = {
-  json: doc => [{ name: 'design.json', text: JSON.stringify(doc) }],
+  json: doc => [{ name: 'design.json', text: JSON.stringify({ ...doc, joint_stiffness_requirement: JOINT_STIFFNESS_REQUIREMENT }) }],
   schedule: doc => {
     const parts = partsFile(doc, curve() as PreviewCurve);
     return [...schedule(doc), parts, ...bendNc1(parts)];

@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContext } from '../../../judge/lib/api.mjs';
 import { drivers, scoreArchitecture, scoreDesign } from '../../../judge/lib/score.mjs';
-import { NOTICE } from '../../core/src/model.ts';
+import { JOINT_STIFFNESS_REQUIREMENT, NOTICE } from '../../core/src/model.ts';
+import { parseCsv } from '../../core/src/modules/export/format.ts';
 import { definitions, instructions, load } from '../src/tools/index.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -147,6 +148,17 @@ for (const [index, job] of jobs.jobs.entries()) test(`${job.id}: guide calls rep
   assert.ok(reported.includes(`Totals: ${totals}.`), reported);
   assert.ok(reported.includes(`Frame: ${frame.members} members, ${frame.unique_types} types, ${frame.mass_kg.toFixed(2)} kg.`));
   assert.ok(reported.includes(`Panels: ${panels.panels}, ${panels.unique_types} type`));
+  if (index === 0 || index === 1) {
+    // R42: the ordinary Vault and Shell recipes carry the same unconditional assumption.
+    const doc = await document(ws);
+    assert.equal(doc.joint_stiffness_requirement, JOINT_STIFFNESS_REQUIREMENT);
+    const memberFile = results.at(-1).files.find((f: any) => f.path.endsWith('/members.csv'));
+    const metadata = parseCsv(readFileSync(join(ws, memberFile.path), 'utf8'))[0]!.at(-1)!;
+    assert.ok(metadata.startsWith(`notice: ${NOTICE}; ${JOINT_STIFFNESS_REQUIREMENT}`));
+    const card = await scoreDesign(doc, loadContext({ root, profile: doc.profile }));
+    assert.equal(card.total, results.at(-1).total);
+    assert.equal(card.accepted, results.at(-1).accepted === 'yes');
+  }
   for (const r of results.slice(0, 3)) {
     for (const key of ['total', 'bar', 'accepted', 'limited_by', 'worst']) assert.ok(key in r.score);
     assert.ok(r.score.worst.length <= 3);

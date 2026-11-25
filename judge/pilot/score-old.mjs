@@ -175,7 +175,14 @@ export function scoreOldEvidence(doc, task, checkRun) {
   const fabrication = instrument && checkRun?.code === 0 && report?.accepted === true && report?.profile === task.profile;
   const reasons = geometry.checks.filter(c => !c.ok).map(c => `geometry:${c.id}`);
   if (doc.profile !== task.profile) reasons.push('profile-mismatch');
-  if (!fabrication) reasons.push(!instrument ? 'check-run:instrument' : 'check-run:below-bar');
+  if (!fabrication) {
+    if (!instrument) reasons.push('check-run:instrument');
+    else {
+      if (report?.accepted !== true || report?.profile !== task.profile || report?.architecture?.accepted !== false)
+        reasons.push('check-run:fabrication-below-bar');
+      if (report?.architecture?.accepted === false) reasons.push('check-run:architecture-below-bar');
+    }
+  }
   return { task: task.id, accepted: reasons.length === 0, geometry_accepted: geometry.ok, checks: geometry.checks,
     bounds: geometry.bounds, reasons, check_run: { code: checkRun?.code, instrument_intact: instrument, absolute: checkRun?.absolute,
       accepted: Boolean(fabrication), total: report?.total, bar: report?.bar, profile: report?.profile } };

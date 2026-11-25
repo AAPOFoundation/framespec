@@ -124,7 +124,7 @@ await test('keep remeasures a hand-shaped surface and exposes failed brief rows 
   await call(ws, 'brief_set', { design: 'hand', brief });
   const before = (await exported(ws, 'before')).doc;
   const surface = { ...before.spec.surface, length_m: before.spec.surface.length_m * 0.8 };
-  const kept = await call(ws, 'design_new', { name: 'hand', replace: true, keep: true, surface });
+  const kept = await call(ws, 'design_new', { name: 'hand', replace: true, keep: true, surface, brief });
   const after = (await exported(ws, 'after')).doc, judged = await scoreArchitecture(after, loadContext({ root }));
   assert.deepEqual(after.brief, brief); assert.deepEqual(after.spec.frame, before.spec.frame); assert.deepEqual(after.spec.panels, before.spec.panels);
   assert.equal(kept.score.architecture.total, judged.total); assert.equal(kept.score.architecture.limited_by, 'brief-floor-area');

@@ -31,6 +31,7 @@ const nextStep = (reply: any) => assert.equal(reply.next,
   reply.score.accepted === 'yes' && reply.architecture.accepted === 'yes' ? 'design_export' : undefined);
 
 // Captured from the unmodified product before fs-next: whole replies and complete exported documents.
+// R42 updates only document hashes for the added joint assumption; first-call reply hashes remain fixed.
 const baselines = [
   {
     "id": "B01",
@@ -53,7 +54,7 @@ const baselines = [
       }
     },
     "reply": "dcf591dbae42099042204a056ae7dfb16997f0f10ab95da9ced34fce21ae43d7",
-    "document": "1e8571c6d1363d5cd7d1151f93009767e9edea6bd1788c9b0e6756e391eea07e"
+    "document": "cf0b2257bdad1bafbeb2e2e3caa89a075e7a62d3f65d4f979a6cec1ec6a93a8b"
   },
   {
     "id": "B09",
@@ -81,7 +82,7 @@ const baselines = [
       }
     },
     "reply": "3d2a230c9c797f4db9f4dbc7419928932a2286ec7fefff85af124439ac38aceb",
-    "document": "8ec13f2f7215f1c2a0095e4bf20d43d8017c2ec7c0ae32fbbbd729f85504d34b"
+    "document": "ec228776645e47ec090731d31a8c61f2a1ae0c04f5ef9c5e7a4e037b4df764fc"
   },
   {
     "id": "B16",
@@ -111,7 +112,7 @@ const baselines = [
       }
     },
     "reply": "5684d0f17afb5bb54f00b39cf0aa0233fddd45294997c282341cab66bdf11c43",
-    "document": "ba981314e139b63063811c6da07dd783160eefebe2001f019447125340fd2a16"
+    "document": "031cad717fb41da60bc7da9b3cca0b031cd5a8d996e13e2404b174909d341df9"
   },
   {
     "id": "B21",
@@ -137,7 +138,7 @@ const baselines = [
     // W4b's oracle-backed retained reading changes only score.total (0.8121 -> 0.968)
     // and score.limited_by (prelim-purlin-deflection -> null); the document is unchanged.
     "reply": "13a19fdebfc4ed04919c46e753dcaab3c716b63d820645dd26af1f7eada5bead",
-    "document": "355e5af8bfd8753648613004f27a369446627438bc44697b9ca5be0f393b21c7"
+    "document": "7d30f7b08287349a18054a2b350b5a705883502f0d748ddb18eaaa0be982c51f"
   }
 ];
 for (const fixture of baselines) await test(`${fixture.id}: first brief_set changes only by next design_export`, () => {

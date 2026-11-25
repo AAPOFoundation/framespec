@@ -29,19 +29,20 @@ export default handler('brief_set', async (args, env) => {
   }
   const before = stored ? buildDoc(stored, reg) : undefined;
   const target = before?.brief_measured && brief.area_m2 === undefined && !Object.hasOwn(args.brief, 'area_m2') ? { ...brief, area_m2: before.brief_measured.usable_m2 } : brief;
-  const plan = api.plan(target, Object.keys(args.brief).length ? stored : undefined);
+  const empty = !Object.keys(brief).length;
+  const plan = empty && stored ? { ...stored, evaluations: 0 } : api.plan(target, Object.keys(args.brief).length ? stored : undefined);
   env.briefWork = briefBudget(plan, reg);
   const { doc, score } = await commit({ id, brief, north_deg: plan.north_deg, surface: plan.surface,
     profile: stored?.profile ?? plan.profile, frame: stored?.frame ?? plan.frame, panels: stored?.panels ?? plan.panels }, env);
-  const measured = doc.brief_measured!;
+  const measured = doc.brief_measured ?? reg.get('massing').api!.measure(doc, brief);
   const architecture = api.score(doc);
   const lowered = brief.headroom_m === undefined && headroom(brief) < headroom({ ...brief, height_max_m: undefined });
   return { id, built: { kind: doc.surface.kind, plan_m: measured.plan_m, height_m: measured.height_m, north_deg: measured.north_deg },
     score: { profile: doc.profile, total: score.total, accepted: score.accepted, limited_by: score.limited_by, scope: score.scope },
-    architecture: { total: architecture.total, accepted: architecture.accepted, limited_by: architecture.limited_by },
-    changes: changes(before, doc), fields: fields(api, brief, measured), try: await suggestion(doc, architecture, env.briefWork),
+    architecture: architecture.applies ? { total: architecture.total, accepted: architecture.accepted, limited_by: architecture.limited_by } : { applies: false },
+    changes: empty ? {} : changes(before, doc), fields: fields(api, brief, measured), try: await suggestion(doc, architecture, env.briefWork),
     ...(Object.keys(converted).length ? { converted } : {}),
     ...(lowered ? { defaults: { headroom_m: { value: headroom(brief),
       rule: 'Unstated headroom is lowered to height_max_m minus 0.30 m; stated headroom is unchanged.' } } } : {}),
-    ...(score.accepted === 'yes' && architecture.accepted === 'yes' ? { next: 'design_export' } : {}) };
+    ...(score.accepted === 'yes' && (!architecture.applies || architecture.accepted === 'yes') ? { next: 'design_export' } : {}) };
 });

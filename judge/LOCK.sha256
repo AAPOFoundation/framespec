@@ -371,7 +371,7 @@ f5b6fa0242fcb11464b36f778d03ea4e50a1909df6d6d819085a3bf45e239b8b  data  judge:fi
 24d786a8252c51bdf775bbd725fa3692e8c90d0114db9ea7bd33efe729c51d9b  data  judge:fixtures/design/panel-surface-deviation.cases.json
 579bd92ce5d0f068cac9b1303d5db4f890c1d1309502f4c05d3f5a4d4805564d  data  judge:fixtures/design/panel-unique-types.cases.json
 0a7a6210659ea2511136df15d08fe3c387ad78c0a1ad643803262bfe35b8f5e3  data  judge:fixtures/design/prelim-purlin-bending.cases.json
-641e3dba70a2ec33a14068721e257ae74aa937f296b8600e25761f901d37e649  data  judge:fixtures/design/prelim-purlin-deflection.cases.json
+2becab42c39aa179792d15249b3de42a8f6013fc8d8736f613188a13d4d1750e  data  judge:fixtures/design/prelim-purlin-deflection.cases.json
 007cc9e16e3113fb1c30d65d5c68e558e9ffd4d2fd6a95560aaf96405c8ce6db  data  judge:fixtures/design/prelim-span-depth.cases.json
 a045fda8b0479d119576ecfee91e03df15c98c0f0182200595ca6c3c26cc43be  data  judge:fixtures/design/section-in-catalog.cases.json
 b8b4d041ac4f3e15115a0b08965ccc3b22b519bc967f5c421533432e48748c0b  data  judge:fixtures/design/steel-excess.cases.json
@@ -617,8 +617,8 @@ a3f72c8e0e84da8e4fa06081c8cd1c6e60837b28f04057c967d92d286f67a95f  code  judge:pi
 2b05a7ae3c84affe0da1d8a40dc0185cff3b38087500b62cf85c9e6c7ff9ee69  code  judge:pilot/old-fixtures/vault/bad/design.json
 93a8cfcfef911c156eed778968f01885575a737ad7a7d785ed7e8abd3ac2ddd2  code  judge:pilot/replay-unseen.mjs
 34b91a5083e9c5d238575104611b36951826264e6eabc47ae4d7bf6b809e3630  code  judge:pilot/score-brief.mjs
-2cc75dddb3e780acf9a633dcae0d08debfba28a6bcc5fd5937ad509e72a888e3  code  judge:pilot/score-old.mjs
-52ce7b7e5c072feb349bcaebb2440fd7812f3017882b2bc0ea3ec21ecb13744e  code  judge:pilot/score-old.test.mjs
+05bf6fed2004d2df8723d20d587357f5a2966152a410ce528d773f7e7eceba65  code  judge:pilot/score-old.mjs
+e8fbd0fa24302014dfec4742a8338fe73196e36d1646e01006c4d91ebb0d4b74  code  judge:pilot/score-old.test.mjs
 319d1f4b665a33dc97c80d8edd92360b71463239a56d8076b6653303392e1153  code  judge:pilot/score-session.mjs
 6c91dce0c80eff507df16878aab129050be889878344d7b030dcca395c074b61  code  judge:pilot/score-session.test.mjs
 1f8f463db0b1f7839939eb0801734b5748bc4c22f8ef9468270d1c794f6c10da  code  judge:pilot/scripted.mjs
@@ -708,7 +708,7 @@ fff32654d282b49995b5752f6fd506ab7e4c51331c475e16d4bba5838b7ce3a2  code  judge:pi
 4c613f57f3eca0f74150ad30ed0fa3df5d8cb2ac7f73c35d9474c491680fb629  code  judge:pilot/unseen-fixtures/README.md
 f59ff0e125823f210b4ee0983ad87ef1e3278ae04849e4a2c40f285007b5b1dc  code  judge:pilot/unseen-fixtures/grounding.json
 24c936b771cd719bfa19cfcd7c23a7a33a2c7eb5395ac1f7c629a7dd3753dae7  code  judge:pilot/unseen-fixtures/perfect.mjs
-71621501a02002a3a02d4df19a84d76b26e1627036ee379689d2668792d57974  code  judge:pilot/unseen-fixtures/provenance.json
+fdda28b29f27fbce4f893c3e6382385c3b4a3b05181cf3626b9c7a2038911806  code  judge:pilot/unseen-fixtures/provenance.json
 388279ccd5b653ab27d8523d53738ce13962cb8ac3a673889846f24b4645ad8a  code  judge:pilot/wholeframe-fixtures/B23.json
 e8b8ca2fee8d4209c1caa6ed4a36ee1705cdf49337b361c7016fce4cd0e47d17  code  judge:pilot/wholeframe-fixtures/B24.json
 8bff8dc616666381da4c5621bfee426e5ef8bb7b1a9cb6d1aa89427ec2f65dc1  code  judge:pilot/wholeframe-fixtures/README.md

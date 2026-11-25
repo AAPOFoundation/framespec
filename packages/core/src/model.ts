@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 
 export const NOTICE = 'Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.';
+export const JOINT_STIFFNESS_REQUIREMENT = 'Moment-resisting joints are assumed throughout; pinned or bolted joints have not been checked; a licensed structural engineer must confirm the joint design.';
 
 /** Coordinates in metres; Point3 is [x, y, z], with z up. */
 export type Point2 = [number, number];
@@ -142,6 +143,8 @@ export type DesignDoc = {
   connections: Connection[];
   loads: { preliminary: true; roof_live_kpa: number; cladding_dead_kpa: number };
   notice: string;
+  /** Joint-stiffness assumption added unconditionally to every JSON export. */
+  joint_stiffness_requirement?: string;
 };
 
 /** JSON semantics (including toJSON/undefined), with lexicographic keys at every depth. */

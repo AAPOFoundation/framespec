@@ -6,6 +6,7 @@ import curve from '../src/modules/curve/module.ts';
 import { fixed, parseCsv } from '../src/modules/export/format.ts';
 import { gridRadius, memberPoints } from '../src/modules/export/geometry.ts';
 import type { DesignDoc, Member, Panel, Point2, Point3 } from '../src/model.ts';
+import { JOINT_STIFFNESS_REQUIREMENT } from '../src/model.ts';
 
 const names = ['vault-good', 'cone-good', 'shell-free', 'vault-tight', 'vault-long-bay'];
 const fixture = (name = 'vault-good'): DesignDoc => JSON.parse(readFileSync(
@@ -101,8 +102,10 @@ for (const name of names) {
   test(`${name}: all formats are deterministic, leave the input unchanged and preserve the JSON document`, () => {
     const doc = freeze(fixture(name)), before = JSON.stringify(doc);
     for (const format of Object.values(formats)) assert.deepEqual(format(doc), format(doc));
-    assert.deepEqual(formats.json(doc), [{ name: 'design.json', text: before }]);
-    assert.deepEqual(JSON.parse(formats.json(doc)[0]!.text), doc); assert.equal(JSON.stringify(doc), before);
+    // R42 adds only the unconditional joint-stiffness statement to the exact exported document.
+    const expected = { ...doc, joint_stiffness_requirement: JOINT_STIFFNESS_REQUIREMENT };
+    assert.deepEqual(formats.json(doc), [{ name: 'design.json', text: JSON.stringify(expected) }]);
+    assert.deepEqual(JSON.parse(formats.json(doc)[0]!.text), expected); assert.equal(JSON.stringify(doc), before);
   });
   test(`${name}: drawings are valid XML and all files carry only finite figures and the original notice`, () => {
     const doc = fixture(name);

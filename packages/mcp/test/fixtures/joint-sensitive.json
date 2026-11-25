@@ -1,0 +1,132 @@
+[
+  {
+    "source": "base/judge10-dome-4-12-r73.json",
+    "profile": "conventional-2026",
+    "total": 0.9979,
+    "accepted": true
+  },
+  {
+    "source": "base/judge10-dome-4-12-r73.json",
+    "profile": "robotic-forming",
+    "total": 0.9962,
+    "accepted": true
+  },
+  {
+    "source": "base/judge10-hemi-split-495.json",
+    "profile": "conventional-2026",
+    "total": 0.9988,
+    "accepted": true
+  },
+  {
+    "source": "base/judge10-hemi-split-495.json",
+    "profile": "robotic-forming",
+    "total": 0.9975,
+    "accepted": true
+  },
+  {
+    "source": "base/judge8-dome-9083.json",
+    "profile": "conventional-2026",
+    "total": 0.9978,
+    "accepted": true
+  },
+  {
+    "source": "base/judge8-dome-9083.json",
+    "profile": "robotic-forming",
+    "total": 0.9963,
+    "accepted": true
+  },
+  {
+    "source": "base/judge8-hemi3dp.json",
+    "profile": "conventional-2026",
+    "total": 0.9988,
+    "accepted": true
+  },
+  {
+    "source": "base/judge8-hemi3dp.json",
+    "profile": "robotic-forming",
+    "total": 0.9975,
+    "accepted": true
+  },
+  {
+    "source": "base/judge8-hourglass-wide.json",
+    "profile": "conventional-2026",
+    "total": 0.9975,
+    "accepted": true
+  },
+  {
+    "source": "base/judge8-hourglass-wide.json",
+    "profile": "robotic-forming",
+    "total": 0.9961,
+    "accepted": true
+  },
+  {
+    "source": "base/judge8-hourglass.json",
+    "profile": "robotic-forming",
+    "total": 0.9938,
+    "accepted": true
+  },
+  {
+    "source": "base/judge8-vase5.json",
+    "profile": "conventional-2026",
+    "total": 0.8332,
+    "accepted": true
+  },
+  {
+    "source": "base/judge8-vase5.json",
+    "profile": "robotic-forming",
+    "total": 0.9963,
+    "accepted": true
+  },
+  {
+    "source": "base/review-dome-r14.json",
+    "profile": "conventional-2026",
+    "total": 0.9981,
+    "accepted": true
+  },
+  {
+    "source": "base/review-dome-r14.json",
+    "profile": "robotic-forming",
+    "total": 0.997,
+    "accepted": true
+  },
+  {
+    "source": "_suite.cases.json#rationalise-dome-cold-bent",
+    "profile": "conventional-2026",
+    "total": 0.9981,
+    "accepted": true,
+    "document": "joint-sensitive/rationalise-dome-cold-bent.json"
+  },
+  {
+    "source": "crown-cap.cases.json#judge10-centre-12.4mm-towards-the-ring",
+    "profile": "conventional-2026",
+    "total": 0.9981,
+    "accepted": true,
+    "document": "joint-sensitive/judge10-centre-12.4mm-towards-the-ring.json"
+  },
+  {
+    "source": "crown-cap.cases.json#judge10-centre-12.4mm-across-the-axis",
+    "profile": "conventional-2026",
+    "total": 0.9981,
+    "accepted": true,
+    "document": "joint-sensitive/judge10-centre-12.4mm-across-the-axis.json"
+  },
+  {
+    "source": "crown-cap.cases.json#judge10-cap-10mm-low",
+    "profile": "conventional-2026",
+    "total": 0.985,
+    "accepted": true,
+    "document": "joint-sensitive/judge10-cap-10mm-low.json"
+  },
+  {
+    "source": "base/review7-cap10-20-SHS100.json",
+    "profile": "conventional-2026",
+    "total": 0.731,
+    "accepted": false
+  },
+  {
+    "source": "base/review7-cap10-20-SHS100.json",
+    "profile": "robotic-forming",
+    "total": 0.7306,
+    "accepted": false
+  }
+]

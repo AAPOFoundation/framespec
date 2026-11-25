@@ -122,13 +122,13 @@ await test('keep reruns stored rules and measures the replacement; ordinary surf
   const ws = workspace(), surface = { kind: 'extrude', arch: { span_m: 7, rise_m: 3.5 }, length_m: 6 };
   const first = wire(ws, [['brief_set', { design: 'studio', brief: briefs[0][1] }], ['design_export', { format: 'json' }]]);
   const before = JSON.parse(exported(ws, first[1]));
-  const kept = wire(ws, [['design_new', { name: 'studio', replace: true, keep: true, surface }], ['design_export', { format: 'json' }]]);
+  const kept = wire(ws, [['design_new', { name: 'studio', replace: true, keep: true, surface, brief: briefs[0][1] }], ['design_export', { format: 'json' }]]);
   const after = JSON.parse(exported(ws, kept[1]));
   assert.deepEqual(after.spec.frame, before.spec.frame); assert.deepEqual(after.spec.panels, before.spec.panels); assert.deepEqual(after.brief, before.brief);
   assert.ok(after.frame.members.length && after.panels.items.length); assert.notEqual(after.brief_measured.usable_m2, before.brief_measured.usable_m2);
   const reset = wire(ws, [['design_new', { name: 'studio', replace: true, surface }], ['design_export', { format: 'json' }]]);
   const bare = JSON.parse(exported(ws, reset[1]));
-  assert.deepEqual(bare.brief, before.brief); assert.deepEqual(bare.brief_measured, after.brief_measured);
+  assert.equal(bare.brief, undefined); assert.equal(bare.brief_measured, undefined);
   assert.equal(bare.spec.frame, undefined); assert.equal(bare.spec.panels, undefined);
 });
 
@@ -186,56 +186,58 @@ await test('guide jobs retain deterministic compact replies, unchanged exported 
   });
   writeFileSync(join(run, 'legacy.json'), JSON.stringify(baseline, null, 2) + '\n');
   // fs-sources changes only source labels in parts.json, and thus its export reply bytes/hash.
+  // R42 adds the unconditional joint assumption to design.json and members.csv;
+  // their exact document/reply pins change, while every spec hash remains fixed.
   // This replays live docs, not locked jobs: fs-recipes changed Free's controls to 1/4.6 m
   // (document/spec hashes), added JSON + schedule-to-pack exports (reply hash), and added
   // explicit Ring/Entrance call arrays. Pin all eight recipes; the other five are unchanged.
   assert.deepEqual(baseline, [
   {
     "id": "vault",
-    "replies": "f8395eed66b87f4e237d70717c7d4abecf1fa2bce10dc0c50ef98fc6a3a048ef",
-    "document": "8a900159ec9a21401865a49b300b6f6177fa9007b64235de485d7b27b28c64b5",
+    "replies": "a0fbc51ae08c15849251c62c01eda817de45578a371d18fb0dec1a699d1017b4",
+    "document": "d5d2664f67ca1692f1aec2cdf3ebdfeda06888e19aa278c70274f63500a5bf16",
     "spec_hash": "f4922ce1ecdca43c"
   },
   {
     "id": "shell",
-    "replies": "972ad415a10e26e1f58abe5755cd89b8dcdcc6e242394062e22e1249526431fd",
-    "document": "8fc1cc852edad1e5fd6ccc9e9f264946b9e969fbe39a99999ffe1b99705ed8a9",
+    "replies": "b163bcdf032b80ec63c68c43efd5e35dcea52185cbb5982b09640c5612ac9743",
+    "document": "a1d30b115686908eb32c78d78320e558ac4668187d71df43e5411c5f73e507b2",
     "spec_hash": "f402330703db4701"
   },
   {
     "id": "cone",
-    "replies": "1eff148f14dfe667d1452973e5000d8fda763620e9193c8df10906197c30b18d",
-    "document": "1db7d8759bb69e773e6447415f1e973a8b25d41dc391aaff113ce3b6365bf237",
+    "replies": "1bd68ac937dd054bedff9260e399efcf6a6114d5ef7782ddc8cd9b666b053994",
+    "document": "cc05838efeed93e920dfe2baabc8267aef545b9502459e3c371d1afb4d355a48",
     "spec_hash": "942041f6a58429fc"
   },
   {
     "id": "free",
-    "replies": "9d5f8a2478815494a216644da210fc791070b80935fc569a0e03faf884986d4a",
-    "document": "66c56847b252a1b7d5d5c3a5b61dd51ff98ff4d137fdb988e9b590118ef4a52d",
+    "replies": "2d3c4bf8ff8573141afd0dd635b0d35aea167133cdf96cc9c63c289de65d215e",
+    "document": "b061e84c162ca6b654ffbf9012b0f73aa30fc9532a4bc4867d13ccca5efd2fd7",
     "spec_hash": "811914c655a9ce78"
   },
   {
     "id": "four-edges",
-    "replies": "639ac18f8747a52f122e6193eb1ab21967c0695259cd563928002a8cd3f0c1da",
-    "document": "c67d9f914a9eb9d934765027bac0f5d34142de513fd79e33c4b0be0fb9208f7d",
+    "replies": "ac5e980d0b2859276ad006084296b878d3204e3dab7c545726bdc0c407d721ca",
+    "document": "4940671282c540f52fff956a274fdefa9c526e11fbb9e0eff3c148c2d3142690",
     "spec_hash": "8f04595f41ba3f13"
   },
   {
     "id": "edge-cables",
-    "replies": "88a53d751b7ae3bf87975c1bea2ae47add3f49dcc660f8e797fe33c9f6cec790",
-    "document": "e489a811cb5aaa7adddad916647c9e0a93ae7456fe0bba13ef327a98fe16c451",
+    "replies": "8c130e46e581243879242d857db52e260b29235b61ca77b774ee0180a2ba5243",
+    "document": "e43806ecf53849f29b25e57ac2c429504032554cdeec0c362978ed1606320978",
     "spec_hash": "f170632d544f3af5"
   },
   {
     "id": "ring",
-    "replies": "502f720cd61166fedd003b8060226965ea2d102ca996cb855f6bd84eb7ba69c6",
-    "document": "27dd91a8e06b7c1e80bee34be6372a29f2d6cf88b8f36e63e5fbba969cadf0c2",
+    "replies": "04ae5f3f1003049ec6e441496e3873c6f6de2190c76425e9f17c8b4301b385ed",
+    "document": "762c000f6b40f1c5cc4c9351114e478b50666c695d8220e854ec039ef49b1b9e",
     "spec_hash": "570697a45feff10c"
   },
   {
     "id": "entrance",
-    "replies": "228ddb7e3ab064309dedcb6d98ed7dbd23f1dc51b47bdef9ddbebf3d63867161",
-    "document": "9c03de0491ef3fb79b15d3e1812f3593399adf3aff775f0e20d00913e5f0ed11",
+    "replies": "7f61eb8cc33d5f2bb58b99c3c73b040f14c5a6e9101caa163407e667b4b195b0",
+    "document": "de2431df6931c401a0596c67ce62a091724a8f7025179f8ab2fa62e8f9eab80e",
     "spec_hash": "644e138e9675bab7"
   }
 ]);

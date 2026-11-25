@@ -76,6 +76,7 @@ export function buildDoc(spec: Spec, reg: Registry): BuiltDoc {
   if (spec.brief !== undefined) {
     const { brief: input, north_deg, ...geometry } = spec;
     const brief = reg.get('brief').api!.merge(undefined, input), built = buildDoc(geometry, reg);
+    if (!Object.keys(brief).length) return built;
     const normalised = JSON.parse(canonical({ ...built.spec, brief, north_deg: brief.north_deg ?? north_deg ?? 0 }));
     const brief_measured = reg.get('massing').api!.measure({ ...built, north_deg: normalised.north_deg }, brief);
     const made = freeze({ ...built, spec: normalised, spec_hash: specHash(normalised), brief, brief_measured });

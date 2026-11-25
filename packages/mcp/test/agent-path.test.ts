@@ -140,12 +140,13 @@ await test('brief_set then frame_set and panels_set retain the brief and an inde
   assert.equal(panelled.doc.spec.panels.joint_m, 0.02); honest(panelled, 'panelled');
 });
 
-await test('B21 hand shaping replaces the same design, retains its brief and remeasures the new skin', () => {
+await test('B21 hand shaping replaces the same design with its supplied brief and remeasures the new skin', () => {
   const ws = workspace(), reply = value(wire(ws, [['brief_set', replays[7][1]]])[0]), before = exported(ws, 'before').doc;
-  // B21-152740's final open extrude, frame and panels calls, rather than a different synthetic editing route.
+  // B21-152740's final open extrude, frame and panels; R54 requires explicitly resending the brief/placement.
   const calls: [string, object][] = [
-    ['design_new', { name: reply.id, replace: true, surface: { kind: 'extrude', length_m: 7.304,
-      profile: { start: [0, 0], segments: [[0, 2.5], [2.1, 3], [2.1, 4.2], [4.2, 4.2], [4.2, 3], [6.317, 2.5], [6.317, 0]].map(to => ({ to })) } } }],
+    ['design_new', { name: reply.id, replace: true, spec: { brief: before.brief, north_deg: before.spec.north_deg,
+      surface: { kind: 'extrude', length_m: 7.304,
+        profile: { start: [0, 0], segments: [[0, 2.5], [2.1, 3], [2.1, 4.2], [4.2, 4.2], [4.2, 3], [6.317, 2.5], [6.317, 0]].map(to => ({ to })) } } } }],
     ['frame_set', { design: reply.id, rib_section: 'SHS100x100x5.0', rib_spacing_m: 1.5, purlin_section: 'SHS50x50x3.0', purlin_spacing_m: 0.9 }],
     ['panels_set', { design: reply.id, sheet: 'AL5005-3.0-1500x3000', max_width_m: 1.5, max_length_m: 3, joint_m: 0.01 }],
   ];
@@ -161,11 +162,12 @@ await test('B21 hand shaping replaces the same design, retains its brief and rem
   }
 });
 
-await test('spec replacement also retains the stored brief and chosen orientation', () => {
+await test('spec replacement uses the supplied brief and chosen orientation', () => {
   const ws = workspace(), args = { brief: { ...replays[0][1].brief, openings: [{ id: 'door', kind: 'door', side: 'e' }] } };
   const reply = value(wire(ws, [['brief_set', args]])[0]), before = exported(ws, 'before').doc;
   value(wire(ws, [['design_new', { name: reply.id, replace: true,
-    spec: { surface: { kind: 'extrude', arch: { span_m: 7, rise_m: 3.5 }, length_m: 6 } } }]])[0]);
+    spec: { brief: before.brief, north_deg: before.spec.north_deg,
+      surface: { kind: 'extrude', arch: { span_m: 7, rise_m: 3.5 }, length_m: 6 } } }]])[0]);
   const after = exported(ws, 'after').doc;
   assert.deepEqual(after.brief, before.brief); assert.equal(after.spec.north_deg, before.spec.north_deg);
   assert.equal(after.brief_measured.north_deg, 90); assert.notEqual(after.brief_measured.usable_m2, before.brief_measured.usable_m2);
@@ -174,7 +176,8 @@ await test('spec replacement also retains the stored brief and chosen orientatio
 await test('agent guidance names forms, opening ids, sentence-only fields and one design within the contract budget', () => {
   const tool = definitions.find(d => d.name === 'brief_set')!, schema = tool.inputSchema as any;
   assert.match(instructions, /One design.*stated sentence fields.*omit others \(defaults apply\).*Steer it: brief_set/);
-  assert.match(instructions, /design_new.*frame_set.*panels_set keeps brief/);
+  assert.match(instructions, /frame_set\/panels_set keep brief/);
+  assert.match(readFileSync(join(root, 'docs/BRIEF.md'), 'utf8'), /Replacement stores only the supplied.*omission clears the old brief.*keep:true/);
   assert.match(tool.description, /Sentence fields only.*omit others.*same design/);
   assert.deepEqual(schema.properties.brief.properties.form.items.enum,
     ['vault', 'shell', 'dome', 'free', 'box', 'ring', 'lantern', 'low', 'tall']);

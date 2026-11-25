@@ -28,9 +28,10 @@ export default handler('design_new', async (args, env) => {
   const stored = args.keep ? previous : undefined;
   const profile = args.profile ?? args.spec?.profile ?? stored?.profile ?? 'conventional-2026', profiles = reg.get('profiles').api!.list();
   if (!profiles.includes(profile)) refuse(env.tool, 'profile', 'unknown fabrication profile', `use ${profiles.join(', ')}`);
-  // Hand shaping changes geometry/rules; brief_set remains the way to steer the task's brief.
-  const spec = { ...(args.spec ?? { ...stored, surface: args.surface }), id, profile,
-    ...(previous?.brief !== undefined ? { brief: previous.brief, north_deg: previous.north_deg } : {}) };
+  // keep reruns geometry rules; a replacement's brief comes only from this call.
+  const { brief: _brief, north_deg: _north, ...rules } = stored ?? {};
+  const spec = { ...(args.spec ?? { ...rules, surface: args.surface }), id, profile,
+    ...(args.brief !== undefined ? { brief: args.brief } : {}) };
   const converted = {};
   if (spec.brief !== undefined) spec.brief = reg.get('brief').api!.merge(undefined, spec.brief, converted);
   // Check dimensions before form finding, meshing, or judge work. Patch bounds

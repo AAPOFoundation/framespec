@@ -25,3 +25,15 @@ SHA-256:
 - hcg.json: f2a5c0221a4a87ac4435a84b453b5279f4335aba9037052d180f190bea464160
 - pilot.json: c5c5c2ac8de534cc59761d4441b30366500a3a582bfdd5cb04917d6f291df1a6
 - pilot-before.ndjson: 4bd80873dfe14b3d2e1dedacc9b515c9cd00b01547920390d57f923b3f4cae11
+
+## R42 unconditional joint assumption
+
+R42 adds the joint-stiffness statement to the exported design document. The
+current document is 619,841 bytes, SHA-256
+`0bcef251801d2de3da6a640d45ab6471c1525968a1ae78c17fec7dbe845c462b`.
+Removing only that field reproduces the previous 619,652-byte document and its
+`42949d5bbea5c1e935780c9cf8f2590d75cb0dd934a3c989fdc0238617184ba8` hash.
+
+Only call 15's design.json byte count and SHA-256 change in the 19-reply fixture.
+All other reply fields, the stored spec, geometry, scores and preview stay exact.
+The current `pilot-before.ndjson` SHA-256 is `a117a788458321b3e6cfb5d06dd13b20e78a84a7805830e7404358f5ab6f5a31`.

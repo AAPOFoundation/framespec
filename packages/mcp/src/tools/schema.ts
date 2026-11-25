@@ -61,7 +61,7 @@ export const surface = { oneOf: [
     oneOf: [{ required: ['box_m'] }, { required: ['torus_m'] }] },
 ] };
 export const designSchema = {
-  ...object({ name: design, replace: { type: 'boolean' }, keep: { type: 'boolean', description: 'Surface replace reruns rules.' }, profile: text,
+  ...object({ name: design, replace: { type: 'boolean' }, keep: { type: 'boolean', description: 'Surface replace reruns rules.' }, profile: text, brief: { type: 'object' },
     surface: { $ref: '#/$defs/surface', description: 'Omit with spec.' },
     spec: { ...nested({ id: design, profile: text,
       surface: { $ref: '#/$defs/surface' }, frame: { type: 'object', description: 'As frame_set.' }, panels: { type: 'object', description: 'As panels_set.' },

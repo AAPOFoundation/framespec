@@ -273,13 +273,19 @@
       "source_verified": false,
       "expected_brief": {
         "use": "shelter",
-        "area_m2": 74.32
+        "area_m2": 74.32,
+        "form": [
+          "vault"
+        ]
       },
       "majority": "2 of 3",
       "split": "dev",
       "targets": {
         "use": "shelter",
-        "area_m2": 74.32
+        "area_m2": 74.32,
+        "form": [
+          "vault"
+        ]
       }
     }
   ],

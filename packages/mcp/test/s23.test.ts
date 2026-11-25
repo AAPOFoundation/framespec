@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { definitions, instructions } from '../src/tools/index.ts';
 
 // Unchanged first-call stdio captures: reply bytes except try, and the complete exported document.
+// R42 updates only document hashes for the added joint assumption; reply hashes and timing limits remain fixed.
 const baselines = [
   {
     "id": "B16",
@@ -38,7 +39,7 @@ const baselines = [
       }
     },
     "reply": "5684d0f17afb5bb54f00b39cf0aa0233fddd45294997c282341cab66bdf11c43",
-    "document": "ba981314e139b63063811c6da07dd783160eefebe2001f019447125340fd2a16",
+    "document": "031cad717fb41da60bc7da9b3cca0b031cd5a8d996e13e2404b174909d341df9",
     "before_s": 36.736129999999996,
     "try": {
       "tool": "frame_set",
@@ -83,7 +84,7 @@ const baselines = [
       }
     },
     "reply": "901db069586fd54483f09196625f38c207d396bdacf2bf94b45b56905e5904f1",
-    "document": "6a4ba28ff0827867f5937f6855770e42c97688ae031e10af49c22531ef0393bc",
+    "document": "73e68794376e754916b66975ae8e6019b3a661b77d5ba89de918de193402a39a",
     "before_s": 21.749010333999998,
     "try": null
   },
@@ -114,7 +115,7 @@ const baselines = [
       }
     },
     "reply": "1e3cc9271bc39c1e140c2e3154682ef3571045f8372b6320ec90d07327de29ff",
-    "document": "df7f775890f1e9b8fdc32684672ca32a3fd29af6e898b950ba20447735ae217e",
+    "document": "28238185ff2c651b9dd661af1f0619934b26502ac01102cf2fd917d49f3f5599",
     "before_s": 26.898691959,
     "try": null
   },
@@ -141,7 +142,7 @@ const baselines = [
     },
     // The work-product gate admits this frame; independent 0.2 m SciPy ratios promote deflection, giving total 0.968.
     "reply": "13a19fdebfc4ed04919c46e753dcaab3c716b63d820645dd26af1f7eada5bead",
-    "document": "355e5af8bfd8753648613004f27a369446627438bc44697b9ca5be0f393b21c7",
+    "document": "7d30f7b08287349a18054a2b350b5a705883502f0d748ddb18eaaa0be982c51f",
     "before_s": 57.91204220800001,
     "try": null
   }
@@ -303,7 +304,9 @@ for (const fixture of baselines) await test(`${fixture.id}: first brief_set belo
   results.push(row); writeFileSync(join(run, 'timings.json'), JSON.stringify(results, null, 2)); t.diagnostic(JSON.stringify(row));
 });
 await test('headroom-low-keep: honest failed door and architecture agree with native check-run', async () => {
-  const { ws, rows } = await session(keepCalls);
+  // R54: keep reruns rules; retaining the requirements needs an explicit brief on the replacement.
+  const calls = structuredClone(keepCalls); calls[1]![1].brief = calls[0]![1].brief;
+  const { ws, rows } = await session(calls);
   const file = join(ws, rows.at(-1)!.value.files.find((f: any) => f.path.endsWith('design.json')).path);
   const doc = JSON.parse(readFileSync(file, 'utf8')), door = doc.brief_measured.openings.find((o: any) => o.id === 'door');
   assert.equal(doc.brief_measured.usable_m2, 0); assert.equal(door.pass, false);

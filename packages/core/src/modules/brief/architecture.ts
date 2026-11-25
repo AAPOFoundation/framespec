@@ -57,6 +57,7 @@ export function architecture(doc: DesignDoc, measure: (doc: DesignDoc, b: Brief)
   const mean = counted.reduce((s, r) => s + r.weight * r.score!, 0) / weight;
   const worst = counted.filter(r => r.critical).reduce((a, r) => r.score! < a.score! ? r : a);
   const factor = p.critical_floor + (1 - p.critical_floor) * worst.score!, total = round(mean * factor);
-  return { applies: true, total, accepted: total >= p.accept ? 'yes' : 'no', limited_by: factor < 1 ? worst.id : null,
+  const limiting = factor < 1 ? worst : total < p.accept ? counted.reduce((a, r) => r.score! < a.score! ? r : a) : undefined;
+  return { applies: true, total, accepted: total >= p.accept ? 'yes' : 'no', limited_by: limiting?.id ?? null,
     bar: p.accept, rows: rows.map(({ critical: _critical, ...r }) => r) };
 }

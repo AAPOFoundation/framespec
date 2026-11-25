@@ -80,6 +80,24 @@ test('fabrication, profile and instrument gates remain mandatory', () => {
   assert.ok(scoreOldEvidence(wrongProfile, task, captured).reasons.includes('profile-mismatch'));
 });
 
+test('check-run refusal names each failing total without changing acceptance', () => {
+  const task = oldTask('vault'), { doc } = goodOf(task), captured = evidence(manifest.tasks.vault.good).check_run;
+  for (const [fabrication, architecture, reasons] of [
+    [true, false, ['check-run:architecture-below-bar']],
+    [false, true, ['check-run:fabrication-below-bar']],
+    [false, false, ['check-run:fabrication-below-bar', 'check-run:architecture-below-bar']],
+    [true, true, []],
+  ]) {
+    const checked = structuredClone(captured);
+    checked.code = fabrication && architecture ? 0 : 1;
+    checked.reports[0].accepted = fabrication;
+    checked.reports[0].architecture = { accepted: architecture };
+    const result = scoreOldEvidence(doc, task, checked);
+    assert.equal(result.accepted, fabrication && architecture);
+    assert.deepEqual(result.reasons, reasons);
+  }
+});
+
 test('dimensions use built frame as well as evaluated surface; stated claims cannot substitute', () => {
   const task = oldTask('vault'), { doc } = goodOf(task);
   for (const m of doc.frame.members) for (const p of [m.start, m.end, m.mid, ...(m.path ?? [])].filter(Boolean)) p[1] *= 1.05;
@@ -131,7 +149,13 @@ test('all saved old runs have a reproducible result; the observed bad routes sta
     const result = scoreOldEvidence(d, oldTask(row.task), row.check_run);
     const stored = saved.runs.find(r => r.run === row.run);
     assert.equal(result.accepted, stored.accepted, row.run);
-    assert.deepEqual(result.reasons, stored.reasons, row.run);
+    // R55 replaces only the ambiguous label; the captured decisions and geometry reasons stay pinned.
+    const report = row.check_run.reports[0];
+    const reasons = stored.reasons.flatMap(reason => reason !== 'check-run:below-bar' ? [reason] : [
+      ...(!report.accepted ? ['check-run:fabrication-below-bar'] : []),
+      ...(report.architecture?.accepted === false ? ['check-run:architecture-below-bar'] : []),
+    ]);
+    assert.deepEqual(result.reasons, reasons, row.run);
   }
   for (const name of ['old-vault-233224', 'old-shell-233554', 'old-free-233856', 'old-formfind-234046',
     'old-cage-pavilion-234247', 'old-cage-pavilion-022420']) {

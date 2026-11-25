@@ -55,4 +55,4 @@ Preliminary design data. Not certified. A licensed structural engineer must veri
 
 ## Optional hand shaping
 
-For manual geometry use `design_new` → `frame_set` → `panels_set`; `design_new` with replace/keep retains the brief and rules on surface replacement. Read [HAND-SHAPING.md](HAND-SHAPING.md) for cages, `design_describe`, `catalog_find`, profiles and score fixes. Executable recipes: [docs/RECIPES.md](RECIPES.md). These references are optional before the first call.
+For manual geometry use `design_new` → `frame_set` → `panels_set`; `design_new` with replace/keep reruns stored rules; send `brief` explicitly to retain requirements on surface replacement. Read [HAND-SHAPING.md](HAND-SHAPING.md) for cages, `design_describe`, `catalog_find`, profiles and score fixes. Executable recipes: [docs/RECIPES.md](RECIPES.md). These references are optional before the first call.

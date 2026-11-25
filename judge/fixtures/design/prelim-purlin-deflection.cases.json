@@ -1366,7 +1366,7 @@
     "value": 0.27
    }
   ],
-  "why": "fs-judge35 (review s21 finding 1): base/rationalise-s21-va5.json with the roof live load at 0.27 kPa: the inner ribs read 0.9856 of their limit, so nothing is past it and the row reads 1. The pair to bad-fj35-vault-rib-just-past-limit: the hard limit sits at ratio 1, not below it.",
+  "why": "fs-judge35 (review s21 finding 1): base/rationalise-s21-va5.json with the roof live load at 0.27 kPa. The good label refers to selftest fixture data: the inner ribs read 0.9856 of their limit, so nothing is past it and the row reads 1. Under product data the native total is 0.7338: rib deflection is 54.979/52 mm = 1.0573, and bolted whole-frame deflection is 60.160/52 mm = 1.1569. The pair to bad-fj35-vault-rib-just-past-limit: the hard limit sits at ratio 1, not below it.",
   "evidence": {
    "over": 0
   },
