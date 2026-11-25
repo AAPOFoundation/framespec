@@ -37,3 +37,15 @@ Removing only that field reproduces the previous 619,652-byte document and its
 Only call 15's design.json byte count and SHA-256 change in the 19-reply fixture.
 All other reply fields, the stored spec, geometry, scores and preview stay exact.
 The current `pilot-before.ndjson` SHA-256 is `a117a788458321b3e6cfb5d06dd13b20e78a84a7805830e7404358f5ab6f5a31`.
+
+## F1/F2 close-review export evidence
+
+Only tool call 15 (JSON-RPC reply id 16) changes: its JSON and preview file metadata.
+F1 adds the exact visible joint statement to preview.html (484,606 bytes,
+`017733e75a8c56c4fd919c5d4b7d95d324c0907523006771a7b40fcc253c06ff`).
+F2 retains the whole-frame reading and ratio in design.json (620,140 bytes,
+`af7b5ba202171bba6a700581c6ca9f53c558c7c6bfebde903afe755790a77b33`).
+Removing just these additions reproduces the prior artifact bytes/hashes above;
+all other reply fields, scores, geometry and stored spec remain exact.
+The resulting fixture SHA-256 is
+`a80bc5f0adc0f2de615b7accde6ff893928ad939a383431a5b3c7844f4bf41d3`.

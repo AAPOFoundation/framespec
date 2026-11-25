@@ -8,7 +8,7 @@ MVP: geometry and schedules for review; not for construction
 
 ## Install and run
 
-Use Node 25.9 and a local checkout of this repository. TypeScript runs by Node's type stripping; no build step or npm runtime dependency is needed. From the repository root:
+Use Node 25.9 or later (gates run on Node 26.13.1) and a local checkout of this repository. TypeScript runs by Node's type stripping; no build step or npm runtime dependency is needed. From the repository root:
 
 ```sh
 node --version

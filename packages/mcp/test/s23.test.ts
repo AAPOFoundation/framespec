@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { definitions, instructions } from '../src/tools/index.ts';
 
 // Unchanged first-call stdio captures: reply bytes except try, and the complete exported document.
+// F2 adds retained whole-frame evidence to B21 JSON; removing those two fields recovers the previous hash.
 // R42 updates only document hashes for the added joint assumption; reply hashes and timing limits remain fixed.
 const baselines = [
   {
@@ -142,7 +143,7 @@ const baselines = [
     },
     // The work-product gate admits this frame; independent 0.2 m SciPy ratios promote deflection, giving total 0.968.
     "reply": "13a19fdebfc4ed04919c46e753dcaab3c716b63d820645dd26af1f7eada5bead",
-    "document": "7d30f7b08287349a18054a2b350b5a705883502f0d748ddb18eaaa0be982c51f",
+    "document": "5c0ad9b63b61f142ee6d89cf86d272547835b41ba771ce9c715c14875df65aee",
     "before_s": 57.91204220800001,
     "try": null
   }

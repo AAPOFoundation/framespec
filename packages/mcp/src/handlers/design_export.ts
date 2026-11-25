@@ -2,13 +2,15 @@ import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { brief, cageBudget, state, handler, opened, score, scored, context } from '../common.ts';
 import { writeExports } from '../store.ts';
+import { exportReadings } from '../scoring.ts';
 import { problemPanels } from '../../../core/src/modules/export/problems.ts';
 
 export default handler('design_export', async (args, env) => {
   const { reg, doc, spec } = await opened(env, args.design); cageBudget(spec, doc, reg, env);
-  const output: { name: string; text: string }[] = reg.get('export').api!.formats[args.format](doc);
+  const retained = await scored(doc);
+  const output: { name: string; text: string }[] = reg.get('export').api!.formats[args.format](args.format === 'json' ? exportReadings(doc, retained) : doc);
   const card = await score(doc);
-  const problems = await problemPanels(doc, context(doc.profile!), await scored(doc));
+  const problems = await problemPanels(doc, context(doc.profile!), retained);
   output.push(reg.get('export').api!.preview(doc, { total: card.total, problems }));
   const written = writeExports(env.workspace, doc.id, args.out ?? 'latest', output.map(f => ({ name: f.name, content: f.text })), doc.spec_hash);
   const files: (typeof written[number] & { count?: number })[] = written.filter(f => !f.path.endsWith('.nc1'));

@@ -58,6 +58,22 @@ async function document(ws: string, design?: string) {
   return JSON.parse(readFileSync(join(ws, output.files[0].path), 'utf8'));
 }
 
+test('F7: both references document the ceiling-dependent default used by the 2.45 m room', async () => {
+  for (const text of [guide, read('docs/BRIEF.md')]) {
+    assert.ok(text.includes('max(1.8, min(default, height_max_m − 0.30)) m'));
+    assert.ok(text.includes('10 decimal places'));
+    assert.ok(text.includes('2.45 m') || text.includes('height_max_m:2.45'));
+    assert.ok(text.includes('2.15 m'));
+    assert.ok(text.includes('Stated headroom is unchanged.'));
+  }
+  const brief = { use: 'room', area_m2: 15, height_max_m: 2.45 };
+  const { ws, results } = await replay([['brief_set', { brief }], ['design_export', { format: 'json' }]]);
+  assert.equal(results[0].defaults.headroom_m.value, 2.15);
+  assert.equal(results[0].architecture.accepted, 'yes');
+  const doc = JSON.parse(readFileSync(join(ws, results[1].files.find((f: any) => f.path.endsWith('/design.json')).path), 'utf8'));
+  assert.equal(doc.brief_measured.headroom_m, 2.15); assert.deepEqual(doc.brief, brief);
+});
+
 test('the complete pre-first-call guide is at most 4,096 UTF-8 bytes', t => {
   assert.ok(guide.includes('## Optional hand shaping'), 'explicit boundary before optional references');
   const bytes = Buffer.byteLength(firstCall);

@@ -14,7 +14,7 @@ Framespec produces geometry and schedules for review. It does not certify; struc
 - No remote, push, publish or deploy. No credentials or environment files.
 - Server/domain code makes no network request, starts no process, prints nothing, reads no clock/random/environment, and writes only inside its workspace. Stdio transport owns protocol output.
 - Catalogue and limit data carry source and verified: false until checked; derived properties are computed, never stored. Structural data carries preliminary: true.
-- Use Node 25.9, erasable TypeScript, import type for types and .ts import suffixes; no runtime npm dependencies. Points are [x,y,z] in m, z up; numeric dimensions carry unit suffixes.
+- Use Node 25.9 or later (gates run on Node 26.13.1), erasable TypeScript, import type for types and .ts import suffixes; no runtime npm dependencies. Points are [x,y,z] in m, z up; numeric dimensions carry unit suffixes.
 
 ## Layout and modules
 

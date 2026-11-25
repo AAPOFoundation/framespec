@@ -72,7 +72,23 @@ test('nulling every field equals a never-briefed design in replies and exported 
 
 test('empty briefs normalize to the same core document as no brief', async () => {
   const reg = await registry(), input = { id: 'same', ...spec } as Spec;
-  assert.equal(JSON.stringify(buildDoc({ ...input, brief: {} }, reg)), JSON.stringify(buildDoc(input, reg)));
+  for (const brief of [{}, { openings: [] }, { site: {} }, { form: [] }, { openings: [], site: {}, form: [] }]) {
+    assert.equal(JSON.stringify(buildDoc({ ...input, brief } as Spec, reg)), JSON.stringify(buildDoc(input, reg)));
+  }
+});
+
+test('F3: dropping the only door clears the brief, measurement and architecture without changing geometry', () => {
+  const ws = workspace();
+  wire(ws, [['brief_set', { brief: { openings: [{ kind: 'door', side: 'n' }] } }]]);
+  const before = JSON.parse(readFileSync(join(ws, 'designs/design-1/state.json'), 'utf8'));
+  const [dropped, scored, saved] = wire(ws, [['brief_set', { brief: { openings: [{ id: 'door', drop: true }] } }], ...readback]);
+  assert.deepEqual(dropped.architecture, { applies: false });
+  assert.equal(scored.architecture, undefined); assert.equal(saved.architecture, undefined);
+  const doc = JSON.parse(exported(ws, saved));
+  assert.equal(doc.brief, undefined); assert.equal(doc.spec.brief, undefined); assert.equal(doc.brief_measured, undefined);
+  const after = JSON.parse(readFileSync(join(ws, 'designs/design-1/state.json'), 'utf8'));
+  assert.equal(after.brief, undefined);
+  for (const key of ['surface', 'frame', 'panels', 'profile']) assert.deepEqual(after[key], before[key], key);
 });
 
 test('a headroom-only architecture refusal names its limiter in tool replies', () => {

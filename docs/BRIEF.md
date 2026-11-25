@@ -45,6 +45,8 @@ All brief fields are optional. Store only what the sentence states. Numeric dime
 
 Defaults are unverified design assumptions, used without writing them into the stored brief: headroom 2.4 m for studio/room/workshop/other or absent use, 2.1 m for pavilion/shelter/kiosk; door 0.9 × 2.1 m at sill 0; window 1.2 × 1.2 m at sill 0.9; skylight 0.6 × 0.6 m; site long_axis any. North is chosen to meet the brief, otherwise zero. A supplied north is never changed to satisfy another requirement. Area, maximum height, site, axis and form have no defaults. Generated opening ids are door/window/skylight, then door-2, door-3, etc.
 
+With height_max_m and no stated headroom_m, effective headroom is max(1.8, min(default, height_max_m − 0.30)) m; round the subtraction to 10 decimal places. Thus {use:"room",area_m2:15,height_max_m:2.45} defaults to 2.15 m headroom. Stated headroom is unchanged.
+
 ## Form and openings
 
 Vault (barrel/arched) and shell (haunched/curved shell) use extrude; dome (cupola/hemisphere) uses revolve; free (organic/double-curved) uses patch or formfind; box, lantern and ring use cage. Low and tall are modifiers. Low conflicts with tall; any two of vault, dome, free, box and ring conflict. Shell can accompany vault or free.

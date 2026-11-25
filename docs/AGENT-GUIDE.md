@@ -1,6 +1,6 @@
 # Framespec agent guide
 
-Read this first section, extract the user's brief, call `brief_set`, read its reply, steer with changed fields, then `design_export`. One call builds surface, frame and panels; no catalogue calls needed first. Scope: one storey, one space, rectangular site.
+Extract the brief, call `brief_set`, read, steer changed fields, then `design_export`. This builds surface, frame and panels; no catalogue calls. One storey/space, rectangular site.
 
 ## Sentence to brief
 
@@ -15,13 +15,13 @@ Stated fields only. L: metres or `{ft:n,in:n}`; area: m2 or `{ft2:n}`, `{rect:[L
 | site | size_m: [a,b]; long_axis: ns/ew/any for the site's longer side |
 | axis, north_deg | Building's longer plan axis ns/ew; bearing of model +y clockwise from north |
 
-Unstated headroom defaults to 2.4 m (studio/room/workshop/other), 2.1 m (pavilion/shelter/kiosk). Default openings: door 0.9 × 2.1 m, sill 0; window 1.2 × 1.2 m, sill 0.9; skylight 0.6 × 0.6 m. Site long_axis defaults to any; north is chosen to fit, otherwise 0. Area, height cap, site, axis and form have no defaults. Planner supplies sections, spacings, sheet and fabrication profile; edits retain stored rules. Defaults are unverified assumptions, not added to the stored brief. Use is unscored; unknown form words are refused. Headroom does not deduct steel depth; vault ends stay open. Limits: [BRIEF.md](BRIEF.md), if needed.
+Unstated headroom: 2.1 m for pavilion/shelter/kiosk, otherwise 2.4 m. With height_max_m: max(1.8, min(default, height_max_m − 0.30)) m; round subtraction to 10 decimal places. Room capped at 2.45 m: 2.15 m. Stated headroom is unchanged. Default openings: door 0.9 × 2.1 m, sill 0; window 1.2 × 1.2 m, sill 0.9; skylight 0.6 × 0.6 m. Site long_axis defaults to any; north is chosen to fit, otherwise 0. Area, height cap, site, axis and form have no defaults. Planner supplies sections, spacings, sheet and profile; edits retain rules. Defaults are unverified, unstored assumptions. Use is unscored; unknown forms are refused. Headroom does not deduct steel depth; vault ends stay open. Limits: [BRIEF.md](BRIEF.md).
 
 B01: “A 40 m2 garden studio with 2.4 m headroom, barrel-vaulted, entrance facing north.” Call `brief_set` with:
 ```json
 {"design":"studio","brief":{"use":"studio","area_m2":40,"headroom_m":2.4,"form":["vault"],"openings":[{"id":"door","kind":"door","side":"n"}]}}
 ```
-`design` names/selects a design. Omit it when only one exists; an empty workspace creates design-N. With several, select explicitly.
+New building: always pass a new, unused `design` name. For a steer, omit `design` only if one design exists; otherwise select it.
 
 ## Read and steer
 

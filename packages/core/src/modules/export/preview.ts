@@ -1,5 +1,6 @@
 import { gzipSync } from 'node:zlib';
 import type { DesignDoc } from '../../model.ts';
+import { JOINT_STIFFNESS_REQUIREMENT } from '../../model.ts';
 import type { File } from './format.ts';
 import type { PreviewCurve } from './preview-geometry.ts';
 import type { Problems } from './problems.ts';
@@ -63,7 +64,7 @@ ${cage ? cageStyle : ''}</style></head><body>
 Enable JavaScript and WebGL to rotate this geometry.</canvas></main><footer>
 <p id="status" role="status">Loading geometry…</p><p class="help">Drag to orbit · Wheel or pinch to zoom · Arrow keys orbit · + / − zoom · 0 resets</p>
 <div id="legend" aria-label="Panel colour legend"></div>
-<p class="notice">${xml(doc.notice)} <strong>Preliminary; not a strength check.</strong></p>
+<p class="notice">${xml(doc.notice)} ${xml(JOINT_STIFFNESS_REQUIREMENT)} <strong>Preliminary; not a strength check.</strong></p>
 <noscript>Enable JavaScript to show the 3D preview.</noscript></footer>
 <script id="preview-data" type="application/json">${json}</script>
 <script>${cage ? cageWebgl : webgl}${cage ? cageRuntime : runtime}</script></body></html>\n`;

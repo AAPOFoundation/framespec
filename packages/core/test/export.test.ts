@@ -248,8 +248,9 @@ test('SVG projection uses x-y for plan and x-z for elevation with an equal scale
   const files = formats.svg(doc);
   assert.match(file(files, 'plan.svg'), /points="40.0,980.0 960.0,60.0"/);
   assert.match(file(files, 'elevation.svg'), /points="40.0,520.0 960.0,60.0"/);
-  assert.match(file(files, 'plan.svg'), /height="1066.0"/);
-  assert.match(file(files, 'elevation.svg'), /height="606.0"/);
+  // F1 adds a 16 px visible joint-stiffness line below the notice; projection scale stays fixed.
+  assert.match(file(files, 'plan.svg'), /height="1082.0"/);
+  assert.match(file(files, 'elevation.svg'), /height="622.0"/);
 });
 
 test('arc sampling follows the actual circle in 3D and includes its midpoint', () => {

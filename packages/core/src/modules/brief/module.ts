@@ -111,6 +111,8 @@ export function merge(previous: Brief | undefined, patch: any, converted: Conver
     }
     b.openings = result;
   }
+  if (b.openings?.length === 0) delete b.openings;
+  if (Array.isArray(b.form) && b.form.length === 0) delete b.form;
   return validate(b, converted);
 }
 let get: (id: string) => { api?: Record<string, any> };

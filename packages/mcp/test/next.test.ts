@@ -31,6 +31,7 @@ const nextStep = (reply: any) => assert.equal(reply.next,
   reply.score.accepted === 'yes' && reply.architecture.accepted === 'yes' ? 'design_export' : undefined);
 
 // Captured from the unmodified product before fs-next: whole replies and complete exported documents.
+// F2 adds retained whole-frame evidence to B21 JSON; removing those two fields recovers the previous hash.
 // R42 updates only document hashes for the added joint assumption; first-call reply hashes remain fixed.
 const baselines = [
   {
@@ -138,7 +139,7 @@ const baselines = [
     // W4b's oracle-backed retained reading changes only score.total (0.8121 -> 0.968)
     // and score.limited_by (prelim-purlin-deflection -> null); the document is unchanged.
     "reply": "13a19fdebfc4ed04919c46e753dcaab3c716b63d820645dd26af1f7eada5bead",
-    "document": "7d30f7b08287349a18054a2b350b5a705883502f0d748ddb18eaaa0be982c51f"
+    "document": "5c0ad9b63b61f142ee6d89cf86d272547835b41ba771ce9c715c14875df65aee"
   }
 ];
 for (const fixture of baselines) await test(`${fixture.id}: first brief_set changes only by next design_export`, () => {

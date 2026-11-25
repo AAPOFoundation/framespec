@@ -1,4 +1,5 @@
 import type { DesignDoc, Panel, Point2 } from '../../model.ts';
+import { JOINT_STIFFNESS_REQUIREMENT } from '../../model.ts';
 import { csv, fixed } from './format.ts';
 import type { Cell, File } from './format.ts';
 import { gridRadius } from './geometry.ts';
@@ -40,7 +41,7 @@ function blanks(doc: DesignDoc): File {
     entity('TEXT'); pair(100, 'AcDbText'); point(x_mm, y_mm); pair(40, 10); pair(1, value.replace(/[\r\n]/g, ' '));
     pair(100, 'AcDbText');
   };
-  for (const note of [doc.notice, ...identity(doc)]) pair(999, note.replace(/[\r\n]/g, ' '));
+  for (const note of [doc.notice, JOINT_STIFFNESS_REQUIREMENT, ...identity(doc)]) pair(999, note.replace(/[\r\n]/g, ' '));
   pair(0, 'SECTION'); pair(2, 'HEADER'); pair(9, '$ACADVER'); pair(1, 'AC1015');
   pair(9, '$INSUNITS'); pair(70, 4); pair(9, '$MEASUREMENT'); pair(70, 1); pair(0, 'ENDSEC');
   const types = [...panelTypes(doc)].filter(([, ps]) => ps[0]!.kind !== 'double').map(([type, panels]) => {
@@ -67,7 +68,7 @@ function blanks(doc: DesignDoc): File {
     entity('ENDBLK'); pair(100, 'AcDbBlockEnd');
   }
   pair(0, 'ENDSEC'); pair(0, 'SECTION'); pair(2, 'ENTITIES');
-  [doc.notice, ...identity(doc)].forEach((note, i) => text(note, 0, -60 - i * 20));
+  [doc.notice, JOINT_STIFFNESS_REQUIREMENT, ...identity(doc)].forEach((note, i) => text(note, 0, -60 - i * 20));
   let cursor_mm = 0;
   for (const { type, panels, min_x_mm, min_y_mm, max_x_mm } of types) for (const panel of panels) {
     entity('INSERT'); pair(100, 'AcDbBlockReference'); pair(66, 1); pair(2, type); point(cursor_mm - min_x_mm, -min_y_mm);
@@ -90,7 +91,7 @@ export function dxf(doc: DesignDoc): File[] {
   const comment = (text: string) => {
     for (const line of text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n')) pair(999, line);
   };
-  comment(doc.notice); identity(doc).forEach(comment);
+  comment(doc.notice); comment(JOINT_STIFFNESS_REQUIREMENT); identity(doc).forEach(comment);
   pair(0, 'SECTION'); pair(2, 'HEADER'); pair(9, '$ACADVER'); pair(1, 'AC1015');
   pair(9, '$INSUNITS'); pair(70, 4); pair(9, '$MEASUREMENT'); pair(70, 1); pair(0, 'ENDSEC');
   pair(0, 'SECTION'); pair(2, 'TABLES'); pair(0, 'TABLE'); pair(2, 'LAYER'); pair(70, flat.length + 1);
@@ -100,7 +101,7 @@ export function dxf(doc: DesignDoc): File[] {
     pair(0, 'LAYER'); pair(2, type); pair(70, 0); pair(62, 7); pair(6, 'CONTINUOUS');
   }
   pair(0, 'ENDTAB'); pair(0, 'ENDSEC'); pair(0, 'SECTION'); pair(2, 'ENTITIES');
-  [doc.notice, ...identity(doc)].forEach((text, i) => {
+  [doc.notice, JOINT_STIFFNESS_REQUIREMENT, ...identity(doc)].forEach((text, i) => {
     pair(0, 'TEXT'); pair(8, 'NOTICE'); pair(10, 0); pair(20, -40 - 20 * i); pair(30, 0);
     pair(40, 10); pair(1, text.replace(/[\r\n]/g, ' '));
   });
@@ -130,7 +131,7 @@ export function dxf(doc: DesignDoc): File[] {
         radii.length ? fixed(Math.min(...radii)) : '', panel.developed.width_m, panel.developed.length_m, ...(cage ? [panels.map(p => `${p.id}@${p.face ?? ''}`).join(' ')] : [])];
     });
     files.push({ name: 'forming.csv', text: csv('type,count,grid_rows,grid_cols,min_radius_m,width_m,length_m' + (cage ? ',panels' : ''), rows, doc.notice,
-      [...identity(doc), 'preliminary: true', 'min_radius_m: sampled circumradius over grid rows, columns and diagonals; blank if no curved triple']) });
+      [JOINT_STIFFNESS_REQUIREMENT, ...identity(doc), 'preliminary: true', 'min_radius_m: sampled circumradius over grid rows, columns and diagonals; blank if no curved triple']) });
   }
   return [...files, blanks(doc)];
 }

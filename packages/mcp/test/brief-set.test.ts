@@ -185,6 +185,8 @@ await test('guide jobs retain deterministic compact replies, unchanged exported 
     return { id: doc.id, replies: digest(JSON.stringify(replies.slice(0, -1))), document: digest(text), spec_hash: doc.spec_hash };
   });
   writeFileSync(join(run, 'legacy.json'), JSON.stringify(baseline, null, 2) + '\n');
+  // F1 updates only recipe reply pins that embed export file metadata: preview.html gains the joint statement.
+  // All eight document/spec hashes and every non-export reply stay unchanged.
   // fs-sources changes only source labels in parts.json, and thus its export reply bytes/hash.
   // R42 adds the unconditional joint assumption to design.json and members.csv;
   // their exact document/reply pins change, while every spec hash remains fixed.
@@ -194,49 +196,49 @@ await test('guide jobs retain deterministic compact replies, unchanged exported 
   assert.deepEqual(baseline, [
   {
     "id": "vault",
-    "replies": "a0fbc51ae08c15849251c62c01eda817de45578a371d18fb0dec1a699d1017b4",
+    "replies": "e73cff35df0c3163fe6220b2aa3b090221ae9476ca91e567de9efd837b7ad482",
     "document": "d5d2664f67ca1692f1aec2cdf3ebdfeda06888e19aa278c70274f63500a5bf16",
     "spec_hash": "f4922ce1ecdca43c"
   },
   {
     "id": "shell",
-    "replies": "b163bcdf032b80ec63c68c43efd5e35dcea52185cbb5982b09640c5612ac9743",
+    "replies": "4c38497abc8d41c08c83b494072922da40805a2e76acd90ad56b494537c8119b",
     "document": "a1d30b115686908eb32c78d78320e558ac4668187d71df43e5411c5f73e507b2",
     "spec_hash": "f402330703db4701"
   },
   {
     "id": "cone",
-    "replies": "1bd68ac937dd054bedff9260e399efcf6a6114d5ef7782ddc8cd9b666b053994",
+    "replies": "6e6c5cdf20470ae162190c01e78f35f3304149951114da04653fb6186a6412bb",
     "document": "cc05838efeed93e920dfe2baabc8267aef545b9502459e3c371d1afb4d355a48",
     "spec_hash": "942041f6a58429fc"
   },
   {
     "id": "free",
-    "replies": "2d3c4bf8ff8573141afd0dd635b0d35aea167133cdf96cc9c63c289de65d215e",
+    "replies": "9caaab7740b76e658838855b5646de78abac0c09feee6901a96965168e105b93",
     "document": "b061e84c162ca6b654ffbf9012b0f73aa30fc9532a4bc4867d13ccca5efd2fd7",
     "spec_hash": "811914c655a9ce78"
   },
   {
     "id": "four-edges",
-    "replies": "ac5e980d0b2859276ad006084296b878d3204e3dab7c545726bdc0c407d721ca",
+    "replies": "28ec7ffdda46f905592d736a2acbe6361c84cc07175e4d59b152e341913b711a",
     "document": "4940671282c540f52fff956a274fdefa9c526e11fbb9e0eff3c148c2d3142690",
     "spec_hash": "8f04595f41ba3f13"
   },
   {
     "id": "edge-cables",
-    "replies": "8c130e46e581243879242d857db52e260b29235b61ca77b774ee0180a2ba5243",
+    "replies": "7123345693ff655ad468a1ddd3693b8dde31fea85cecba59b2695362fdafd7ac",
     "document": "e43806ecf53849f29b25e57ac2c429504032554cdeec0c362978ed1606320978",
     "spec_hash": "f170632d544f3af5"
   },
   {
     "id": "ring",
-    "replies": "04ae5f3f1003049ec6e441496e3873c6f6de2190c76425e9f17c8b4301b385ed",
+    "replies": "f6b129a16f83980ce758e62f8d24f7491cfa6e7517e0674855bfa25be365ea72",
     "document": "762c000f6b40f1c5cc4c9351114e478b50666c695d8220e854ec039ef49b1b9e",
     "spec_hash": "570697a45feff10c"
   },
   {
     "id": "entrance",
-    "replies": "7f61eb8cc33d5f2bb58b99c3c73b040f14c5a6e9101caa163407e667b4b195b0",
+    "replies": "d4a4d25bba861940ae09a9a3cb22a4bb67276ed1911334a0f29217a18babb379",
     "document": "de2431df6931c401a0596c67ce62a091724a8f7025179f8ab2fa62e8f9eab80e",
     "spec_hash": "644e138e9675bab7"
   }
