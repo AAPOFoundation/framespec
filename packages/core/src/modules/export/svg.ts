@@ -1,5 +1,6 @@
 import type { DesignDoc, Point3 } from '../../model.ts';
 import { JOINT_STIFFNESS_REQUIREMENT } from '../../model.ts';
+import { DEFLECTION_MARGIN } from '../../deflection-margin.ts';
 import { fixed, xml } from './format.ts';
 import type { File } from './format.ts';
 import { memberPoints, panelOutline } from './geometry.ts';
@@ -24,7 +25,7 @@ function drawing(doc: DesignDoc, view: Projection, curve: CurveApi): File {
   const span_x_m = max_x_m - min_x_m || 1, span_y_m = max_y_m - min_y_m || span_x_m / 3;
   const scale = 920 / span_x_m, drawingHeight = span_y_m * scale;
   const noticeLines = doc.notice.replaceAll('\r', '').split('\n').flatMap(line => line.match(/.{1,140}(?:\s|$)|\S{1,140}/g) ?? ['']);
-  noticeLines.push(JOINT_STIFFNESS_REQUIREMENT);
+  noticeLines.push(JOINT_STIFFNESS_REQUIREMENT, DEFLECTION_MARGIN);
   const height = drawingHeight + 146 + (noticeLines.length - 1) * 16;
   const points = (path: Point3[]) => path.map(p =>
     `${fixed(40 + (p[0] - min_x_m) * scale, 1)},${fixed(60 + (max_y_m - p[axis]) * scale, 1)}`).join(' ');

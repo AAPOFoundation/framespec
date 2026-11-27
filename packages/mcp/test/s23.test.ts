@@ -7,6 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { definitions, instructions } from '../src/tools/index.ts';
+import { DEFLECTION_MARGIN } from '../../core/src/deflection-margin.ts';
 
 // Unchanged first-call stdio captures: reply bytes except try, and the complete exported document.
 // F2 adds retained whole-frame evidence to B21 JSON; removing those two fields recovers the previous hash.
@@ -300,7 +301,10 @@ for (const fixture of baselines) await test(`${fixture.id}: first brief_set belo
   if (['B16', 'B21'].includes(fixture.id)) assert.ok(optional === undefined || JSON.stringify(optional) === JSON.stringify(fixture.try));
   else assert.deepEqual(optional, fixture.try);
   const file = rows[1]!.value.files.find((f: any) => f.path.endsWith('design.json')).path;
-  assert.equal(sha(readFileSync(join(ws, file))), fixture.document, 'complete built geometry, specification and measured record');
+  // R62: .agent-work/MEASURE.md predicts unchanged baseline verdicts and geometry; only this export field is new.
+  const { interim_deflection_margin, ...priorDocument } = JSON.parse(readFileSync(join(ws, file), 'utf8'));
+  assert.equal(interim_deflection_margin, DEFLECTION_MARGIN);
+  assert.equal(sha(JSON.stringify(priorDocument)), fixture.document, 'complete pre-margin geometry, specification and measured record');
   const row = { id: fixture.id, before_s: fixture.before_s, after_s: first.seconds, bytes: Buffer.byteLength(first.text), try: optional ?? null };
   results.push(row); writeFileSync(join(run, 'timings.json'), JSON.stringify(results, null, 2)); t.diagnostic(JSON.stringify(row));
 });
@@ -326,12 +330,13 @@ await test('headroom-low-keep: honest failed door and architecture agree with na
   writeFileSync(join(run, 'headroom-cli.json'), cli.stdout);
 });
 // measure-e4 class B: this 10x8x3 m SHS50 cage refuses under both readings (frame ratio 2.1460324014).
-await test('replacement hbox10: design_score fits 2500 bytes and retains measured limit and remedy', async t => {
+await test('replacement hbox10: design_score fits 2500 bytes and retains interim limit and remedy', async t => {
   const { rows } = await session(cageCalls.slice(0, 4)), row = rows[3]!;
   const bytes = Buffer.byteLength(row.text); assert.ok(bytes <= 2500, `${bytes} B`);
   assert.equal(row.value.total, 0.6002); assert.equal(row.value.accepted, 'no');
   const fix = row.value.checks.find((r: any) => r.id === 'prelim-purlin-deflection').fix;
-  assert.match(fix, /240 mm against 40 mm/); assert.match(fix, /shorten.*span.*deepen.*section/);
+  // R62 names the footed interim refusal; see .agent-work/MEASURE.md.
+  assert.match(fix, /over the interim limit of 0\.89 of the allowed deflection; preliminary/); assert.match(fix, /shorten.*span.*deepen.*section/);
   writeFileSync(join(run, 'hbox10-score.json'), row.text); t.diagnostic(`hbox10: ${bytes} B`);
 });
 await test('contract remains within 9000 bytes', () => assert.ok(Buffer.byteLength(JSON.stringify(definitions) + instructions) <= 9000));

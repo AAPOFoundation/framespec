@@ -185,6 +185,7 @@ await test('guide jobs retain deterministic compact replies, unchanged exported 
     return { id: doc.id, replies: digest(JSON.stringify(replies.slice(0, -1))), document: digest(text), spec_hash: doc.spec_hash };
   });
   writeFileSync(join(run, 'legacy.json'), JSON.stringify(baseline, null, 2) + '\n');
+  // R62: new margin notice changes document/export metadata hashes; prior document hashes were independently recovered (.agent-work/MEASURE.md).
   // F1 updates only recipe reply pins that embed export file metadata: preview.html gains the joint statement.
   // All eight document/spec hashes and every non-export reply stay unchanged.
   // fs-sources changes only source labels in parts.json, and thus its export reply bytes/hash.
@@ -196,50 +197,50 @@ await test('guide jobs retain deterministic compact replies, unchanged exported 
   assert.deepEqual(baseline, [
   {
     "id": "vault",
-    "replies": "e73cff35df0c3163fe6220b2aa3b090221ae9476ca91e567de9efd837b7ad482",
-    "document": "d5d2664f67ca1692f1aec2cdf3ebdfeda06888e19aa278c70274f63500a5bf16",
+    "replies": "009a88cc4436c267cd267b3733e33376507c7783d29ef48fb82b9a9d2bcf8136",
+    "document": "6d414e3d7448b2e4519cb770b47488b0b9fd18b115b9e1ed74e16291f9319ba2",
     "spec_hash": "f4922ce1ecdca43c"
   },
   {
     "id": "shell",
-    "replies": "4c38497abc8d41c08c83b494072922da40805a2e76acd90ad56b494537c8119b",
-    "document": "a1d30b115686908eb32c78d78320e558ac4668187d71df43e5411c5f73e507b2",
+    "replies": "59b679174328fbe7a417b339a85e6be5fed32d68e5033ea8fe6f22c7f9b63fee",
+    "document": "48da7c7879f91054d3354fd4eee4254350231e8f6d82fad470a7f595aeced76b",
     "spec_hash": "f402330703db4701"
   },
   {
     "id": "cone",
-    "replies": "6e6c5cdf20470ae162190c01e78f35f3304149951114da04653fb6186a6412bb",
-    "document": "cc05838efeed93e920dfe2baabc8267aef545b9502459e3c371d1afb4d355a48",
+    "replies": "bee3b072c51324ee95e85f9157bf47c4b185d20788b5f71e30cf4c4498ace9da",
+    "document": "b820dcb8a57b146d99a0aa7bd7a617262e9a844761ec1e092becbf292a053836",
     "spec_hash": "942041f6a58429fc"
   },
   {
     "id": "free",
-    "replies": "9caaab7740b76e658838855b5646de78abac0c09feee6901a96965168e105b93",
-    "document": "b061e84c162ca6b654ffbf9012b0f73aa30fc9532a4bc4867d13ccca5efd2fd7",
+    "replies": "5e5ac904fb981580e07edf2cd0e4bd779d079d90d5748c3ade9cb990c999c6eb",
+    "document": "a33a3d2c7eda7fbe51421fd505ebf61a71b55d29b89a6a44af8812aa6e66165f",
     "spec_hash": "811914c655a9ce78"
   },
   {
     "id": "four-edges",
-    "replies": "28ec7ffdda46f905592d736a2acbe6361c84cc07175e4d59b152e341913b711a",
-    "document": "4940671282c540f52fff956a274fdefa9c526e11fbb9e0eff3c148c2d3142690",
+    "replies": "a2e163ee9b460edac86f060291cf402280ae9c96c436d853a021b8c02271e1b3",
+    "document": "9be6f4eabdcf3df65ab3cc734e89a4c6c0f76bb6671af62e9bf8717e5921a0b8",
     "spec_hash": "8f04595f41ba3f13"
   },
   {
     "id": "edge-cables",
-    "replies": "7123345693ff655ad468a1ddd3693b8dde31fea85cecba59b2695362fdafd7ac",
-    "document": "e43806ecf53849f29b25e57ac2c429504032554cdeec0c362978ed1606320978",
+    "replies": "0fdd74f17fabb5674c0ef7f7e19c0614b442b55f9a1622fe5a0423de14189f9f",
+    "document": "144010380afbd359756c57e4a965681d861b297f07d66f16c8d83369470e8fa9",
     "spec_hash": "f170632d544f3af5"
   },
   {
     "id": "ring",
-    "replies": "f6b129a16f83980ce758e62f8d24f7491cfa6e7517e0674855bfa25be365ea72",
-    "document": "762c000f6b40f1c5cc4c9351114e478b50666c695d8220e854ec039ef49b1b9e",
+    "replies": "1173d79dedbfd6c2af0cee405a650444cc646bc5cd35cecac0324dd9b2826c51",
+    "document": "5dc5c7a397d5ea6c14137993132abe843815d2d16efb3543ed274fb07662b59c",
     "spec_hash": "570697a45feff10c"
   },
   {
     "id": "entrance",
-    "replies": "d4a4d25bba861940ae09a9a3cb22a4bb67276ed1911334a0f29217a18babb379",
-    "document": "de2431df6931c401a0596c67ce62a091724a8f7025179f8ab2fa62e8f9eab80e",
+    "replies": "a278fded841c069f73bb85ddea3731442620e62f9c2bb07697be0f25dd01a940",
+    "document": "3a5d03bf97413d383527c3aef71195e0eeb5588af16831f03df58b033066198e",
     "spec_hash": "644e138e9675bab7"
   }
 ]);

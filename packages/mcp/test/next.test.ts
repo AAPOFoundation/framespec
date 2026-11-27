@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { DEFLECTION_MARGIN } from '../../core/src/deflection-margin.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -150,7 +151,10 @@ for (const fixture of baselines) await test(`${fixture.id}: first brief_set chan
   assert.equal(sha(JSON.stringify(reply)), fixture.reply, 'all previous reply fields, including try, are unchanged');
   assert.ok(Buffer.byteLength(replies[0].content[0].text) <= 1500);
   const file = value(replies[1]).files.find((f: any) => f.path.endsWith('design.json')).path;
-  assert.equal(sha(readFileSync(join(ws, file), 'utf8')), fixture.document);
+  // R62: preserve the complete prior document pin and assert the new export-only notice (.agent-work/MEASURE.md).
+  const { interim_deflection_margin, ...priorDocument } = JSON.parse(readFileSync(join(ws, file), 'utf8'));
+  assert.equal(interim_deflection_margin, DEFLECTION_MARGIN);
+  assert.equal(sha(JSON.stringify(priorDocument)), fixture.document);
 });
 
 // Literal B16-161047 transcript prefix, including both catalogue calls and all three hand-shaped design_new calls.

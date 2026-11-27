@@ -1,5 +1,6 @@
 import type { DesignDoc, Member, Panel } from '../../model.ts';
 import { JOINT_STIFFNESS_REQUIREMENT } from '../../model.ts';
+import { DEFLECTION_MARGIN } from '../../deflection-margin.ts';
 import shs from '../../../../../data/catalog/au-shs.json' with { type: 'json' };
 import rhs from '../../../../../data/catalog/au-rhs.json' with { type: 'json' };
 import chs from '../../../../../data/catalog/au-chs.json' with { type: 'json' };
@@ -71,7 +72,7 @@ function mouldRows(doc: DesignDoc): Cell[][] {
 }
 export function schedule(doc: DesignDoc): File[] {
   const approvals = doc.frame.members.filter(m => m.approval === 'engineer' || !sections.has(m.section));
-  const notes = [JOINT_STIFFNESS_REQUIREMENT, ...identity(doc), 'centreline lengths; connections unresolved', 'preliminary: true'];
+  const notes = [JOINT_STIFFNESS_REQUIREMENT, DEFLECTION_MARGIN, ...identity(doc), 'centreline lengths; connections unresolved', 'preliminary: true'];
   if (approvals.length) notes.push('needs engineer approval: ' + approvals.map(m => cell(m.id)).join(', '));
   // Joints where members meet under 60 degrees (a `node` record on the connection, in design.json): the count and the largest zone, over which the members are coped, not trimmed.
   const nodes = doc.connections.filter(c => c.node);

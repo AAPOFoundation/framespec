@@ -78,6 +78,8 @@ Weights: conventional-2026; C critical. Total = mean × (0.6 + 0.4 × weakest cr
 | cage-curvature-flagged | 2 C | Report measured radii/vertices |
 | cage-watertight | 3 C | Gap or missing face; panel every face |
 Preliminary: beams/cantilevers; arches span/depth. No buckling/thrust/wind/combinations. A grid shell (patch/formfind, every beam row n/a) depends on moment-rigid rib-purlin crossings, which the schedule notes state.
+
+Purlin and rib deflection use an interim margin: footed members are refused above 0.89 of the allowed deflection, pending an engineer's figure (preliminary).
 ## Rationalise a free form
 Copy free's `spec` without `supports`, replace `surface`, `design_new` with new `name`, `frame_set` both CHS88.9x4.0, ribs 3 m, purlins 1.2 m.
 ```json

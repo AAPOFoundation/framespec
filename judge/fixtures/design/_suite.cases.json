@@ -25108,10 +25108,60 @@
  },
  {
   "id": "fj36-vault-gable-ribs-within-limit",
-  "kind": "good",
+  "kind": "bad",
   "base": "rationalise-s22-hv13L45",
   "profile": "conventional-2026",
-  "min": 0.84,
-  "why": "fs-judge36 (review s22 finding 1): review s22's hv13L45 (base/rationalise-s22-hv13L45.json), one-way gable ribs at 0.9482 of their limit under fixture data: the total is unchanged at 0.8483, accepted. min is the accept bar plus 0.04, since prelim-span-depth (unchanged) holds this vault below good_min under fixture data. Under data/ the ribs read 1.0055 and it is refused (blocked.md)."
+  "why": "fs-judge36 (review s22 finding 1): review s22's hv13L45 (base/rationalise-s22-hv13L45.json), one-way gable ribs at 0.9482 of their limit under fixture data: the total is unchanged at 0.8483, accepted. min is the accept bar plus 0.04, since prelim-span-depth (unchanged) holds this vault below good_min under fixture data. Under data/ the ribs read 1.0055 and it is refused (blocked.md). R62: unchanged design now refused at 0.89; see .agent-work/MEASURE.md.",
+  "max": 0.79,
+  "score": 0.7056,
+  "limited_by": "prelim-purlin-deflection"
+ },
+ {
+  "id": "r62-footed-just-under-interim-limit",
+  "kind": "good",
+  "base": "rationalise-s21-v12100",
+  "ops": [
+   {
+    "op": "set",
+    "path": "loads.roof_live_kpa",
+    "value": 0.328
+   }
+  ],
+  "min": 0.8,
+  "why": "R62 new boundary control; accepted at the unchanged design acceptance bar. Footed ratio 0.8890384055; see .agent-work/MEASURE.md."
+ },
+ {
+  "id": "r62-whole-frame-footed-over-interim-limit",
+  "kind": "bad",
+  "base": "../../../pilot/old-fixtures/captured/cage-pavilion-B-001426/design",
+  "data": "data",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "loads.roof_live_kpa",
+    "value": 1.869892
+   }
+  ],
+  "max": 0.79,
+  "score": 0.6885,
+  "limited_by": "prelim-purlin-deflection",
+  "why": "R62 feedback seeded fault: new constructed load variant of the unchanged cage-pavilion-B capture, using bundled fixture data so the judge-only mutation copy is self-contained. Whole-frame maximum 0.9500001483 on nine footed-over members must not promote. Old-policy total 0.9573 accepted becomes 0.6885 refused; see .agent-work/MEASURE.md bundled-data controls."
+ },
+ {
+  "id": "r62-whole-frame-footed-just-under-interim-limit",
+  "kind": "good",
+  "base": "../../../pilot/old-fixtures/captured/cage-pavilion-B-001426/design",
+  "data": "data",
+  "profile": "robotic-forming",
+  "ops": [
+   {
+    "op": "set",
+    "path": "loads.roof_live_kpa",
+    "value": 1.730723
+   }
+  ],
+  "score": 0.9573,
+  "why": "R62 feedback known-good: new constructed load variant using bundled fixture data, with nine footed-over members and whole-frame maximum 0.8889997911. Promotion remains valid at 0.9573. No measured reachable example lies just under 0.89; existing capture geometry/sections/supports remain unchanged. See .agent-work/MEASURE.md bundled-data controls."
  }
 ]

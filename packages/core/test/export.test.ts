@@ -7,6 +7,7 @@ import { fixed, parseCsv } from '../src/modules/export/format.ts';
 import { gridRadius, memberPoints } from '../src/modules/export/geometry.ts';
 import type { DesignDoc, Member, Panel, Point2, Point3 } from '../src/model.ts';
 import { JOINT_STIFFNESS_REQUIREMENT } from '../src/model.ts';
+import { DEFLECTION_MARGIN } from '../src/deflection-margin.ts';
 
 const names = ['vault-good', 'cone-good', 'shell-free', 'vault-tight', 'vault-long-bay'];
 const fixture = (name = 'vault-good'): DesignDoc => JSON.parse(readFileSync(
@@ -102,8 +103,8 @@ for (const name of names) {
   test(`${name}: all formats are deterministic, leave the input unchanged and preserve the JSON document`, () => {
     const doc = freeze(fixture(name)), before = JSON.stringify(doc);
     for (const format of Object.values(formats)) assert.deepEqual(format(doc), format(doc));
-    // R42 adds only the unconditional joint-stiffness statement to the exact exported document.
-    const expected = { ...doc, joint_stiffness_requirement: JOINT_STIFFNESS_REQUIREMENT };
+    // R62 adds the export-only margin notice; geometry/verdict inventory is in .agent-work/MEASURE.md.
+    const expected = { ...doc, joint_stiffness_requirement: JOINT_STIFFNESS_REQUIREMENT, interim_deflection_margin: DEFLECTION_MARGIN };
     assert.deepEqual(formats.json(doc), [{ name: 'design.json', text: JSON.stringify(expected) }]);
     assert.deepEqual(JSON.parse(formats.json(doc)[0]!.text), expected); assert.equal(JSON.stringify(doc), before);
   });
@@ -248,9 +249,9 @@ test('SVG projection uses x-y for plan and x-z for elevation with an equal scale
   const files = formats.svg(doc);
   assert.match(file(files, 'plan.svg'), /points="40.0,980.0 960.0,60.0"/);
   assert.match(file(files, 'elevation.svg'), /points="40.0,520.0 960.0,60.0"/);
-  // F1 adds a 16 px visible joint-stiffness line below the notice; projection scale stays fixed.
-  assert.match(file(files, 'plan.svg'), /height="1082.0"/);
-  assert.match(file(files, 'elevation.svg'), /height="622.0"/);
+  // R62 adds another 16 px notice line; the pinned projection points and scale stay fixed.
+  assert.match(file(files, 'plan.svg'), /height="1098.0"/);
+  assert.match(file(files, 'elevation.svg'), /height="638.0"/);
 });
 
 test('arc sampling follows the actual circle in 3D and includes its midpoint', () => {

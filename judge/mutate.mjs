@@ -25,6 +25,7 @@ export function mask(src) {
   return out.join('');
 }
 const RULES = [
+  [/ctx\.(?:params|thresholds\.checks\[row\.id\]\.params)\.footed_hard_ratio\b/g, () => '1', 'footed-limit-revert'],
   [/(===|!==|<=|>=|(?<![=<>-])<(?![=<])|(?<![=<>-])>(?![=>]))/g, m => ({ '===': '!==', '!==': '===', '<=': '>', '>=': '<', '<': '>=', '>': '<=' })[m], 'comparison'],
   [/ (\+|-|\*|\/) (?!=)/g, m => ` ${({ '+': '-', '-': '+', '*': '/', '/': '*' })[m.trim()]} `, 'operator'],
   [/(&&|\|\|)/g, m => (m === '&&' ? '||' : '&&'), 'logic'],

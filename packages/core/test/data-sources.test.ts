@@ -30,6 +30,19 @@ const expectedSidecar = (entry: Entry): Sidecar => ({
   ...(entry.sources ? { sources: entry.sources } : { basis: entry.basis }), verified: false,
 });
 
+function expectedWithMargin(file: string) {
+  const expected = structuredClone(baseline.get(file));
+  if (file === 'judge/thresholds.json') {
+    // R62: the single authorised policy addition; verdict inventory is in .agent-work/MEASURE.md.
+    Object.assign(expected.checks['prelim-purlin-deflection'], {
+      params: { bad_ratio: 2, footed_hard_ratio: 0.89 },
+      source: "R62 owner decision, 27 Nov 2026; review/s22-validator.md section 4: largest measured bolted/footed factor 0.88 / 0.79 = 1.114; conservative interim margin pending an engineer's figure.",
+      preliminary: true, verified: false,
+    });
+  }
+  return expected;
+}
+
 function checkMetadata(stamp: any, entry: Entry) {
   assert.equal(stamp.verified, false);
   if (entry.sources) {
@@ -57,7 +70,7 @@ test('W5 manifest v3 and base 82e3d58 are complete and pinned', () => {
   assert.equal(hash, 'c70bc0a02f19ddf69b50cafb0082140c156a2ff225ab654f462e9087c6abace2');
 });
 
-test('all 116 values and all original non-metadata fields remain identical to base', () => {
+test('all 116 values remain identical to base apart from the explicit R62 policy addition', () => {
   for (const file of files) {
     const restored = structuredClone(current.get(file));
     for (const entry of manifest.entries.filter(entry => entry.file === file)) {
@@ -67,7 +80,8 @@ test('all 116 values and all original non-metadata fields remain identical to ba
       delete stamp.basis;
       stamp[path.at(-1)!] = pick(baseline.get(file), path);
     }
-    assert.deepEqual(restored, baseline.get(file), file);
+    const expected = expectedWithMargin(file);
+    assert.deepEqual(restored, expected, file);
   }
 });
 
@@ -117,7 +131,12 @@ for (const entry of manifest.entries) test(`${entry.id}: ${entry.file} ${entry.j
 
 for (const file of files) test(`${file}: only manifest metadata differs from base; shared sources have no duplicates`, () => {
   if (!file.startsWith('data/')) {
-    assert.deepEqual(readFileSync(new URL(file, root)), readFileSync(new URL(`base/${file}`, fixtures)), `${file} byte-identical`);
+    const original = readFileSync(new URL(`base/${file}`, fixtures), 'utf8');
+    const prior = original.match(/^  "prelim-purlin-deflection": \{[\s\S]*?^  \},$/m)![0];
+    const added = '  "prelim-purlin-deflection": ' +
+      JSON.stringify(expectedWithMargin(file).checks['prelim-purlin-deflection'], null, 1).replaceAll('\n', '\n  ') + ',';
+    assert.equal(readFileSync(new URL(file, root), 'utf8'), original.replace(prior, added),
+      `${file}: byte-identical except the exact R62 policy addition`);
     return;
   }
   const restored = structuredClone(current.get(file));

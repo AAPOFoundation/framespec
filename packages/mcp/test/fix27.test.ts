@@ -17,23 +17,24 @@ import { purlinLever, teachingFix } from '../src/levers.ts';
 // These are preliminary readings, not structural certification.
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const sheet = 'AL5005-3.0-1500x3000';
+// R62 changes only the footed refusal prefixes; original totals and remedies stay pinned (.agent-work/MEASURE.md).
 const PILOTS: { name: string; surface: object; frame: object; joint_m: number; total: number; after: number; limited: string | null; worst: RegExp; say?: string; earlySay?: string; follow?: object }[] = [
   // fs-judge43: independent frame maxima 1.571376 before / 0.627343 after the card's remedy; the frame-only reply takes the final rib section directly.
   { name: '191734', surface: { kind: 'cage', box_m: [8.5, 6, 2.5], divisions: [4, 3, 2], remove: ['bottom-*', 'y0-*'] },
     frame: { rib_section: 'SHS50x50x3.0', rib_spacing_m: 1.25, purlin_section: 'CHS114.3x4.5', purlin_spacing_m: 1.5 }, joint_m: 0.01, total: 0.6605, after: 0.9694, limited: null,
     say: 'supports low with rib_section SHS100x100x5.0 in place of SHS50x50x3.0', follow: { supports: 'low', rib_section: 'SHS100x100x5.0' },
     earlySay: 'supports low with rib_section RHS150x100x5.0 in place of SHS50x50x3.0',
-    worst: /^E30-31 deflects 11594 mm against 78 mm \(preliminary\) over a span of 19\.42 m: supports perimeter holds every node of the boundary loop, the opening's jambs and head included \(up to 2\.5 m above the lowest support\)/ },
+    worst: /^top-1-1:s1 as an arch of 8\.50 m on pinned feet: over the interim limit of 0\.89 of the allowed deflection; preliminary: supports perimeter holds every node of the boundary loop, the opening's jambs and head included \(up to 2\.5 m above the lowest support\)/ },
   // fs-judge43: independent frame maxima 1.442813 before / 0.565499 after supports plus section; no next section is needed.
   { name: '193103', surface: { kind: 'cage', box_m: [8, 6, 2.5], divisions: [4, 3, 2], remove: ['bottom-*', 'y0-*'] },
     frame: { rib_section: 'SHS50x50x3.0', rib_spacing_m: 1, purlin_section: 'CHS114.3x4.5', purlin_spacing_m: 1.5 }, joint_m: 0.01, total: 0.6665, after: 0.9747, limited: null,
     say: 'supports low with rib_section CHS114.3x4.5 in place of SHS50x50x3.0', follow: { supports: 'low', rib_section: 'CHS114.3x4.5' },
-    worst: /^y1-1-0:t1 deflects 10505 mm against 75 mm \(preliminary\) over a span of 18\.87 m: supports perimeter/ },
+    worst: /^top-1-1:s1 as an arch of 8\.00 m on pinned feet: over the interim limit of 0\.89 of the allowed deflection; preliminary: supports perimeter/ },
   // fs-judge43: measure-e2 SciPy maxima 1.135864 before / 0.365347 after the named rib remedy; both readings retain this flow.
   { name: '195306', surface: { kind: 'cage', box_m: [7.5, 5.5, 2], divisions: [3, 2, 2], remove: ['bottom-*', 'y0-*'] },
     frame: { rib_section: 'SHS50x50x3.0', rib_spacing_m: 0.6, purlin_section: 'CHS88.9x4.0', purlin_spacing_m: 1.5 }, joint_m: 0.012, total: 0.6339, after: 0.9677, limited: null,
     say: 'supports low with rib_section CHS114.3x4.5 in place of SHS50x50x3.0', follow: { supports: 'low', rib_section: 'CHS114.3x4.5' },
-    worst: /^E19-20 deflects 5865 mm against 69 mm \(preliminary\) over a span of 17\.13 m: supports perimeter holds every node of the boundary loop, the opening's jambs and head included \(up to 2 m above the lowest support\)/ },
+    worst: /^top-1-0:s4 as an arch of 7\.50 m on pinned feet: over the interim limit of 0\.89 of the allowed deflection; preliminary: supports perimeter holds every node of the boundary loop, the opening's jambs and head included \(up to 2 m above the lowest support\)/ },
 ];
 const fixOf = (card: any, id: string) => card.checks.find((c: any) => c.id === id)?.fix as string | undefined;
 

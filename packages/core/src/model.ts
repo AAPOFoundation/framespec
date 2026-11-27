@@ -145,6 +145,7 @@ export type DesignDoc = {
   notice: string;
   /** Joint-stiffness assumption added unconditionally to every JSON export. */
   joint_stiffness_requirement?: string;
+  interim_deflection_margin?: string;
 };
 
 /** JSON semantics (including toJSON/undefined), with lexicographic keys at every depth. */

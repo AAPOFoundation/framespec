@@ -105,11 +105,12 @@ test('pilot: all 19 stdio replies match the oracle-repinned compact baseline and
   // F1/F2 change only export reply 16's preview/JSON bytes and hashes: visible joint text and retained readings.
   // Removing those additions recovers both previous artifact hashes; all other replies remain exact.
   // R42 adds only the joint assumption to the document and updates its exact hash/byte entry in the reply fixture.
+  // R62 changes the two footed fix prefixes and export metadata for the margin notice; verified against pre-margin artifact bytes (.agent-work/MEASURE.md).
   // Geometry and stored spec retain the pre-fs-reply (1725590) values.
   const doc = readFileSync(join(after.workspace, 'designs/pavilion-garden/exports/latest/design.json'));
   const spec = readFileSync(join(after.workspace, 'designs/pavilion-garden/state.json'));
   const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
-  assert.equal(sha(doc), 'af7b5ba202171bba6a700581c6ca9f53c558c7c6bfebde903afe755790a77b33');
+  assert.equal(sha(doc), 'c317a8046dcabe2b0b66eca9696d6f5e7d8ac62ca6dc18b85b0111e0997798b0');
   assert.equal(sha(spec), 'e6dd695cca3e88f2a8cf5fcfde4ad378c8791118b14abd787d6b20fb7bd0e9ae');
   assert.equal(JSON.parse(doc.toString('utf8')).spec_hash, '988d6a23d4db44aa');
   const slow = after.timings.find(timing => timing.call === 11)!;

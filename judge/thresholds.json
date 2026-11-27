@@ -227,8 +227,12 @@
   "prelim-purlin-deflection": {
    "weight": 2,
    "params": {
-    "bad_ratio": 2
-   }
+    "bad_ratio": 2,
+    "footed_hard_ratio": 0.89
+   },
+   "source": "R62 owner decision, 27 Nov 2026; review/s22-validator.md section 4: largest measured bolted/footed factor 0.88 / 0.79 = 1.114; conservative interim margin pending an engineer's figure.",
+   "preliminary": true,
+   "verified": false
   },
   "prelim-purlin-bending": {
    "weight": 2,

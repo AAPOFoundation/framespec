@@ -74,7 +74,7 @@
    "allowed_mm": 5.8,
    "preliminary": true
   },
-  "why": "Independent gravity projection: q*b*cos²(theta) plus member weight*cos(theta), with theta at the tributary-width station. Then M=wL²/8 (span) or wL²/2 (cantilever), and delta=5wL⁴/(384EI) or wL⁴/(8EI). Updated evidence records the controlling stretch under this load."
+  "why": "Independent gravity projection: q*b*cos\u00b2(theta) plus member weight*cos(theta), with theta at the tributary-width station. Then M=wL\u00b2/8 (span) or wL\u00b2/2 (cantilever), and delta=5wL\u2074/(384EI) or wL\u2074/(8EI). Updated evidence records the controlling stretch under this load."
  },
  {
   "id": "bad-purlin-is-one-span",
@@ -124,7 +124,7 @@
   "kind": "good",
   "base": "free-purlins",
   "score": 1,
-  "why": "Independent gravity projection: q*b*cos²(theta) plus member weight*cos(theta), with theta at the tributary-width station. Then M=wL²/8 (span) or wL²/2 (cantilever), and delta=5wL⁴/(384EI) or wL⁴/(8EI). Updated evidence records the controlling stretch under this load.",
+  "why": "Independent gravity projection: q*b*cos\u00b2(theta) plus member weight*cos(theta), with theta at the tributary-width station. Then M=wL\u00b2/8 (span) or wL\u00b2/2 (cantilever), and delta=5wL\u2074/(384EI) or wL\u2074/(8EI). Updated evidence records the controlling stretch under this load.",
   "ops": [
    {
     "op": "set",
@@ -183,7 +183,7 @@
    "allowed_mm": 11.7,
    "preliminary": true
   },
-  "why": "Independent gravity projection: q*b*cos²(theta) plus member weight*cos(theta), with theta at the tributary-width station. Then M=wL²/8 (span) or wL²/2 (cantilever), and delta=5wL⁴/(384EI) or wL⁴/(8EI). Updated evidence records the controlling stretch under this load.",
+  "why": "Independent gravity projection: q*b*cos\u00b2(theta) plus member weight*cos(theta), with theta at the tributary-width station. Then M=wL\u00b2/8 (span) or wL\u00b2/2 (cantilever), and delta=5wL\u2074/(384EI) or wL\u2074/(8EI). Updated evidence records the controlling stretch under this load.",
   "ops": [
    {
     "op": "del",
@@ -214,7 +214,7 @@
    "allowed_mm": 11.7,
    "preliminary": true
   },
-  "why": "Independent gravity projection: q*b*cos²(theta) plus member weight*cos(theta), with theta at the tributary-width station. Then M=wL²/8 (span) or wL²/2 (cantilever), and delta=5wL⁴/(384EI) or wL⁴/(8EI). Updated evidence records the controlling stretch under this load.",
+  "why": "Independent gravity projection: q*b*cos\u00b2(theta) plus member weight*cos(theta), with theta at the tributary-width station. Then M=wL\u00b2/8 (span) or wL\u00b2/2 (cantilever), and delta=5wL\u2074/(384EI) or wL\u2074/(8EI). Updated evidence records the controlling stretch under this load.",
   "ops": [
    {
     "op": "set",
@@ -1356,8 +1356,8 @@
   }
  },
  {
-  "id": "good-fj35-vault-rib-just-within-limit",
-  "kind": "good",
+  "id": "bad-fj35-vault-rib-just-within-limit",
+  "kind": "bad",
   "base": "rationalise-s21-va5",
   "ops": [
    {
@@ -1366,11 +1366,13 @@
     "value": 0.27
    }
   ],
-  "why": "fs-judge35 (review s21 finding 1): base/rationalise-s21-va5.json with the roof live load at 0.27 kPa. The good label refers to selftest fixture data: the inner ribs read 0.9856 of their limit, so nothing is past it and the row reads 1. Under product data the native total is 0.7338: rib deflection is 54.979/52 mm = 1.0573, and bolted whole-frame deflection is 60.160/52 mm = 1.1569. The pair to bad-fj35-vault-rib-just-past-limit: the hard limit sits at ratio 1, not below it.",
+  "why": "R62: former good-fj35-vault-rib-just-within-limit moved unchanged to bad. The original va5 geometry and declared 0.27 kPa load read 0.9856265966 under fixture data, above the interim 0.89 hard limit; row 1 -> 0.3869 and total 0.8475 -> 0.7149. Product data already refuses it. See .agent-work/MEASURE.md; no design was loosened to retain a pass.",
   "evidence": {
-   "over": 0
+   "over": 0,
+   "footed_over": 2
   },
-  "score": 1
+  "score": 0.3869,
+  "fix": "over the interim limit of 0\\.89 of the allowed deflection; preliminary"
  },
  {
   "id": "good-fj35-vault-ribs-within-limit",
@@ -1851,14 +1853,17 @@
   "fix": "as an arch of 14\\.00 m on pinned feet"
  },
  {
-  "id": "good-fj36-vault-gable-ribs-within-limit",
-  "kind": "good",
+  "id": "bad-fj36-vault-gable-ribs-within-limit",
+  "kind": "bad",
   "base": "rationalise-s22-hv13L45",
-  "why": "fs-judge36 (review s22 finding 1): review s22's hv13L45 (base/rationalise-s22-hv13L45.json), span 13 m, length 4.5 m, two one-way gable ribs, the review's known-good (fe3d 0.99 bolted and rigid). Under fixture data the ribs read 0.9482 of their limit and the row is 1. Under data/ they read 1.0055 and the design is refused (0.8691 to 0.7233): a knife-edge case, recorded in the package's blocked.md; the limit stays at ratio 1 with no margin, as fs-judge35's.",
+  "why": "R62: former good-fj36-vault-gable-ribs-within-limit moved unchanged to bad. The original hv13L45 one-way gable ribs read 0.9482298198 under fixture data, above the interim 0.89 hard limit; row 1 -> 0.3619 and total 0.8483 -> 0.7056. Product data already refuses it. See .agent-work/MEASURE.md.",
   "evidence": {
-   "over": 0
+   "over": 0,
+   "footed_over": 2,
+   "one_way_over": 2
   },
-  "score": 1
+  "score": 0.3619,
+  "fix": "over the interim limit of 0\\.89 of the allowed deflection; preliminary"
  },
  {
   "id": "graded-fj36-landed-cage-head-keeps-ramp",
@@ -1873,5 +1878,22 @@
    "allowed_mm": 24
   },
   "score": 0.8482
+ },
+ {
+  "id": "good-r62-footed-just-under-interim-limit",
+  "kind": "good",
+  "base": "rationalise-s21-v12100",
+  "ops": [
+   {
+    "op": "set",
+    "path": "loads.roof_live_kpa",
+    "value": 0.328
+   }
+  ],
+  "why": "R62 new boundary control: original v12100 geometry with a higher declared live load; worst footed ratio 0.8890384055, just below 0.89. Existing fixture designs are unchanged; see .agent-work/MEASURE.md.",
+  "score": 1,
+  "evidence": {
+   "over": 0
+  }
  }
 ]

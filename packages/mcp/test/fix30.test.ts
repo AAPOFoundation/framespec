@@ -13,7 +13,8 @@ test('a vault rib past its deflection limit: the reply names the section that wa
   await call(ws, 'frame_set', frame); await call(ws, 'panels_set', { sheet });
   const card = await call(ws, 'design_score', {});
   assert.equal(card.total, 0.7314); assert.equal(card.accepted, 'no'); assert.equal(card.limited_by, 'prelim-purlin-deflection');
-  assert.match(fixOf(card, 'prelim-purlin-deflection')!, /^rib-2-1 deflects 52 mm against 40 mm \(preliminary\) as an arch of 10\.00 m on pinned feet \(footings hold its thrust\)\. Built from the design's own inputs and judged again: frame_set rib_section RHS100x50x4\.0 in place of SHS75x75x4\.0 \(judged 0\.9998, accepted\)$/);
+  // R62 interim-margin wording; unchanged score and remedy measured in .agent-work/MEASURE.md.
+  assert.match(fixOf(card, 'prelim-purlin-deflection')!, /^rib-2-1 as an arch of 10\.00 m on pinned feet: over the interim limit of 0\.89 of the allowed deflection; preliminary\. Built from the design's own inputs and judged again: frame_set rib_section RHS100x50x4\.0 in place of SHS75x75x4\.0 \(judged 0\.9998, accepted\)$/);
   await call(ws, 'frame_set', { ...frame, rib_section: 'RHS100x50x4.0' });
   const after = await call(ws, 'design_score', {});
   assert.equal(after.total, 0.9998); assert.equal(after.accepted, 'yes');

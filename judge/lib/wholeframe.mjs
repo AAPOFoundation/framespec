@@ -77,7 +77,9 @@ export function wholeFrameRows(d,ctx,rows) {
   return rows.map(row=>{
     if(row.status!=='ok'||!ids[row.id])return row;
     const maximum=result?.[ids[row.id]]??null,beam=row.evidence.over===0;
-    const passed=!beam&&maximum!==null&&maximum<=1;
+    // R62: footed-over deflection needs the same interim margin in this retained reading.
+    const hardRatio=row.id==='prelim-purlin-deflection'&&row.evidence.footed_over>0?ctx.thresholds.checks[row.id].params.footed_hard_ratio:1;
+    const passed=!beam&&maximum!==null&&maximum<=hardRatio;
     return {...row,...(passed?{score:1,fix:CONNECTED_CROSSINGS}:{}),evidence:{...row.evidence,
       reading:beam?'beam':passed?'whole-frame':null,whole_frame_maximum_ratio:maximum}};
   });

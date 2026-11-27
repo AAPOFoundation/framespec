@@ -33,7 +33,8 @@ for (const row of fixtures) test(`joint requirement: ${row.source} (${row.profil
   assert.deepEqual(rows.slice(1).map(row => row.slice(0, -1)), doc.frame.members.map(m =>
     [m.id, m.role, m.section, m.shape, String(m.length_m), m.shape === 'arc' ? String(m.radius_m) : '', String(m.mass_kg)]),
   'R42 leaves every member schedule value and total unchanged');
-  const { joint_stiffness_requirement: _statement, ...unchanged } = exported;
+  // R62 export notice; unchanged geometry and verdict inventory: .agent-work/MEASURE.md.
+  const { joint_stiffness_requirement: _statement, interim_deflection_margin: _margin, ...unchanged } = exported;
   assert.deepEqual(unchanged, doc, 'R42 adds only the stated assumption to the exported document');
   assert.equal(JSON.stringify(doc), before, 'export does not change the source design');
   const card = await scoreDesign(exported, loadContext({ profile: row.profile }));
