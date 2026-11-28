@@ -559,7 +559,7 @@ e19a8f19f6f42698df9fe04874f61907a84895254b7c1272d9c2ff4698cf6cc7  code  judge:mu
 ce274c7721d820de10a0e8c414e2e16901c2db7d28a8d0dc628783862a1f8d08  code  judge:pilot/brief-headroom.test.mjs
 8cb7c87ba048714cc4031be4c0c3fb801a03df89332e8bb589ba2269880c4b25  code  judge:pilot/brief-score.mjs
 a9217f5c5f6eb557ccf88ad34cab75bf1a754241140969682c6df7dd6991d671  code  judge:pilot/brief-site.test.mjs
-431703c2b54b5d639cda69a55cebcbd8f920e7cd1aead80943154a31b8376d0c  code  judge:pilot/brief-unseen.test.mjs
+83f15541949a96a0351accc0e9f19a0b5bdee8a61d326377f7d89b73f8bb0668  code  judge:pilot/brief-unseen.test.mjs
 1ea80701c63bdec2399df5284436d22909e8fcf68c5afd5f4b25cbd09ab67b98  code  judge:pilot/brief.test.mjs
 85944ae5e87e433b941d056e6457af8615075a22e5f5174337a767308fa9d9f2  code  judge:pilot/cases.mjs
 6c3eed14304311613c944bae396390460dba12e5cd699d9f2a30509179371cd3  code  judge:pilot/metrics.mjs

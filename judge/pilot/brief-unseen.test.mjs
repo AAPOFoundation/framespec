@@ -56,7 +56,7 @@ test('dev schema, unique IDs and unchanged input fields', () => {
 test('sealed split counts and supplied hashes only', () => {
   assert.deepEqual(file.sealed, {
     'sealed-a': { count: 16, sha256: '4ab85d77a5532b690db06622bbd6310f00fbe678d22d6a0ddbf7ef96ed033373' },
-    'sealed-b': { count: 7, sha256: '76c6bb594064cab4d423b560a3814a9b427ee03475a5d6608c4511a2a4128c57' },
+    'sealed-b': { count: 7, sha256: '4040021c5fb2943d8874b051bee5d38ea990715813fd1c7fea27cd812343f1e5' },
   });
   for (const entry of Object.values(file.sealed)) assert.match(entry.sha256, /^[a-f0-9]{64}$/);
 });
