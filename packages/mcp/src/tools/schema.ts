@@ -28,14 +28,14 @@ export const panels = nested({ sheet: text, max_width_m: number(0.2, 3), max_len
 const nullable = (type: string) => ({ type: [type, 'null'] });
 const dimension = { type: ['number', 'object', 'null'] };
 export const brief = nested({ use: { enum: ['studio', 'room', 'workshop', 'pavilion', 'shelter', 'kiosk', 'other', null] },
-  area_m2: { ...dimension, description: 'm2|{ft2:n}|{rect:[L,L]}|{diameter:L}' }, headroom_m: dimension,
+  area_m2: { ...dimension, description: 'm2|{ft2:n}|{rect:[L,L]}|{diameter:L}' }, plan_m: { ...nullable('array'), items: {} }, diameter_m: dimension, headroom_m: dimension,
   height_max_m: dimension, form: { ...nullable('array'),
     items: { enum: ['vault', 'shell', 'dome', 'free', 'box', 'ring', 'lantern', 'low', 'tall'] }, maxItems: 3 },
   openings: { ...nullable('array'), maxItems: 8, items: {},
-    description: 'Ids door/window/skylight, door-2 etc; new: kind+side n|e|s|w|top; sizes L; drop:true removes.' },
+    description: 'Ids door/window/skylight, door-2; kind+side; sizes L; drop:true.' },
   site: { ...nullable('object'), description: 'size_m:[L,L],long_axis:ns|ew|any.' },
   axis: { enum: ['ns', 'ew', null] }, north_deg: nullable('number') });
-export const briefSchema = object({ design, brief: { ...brief, description: 'Null clears. L=m|{ft:n,in:n}, either key; reply converted.' } }, ['brief']);
+export const briefSchema = object({ design, brief: { ...brief, description: 'L=m|{ft:n,in:n}; null clears.' } }, ['brief']);
 export const surface = { oneOf: [
   nested({ kind: { const: 'formfind' }, plan: nested({ size_m: pair }, ['size_m']),
     grid: array({ type: 'integer', minimum: 2, maximum: 61 }, 2, 2),

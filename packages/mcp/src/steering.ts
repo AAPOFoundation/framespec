@@ -14,8 +14,12 @@ export function measures(b: Brief, m: BriefMeasured) {
 export function changes(before: DesignDoc | undefined, after: DesignDoc) {
   if (!before?.brief || !before.brief_measured) return {};
   const a = measures(before.brief, before.brief_measured), b = measures(after.brief!, after.brief_measured!);
-  return Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => JSON.stringify((a as any)[k]) !== JSON.stringify((b as any)[k]))
-    .map(k => [k, [(a as any)[k] ?? null, (b as any)[k] ?? null]]));
+  const sizingChanged = (before.brief.plan_m || before.brief.diameter_m || after.brief?.plan_m || after.brief?.diameter_m) &&
+    JSON.stringify([before.brief.area_m2, before.brief.plan_m, before.brief.diameter_m]) !==
+    JSON.stringify([after.brief?.area_m2, after.brief?.plan_m, after.brief?.diameter_m]);
+  return Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k =>
+    k === 'plan_m' && sizingChanged || JSON.stringify((a as any)[k]) !== JSON.stringify((b as any)[k]))
+    .map(k => [k === 'plan_m' && sizingChanged ? 'plan' : k, [(a as any)[k] ?? null, (b as any)[k] ?? null]]));
 }
 export function fields(api: any, b: Brief, m: BriefMeasured) {
   const report = api.report(b, m);
@@ -25,6 +29,8 @@ export function fields(api: any, b: Brief, m: BriefMeasured) {
     if (field.startsWith('form.')) row.measured = m.form[field.slice(5)];
     if (field.startsWith('openings.')) row.measured = dims(m.openings.find(o => o.id === field.slice(9)) ?? {});
     if (field.startsWith('site.')) row.measured = [m.plan_m.ew, m.plan_m.ns, m.site_overrun_m];
+    // The current plan is already stated in built.plan_m; keep the field verdict without repeating it.
+    if ((field === 'plan_m' || field === 'diameter_m') && row.met) delete row.measured;
     if (!row.met) {
       row.asked = field.startsWith('openings.') ? b.openings?.find(o => o.id === field.slice(9)) :
         field.startsWith('form.') ? true : field.startsWith('site.') ? b.site : (b as any)[field];

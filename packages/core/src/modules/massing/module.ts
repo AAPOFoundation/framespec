@@ -11,7 +11,7 @@ export const api = {
   measure: (doc: Document, brief: Brief) => {
     // Only these inputs affect measurement; area targets and inferred form words must not force a second reading of the same skin.
     const { form = [] } = brief, north = brief.north_deg ?? doc.north_deg ?? doc.brief_measured?.north_deg ?? 0;
-    const key = canonical([doc.surface, headroom(brief), brief.site, brief.openings, north]);
+    const key = canonical([doc.surface, headroom(brief), brief.site, brief.openings, north, Boolean(brief.diameter_m)]);
     const held = measurements.get(key);
     if (!held || form.some(word => !Object.hasOwn(held.form, word))) {
       measurements.set(key, measure(doc, { ...brief, form: [...new Set([...Object.keys(held?.form ?? {}), ...form])] }, dependencies));

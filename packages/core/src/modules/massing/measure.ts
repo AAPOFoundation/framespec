@@ -4,7 +4,7 @@ import { swept } from './swept.ts';
 import { raster, skin } from './mesh.ts';
 import { formValues, verdicts } from './forms.ts';
 import { meshOpenings } from './openings.ts';
-import { floor } from './floor.ts';
+import { floor, footprintWidths } from './floor.ts';
 import { sky } from './sky.ts';
 import { sectionPeaks } from './sections.ts';
 export function measure(doc: Document, brief: Brief, get: Get): Measured {
@@ -53,6 +53,7 @@ export function measure(doc: Document, brief: Brief, get: Get): Measured {
     shares[o.id] = silhouette > 0 ? round(w * height / silhouette) : null;
   }
   return { north_deg: north, footprint_m2: round(footprint, 2), usable_m2: round(usable, 2), headroom_share: round(usable / footprint),
+    ...(brief.diameter_m ? { footprint_widths_m: footprintWidths(model.triangles) } : {}),
     plan_m: { ew: round(ew), ns: round(ns) }, height_m: round(hi[2]), lowest_m: round(lo[2]),
     axis: ns > 1.05 * ew ? 'ns' : ew > 1.05 * ns ? 'ew' : 'none', site_overrun_m: round(overrun), openings,
     form: verdicts(forms, brief.form ?? []), form_values: Object.fromEntries(Object.entries(forms).map(([k, v]) => [k, typeof v === 'number' ? round(v) : v])) as typeof forms,

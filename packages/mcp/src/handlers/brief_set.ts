@@ -28,7 +28,8 @@ export default handler('brief_set', async (args, env) => {
     allocated.add(opening.id);
   }
   const before = stored ? buildDoc(stored, reg) : undefined;
-  const target = before?.brief_measured && brief.area_m2 === undefined && !Object.hasOwn(args.brief, 'area_m2') ? { ...brief, area_m2: before.brief_measured.usable_m2 } : brief;
+  const target = before?.brief_measured && brief.area_m2 === undefined && !brief.plan_m && !brief.diameter_m && !Object.hasOwn(args.brief, 'area_m2') ?
+    { ...brief, area_m2: before.brief_measured.usable_m2 } : brief;
   const empty = !Object.keys(brief).length;
   const plan = empty && stored ? { ...stored, evaluations: 0 } : api.plan(target, Object.keys(args.brief).length ? stored : undefined);
   env.briefWork = briefBudget(plan, reg);

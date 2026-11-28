@@ -1,9 +1,11 @@
 import type { Point3, Spec, Surface } from '../../model.ts';
+import { planError } from '../../brief-plan.ts';
 
 export type Side = 'n' | 'e' | 's' | 'w' | 'top';
 export type Opening = { id: string; kind: 'door' | 'window' | 'skylight'; side: Side; width_m?: number; height_m?: number; sill_m?: number };
 export type Brief = {
   use?: string; area_m2?: number; headroom_m?: number; height_max_m?: number; form?: string[]; openings?: Opening[];
+  plan_m?: [number, number]; diameter_m?: number;
   site?: { size_m: [number, number]; long_axis?: 'ns' | 'ew' | 'any' }; axis?: 'ns' | 'ew'; north_deg?: number;
 };
 export type OpeningMeasure = { id: string; side: Side; pass: boolean; clear_width_m: number; clear_height_m: number; sill_m: number | null };
@@ -20,6 +22,7 @@ export type FormValues = {
 export type Measured = {
   north_deg: number; footprint_m2: number; usable_m2: number; headroom_m?: number; headroom_share: number; plan_m: { ew: number; ns: number };
   height_m: number; lowest_m: number; axis: 'ns' | 'ew' | 'none'; site_overrun_m: number; openings: OpeningMeasure[];
+  footprint_widths_m?: { min_m: number; max_m: number };
   form: Record<string, boolean | null>; form_values: FormValues;
   proportions: { rise_over_span: number; height_over_length: number; opening_wall_share: Record<string, number | null> };
 };
@@ -43,6 +46,7 @@ export const bounds = (points: Point3[]): [Point3, Point3] => {
 export function unmet(m: Measured, b: Brief): string[] {
   const faults: string[] = [];
   if (b.area_m2 && (m.usable_m2 < b.area_m2 * 0.995 || m.usable_m2 > b.area_m2 * 1.05)) faults.push('area_m2');
+  if (planError(b, m) > 0.002) faults.push(b.plan_m ? 'plan_m' : 'diameter_m');
   if (!(m.usable_m2 > 0)) faults.push('headroom_m');
   if (b.height_max_m && m.height_m > b.height_max_m + 0.005) faults.push('height_max_m');
   if (m.lowest_m < -0.005 || m.site_overrun_m > 0.005) faults.push('site');

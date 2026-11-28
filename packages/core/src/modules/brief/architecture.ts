@@ -1,4 +1,5 @@
 import type { Brief, BriefMeasured, DesignDoc } from '../../model.ts';
+import { planError } from '../../brief-plan.ts';
 
 /** Mirrors judge/thresholds.json checks.brief-* and suites.architecture (fs-judge38).
  * Fabrication retains its existing adapter; architecture has no judge imports or I/O.
@@ -8,6 +9,7 @@ export const architecturePolicy = {
   source: 'judge/thresholds.json: checks.brief-*, suites.architecture', verified: false,
   accept: 0.8, critical_floor: 0.6, area: { full_rel: 0.05, zero_rel: 0.06 },
   headroom: { full_share: 0.25, zero_share: 0.1 }, site: { below_ground_m: 0.0005, full_m: 0.0005, zero_m: 0.1 },
+  plan: { full_m: 0.005, zero_m: 0.1 },
   honest: { area_rel: 0.0005, area_abs_m2: 0.01, length_m: 0.0015, share: 0.001, bad_factor: 2 },
 };
 const ramp = (x: number, bad: number, good: number) => Number.isFinite(x) ? Math.max(0, Math.min(1, (x - bad) / (good - bad))) : 0;
@@ -45,6 +47,7 @@ export function architecture(doc: DesignDoc, measure: (doc: DesignDoc, b: Brief)
   if (b.site) site.push(ramp(m.site_overrun_m, p.site.zero_m, p.site.full_m));
   if (b.height_max_m !== undefined) site.push(ramp(m.height_m - b.height_max_m, p.site.zero_m, p.site.full_m));
   if (b.axis) site.push(Number(m.axis === b.axis));
+  if (b.plan_m || b.diameter_m) site.push(ramp(planError(b, m), p.plan.zero_m, p.plan.full_m));
   const rows = [
     { id: 'brief-floor-area', weight: 3, critical: true, score: b.area_m2 === undefined ? null : ramp(Math.abs(m.usable_m2 / b.area_m2 - 1), p.area.zero_rel, p.area.full_rel) },
     { id: 'brief-headroom', weight: 2, critical: false, score: ramp(m.headroom_share, p.headroom.zero_share, p.headroom.full_share) },

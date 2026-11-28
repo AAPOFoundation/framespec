@@ -90,7 +90,9 @@ export function validate(tool: string, value: any, schema: Schema, arg = 'argume
   if (schema.type === 'boolean' && typeof value !== 'boolean') fail('expected boolean', 'use true or false');
   const pattern = schema.pattern ?? (['design', 'name', 'spec.id'].includes(arg) ? name.pattern : arg === 'out' ? outName : undefined);
   if (pattern && !new RegExp(pattern).test(value)) fail('invalid name', `use a lowercase name such as ${arg === 'out' ? 'latest' : 'design-copy'}, at most 40 characters`);
-  if (schema.enum && !schema.enum.includes(value)) fail('unknown value', `use ${schema.enum.join(', ')}`);
+  // Cage is never a brief form; the merger supplies its specific stated-side refusal using the stored brief too.
+  const refusedCage = value === 'cage' && /^(?:spec\.)?brief\.form\[\d+\]$/.test(arg);
+  if (schema.enum && !schema.enum.includes(value) && !refusedCage) fail('unknown value', `use ${schema.enum.join(', ')}`);
 }
 
 export function translate(tool: string, error: unknown, input: any = {}): never {

@@ -27,6 +27,23 @@ export function hull(points: Point2[]): Point2[] {
   };
   return [...chain(sorted), ...chain([...sorted].reverse())];
 }
+/** Maximum vertex separation and minimum width normal to a footprint hull edge. */
+export function footprintWidths(triangles: Triangle[]) {
+  const outline = hull(triangles.flatMap(t => t.map(p => [p[0], p[1]] as Point2)));
+  let max_m = 0, min_m = Infinity;
+  for (let i = 0; i < outline.length; i++) {
+    const a = outline[i]!, b = outline[(i + 1) % outline.length]!, dx = b[0] - a[0], dy = b[1] - a[1], length = Math.hypot(dx, dy);
+    if (length === 0) continue;
+    let low = Infinity, high = -Infinity;
+    for (const q of outline) {
+      max_m = Math.max(max_m, Math.hypot(q[0] - a[0], q[1] - a[1]));
+      const along = (-dy * (q[0] - a[0]) + dx * (q[1] - a[1])) / length;
+      low = Math.min(low, along); high = Math.max(high, along);
+    }
+    min_m = Math.min(min_m, high - low);
+  }
+  return { max_m, min_m: Number.isFinite(min_m) ? min_m : 0 };
+}
 /** Integrate the union of projected skin strips, subtracting every part below clear height.
  * 10 mm strips and chordal swept meshes mirror the published measuring resolution.
  */

@@ -1,10 +1,10 @@
 import { briefSchema, design, designSchema, frame, number, object, panels } from './schema.ts';
 
-export const instructions = 'One design: brief_set stated sentence fields; omit others (defaults apply). Steer it: brief_set; design_export when both totals accepted. ' +
-  'frame_set/panels_set keep brief. Low scores export. ' +
-  'm; sections mm; profiles [x, z], z up; revolve radius x, vertical axis. ' +
-  'preliminary, not certified; licensed structural engineer must verify before fabrication. ' +
-  'Cage: box_m|torus_m [ring R,tube r]: control cage size, not limit body.';
+export const instructions = 'One design: stated sentence fields; omit others (defaults apply). Steer it: brief_set. ' +
+  'Sides/diameter: omit area; builds to them. 20%:*sqrt(1.2). ' +
+  'design_export: accepted or low. frame_set/panels_set keep brief. ' +
+  'm; sections mm; [x, z], z up; revolve x radius, vertical axis. preliminary, not certified; licensed structural engineer must verify before fabrication. ' +
+  'Cage: control, not body.';
 export const capabilities = ['extrude', 'segmental', 'three_centred', 'revolve', 'patch', 'formfind', 'cage', 'cage-skin'];
 export const definitions: { name: string; description: string; inputSchema: object }[] = [
   { name: 'design_new', description: 'Create one surface/design: surface or spec, never both. Cage: closed bodies, openings. Overhangs/re-entrant forms allowed; self-crossings penalised. ' +

@@ -3,7 +3,7 @@ import type { Brief, Document, Get, Plan } from './types.ts';
 import { bearing, headroom, unmet } from './types.ts';
 import { section } from './swept.ts';
 import { measure } from './measure.ts';
-import { steering } from './steer.ts';
+import { statedVault, steering } from './steer.ts';
 const norm = (d: number) => (d % 360 + 360) % 360;
 const sheet = { sheet: 'AL5005-3.0-1500x3000', joint_m: 0.01 };
 const fault = (field: string, what: string): never => { throw new Error(`massing.plan.brief.${field}: ${what}`); };
@@ -15,31 +15,44 @@ const ringFolds = (remove: string[]) => Array.from({ length: 8 }, (_, a) => Arra
 export function seed(b: Brief, get: Get): Input {
   const words = b.form ?? [], h = headroom(b), area = b.area_m2 ?? 24, curve = get('curve').api;
   const kind = words.includes('ring') ? 'ring' : words.includes('lantern') ? 'lantern' : words.includes('box') ? 'box' : words.includes('free') ? 'free' :
-    words.includes('dome') ? 'dome' : words.includes('shell') ? 'shell' : words.includes('vault') ? 'vault' :
+    words.includes('dome') ? 'dome' : words.includes('shell') ? 'shell' : words.includes('vault') ? 'vault' : b.diameter_m ? 'dome' :
     (b.openings ?? []).some(o => o.kind !== 'door') ? 'box' : 'vault';
   const door = b.openings?.find(o => o.side !== 'top'), low = words.includes('low'), tall = words.includes('tall');
   let north = b.north_deg ?? (door && (door.side === 'e' || door.side === 'w') ? 90 : 0), surface: any;
+  if (b.plan_m || b.diameter_m) {
+    if (!['vault', 'shell', 'dome'].includes(kind))
+      throw new Error(`brief.plan_m: sides not yet supported for ${kind}; use vault or shell, or give area_m2`);
+    if (b.plan_m && kind === 'dome' || b.diameter_m && kind !== 'dome')
+      fault(b.plan_m ? 'plan_m' : 'diameter_m', 'plan and form differ; use plan_m for vault or shell, diameter_m for dome');
+    if (b.plan_m && b.north_deg === undefined) {
+      const axis = b.axis ?? (door ? (door.side === 'e' || door.side === 'w' ? 'ew' : 'ns') : b.site?.long_axis);
+      north = axis === 'ew' ? 90 : 0;
+    }
+  }
   let frame: Spec['frame'] = { rib_section: 'SHS100x100x5.0', purlin_section: 'SHS75x75x4.0', rib_spacing_m: 3, purlin_spacing_m: 1.2 };
   let profile = 'conventional-2026';
   if (kind === 'vault' || kind === 'shell') {
     if (b.openings?.some(o => o.side === 'top' || norm(bearing[o.side] - north) % 180 !== 0))
       fault('openings', `a ${kind}'s long sides carry no openings; use box, or put the opening at an end (north_deg also fixes the ends)`);
-    let width = kind === 'shell' || low ? 8 : b.site && Math.min(...b.site.size_m) <= 5 ? 5 : b.height_max_m && b.height_max_m <= 3 ? 6 : 7;
-    let rise = kind === 'shell' ? (low ? 2.6 : 3.6) : low ? 2.4 : width / 2;
-    let p = kind === 'shell' ? curve.threeCentred(width, rise, low ? 1.2 : 1.5) : curve.segmental(width, rise);
-    // Ridge sections follow the longer model dimension. A short vault needs a narrower span at the same usable area.
-    for (let i = 0; kind === 'vault' && i < 16 && area / section(p, curve).width(h) <= width; i++) {
-      width = low ? Math.max(2 * rise, width * 0.95) : width * 0.95;
-      if (!low) rise = width / 2;
-      p = curve.segmental(width, rise);
+    if (b.plan_m) surface = { kind: 'extrude', profile: statedVault(b, get), length_m: Math.max(...b.plan_m) };
+    else {
+      let width = kind === 'shell' || low ? 8 : b.site && Math.min(...b.site.size_m) <= 5 ? 5 : b.height_max_m && b.height_max_m <= 3 ? 6 : 7;
+      let rise = kind === 'shell' ? (low ? 2.6 : 3.6) : low ? 2.4 : width / 2;
+      let p = kind === 'shell' ? curve.threeCentred(width, rise, low ? 1.2 : 1.5) : curve.segmental(width, rise);
+      // Ridge sections follow the longer model dimension. A short vault needs a narrower span at the same usable area.
+      for (let i = 0; kind === 'vault' && i < 16 && area / section(p, curve).width(h) <= width; i++) {
+        width = low ? Math.max(2 * rise, width * 0.95) : width * 0.95;
+        if (!low) rise = width / 2;
+        p = curve.segmental(width, rise);
+      }
+      if (b.height_max_m !== undefined && rise > b.height_max_m) {
+        rise = b.height_max_m;
+        p = kind === 'shell' ? curve.threeCentred(width, rise, low ? 1.2 : 1.5) : curve.segmental(width, rise);
+      }
+      const usableWidth = section(p, curve).width(h);
+      if (!(usableWidth > 0)) fault('headroom_m', `${h} m reaches the crown of the ${kind}; lower headroom or choose a taller form`);
+      surface = { kind: 'extrude', profile: p, length_m: area / usableWidth };
     }
-    if (b.height_max_m !== undefined && rise > b.height_max_m) {
-      rise = b.height_max_m;
-      p = kind === 'shell' ? curve.threeCentred(width, rise, low ? 1.2 : 1.5) : curve.segmental(width, rise);
-    }
-    const usableWidth = section(p, curve).width(h);
-    if (!(usableWidth > 0)) fault('headroom_m', `${h} m reaches the crown of the ${kind}; lower headroom or choose a taller form`);
-    surface = { kind: 'extrude', profile: p, length_m: area / usableWidth };
   } else if (kind === 'dome') {
     profile = 'robotic-forming';
     // An entrance needs a meridian gap; without one, close the ring that carries the crown cap.
@@ -47,7 +60,14 @@ export function seed(b: Brief, get: Get): Input {
     let R = low ? (16 + 2.6 ** 2) / (2 * 2.6) : Math.sqrt(h * h + crown * crown + area / (sweep / 360 * Math.PI));
     let rise = low ? 2.6 : R, base = low ? 4 : R, zc = rise - R;
     const height = b.height_max_m;
-    if (!low && height !== undefined && zc + Math.sqrt(R * R - crown * crown) > height) {
+    if (b.diameter_m) {
+      base = b.diameter_m / 2;
+      if (base < h + 0.3 - 1e-9)
+        throw new Error(`brief.diameter_m: a ${b.diameter_m} m dome rises ${base} m, under ${h} m headroom; lower headroom_m or widen`);
+      rise = Math.min(base, height ?? Infinity); R = (base * base + rise * rise) / (2 * rise); zc = rise - R;
+      if (R * R - (h - zc) ** 2 <= crown * crown)
+        fault('headroom_m', `no clear width at the height cap; use height_max_m at least ${Number((h + 0.3).toFixed(2))} m, or lower headroom_m`);
+    } else if (!low && height !== undefined && zc + Math.sqrt(R * R - crown * crown) > height) {
       // Solve the circle through the crown at the ceiling and the usable radius at headroom.
       // The usable annular sector has area fraction*pi*(radius_at_headroom^2 - crown^2).
       const delta = height - h;
@@ -145,9 +165,14 @@ export function plan(brief: Brief, get: Get, previous?: Spec, read: typeof measu
 
 /** At most six geometry evaluations, with multiplicative area correction and an opening-clearance correction. No fabricated geometry is cached as a claim. */
 function search(brief: Brief, get: Get, previous?: Spec, read: typeof measure = measure): Plan {
-  const start = previous?.brief && previous.surface.kind === 'extrude' && JSON.stringify(previous.brief.form) === JSON.stringify(brief.form) ?
+  const start = !brief.plan_m && !brief.diameter_m && !previous?.brief?.plan_m && !previous?.brief?.diameter_m &&
+    previous?.brief && previous.surface.kind === 'extrude' && JSON.stringify(previous.brief.form) === JSON.stringify(brief.form) ?
     { ...brief, headroom_m: Math.min(2.1, headroom(previous.brief)) } : brief;
   let input = steering(seed(start, get), brief, previous, get), best: Plan | undefined;
+  if (brief.plan_m || brief.diameter_m) {
+    const measured = read(evaluated(input, get), brief, get);
+    return finish({ ...input, measured, unmet: unmet(measured, brief), evaluations: 1 });
+  }
   // B10's rounded starting cap misses its requested area; solve the same cap exactly before evaluating the plan.
   if (input.surface.kind === 'revolve' && brief.form?.includes('low') && brief.area_m2) {
     const h = headroom(brief), rise = 2.6, delta = rise - h;

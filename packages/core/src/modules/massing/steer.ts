@@ -5,7 +5,7 @@ import { section } from './swept.ts';
 import type { Input } from './plan.ts';
 
 /** A tall three-centred vault: internally tangent side arcs and a smaller crown, with no straight legs. */
-function tallVault(span_m: number, rise_m: number): CurveProfile {
+export function tallVault(span_m: number, rise_m: number): CurveProfile {
   const a = span_m / 2, r = a / 2, R = (a * a + rise_m * rise_m - 2 * rise_m * r) / (2 * (a - r));
   const x = r * (R - a) / (R - r), z = R * (rise_m - r) / (R - r);
   return { start: [-a, 0], segments: [
@@ -13,8 +13,27 @@ function tallVault(span_m: number, rise_m: number): CurveProfile {
   ] };
 }
 
+/** Exact stated span, with the least rise clearing 60% of it, subject to the height cap. */
+export function statedVault(brief: Brief, get: Get): CurveProfile {
+  const span = Math.min(...brief.plan_m!), h = headroom(brief), curve = get('curve').api;
+  const profileAt = (rise: number) => rise <= span / 2 ? curve.segmental(span, rise) : tallVault(span, rise);
+  const width = (rise: number) => section(profileAt(rise), curve).width(h);
+  let lo = span / 2, hi = Math.max(lo, h + span), rise = lo;
+  if (width(lo) < 0.6 * span) {
+    for (let i = 0; i < 50; i++) {
+      const mid = (lo + hi) / 2;
+      if (width(mid) < 0.6 * span) lo = mid; else hi = mid;
+    }
+    rise = hi;
+  }
+  rise = Math.min(rise, brief.height_max_m ?? Infinity);
+  if (!(width(rise) > 0)) throw new Error(`brief.headroom_m: no clear width at the height cap; use height_max_m at least ${Number((h + 0.3).toFixed(2))} m, or lower headroom_m`);
+  return profileAt(rise);
+}
+
 /** Retain the built proportions for partial edits; sizing remains a geometry-only operation. */
 export function steering(input: Input, brief: Brief, previous: Spec | undefined, get: Get): Input {
+  if (brief.plan_m || brief.diameter_m || previous?.brief?.plan_m || previous?.brief?.diameter_m) return input;
   if (!previous?.brief || JSON.stringify(previous.brief.form) !== JSON.stringify(brief.form)) return input;
   const old = previous.surface as any, next = input.surface as any, h = headroom(brief), before = headroom(previous.brief);
   if (next.kind !== old.kind) return input;
