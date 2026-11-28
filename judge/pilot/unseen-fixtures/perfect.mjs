@@ -10,7 +10,18 @@ export async function perfectDocument(task) {
   const brief = structuredClone(task.expected_brief), h = headroomOf(brief);
   const area = brief.area_m2 ?? 40, height = brief.height_max_m ?? 3.5;
   let surface;
-  if (brief.form?.includes('dome')) {
+  if (brief.diameter_m !== undefined) {
+    const radius_m = brief.diameter_m / 2;
+    surface = { kind: 'revolve', sweep_deg: 360, profile: { start: [radius_m, 0],
+      segments: [{ to: [0, radius_m], radius_m, bulge: 'right' }] } };
+  } else if (brief.plan_m !== undefined) {
+    const [span, length_m] = [...brief.plan_m].sort((a, b) => a - b), half = span / 2;
+    // Explicit controls, not the product planner: a stated vault is semicircular;
+    // otherwise an open-ended rectangular extrusion has the exact stated plan.
+    surface = { kind: 'extrude', length_m, profile: brief.form?.includes('vault')
+      ? { start: [-half, 0], segments: [{ to: [half, 0], radius_m: half, bulge: 'left' }] }
+      : { start: [-half, 0], segments: [{ to: [-half, height] }, { to: [half, height] }, { to: [half, 0] }] } };
+  } else if (brief.form?.includes('dome')) {
     // A spherical cap: usable radius at z=h is sqrt(area/pi).
     const rise = height - h, radius_m = (area / Math.PI + rise * rise) / (2 * rise);
     const base = Math.sqrt(2 * radius_m * height - height * height);

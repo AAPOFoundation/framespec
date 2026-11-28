@@ -4,7 +4,7 @@
 // `area_m2`, which has no default.
 import { ramp } from '../../lib/api.mjs';
 import { briefFault, measureBrief } from '../../lib/brief.mjs';
-export default { id: 'brief-floor-area', applies: d => !!d.brief && d.brief.area_m2 !== undefined, run(d, ctx) {
+export default { id: 'brief-floor-area', applies: d => !!d.brief && d.brief.area_m2 !== undefined && d.brief.plan_m === undefined && d.brief.diameter_m === undefined, run(d, ctx) {
   const fault = briefFault(d.brief); if (fault) return { score: 0, evidence: { fault }, fix: `repair the brief (${fault}); see brief-contract.md section 2` };
   const p = ctx.params, J = measureBrief(d), A = d.brief.area_m2, off = J.usable_m2 / A - 1, score = ramp(Math.abs(off), p.zero_rel, p.full_rel);
   return { score, evidence: { asked_m2: A, usable_m2: +J.usable_m2.toFixed(3), footprint_m2: +J.footprint_m2.toFixed(3), headroom_m: J.headroom_m, off: +off.toFixed(4) },

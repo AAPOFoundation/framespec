@@ -27,6 +27,7 @@ function converted(prompt, proof) {
   assert.ok(match, `prompt does not contain ${proof.pattern}`);
   const n = match.slice(1).map(Number), scale = proof.unit === 'm' ? 1 : 0.3048;
   assert.ok(n.length && n.every(Number.isFinite));
+  if (proof.operation === 'side') return (proof.index === 0 ? n[0] : n[1] + (proof.unit === 'ft-in' ? n[2] / 12 : 0)) * scale;
   if (proof.operation === 'length') return n[0] * scale;
   if (proof.operation === 'sum') return n.reduce((a, b) => a + b, 0) * scale;
   if (proof.operation === 'area') return n[0] * scale ** 2;

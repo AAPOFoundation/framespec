@@ -1,31 +1,189 @@
 {
-  "U01": {"height_max_m": {"pattern": "(10)' high", "unit": "ft", "operation": "length"}},
-  "U18": {"height_max_m": {"pattern": "(4) meters tall", "unit": "m", "operation": "length"}},
+  "U01": {
+    "height_max_m": {
+      "pattern": "(10)' high",
+      "unit": "ft",
+      "operation": "length"
+    }
+  },
+  "U18": {
+    "height_max_m": {
+      "pattern": "(4) meters tall",
+      "unit": "m",
+      "operation": "length"
+    }
+  },
   "U21": {
-    "area_m2": {"pattern": "(10)X(12) foot", "unit": "ft", "operation": "rectangle"},
-    "height_max_m": {"pattern": "(9) foot height", "unit": "ft", "operation": "length"}
+    "height_max_m": {
+      "pattern": "(9) foot height",
+      "unit": "ft",
+      "operation": "length"
+    },
+    "plan_m.0": {
+      "pattern": "(10)X(12) foot",
+      "unit": "ft",
+      "operation": "side",
+      "index": 0
+    },
+    "plan_m.1": {
+      "pattern": "(10)X(12) foot",
+      "unit": "ft",
+      "operation": "side",
+      "index": 1
+    }
   },
   "U34": {
-    "area_m2": {"pattern": "(20)' W x (13)'-(2)\" D", "unit": "ft-in", "operation": "rectangle"},
-    "height_max_m": {"pattern": "(11)' H", "unit": "ft", "operation": "length"},
-    "headroom_m": {"pattern": "(9) feet of head space", "unit": "ft", "operation": "length"}
+    "height_max_m": {
+      "pattern": "(11)' H",
+      "unit": "ft",
+      "operation": "length"
+    },
+    "headroom_m": {
+      "pattern": "(9) feet of head space",
+      "unit": "ft",
+      "operation": "length"
+    },
+    "plan_m.0": {
+      "pattern": "(20)' W x (13)'-(2)\" D",
+      "unit": "ft-in",
+      "operation": "side",
+      "index": 0
+    },
+    "plan_m.1": {
+      "pattern": "(20)' W x (13)'-(2)\" D",
+      "unit": "ft-in",
+      "operation": "side",
+      "index": 1
+    }
   },
   "U36": {
-    "area_m2": {"pattern": "(7)m diameter", "unit": "m", "operation": "circle"},
-    "height_max_m": {"pattern": "(3\\.5)m height", "unit": "m", "operation": "length"}
+    "height_max_m": {
+      "pattern": "(3\\.5)m height",
+      "unit": "m",
+      "operation": "length"
+    },
+    "diameter_m": {
+      "pattern": "(7)m diameter",
+      "unit": "m",
+      "operation": "length"
+    }
   },
-  "U37": {"area_m2": {"pattern": "(22)' diameter", "unit": "ft", "operation": "circle"}},
+  "U37": {
+    "diameter_m": {
+      "pattern": "(22)' diameter",
+      "unit": "ft",
+      "operation": "length"
+    }
+  },
   "U38": {
-    "area_m2": {"pattern": "(4)m x (3)m", "unit": "m", "operation": "rectangle"},
-    "height_max_m": {"pattern": "max (2\\.5)m tall", "unit": "m", "operation": "length"}
+    "height_max_m": {
+      "pattern": "max (2\\.5)m tall",
+      "unit": "m",
+      "operation": "length"
+    },
+    "plan_m.0": {
+      "pattern": "(4)m x (3)m",
+      "unit": "m",
+      "operation": "side",
+      "index": 0
+    },
+    "plan_m.1": {
+      "pattern": "(4)m x (3)m",
+      "unit": "m",
+      "operation": "side",
+      "index": 1
+    }
   },
-  "U28": {"area_m2": {"pattern": "(476) sq ft", "unit": "ft", "operation": "area"}},
-  "U06": {"area_m2": {"pattern": "(20)X(40) ft", "unit": "ft", "operation": "rectangle"}},
-  "U09": {"area_m2": {"pattern": "(70) m²", "unit": "m", "operation": "area"}},
-  "U04": {"area_m2": {"pattern": "(1500) square feet", "unit": "ft", "operation": "area"}},
-  "U10": {"area_m2": {"pattern": "(12)'x(20)'", "unit": "ft", "operation": "rectangle"}},
-  "U11": {"area_m2": {"pattern": "(16)' x (24)'", "unit": "ft", "operation": "rectangle"}},
-  "U13": {"height_max_m": {"pattern": "wall height is (8) feet with another (2) feet to the peak", "unit": "ft", "operation": "sum"}},
+  "U28": {
+    "plan_m.0": {
+      "pattern": "(14)' by (34)'",
+      "unit": "ft",
+      "operation": "side",
+      "index": 0
+    },
+    "plan_m.1": {
+      "pattern": "(14)' by (34)'",
+      "unit": "ft",
+      "operation": "side",
+      "index": 1
+    }
+  },
+  "U06": {
+    "plan_m.0": {
+      "pattern": "(20)X(40) ft",
+      "unit": "ft",
+      "operation": "side",
+      "index": 0
+    },
+    "plan_m.1": {
+      "pattern": "(20)X(40) ft",
+      "unit": "ft",
+      "operation": "side",
+      "index": 1
+    }
+  },
+  "U09": {
+    "area_m2": {
+      "pattern": "(70) m\u00b2",
+      "unit": "m",
+      "operation": "area"
+    }
+  },
+  "U04": {
+    "area_m2": {
+      "pattern": "(1500) square feet",
+      "unit": "ft",
+      "operation": "area"
+    }
+  },
+  "U10": {
+    "plan_m.0": {
+      "pattern": "(12)'x(20)'",
+      "unit": "ft",
+      "operation": "side",
+      "index": 0
+    },
+    "plan_m.1": {
+      "pattern": "(12)'x(20)'",
+      "unit": "ft",
+      "operation": "side",
+      "index": 1
+    }
+  },
+  "U11": {
+    "plan_m.0": {
+      "pattern": "(16)' x (24)'",
+      "unit": "ft",
+      "operation": "side",
+      "index": 0
+    },
+    "plan_m.1": {
+      "pattern": "(16)' x (24)'",
+      "unit": "ft",
+      "operation": "side",
+      "index": 1
+    }
+  },
+  "U13": {
+    "height_max_m": {
+      "pattern": "wall height is (8) feet with another (2) feet to the peak",
+      "unit": "ft",
+      "operation": "sum"
+    }
+  },
   "U41": {},
-  "U42": {"area_m2": {"pattern": "(20)x(40) foot", "unit": "ft", "operation": "rectangle"}}
+  "U42": {
+    "plan_m.0": {
+      "pattern": "(20)x(40) foot",
+      "unit": "ft",
+      "operation": "side",
+      "index": 0
+    },
+    "plan_m.1": {
+      "pattern": "(20)x(40) foot",
+      "unit": "ft",
+      "operation": "side",
+      "index": 1
+    }
+  }
 }

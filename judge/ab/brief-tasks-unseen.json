@@ -47,14 +47,20 @@
       "source_verified": true,
       "expected_brief": {
         "use": "pavilion",
-        "area_m2": 11.15,
-        "height_max_m": 2.74
+        "height_max_m": 2.74,
+        "plan_m": [
+          3.05,
+          3.66
+        ]
       },
       "split": "dev",
       "targets": {
         "use": "pavilion",
-        "area_m2": 11.15,
-        "height_max_m": 2.74
+        "height_max_m": 2.74,
+        "plan_m": [
+          3.05,
+          3.66
+        ]
       }
     },
     {
@@ -66,16 +72,22 @@
       "source_verified": true,
       "expected_brief": {
         "use": "pavilion",
-        "area_m2": 24.46,
         "height_max_m": 3.35,
-        "headroom_m": 2.74
+        "headroom_m": 2.74,
+        "plan_m": [
+          6.1,
+          4.01
+        ]
       },
       "split": "dev",
       "targets": {
         "use": "pavilion",
-        "area_m2": 24.46,
         "height_max_m": 3.35,
-        "headroom_m": 2.74
+        "headroom_m": 2.74,
+        "plan_m": [
+          6.1,
+          4.01
+        ]
       }
     },
     {
@@ -90,8 +102,8 @@
         "form": [
           "dome"
         ],
-        "area_m2": 38.48,
-        "height_max_m": 3.5
+        "height_max_m": 3.5,
+        "diameter_m": 7
       },
       "split": "dev",
       "targets": {
@@ -99,8 +111,8 @@
         "form": [
           "dome"
         ],
-        "area_m2": 38.48,
-        "height_max_m": 3.5
+        "height_max_m": 3.5,
+        "diameter_m": 7
       }
     },
     {
@@ -115,7 +127,7 @@
         "form": [
           "dome"
         ],
-        "area_m2": 35.32
+        "diameter_m": 6.71
       },
       "split": "dev",
       "targets": {
@@ -123,7 +135,7 @@
         "form": [
           "dome"
         ],
-        "area_m2": 35.32
+        "diameter_m": 6.71
       }
     },
     {
@@ -135,14 +147,20 @@
       "source_verified": false,
       "expected_brief": {
         "use": "room",
-        "area_m2": 12.0,
-        "height_max_m": 2.5
+        "height_max_m": 2.5,
+        "plan_m": [
+          4,
+          3
+        ]
       },
       "split": "dev",
       "targets": {
         "use": "room",
-        "area_m2": 12.0,
-        "height_max_m": 2.5
+        "height_max_m": 2.5,
+        "plan_m": [
+          4,
+          3
+        ]
       }
     },
     {
@@ -154,12 +172,18 @@
       "source_verified": true,
       "expected_brief": {
         "use": "workshop",
-        "area_m2": 44.22
+        "plan_m": [
+          4.27,
+          10.36
+        ]
       },
       "split": "dev",
       "targets": {
         "use": "workshop",
-        "area_m2": 44.22
+        "plan_m": [
+          4.27,
+          10.36
+        ]
       }
     },
     {
@@ -171,12 +195,18 @@
       "source_verified": true,
       "expected_brief": {
         "use": "workshop",
-        "area_m2": 74.32
+        "plan_m": [
+          6.1,
+          12.19
+        ]
       },
       "split": "dev",
       "targets": {
         "use": "workshop",
-        "area_m2": 74.32
+        "plan_m": [
+          6.1,
+          12.19
+        ]
       }
     },
     {
@@ -222,12 +252,18 @@
       "source_verified": true,
       "expected_brief": {
         "use": "pavilion",
-        "area_m2": 22.3
+        "plan_m": [
+          3.66,
+          6.1
+        ]
       },
       "split": "dev",
       "targets": {
         "use": "pavilion",
-        "area_m2": 22.3
+        "plan_m": [
+          3.66,
+          6.1
+        ]
       }
     },
     {
@@ -239,12 +275,18 @@
       "source_verified": true,
       "expected_brief": {
         "use": "shelter",
-        "area_m2": 35.67
+        "plan_m": [
+          4.88,
+          7.32
+        ]
       },
       "split": "dev",
       "targets": {
         "use": "shelter",
-        "area_m2": 35.67
+        "plan_m": [
+          4.88,
+          7.32
+        ]
       }
     },
     {
@@ -273,18 +315,24 @@
       "source_verified": false,
       "expected_brief": {
         "use": "shelter",
-        "area_m2": 74.32,
         "form": [
           "vault"
+        ],
+        "plan_m": [
+          6.1,
+          12.19
         ]
       },
       "majority": "2 of 3",
       "split": "dev",
       "targets": {
         "use": "shelter",
-        "area_m2": 74.32,
         "form": [
           "vault"
+        ],
+        "plan_m": [
+          6.1,
+          12.19
         ]
       }
     }

@@ -1,7 +1,7 @@
 {
   "source": "w2/dev.json only; supplied by owner",
   "source_sha256": "02693ff9a3df0948baf98ccc047d0153d5b5c62ebfb93b73ff9f3a71607bda58",
-  "imported_tasks_sha256": "858c6b9d4b3a666784fe67f4a2ef0d8d2fff5a47d96b62c1b74f08414b57a6f2",
+  "imported_tasks_sha256": "70b28d28b4969e9889b65d486d6662fa5f5f95453e251de4903df23788db1dfc",
   "note": "Synthetic controls construct explicit geometry and are not live product replay evidence. No sealed files or agent skill are read.",
   "orchestrator_note": "24 Nov: U41 (use only, below the one-field floor) removed from dev by the orchestrator; dev 15.",
   "label_corrections": [
@@ -14,6 +14,80 @@
       "date": "2026-11-25",
       "basis": "ruling J (framespec-scratch/rulings/rulings.jsonl): brief-contract section 3 lists Quonset as a vault synonym",
       "previous_imported_tasks_sha256": "6dc7d9947ef2292aba3c89ee8d5cd61649d004c47d94bfb575f7fd7b4c34e024"
+    },
+    {
+      "tasks": [
+        "U06",
+        "U10",
+        "U11",
+        "U21",
+        "U28",
+        "U34",
+        "U38",
+        "U42",
+        "U36",
+        "U37"
+      ],
+      "fields": "area_m2 replaced by plan_m or diameter_m in expected_brief and targets",
+      "date": "2026-11-28",
+      "basis": "Owner ruling Z; R69 judge brief; sentence conversions recorded in .agent-work/r69/sentence-preflight.md",
+      "previous_imported_tasks_sha256": "858c6b9d4b3a666784fe67f4a2ef0d8d2fff5a47d96b62c1b74f08414b57a6f2",
+      "previous_expected_briefs": {
+        "U06": {
+          "use": "workshop",
+          "area_m2": 74.32
+        },
+        "U10": {
+          "use": "pavilion",
+          "area_m2": 22.3
+        },
+        "U11": {
+          "use": "shelter",
+          "area_m2": 35.67
+        },
+        "U21": {
+          "use": "pavilion",
+          "area_m2": 11.15,
+          "height_max_m": 2.74
+        },
+        "U28": {
+          "use": "workshop",
+          "area_m2": 44.22
+        },
+        "U34": {
+          "use": "pavilion",
+          "area_m2": 24.46,
+          "height_max_m": 3.35,
+          "headroom_m": 2.74
+        },
+        "U38": {
+          "use": "room",
+          "area_m2": 12,
+          "height_max_m": 2.5
+        },
+        "U42": {
+          "use": "shelter",
+          "area_m2": 74.32,
+          "form": [
+            "vault"
+          ]
+        },
+        "U36": {
+          "use": "shelter",
+          "form": [
+            "dome"
+          ],
+          "area_m2": 38.48,
+          "height_max_m": 3.5
+        },
+        "U37": {
+          "use": "shelter",
+          "form": [
+            "dome"
+          ],
+          "area_m2": 35.32
+        }
+      }
     }
   ]
 }

@@ -53,6 +53,7 @@ import { scoreArchitecture, scoreDesign } from './lib/score.mjs';
 import { measureBrief } from './lib/brief.mjs';
 import { SURFACES } from './fixtures/build-brief.mjs';
 import { formMeasureCases } from './fixtures/brief/form-measures.mjs';
+import { briefPlanCases } from './fixtures/brief/plan-cases.mjs';
 import { mutantsOf } from './mutate.mjs';
 import { buildCone, buildDome, CONE, DOME } from './fixtures/builders.mjs';
 import { chainOracle, netOracle } from './fixtures/formfind-measures.mjs';
@@ -308,6 +309,7 @@ export async function selftest({ fast = false } = {}) {
   const archChecks = await loadChecks(join(JUDGE, 'checks', 'architecture')), briefDir = join(JUDGE, 'fixtures', 'brief');
   // fs-judge39: M9/M10 closed forms and the skin-weighted BU integral. Row cases below register automatically by filename.
   if (!fast) { const formCases = formMeasureCases(); rows.push(...formCases); sentinel('form-measures-agree', formCases.every(c => c.ok)); }
+  const planCases = await briefPlanCases(); rows.push(...planCases); sentinel('brief-plan-controls', planCases.every(c => c.ok));
   const briefDoc = c => applyOps(readJson(join(briefDir, c.doc + '.json')), c.ops);
   for (const check of archChecks) {
     const file = join(briefDir, check.id + '.cases.json'), cases = existsSync(file) ? readJson(file) : [];

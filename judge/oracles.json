@@ -3144,5 +3144,153 @@
    "numeric": "finite differences on the revolved point function",
    "derivation": "Half-way up the apex cone of summary-apex-cone: a cone is developable, so its Gaussian curvature is 0 away from the apex. The comparison is absolute (scale 1)."
   }
- ]
+ ],
+ "brief_plan": {
+  "note": "R69 architecture oracles, read by fixtures/brief/plan-cases.mjs and registered in selftest. Literal values calculated independently with Python math; each has its derivation, an analytic route from shape parameters and a numeric skin/hull route. The other oracle probes are unchanged.",
+  "cases": [
+   {
+    "id": "exact-extrude",
+    "kind": "good",
+    "shape": {
+     "sides_m": [
+      3.66,
+      6.1
+     ]
+    },
+    "brief": {
+     "plan_m": [
+      6.1,
+      3.66
+     ]
+    },
+    "error_m": 0,
+    "score": 1,
+    "derivation": "Unordered [6.10, 3.66] equals the exact 3.66 by 6.10 m extruded plan; worst absolute side error is zero."
+   },
+   {
+    "id": "patio-5p70-by-5p78",
+    "kind": "bad",
+    "shape": {
+     "sides_m": [
+      5.7,
+      5.78
+     ]
+    },
+    "brief": {
+     "plan_m": [
+      3.66,
+      6.1
+     ]
+    },
+    "error_m": 2.04,
+    "score": 0,
+    "derivation": "max(abs(5.70 - 3.66), abs(5.78 - 6.10)) = max(2.04, 0.32) = 2.04 m."
+   },
+   {
+    "id": "dome-360-at-7",
+    "kind": "good",
+    "shape": {
+     "diameters_m": [
+      7,
+      7
+     ],
+     "sweep_deg": 360
+    },
+    "brief": {
+     "diameter_m": 7
+    },
+    "widths_m": [
+     7,
+     7
+    ],
+    "error_m": 0,
+    "score": 1,
+    "derivation": "A full 7 m circle has width 7 m in every direction; maximum equals the target and minimum exceeds the door-gap floor."
+   },
+   {
+    "id": "dome-330-at-7",
+    "kind": "good",
+    "shape": {
+     "diameters_m": [
+      7,
+      7
+     ],
+     "sweep_deg": 330
+    },
+    "brief": {
+     "diameter_m": 7,
+     "north_deg": 345
+    },
+    "widths_m": [
+     6.880740392011739,
+     7
+    ],
+    "error_m": 0,
+    "score": 1,
+    "derivation": "For a 30 degree missing sector, minimum hull width is R + R cos(15 degrees) = 6.880740392011739 m; maximum remains 2R = 7 m, regardless of compass orientation."
+   },
+   {
+    "id": "dome-9p65-against-7",
+    "kind": "bad",
+    "shape": {
+     "diameters_m": [
+      9.65,
+      9.65
+     ],
+     "sweep_deg": 360
+    },
+    "brief": {
+     "diameter_m": 7
+    },
+    "widths_m": [
+     9.65,
+     9.65
+    ],
+    "error_m": 2.65,
+    "score": 0,
+    "derivation": "A full 9.65 m circle against 7 m has maximum width error abs(9.65 - 7) = 2.65 m."
+   },
+   {
+    "id": "oval-7-by-6-against-7",
+    "kind": "bad",
+    "shape": {
+     "diameters_m": [
+      7,
+      6
+     ],
+     "sweep_deg": 360
+    },
+    "brief": {
+     "diameter_m": 7
+    },
+    "widths_m": [
+     6,
+     7
+    ],
+    "error_m": 0.8807403920117389,
+    "score": 0,
+    "derivation": "An ellipse with axes 7 and 6 m has maximum width 7 and minimum width 6; the shortfall is 6.880740392011739 - 6 = 0.880740392011739 m."
+   },
+   {
+    "id": "area-and-plan-stored",
+    "kind": "bad",
+    "shape": {
+     "sides_m": [
+      3.66,
+      6.1
+     ]
+    },
+    "brief": {
+     "plan_m": [
+      3.66,
+      6.1
+     ],
+     "area_m2": 22.326
+    },
+    "fault": "brief.plan_m: sides and area both stored",
+    "score": 0,
+    "derivation": "Stored area and stated sides are mutually exclusive; exact geometry cannot rescue the malformed brief."
+   }
+  ]
+ }
 }

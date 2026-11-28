@@ -25,7 +25,7 @@ export function taskOf(id) {
 // Explicit defaults and array ordering do not change the brief's meaning. Extra
 // constraints do: compare the complete normalized fields, not just a subset.
 function normalized(brief) {
-  return { ...brief, headroom_m: headroomOf(brief), form: [...(brief.form ?? [])].sort(),
+  return { ...brief, ...(brief.plan_m ? { plan_m: [...brief.plan_m].sort((a, b) => a - b) } : {}), headroom_m: headroomOf(brief), form: [...(brief.form ?? [])].sort(),
     openings: (brief.openings ?? []).map(openingOf).sort((a, b) => a.id.localeCompare(b.id)),
     ...(brief.site ? { site: { ...brief.site, long_axis: brief.site.long_axis ?? 'any' } } : {}) };
 }
@@ -34,7 +34,7 @@ export function compareBrief(stored, expected, thresholds = readJson(join(JUDGE,
   const tolerance = thresholds.brief.agreement, differences = [];
   function visit(got, want, path) {
     if (typeof want === 'number') {
-      const tol = path.endsWith('area_m2') ? tolerance.area_rel * Math.abs(want) :
+      const tol = /^brief\.(?:plan_m\[\d+\]|diameter_m)$/.test(path) ? thresholds.checks['brief-site'].params.plan_full_m : path.endsWith('area_m2') ? tolerance.area_rel * Math.abs(want) :
         /(?:_m(?:\[\d+\])?)$/.test(path) ? tolerance.length_m : 0;
       if (!Number.isFinite(got) || Math.abs(got - want) > tol + 1e-12) differences.push(path);
     } else if (want && typeof want === 'object') {

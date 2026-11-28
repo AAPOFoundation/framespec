@@ -618,9 +618,11 @@
    "params": {
     "below_ground_m": 0.0005,
     "full_m": 0.0005,
-    "zero_m": 0.1
+    "zero_m": 0.1,
+    "plan_full_m": 0.005,
+    "plan_zero_m": 0.1
    },
-   "note": "fs-judge38, architecture suite, critical. Parts: no skin point below z = -below_ground_m (M1; the contract's placeholder 0.005 m tightened to the judge's length agreement tolerance, brief.agreement.length_m, since the judge reads the floor contact exactly on every kind: extrude and revolve profile ends are mesh vertices and cage bottoms read about 1e-17 m); site overrun (M6) and height over height_max_m (M7) each 1 within full_m (again the length agreement tolerance: an overrun the judge cannot tell from its own error) and 0 from zero_m over (10 cm; the plan's 0.5 m fault reads 0); brief.axis equal to the measured axis (M8, ratio 1.05 as the contract defines it) or 0. The row is the lowest part."
+   "note": "fs-judge38, architecture suite, critical. Parts: no skin point below z = -below_ground_m (M1; the contract's placeholder 0.005 m tightened to the judge's length agreement tolerance, brief.agreement.length_m, since the judge reads the floor contact exactly on every kind: extrude and revolve profile ends are mesh vertices and cage bottoms read about 1e-17 m); site overrun (M6) and height over height_max_m (M7) each 1 within full_m (again the length agreement tolerance: an overrun the judge cannot tell from its own error) and 0 from zero_m over (10 cm; the plan's 0.5 m fault reads 0); brief.axis equal to the measured axis (M8, ratio 1.05 as the contract defines it) or 0. The row is the lowest part. R69: optional stated plan part, two-sided worst side error for unordered compass extents; diameter uses maximum hull width and a minimum width of d(1 + cos 15 degrees)/2 for a 330 degree door-gap dome. plan_full_m = 0.005 m, half the stored 0.01 m grain; plan_zero_m = 0.1 m, the existing zero_m. Linear between. No plan part when neither new field is stored."
   },
   "brief-honest": {
    "weight": 3,

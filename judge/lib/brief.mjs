@@ -36,7 +36,7 @@ export const headroomOf = brief => {
 
 // ---------- the brief's own well-formedness (contract section 2.1), read by doc-wellformed
 const num = (x, lo, hi) => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi;
-const BRIEF_KEYS = ['use', 'area_m2', 'headroom_m', 'height_max_m', 'form', 'openings', 'site', 'axis', 'north_deg'];
+const BRIEF_KEYS = ['use', 'area_m2', 'plan_m', 'diameter_m', 'headroom_m', 'height_max_m', 'form', 'openings', 'site', 'axis', 'north_deg'];
 const OPENING_KEYS = ['id', 'kind', 'side', 'width_m', 'height_m', 'sill_m'];
 const CONFLICT = ['vault', 'dome', 'free', 'box', 'ring'];
 // The first fault of a stored brief, or null. A stored brief carries no steering operation (`drop`, null fields): those are
@@ -45,7 +45,10 @@ export function briefFault(b) {
   if (!b || typeof b !== 'object' || Array.isArray(b)) return 'brief is not an object';
   const extra = Object.keys(b).find(k => !BRIEF_KEYS.includes(k)); if (extra) return `brief.${extra.slice(0, 40)} is not a brief field`;
   if (b.use !== undefined && !USES.includes(b.use)) return 'brief.use';
+  if ((b.area_m2 !== undefined && (b.plan_m !== undefined || b.diameter_m !== undefined)) || (b.plan_m !== undefined && b.diameter_m !== undefined)) return 'brief.plan_m: sides and area both stored';
   if (b.area_m2 !== undefined && !num(b.area_m2, 4, 400)) return 'brief.area_m2';
+  if (b.plan_m !== undefined && !(Array.isArray(b.plan_m) && b.plan_m.length === 2 && b.plan_m.every(v => num(v, 2, 40)) && num(b.plan_m[0] * b.plan_m[1], 4, 400))) return 'brief.plan_m';
+  if (b.diameter_m !== undefined && !(num(b.diameter_m, 2, 22.5) && num(Math.PI * b.diameter_m ** 2 / 4, 4, 400))) return 'brief.diameter_m';
   if (b.headroom_m !== undefined && !num(b.headroom_m, 1.8, 6)) return 'brief.headroom_m';
   if (b.height_max_m !== undefined && !num(b.height_max_m, Math.max(1.8, headroomOf(b)) + 0.3, 20)) return 'brief.height_max_m';
   if (b.form !== undefined) {
@@ -75,6 +78,7 @@ export function briefFault(b) {
     if (s.long_axis !== undefined && !['ns', 'ew', 'any'].includes(s.long_axis)) return 'brief.site.long_axis';
   }
   if (b.axis !== undefined && !['ns', 'ew'].includes(b.axis)) return 'brief.axis';
+  if (b.axis !== undefined && b.plan_m !== undefined && b.plan_m[0] === b.plan_m[1]) return 'brief.axis: equal sides have no long axis';
   if (b.north_deg !== undefined && !(num(b.north_deg, 0, 360) && b.north_deg < 360)) return 'brief.north_deg';
   return null;
 }
@@ -212,6 +216,29 @@ export const axisOf = (plan, ratio) => (plan.ns > ratio * plan.ew ? 'ns' : plan.
 export function overrunOf(plan, site) {
   const [a, b] = site.size_m, big = Math.max(a, b), small = Math.min(a, b), over = (ns, ew) => Math.max(0, plan.ew - ew, plan.ns - ns), la = site.long_axis ?? 'any';
   return la === 'ns' ? over(big, small) : la === 'ew' ? over(small, big) : Math.min(over(big, small), over(small, big));
+}
+
+// Hull widths are independent of north: the maximum is a vertex-pair distance;
+// the minimum occurs normal to a hull edge. Project the skin, not the usable floor.
+export function footprintWidths(d) {
+  const mesh = meshOf(d.surface, RES);
+  if (mesh.footprintWidths) return { ...mesh.footprintWidths };
+  const points = [], { tri } = mesh;
+  for (let i = 0; i < tri.length; i += 3) points.push([tri[i], tri[i + 1]]);
+  const hull = convexHull(points); let max_m = 0, min_m = Infinity;
+  for (let i = 0; i < hull.length; i++) {
+    const a = hull[i], b = hull[(i + 1) % hull.length], dx = b[0] - a[0], dy = b[1] - a[1], length = Math.hypot(dx, dy);
+    if (length === 0) continue;
+    let low = Infinity, high = -Infinity;
+    for (const q of hull) {
+      max_m = Math.max(max_m, Math.hypot(q[0] - a[0], q[1] - a[1]));
+      const along = (-dy * (q[0] - a[0]) + dx * (q[1] - a[1])) / length;
+      low = Math.min(low, along); high = Math.max(high, along);
+    }
+    min_m = Math.min(min_m, high - low);
+  }
+  mesh.footprintWidths = { max_m, min_m: Number.isFinite(min_m) ? min_m : 0 };
+  return { ...mesh.footprintWidths };
 }
 
 // ---------- M5: the passage test

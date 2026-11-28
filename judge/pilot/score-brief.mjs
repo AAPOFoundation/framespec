@@ -67,6 +67,7 @@ export async function scoreBriefRun(folder, id, { root = ROOT } = {}) {
   if (!evidence.exported) { result.reasons.push(evidence.reason); return result; }
   // Check the stored workspace brief too; the export is rebuilt, never a file
   // provided by the agent as the final answer.
+  // Shared comparator sorts plan_m and reads its length band from brief-site thresholds.
   result.workspace_brief = compareBrief(evidence.state_brief, task.expected_brief);
   if (!result.workspace_brief.ok) result.reasons.push('workspace brief differs from task');
   const scratchRoot = join(root, '.agent-work/fs-judge40/scoring'); mkdirSync(scratchRoot, { recursive: true });

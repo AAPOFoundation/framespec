@@ -25,6 +25,7 @@ export function mask(src) {
   return out.join('');
 }
 const RULES = [
+  [/if \(plan\) parts\.push\(plan\);/g, () => 'if (false) parts.push(plan);', 'brief-plan-drop'],
   [/ctx\.(?:params|thresholds\.checks\[row\.id\]\.params)\.footed_hard_ratio\b/g, () => '1', 'footed-limit-revert'],
   [/(===|!==|<=|>=|(?<![=<>-])<(?![=<])|(?<![=<>-])>(?![=>]))/g, m => ({ '===': '!==', '!==': '===', '<=': '>', '>=': '<', '<': '>=', '>': '<=' })[m], 'comparison'],
   [/ (\+|-|\*|\/) (?!=)/g, m => ` ${({ '+': '-', '-': '+', '*': '/', '/': '*' })[m.trim()]} `, 'operator'],

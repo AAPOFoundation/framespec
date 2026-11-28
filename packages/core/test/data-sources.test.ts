@@ -39,6 +39,10 @@ function expectedWithMargin(file: string) {
       source: "R62 owner decision, 27 Nov 2026; review/s22-validator.md section 4: largest measured bolted/footed factor 0.88 / 0.79 = 1.114; conservative interim margin pending an engineer's figure.",
       preliminary: true, verified: false,
     });
+    // R69 (ruling Z, 28 Nov 2026): the authorised stated-plan addition to brief-site; existing values unchanged.
+    const site = expected.checks['brief-site'];
+    Object.assign(site.params, { plan_full_m: 0.005, plan_zero_m: 0.1 });
+    site.note += ' R69: optional stated plan part, two-sided worst side error for unordered compass extents; diameter uses maximum hull width and a minimum width of d(1 + cos 15 degrees)/2 for a 330 degree door-gap dome. plan_full_m = 0.005 m, half the stored 0.01 m grain; plan_zero_m = 0.1 m, the existing zero_m. Linear between. No plan part when neither new field is stored.';
   }
   return expected;
 }
@@ -70,7 +74,7 @@ test('W5 manifest v3 and base 82e3d58 are complete and pinned', () => {
   assert.equal(hash, 'c70bc0a02f19ddf69b50cafb0082140c156a2ff225ab654f462e9087c6abace2');
 });
 
-test('all 116 values remain identical to base apart from the explicit R62 policy addition', () => {
+test('all 116 values remain identical to base apart from the explicit R62 and R69 policy additions', () => {
   for (const file of files) {
     const restored = structuredClone(current.get(file));
     for (const entry of manifest.entries.filter(entry => entry.file === file)) {
@@ -135,8 +139,11 @@ for (const file of files) test(`${file}: only manifest metadata differs from bas
     const prior = original.match(/^  "prelim-purlin-deflection": \{[\s\S]*?^  \},$/m)![0];
     const added = '  "prelim-purlin-deflection": ' +
       JSON.stringify(expectedWithMargin(file).checks['prelim-purlin-deflection'], null, 1).replaceAll('\n', '\n  ') + ',';
-    assert.equal(readFileSync(new URL(file, root), 'utf8'), original.replace(prior, added),
-      `${file}: byte-identical except the exact R62 policy addition`);
+    const priorSite = original.match(/^  "brief-site": \{[\s\S]*?^  \},$/m)![0];
+    const addedSite = '  "brief-site": ' +
+      JSON.stringify(expectedWithMargin(file).checks['brief-site'], null, 1).replaceAll('\n', '\n  ') + ',';
+    assert.equal(readFileSync(new URL(file, root), 'utf8'), original.replace(prior, added).replace(priorSite, addedSite),
+      `${file}: byte-identical except the exact R62 and R69 policy additions`);
     return;
   }
   const restored = structuredClone(current.get(file));

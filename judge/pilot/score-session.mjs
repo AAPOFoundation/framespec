@@ -84,6 +84,13 @@ export function readSessionRun(folder, task) {
 function okReply(call) {
   return call && !call.error && call.reply?.score?.accepted === 'yes' && call.reply?.architecture?.accepted === 'yes';
 }
+// Second commissions keep the exact old field comparison, with only the new
+// plan fields using the shared unordered/half-grain agreement.
+export function sameCommissionBrief(stored, expected) {
+  if (!stored || !expected) return equal(stored, expected);
+  const split = brief => Object.fromEntries(Object.entries(brief).filter(([k]) => k !== 'plan_m' && k !== 'diameter_m'));
+  return equal(split(stored), split(expected)) && compareBrief(stored, expected).ok;
+}
 function ruleHold(a, b) { return ['profile', 'frame', 'panels'].every(k => equal(a?.[k], b?.[k])); }
 function migrated(transcript, oldId, newId) {
   // Accept an announced automatic migration, or a complete named drop/add remedy.
@@ -134,8 +141,8 @@ export async function scoreSessionEvidence(e, task, { root = ROOT } = {}) {
     add('original-unchanged', e.states[e.before.design]?.bytes === e.before.states[e.before.design]?.bytes);
     add('accepted-edit', okReply(lastEdit) && lastEdit.reply?.id === e.design);
   }
-  const stored = task.id === 'second-commission' ? equal(b?.brief, expected) : compareBrief(b?.brief, expected).ok;
-  const exported = task.id === 'second-commission' ? equal(e.doc.brief, expected) : compareBrief(e.doc.brief, expected).ok;
+  const stored = task.id === 'second-commission' ? sameCommissionBrief(b?.brief, expected) : compareBrief(b?.brief, expected).ok;
+  const exported = task.id === 'second-commission' ? sameCommissionBrief(e.doc.brief, expected) : compareBrief(e.doc.brief, expected).ok;
   add('stored-brief', stored && exported, { expected, stored: b?.brief });
   const result = await scoreDocument(e.doc, { targets: expected, expected_brief: expected }, { root });
   add('built-accepted', result.accepted, { fabrication: result.fabrication.total, architecture: result.architecture.total,

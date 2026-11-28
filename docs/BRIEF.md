@@ -22,12 +22,16 @@ Use `design_score` for both sets of rows and fabrication fixes. JSON exports car
 
 All brief fields are optional. Store only what the sentence states. Numeric dimensions are metres unless the name ends in m2 or deg.
 
+A stored plan_m or diameter_m is scored two-sidedly against the built plan; area_m2 is then not stored.
+
 **Stated imperial figures.** In `brief_set` (including steers) and `design_new.spec.brief`, every length accepts metres or `{"ft":n,"in":n}` (either key may be omitted; present values must be finite and nonnegative). Area accepts m2 or exactly one of `{"ft2":n}`, `{"rect":[L,L]}`, `{"diameter":L}`, with L a metre number or length object. The server uses 0.3048 m/ft, 0.0254 m/in and 0.09290304 m2/ft2; rectangle sides stay exact through multiplication and discs use πd²/4. Object results round half-up to 0.01 before limits apply; metric numbers stay unchanged. Thus `{"rect":[{"ft":20},{"ft":13,"in":2}]}` stores 24.46 m2 and `{"diameter":{"ft":22}}` stores 35.32 m2. Only metric numbers are saved; replies include `converted` only when needed, mapping brief-relative paths (for example `area_m2`, `site.size_m[0]`, `openings[door].width_m`) to `{stated,stored}`.
 
 | Field | Values and limits |
 |---|---|
 | use | studio, room, workshop, pavilion, shelter, kiosk, other; unscored |
 | area_m2 | Usable floor, 4–400 m2 |
+| plan_m | Stored judge field: two unordered sides, each 2–40 m; product 4–400 m2; no axis for equal sides |
+| diameter_m | Stored judge field: 2–22.5 m; πd²/4 within 4–400 m2; exclusive with plan_m |
 | headroom_m | Clear height to skin, 1.8–6 m |
 | height_max_m | At least effective headroom + 0.3 m, at most 20 m |
 | form | Up to three of vault, shell, dome, free, box, ring, lantern, low, tall; other words are refused |
