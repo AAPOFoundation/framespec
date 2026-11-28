@@ -112,6 +112,6 @@ export function writeExports(workspace: string, id: string, out: string, files: 
   return files.map(file => {
     const path = join(folder, file.name);
     write(workspace, path, file.content, tool);
-    return { path, bytes: Buffer.byteLength(file.content), sha256: createHash('sha256').update(file.content).digest('hex') };
+    return { path: path.replaceAll(sep, '/'), bytes: Buffer.byteLength(file.content), sha256: createHash('sha256').update(file.content).digest('hex') };
   });
 }
