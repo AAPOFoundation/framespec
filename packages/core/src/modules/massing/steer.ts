@@ -13,9 +13,78 @@ function tallVault(span_m: number, rise_m: number): CurveProfile {
   ] };
 }
 
+/** Preserve a seed that fits; otherwise solve an arch within the rotated site's rectangle. */
+export function fitSite(input: Input, brief: Brief, get: Get): Input {
+  const raw = input.surface;
+  if (raw.kind !== 'extrude' || !brief.site) return input;
+  const curve = get('curve').api, h = headroom(brief), s = section(raw.profile, curve);
+  const short = Math.min(...brief.site.size_m), long = Math.max(...brief.site.size_m);
+  const axis = brief.site.long_axis === 'any' ? undefined : brief.site.long_axis;
+  const angle = input.north_deg * Math.PI / 180, c = Math.abs(Math.cos(angle)), t = Math.abs(Math.sin(angle));
+  const orientations = axis ? [axis] : ['ns', 'ew'];
+  const span0 = Math.max(...s.points.map(p => p[0])) - Math.min(...s.points.map(p => p[0]));
+  for (const direction of orientations) {
+    const ew = direction === 'ew' ? long : short, ns = direction === 'ns' ? long : short;
+    if (c * span0 + t * raw.length_m <= ew + 1e-9 && t * span0 + c * raw.length_m <= ns + 1e-9) return input;
+  }
+  const area = brief.area_m2 ?? s.width(h) * raw.length_m;
+  const low = brief.form?.includes('low'), vault = !brief.form?.includes('shell');
+  // Fresh vault fitting follows the site's long axis; turned existing vaults use steering below.
+  if (vault && axis && (axis === 'ns' ? c < t : t < c)) return input;
+  const ceiling = brief.height_max_m ?? (low ? s.high : Math.max(s.high, h + Math.sqrt(area)));
+  for (const direction of orientations) {
+    const ew = direction === 'ew' ? long : short, ns = direction === 'ns' ? long : short;
+    const maxSpan = Math.min(c > 1e-8 ? ew / c : Infinity, t > 1e-8 ? ns / t : Infinity);
+    for (let step = 24; step >= 1; step--) {
+      const span = maxSpan * step / 24;
+      const length = Math.min(t > 1e-8 ? (ew - c * span) / t : Infinity, c > 1e-8 ? (ns - t * span) / c : Infinity);
+      if (length <= 0 || vault && length <= span || span * length < area) continue;
+      const profileAt = (rise: number) => rise <= span / 2 ? curve.segmental(span, rise) : tallVault(span, rise);
+      let lo = Math.max(h + 0.01, Math.min(s.high, ceiling)), hi = ceiling;
+      if (hi < lo || section(profileAt(hi), curve).width(h) * length < area) continue;
+      for (let i = 0; i < 24; i++) {
+        const mid = (lo + hi) / 2;
+        if (section(profileAt(mid), curve).width(h) * length < area) lo = mid; else hi = mid;
+      }
+      const profile = profileAt(hi), length_m = area / section(profile, curve).width(h);
+      if (low && hi / Math.sqrt(span * length_m) > 0.45) continue;
+      return { ...input, surface: { ...raw, profile, length_m } };
+    }
+  }
+  return input;
+}
+
+/** Change aspect, retaining plan area, when uniform scaling cannot satisfy a site or axis. */
+export function fitAspect(input: Input, brief: Brief): Input {
+  const s = input.surface as any;
+  if (!brief.site && !brief.axis || !['patch', 'formfind', 'cage'].includes(s.kind) || s.torus_m) return input;
+  const axis = brief.axis ?? brief.site?.long_axis;
+  const short = brief.site ? Math.min(...brief.site.size_m) : 1, long = brief.site ? Math.max(...brief.site.size_m) : 1.25;
+  const ratio = axis === 'ns' ? short / long : long / short;
+  const a = input.north_deg * Math.PI / 180, c = Math.abs(Math.cos(a)), t = Math.abs(Math.sin(a));
+  if (s.kind === 'patch') {
+    // A patch can orient its control net in the compass frame without changing north_deg.
+    const origin = s.control[0][0], u = s.control.at(-1)[0], v = s.control[0].at(-1);
+    const area = Math.abs((u[0] - origin[0]) * (v[1] - origin[1]) - (u[1] - origin[1]) * (v[0] - origin[0]));
+    const x = Math.sqrt(area * ratio), y = x / ratio, ca = Math.cos(a), sa = Math.sin(a);
+    return { ...input, frame: input.frame ? { ...input.frame, rib_spacing_m: Math.min(1, input.frame.rib_spacing_m),
+      purlin_spacing_m: Math.min(1, input.frame.purlin_spacing_m ?? 1) } : input.frame,
+      surface: { ...s, control: s.control.map((row: number[][], i: number) => row.map((p, j) => {
+      const ew = x * i / (s.control.length - 1), ns = y * j / (row.length - 1);
+      return [ew * ca - ns * sa, ew * sa + ns * ca, p[2]!];
+    })) } };
+  }
+  const local = (ratio * c - t) / (c - ratio * t);
+  if (!(local > 0) || !Number.isFinite(local)) return input;
+  const size = s.box_m ?? s.plan.size_m;
+  const x = Math.sqrt(size[0] * size[1] * local), y = x / local;
+  const surface = s.kind === 'formfind' ? { ...s, plan: { ...s.plan, size_m: [x, y] } } : { ...s, box_m: [x, y, size[2]] };
+  return { ...input, surface };
+}
+
 /** Retain the built proportions for partial edits; sizing remains a geometry-only operation. */
 export function steering(input: Input, brief: Brief, previous: Spec | undefined, get: Get): Input {
-  if (!previous?.brief || JSON.stringify(previous.brief.form) !== JSON.stringify(brief.form)) return input;
+  if (!previous?.brief || JSON.stringify(previous.brief.form) !== JSON.stringify(brief.form)) return fitSite(input, brief, get);
   const old = previous.surface as any, next = input.surface as any, h = headroom(brief), before = headroom(previous.brief);
   if (next.kind !== old.kind) return input;
   if (old.kind === 'extrude') {
@@ -60,7 +129,8 @@ export function steering(input: Input, brief: Brief, previous: Spec | undefined,
     return { ...input, surface: { kind: 'extrude', profile: p, length_m } };
   }
   if (old.kind === 'revolve') {
-    if (h === before && brief.area_m2 === previous.brief.area_m2) return { ...input, surface: old };
+    if (h === before && brief.area_m2 === previous.brief.area_m2 && brief.height_max_m === previous.brief.height_max_m &&
+      JSON.stringify(brief.openings) === JSON.stringify(previous.brief.openings)) return { ...input, surface: old };
     return input;
   }
   if (old.kind === 'cage' && old.box_m && next.box_m) {
@@ -76,6 +146,7 @@ export function steering(input: Input, brief: Brief, previous: Spec | undefined,
       const box = [...old.box_m];
       // Existing clear height can already satisfy the higher threshold. Preserve window sills and the envelope in that case.
       if (h > before) box[2] = Math.max(box[2], h + 0.3);
+      if (brief.height_max_m !== undefined) box[2] = Math.min(box[2], brief.height_max_m - (old.extrude?.[0]?.by_m ?? 0));
       return { ...input, surface: { ...old, box_m: box, remove: remove.map(id => {
         const move = moves.find(m => id.startsWith(`${m.from}-`)); return move ? id.replace(`${move.from}-`, `${move.to}-`) : id;
       }) } };

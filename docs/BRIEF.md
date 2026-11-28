@@ -16,17 +16,17 @@ The reply is at most 1,500 bytes. `score` retains the fabrication profile/total/
 
 Architecture measures the actual skin, including replacements through `design_new` with `keep`. Its five rows are usable floor against asked area (weight 3), headroom share (2), opening passage (3), site/height/axis/ground fit (2), and honesty of the measured record (3). All except headroom are critical. Total is weighted mean times `0.6 + 0.4 × weakest critical`; the bar is 0.8. Absent area and openings do not count. No brief means no architecture total. The product's policy constants in `packages/core/src/modules/brief/architecture.ts` mirror the published judge thresholds: area full within 5%, zero at 6%; headroom share full at 0.25, zero at 0.1; site/height overrun full within 0.5 mm, zero at 0.1 m. They are unverified design policy, not certification.
 
-Use `design_score` for both sets of rows and fabrication fixes. JSON exports carry the full root `brief_measured`, including unasked openings, form and proportion diagnostics; export replies carry both totals too.
+Use `design_score` only for detailed rows and fabrication fixes; `brief_set` already returns both totals. For brief audit/evaluation export `format:"json"`. JSON exports carry the full root `brief_measured`, including unasked openings, form and proportion diagnostics; export replies carry both totals too.
 
 ## Fields and limits
 
-All brief fields are optional. Store only what the sentence states. Numeric dimensions are metres unless the name ends in m2 or deg.
+All brief fields are optional. Store only what the sentence states: not defaults, guesses, examples, titles or forum commentary. Clear/inside/headroom height is `headroom_m`; maximum/overall/under height is `height_max_m`. Pass imperial values as objects instead of hand-converting. Numeric dimensions are metres unless the name ends in m2 or deg.
 
 **Stated imperial figures.** In `brief_set` (including steers) and `design_new.spec.brief`, every length accepts metres or `{"ft":n,"in":n}` (either key may be omitted; present values must be finite and nonnegative). Area accepts m2 or exactly one of `{"ft2":n}`, `{"rect":[L,L]}`, `{"diameter":L}`, with L a metre number or length object. The server uses 0.3048 m/ft, 0.0254 m/in and 0.09290304 m2/ft2; rectangle sides stay exact through multiplication and discs use πd²/4. Object results round half-up to 0.01 before limits apply; metric numbers stay unchanged. Thus `{"rect":[{"ft":20},{"ft":13,"in":2}]}` stores 24.46 m2 and `{"diameter":{"ft":22}}` stores 35.32 m2. Only metric numbers are saved; replies include `converted` only when needed, mapping brief-relative paths (for example `area_m2`, `site.size_m[0]`, `openings[door].width_m`) to `{stated,stored}`.
 
 | Field | Values and limits |
 |---|---|
-| use | studio, room, workshop, pavilion, shelter, kiosk, other; unscored |
+| use | studio, room, workshop, pavilion, shelter, kiosk, other; unscored. Preserve explicit nouns; gazebo/bandstand => pavilion, canopy/shade/bus stop => shelter; use other only if no enum fits |
 | area_m2 | Usable floor, 4–400 m2 |
 | headroom_m | Clear height to skin, 1.8–6 m |
 | height_max_m | At least effective headroom + 0.3 m, at most 20 m |
@@ -43,7 +43,7 @@ All brief fields are optional. Store only what the sentence states. Numeric dime
 | axis | ns or ew, describing the building's longer plan extent |
 | north_deg | Bearing of model +y clockwise from north, 0 ≤ value < 360; supply only if stated |
 
-Defaults are unverified design assumptions, used without writing them into the stored brief: headroom 2.4 m for studio/room/workshop/other or absent use, 2.1 m for pavilion/shelter/kiosk; door 0.9 × 2.1 m at sill 0; window 1.2 × 1.2 m at sill 0.9; skylight 0.6 × 0.6 m; site long_axis any. North is chosen to meet the brief, otherwise zero. A supplied north is never changed to satisfy another requirement. Area, maximum height, site, axis and form have no defaults. Generated opening ids are door/window/skylight, then door-2, door-3, etc.
+Defaults are unverified design assumptions, used without writing them into the stored brief: headroom 2.4 m for studio/room/workshop/other or absent use, 2.1 m for pavilion/shelter/kiosk; door 0.9 × 2.1 m at sill 0; window 1.2 × 1.2 m at sill 0.9; skylight 0.6 × 0.6 m; site long_axis any. These are not stated fields; do not send them unless the user stated them. North is chosen to meet the brief, otherwise zero. A supplied north is never changed to satisfy another requirement. Area, maximum height, site, axis and form have no defaults. Generated opening ids are door/window/skylight, then door-2, door-3, etc.
 
 With height_max_m and no stated headroom_m, effective headroom is max(1.8, min(default, height_max_m − 0.30)) m; round the subtraction to 10 decimal places. Thus {use:"room",area_m2:15,height_max_m:2.45} defaults to 2.15 m headroom. Stated headroom is unchanged.
 
@@ -57,7 +57,7 @@ Without a form word, open ends can use an extrusion; windows, skylights or entra
 
 Scalar values replace; form replaces the array; site merges keys; openings merge by id. `null` removes a field, returning to its default or to absent. Opening dimensions omitted from an edit retain their stored value. Dropping an opening removes its request before replanning.
 
-Partial edits retain stored frame/panel rules and use the existing proportions where possible. Taller changes clear height while preserving requested usable area; moving an end door can turn and resize a vault to keep it on its site. If area was unstated, an edit preserves the existing usable area without adding it to the stored brief. “20% larger” supplies `area_m2` as 1.2 times the asked area, or the measured usable area when none was asked; existing site constraints still apply. These edits preserve the other brief requirements; their envelope dimensions can change as needed to meet them.
+Partial edits retain stored frame/panel rules and use the existing proportions where possible. Taller changes clear height while preserving requested usable area; moving an end door can turn and resize a vault to keep it on its site. If area was unstated, an edit preserves the existing usable area without adding it to the stored brief. “20% larger” supplies `area_m2` as 1.2 times the asked area, or the measured usable area when none was asked; existing site constraints still apply. If no site is stored and no plot size is stated in the edit, “stay on site” does not create a `site` field; keep site absent rather than inventing dimensions. These edits preserve the other brief requirements; their envelope dimensions can change as needed to meet them.
 
 ```json
 {"brief":{"openings":[{"id":"door","side":"w"}]}}

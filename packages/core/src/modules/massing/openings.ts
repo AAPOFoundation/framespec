@@ -3,6 +3,18 @@ import type { Opening, OpeningMeasure, Triangle } from './types.ts';
 import { dimensions, round } from './types.ts';
 import type { Raster } from './mesh.ts';
 type Polygon = Point3[];
+type BoxedTriangle = { triangle: Triangle; lo: Point3; hi: Point3; reach: number };
+const boxedTriangles = (triangles: Triangle[], depth: number, sign: number): BoxedTriangle[] => triangles.map(triangle => {
+  const lo: Point3 = [Infinity, Infinity, Infinity], hi: Point3 = [-Infinity, -Infinity, -Infinity];
+  for (const p of triangle) for (let a = 0; a < 3; a++) {
+    const x = p[a]!;
+    if (x < lo[a]!) lo[a] = x;
+    if (x > hi[a]!) hi[a] = x;
+  }
+  return { triangle, lo, hi, reach: sign * (sign > 0 ? hi[depth]! : lo[depth]!) };
+});
+const overlaps = (b: BoxedTriangle, axis: number, lo: number, hi: number) => b.hi[axis]! >= lo - 1e-9 && b.lo[axis]! <= hi + 1e-9;
+const gap = (lo: number, hi: number, c: number) => c < lo ? lo - c : c > hi ? c - hi : 0;
 /** Clip the skin, not its boundary loops, against the swept rectangle. */
 export function clip(poly: Polygon, axis: number, value: number, sign: number): Polygon {
   let inside = true, outside = true;
@@ -73,7 +85,7 @@ export function meshOpenings(triangles: Triangle[], r: Raster, openings: Opening
     let bestWidth = 0, bestHeight = 0, bestSill = Infinity, chosen = 0, bestMargin = -Infinity;
     const occupied = used.get(o.side) ?? [];
     const reach = Math.min(...candidates.map(c => sign * c.target));
-    const near = triangles.filter(t => t.some(p => sign * p[depth]! >= reach - 1e-8));
+    const near = boxedTriangles(triangles, depth, sign).filter(b => b.reach >= reach - 1e-8);
     for (const candidate of candidates) {
       const { c, target } = candidate;
       if (!top && occupied.some(([a, b]) => c + d.width_m / 2 > a && c - d.width_m / 2 < b)) continue;
@@ -81,24 +93,47 @@ export function meshOpenings(triangles: Triangle[], r: Raster, openings: Opening
       let width = requested.some(a => a.id === o.id) ? 100 : 2 * Math.min(c - r.lo[lateral]!, r.hi[lateral]! - c), height = r.hi[2] - d.sill_m;
       if (top) { width = r.hi[0] - r.lo[0]; height = r.hi[1] - r.lo[1]; }
       let minimumSill = 0;
-      for (const triangle of near) {
-        if (triangle.every(p => sign * (p[depth]! - target) < -1e-8)) continue;
-        const poly = clip(triangle, depth, target + (top ? 1e-8 : -sign * 1e-8), sign);
+      const targetReach = sign * target - 1e-8;
+      const zLo = d.sill_m + 1e-8, zHi = d.sill_m + d.height_m - 1e-8;
+      const latLo = c - d.width_m / 2 + 1e-8, latHi = c + d.width_m / 2 - 1e-8;
+      for (const b of near) {
+        if (b.reach < targetReach) continue;
+        const canWidth = top
+          ? overlaps(b, 1, candidate.other! - d.height_m / 2, candidate.other! + d.height_m / 2) && 2 * gap(b.lo[0]!, b.hi[0]!, c) < width
+          : overlaps(b, 2, zLo, zHi) && 2 * gap(b.lo[lateral]!, b.hi[lateral]!, c) < width;
+        const canHeight = top
+          ? overlaps(b, 0, c - d.width_m / 2, c + d.width_m / 2) && 2 * gap(b.lo[1]!, b.hi[1]!, candidate.other!) < height
+          : overlaps(b, lateral, latLo, latHi) && b.hi[2]! >= zLo - 1e-9 && Math.max(0, b.lo[2]! - d.sill_m) < height;
+        const canSill = !top && overlaps(b, lateral, latLo, latHi) && b.lo[2]! <= d.sill_m + 1e-9 && b.hi[2]! > minimumSill;
+        if (!canWidth && !canHeight && !canSill) continue;
+        const poly = clip(b.triangle, depth, target + (top ? 1e-8 : -sign * 1e-8), sign);
         if (!poly.length) continue;
         if (top) {
-          const py = band(poly, 1, candidate.other! - d.height_m / 2, candidate.other! + d.height_m / 2);
-          if (py.length) width = Math.min(width, 2 * nearest(py, 0, c));
-          const px = band(poly, 0, c - d.width_m / 2, c + d.width_m / 2);
-          if (px.length) height = Math.min(height, 2 * nearest(px, 1, candidate.other!));
+          if (canWidth) {
+            const py = band(poly, 1, candidate.other! - d.height_m / 2, candidate.other! + d.height_m / 2);
+            if (py.length) width = Math.min(width, 2 * nearest(py, 0, c));
+          }
+          if (canHeight) {
+            const px = band(poly, 0, c - d.width_m / 2, c + d.width_m / 2);
+            if (px.length) height = Math.min(height, 2 * nearest(px, 1, candidate.other!));
+          }
         } else {
-          const pz = band(poly, 2, d.sill_m + 1e-8, d.sill_m + d.height_m - 1e-8);
-          if (pz.length) width = Math.min(width, 2 * nearest(pz, lateral, c));
-          const px = band(poly, lateral, c - d.width_m / 2 + 1e-8, c + d.width_m / 2 - 1e-8);
-          if (px.length) {
-            const above = clip(px, 2, d.sill_m + 1e-8, 1);
-            if (above.length) height = Math.min(height, Math.max(0, Math.min(...above.map(p => p[2])) - d.sill_m));
-            const below = clip(px, 2, d.sill_m, -1);
-            if (below.length) minimumSill = Math.max(minimumSill, ...below.map(p => p[2]));
+          if (canWidth) {
+            const pz = band(poly, 2, zLo, zHi);
+            if (pz.length) width = Math.min(width, 2 * nearest(pz, lateral, c));
+          }
+          if (canHeight || canSill) {
+            const px = band(poly, lateral, latLo, latHi);
+            if (px.length) {
+              if (canHeight) {
+                const above = clip(px, 2, zLo, 1);
+                if (above.length) height = Math.min(height, Math.max(0, Math.min(...above.map(p => p[2])) - d.sill_m));
+              }
+              if (canSill) {
+                const below = clip(px, 2, d.sill_m, -1);
+                if (below.length) minimumSill = Math.max(minimumSill, ...below.map(p => p[2]));
+              }
+            }
           }
         }
         // Width and height only decrease: a failed candidate that cannot improve the chosen margin needs no more clipping.

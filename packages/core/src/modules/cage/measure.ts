@@ -48,7 +48,7 @@ export function topology(S: Surface) {
 function extremes(S: Surface, n: number): number[] {
   const dirs: [number, number][] = [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]], best: { f: number; s: number; t: number; x: number }[][] = dirs.map(() => []);
   S.cage.faces.forEach((_, f) => { for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
-    const p = S.jet(f, i / n, j / n).p;
+    const p = S.point(f, i / n, j / n);
     dirs.forEach(([a, sign], d) => {
       const list = best[d]!, x = sign * p[a]!;
       if (list.length < 3 || x > list.at(-1)!.x) { list.push({ f, s: i / n, t: j / n, x }); list.sort((u, v) => v.x - u.x); if (list.length > 3) list.pop(); }
@@ -61,7 +61,7 @@ function extremes(S: Surface, n: number): number[] {
       for (let it = 0; it < 120 && step > 1e-9; it++) {
         let moved = false;
         for (const [ds, dt] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
-          const s2 = Math.min(1, Math.max(0, s + ds * step)), t2 = Math.min(1, Math.max(0, t + dt * step)), y = sign * S.jet(c.f, s2, t2).p[a]!;
+          const s2 = Math.min(1, Math.max(0, s + ds * step)), t2 = Math.min(1, Math.max(0, t + dt * step)), y = sign * S.point(c.f, s2, t2)[a]!;
           if (y > x) { x = y; s = s2; t = t2; moved = true; }
         }
         if (!moved) step /= 2;
@@ -102,7 +102,7 @@ export function measure(S: Surface, built: Built): Measurements {
     for (const { f, k } of edges) {
       let prev: Vec3 | null = null;
       for (let i = 0; i <= 8; i++) {
-        const x = i / 8, p = S.jet(f, ...(k === 0 ? [x, 0] : k === 1 ? [1, x] : k === 2 ? [1 - x, 1] : [0, 1 - x]) as [number, number]).p;
+        const x = i / 8, p = S.point(f, ...(k === 0 ? [x, 0] : k === 1 ? [1, x] : k === 2 ? [1 - x, 1] : [0, 1 - x]) as [number, number]);
         pts.push(p); if (prev) length += len(sub(p, prev)); prev = p;
       }
     }
