@@ -113,7 +113,7 @@ export function writeExports(workspace: string, id: string, out: string, files: 
     for (const filename of existing) {
       const from = join(folder, filename), target = inside(workspace, from, tool);
       if (!stat(target)?.isFile()) refuse(tool, 'out', 'latest contains a directory', 'use a plain export folder');
-      const text = /\.(json|csv|dxf|svg|html|nc1|txt|md)$/i.test(filename) ? readFileSync(target, 'utf8') : '';
+      const text = /\.(json|csv|dxf|svg|html|nc1|stp|txt|md)$/i.test(filename) ? readFileSync(target, 'utf8') : '';
       const oldHash = /spec_hash["' :]+([a-f0-9]{16,64})/.exec(text)?.[1] ?? previous ?? 'unknown';
       if (oldHash === hash) continue;
       if (!destinations.has(oldHash)) {

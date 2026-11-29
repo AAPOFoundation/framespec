@@ -71,7 +71,7 @@ function xmlBalanced(text: string) {
 test('module exposes the exact export interface and resolves curve through init', () => {
   assert.equal(exporter.id, 'export'); assert.equal(exporter.kind, 'export');
   assert.deepEqual(exporter.requires, ['curve']); assert.deepEqual(requested, ['curve']);
-  assert.deepEqual(Object.keys(formats), ['json', 'schedule', 'dxf', 'svg']);
+  assert.deepEqual(Object.keys(formats), ['json', 'schedule', 'dxf', 'svg', 'isf']);
 });
 
 for (const name of names) {
