@@ -71,7 +71,7 @@ function xmlBalanced(text: string) {
 test('module exposes the exact export interface and resolves curve through init', () => {
   assert.equal(exporter.id, 'export'); assert.equal(exporter.kind, 'export');
   assert.deepEqual(exporter.requires, ['curve']); assert.deepEqual(requested, ['curve']);
-  assert.deepEqual(Object.keys(formats), ['json', 'schedule', 'dxf', 'svg', 'isf']);
+  assert.deepEqual(Object.keys(formats), ['json', 'schedule', 'dxf', 'svg', 'isf', 'robot']);
 });
 
 for (const name of names) {
@@ -119,7 +119,8 @@ for (const name of names) {
     }
     for (const format of Object.values(formats)) for (const output of format(doc)) {
       assert.doesNotMatch(output.text, /NaN|undefined|Infinity|\r/);
-      assert.doesNotMatch(output.text.replaceAll(doc.notice, ''), /certified/i);
+      const screening = 'Preliminary AS/NZS 1170.2 screening placeholder (Region A2 ref); not certified; licensed engineer must verify wind/uplift and anchors.';
+      assert.doesNotMatch(output.text.replaceAll(doc.notice, '').replaceAll(screening, ''), /certified/i);
       if (output.name.endsWith('.csv')) assert.match(parseCsv(output.text)[0]!.at(-1)!, /^notice: Preliminary/);
     }
   });

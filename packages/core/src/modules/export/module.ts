@@ -10,6 +10,8 @@ import { dxf } from './dxf.ts';
 import { svg } from './svg.ts';
 import { isf } from './step-isf.ts';
 import { isfAnalysis, isfSummary } from './isf.ts';
+import { robot } from './step-robot.ts';
+import { robotAnalysis, robotSummary } from './robot-frame.ts';
 import { preview } from './preview.ts';
 import type { PreviewInfo } from './preview.ts';
 import type { PreviewCurve } from './preview-geometry.ts';
@@ -19,7 +21,7 @@ function curve(): CurveApi {
   if (!dependency) throw new Error('export.init: curve dependency is missing; call init(get) first');
   return dependency;
 }
-export const formats: Record<'json' | 'schedule' | 'dxf' | 'svg' | 'isf', (doc: DesignDoc) => File[]> = {
+export const formats: Record<'json' | 'schedule' | 'dxf' | 'svg' | 'isf' | 'robot', (doc: DesignDoc) => File[]> = {
   json: doc => [{ name: 'design.json', text: JSON.stringify({ ...doc, joint_stiffness_requirement: JOINT_STIFFNESS_REQUIREMENT, interim_deflection_margin: DEFLECTION_MARGIN }) }],
   schedule: doc => {
     const parts = partsFile(doc, curve() as PreviewCurve);
@@ -28,8 +30,10 @@ export const formats: Record<'json' | 'schedule' | 'dxf' | 'svg' | 'isf', (doc: 
   dxf,
   svg: doc => svg(doc, curve()),
   isf,
+  robot,
 };
-export const api = { formats, isfAnalysis, isfSummary, preview: (doc: DesignDoc, info: PreviewInfo) => preview(doc, curve() as PreviewCurve, info) };
+export const api = { formats, isfAnalysis, isfSummary, robotAnalysis, robotSummary,
+  preview: (doc: DesignDoc, info: PreviewInfo) => preview(doc, curve() as PreviewCurve, info) };
 export const probes = { 'export.schedule_totals': ({ doc }: { doc: DesignDoc }) => scheduleTotals(doc) };
 
 export default { id: 'export', kind: 'export', version: 1, requires: ['curve'],

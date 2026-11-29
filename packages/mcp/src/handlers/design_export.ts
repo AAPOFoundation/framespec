@@ -26,6 +26,7 @@ export default handler('design_export', async (args, env) => {
   }
   return { ...state(doc), ...brief(doc, reg), id: doc.id, hash: doc.spec_hash, files, total: card.total, accepted: card.accepted, scope: card.scope,
     ...(args.format === 'isf' ? { isf: reg.get('export').api!.isfSummary(doc) } : {}),
+    ...(args.format === 'robot' ? { robot: reg.get('export').api!.robotSummary(doc) } : {}),
     limited_by: card.limited_by, ...(card.architecture ? { architecture: card.architecture } : {}), panel_support: card.panel_support, notice: doc.notice,
     preview: `Open ${files.find(f => f.path.endsWith('/preview.html'))!.path} for the user.` };
 });

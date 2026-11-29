@@ -241,7 +241,7 @@ test('MCP contract retains its exact defaults/results and fits the stricter requ
   const bytes = Buffer.byteLength(JSON.stringify(definitions)) + Buffer.byteLength(instructions);
   assert.ok(bytes <= 8990, `${bytes} bytes`); assert.ok(Buffer.byteLength(instructions) <= 600);
   const definition = definitions.find(d => d.name === 'design_export')!;
-  assert.deepEqual((definition.inputSchema as any).properties.format.enum, ['json', 'schedule', 'dxf', 'svg', 'isf']);
+  assert.deepEqual((definition.inputSchema as any).properties.format.enum, ['json', 'schedule', 'dxf', 'svg', 'isf', 'robot']);
   t.diagnostic(`contract ${bytes} bytes; instructions ${Buffer.byteLength(instructions)} bytes`);
 });
 
