@@ -6,15 +6,17 @@ Preliminary design data. Not certified. A licensed structural engineer must veri
 
 MVP: geometry, DFM checks and fabrication schedules for review; not for construction.
 
-## Why Framespec (Empirical A/B Proof)
+## Why Framespec (Cross-Family Empirical A/B Proof)
 
-Across **648 live runs on 8 models** ([review/openai-eval-2026-11-28.md](review/openai-eval-2026-11-28.md)), pairing LLMs with Framespec's deterministic physics judge and teaching refusals more than doubled valid buildable designs while cutting token cost:
+Across **681 live runs on 9 models (8 OpenAI + Anthropic Claude `claude-fable-5-2`)** ([openai-eval-2026-11-28.md](review/openai-eval-2026-11-28.md), [claude-eval-2026-11-30.md](review/claude-eval-2026-11-30.md)), pairing LLMs with Framespec's deterministic physics judge and teaching refusals more than doubled buildable designs across both model families:
 
-| Paired A/B (`n = 52` each across 5 models) | Variant A (raw spec docs) | Variant B (Framespec MCP) | Delta |
+| Paired A/B (`judge/ab/tasks.json`) | Variant A (raw spec docs) | Variant B (Framespec MCP) | Lift |
 |---|---:|---:|---:|
-| End-to-end pass rate | 25.0% (13/52) | **59.6% (31/52)** | **2.38×** |
-| Total API cost | $13.38 | **$9.97** | **−25%** |
+| **Combined Cross-Family (`n = 60` each, 6 models)** | 23.3% (14/60) | **61.7% (37/60)** | **2.64×** |
+| Anthropic `claude-fable-5-2` (`n = 8` each) | 12.5% (1/8) | **75.0% (6/8)** | **6.0×** |
+| OpenAI 5-model cohort (`n = 52` each) | 25.0% (13/52) | **59.6% (31/52)** | **2.38× (−25% cost)** |
 
+- **Live autonomous robotic DFM steering (`claude-fable-5-2`):** autonomously caught **21/93** failing ISF panels, steered `panels_set` twice (`max_width_m: 1.0 → 0.9`) to **`116/116` passing** (`33` NURBS `.stp` files), and exported **75 `.stp` files** (`frame-assembly.stp` + `74` WAAM `node-*.stp`) on `format: "robot"`.
 - Independent 3D Euler-Bernoulli FE cross-check ([research/verify_wholeframe.py](research/verify_wholeframe.py)): all 8 accepted whole-frame fixtures match the 0.2 m SciPy oracle within **≤ 0.18%** (equilibrium ≤ `1e-11`).
 - Includes a 150-item locally replayable messy-brief regression corpus ([research/messy-brief-corpus.json](research/messy-brief-corpus.json)).
 
