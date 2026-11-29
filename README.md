@@ -1,14 +1,33 @@
 # Framespec
 
-Framespec is a local MCP server for designing curved steel frames under aluminium panels. It produces geometry, fabrication scores, member and panel schedules, DXF patterns and SVG views.
+**Framespec** is a zero-dependency TypeScript MCP server that acts as a deterministic **Design-for-Manufacturability (DFM) compiler** between AI agents and curved-metal fabrication cells — compiling plain-English architectural briefs into structurally screened frames, rationalised aluminium cladding, and **ISO-10303-21 `.stp` (STEP)**, DXF, SVG, CSV, and DSTV `.nc1` fabrication packages.
 
 Preliminary design data. Not certified. A licensed structural engineer must verify the structure before fabrication or construction.
 
-MVP: geometry and schedules for review; not for construction
+MVP: geometry, DFM checks and fabrication schedules for review; not for construction.
+
+## Why Framespec (Empirical A/B Proof)
+
+Across **648 live runs on 8 models** ([review/openai-eval-2026-11-28.md](review/openai-eval-2026-11-28.md)), pairing LLMs with Framespec's deterministic physics judge and teaching refusals more than doubled valid buildable designs while cutting token cost:
+
+| Paired A/B (`n = 52` each across 5 models) | Variant A (raw spec docs) | Variant B (Framespec MCP) | Delta |
+|---|---:|---:|---:|
+| End-to-end pass rate | 25.0% (13/52) | **59.6% (31/52)** | **2.38×** |
+| Total API cost | $13.38 | **$9.97** | **−25%** |
+
+- Independent 3D Euler-Bernoulli FE cross-check ([research/verify_wholeframe.py](research/verify_wholeframe.py)): all 8 accepted whole-frame fixtures match the 0.2 m SciPy oracle within **≤ 0.18%** (equilibrium ≤ `1e-11`).
+- Includes a 150-item locally replayable messy-brief regression corpus ([research/messy-brief-corpus.json](research/messy-brief-corpus.json)).
+
+## Robotic Fabrication Wedges (`isf` & `robot`)
+
+Beyond conventional schedules (`json`, `schedule`, `dxf`, `svg`), `design_export` includes two agent-to-robotic-cell DFM compilers emitting real ISO-10303-21 (AP214) `.stp` geometry in millimetres:
+
+- **`format: "isf"` — Robotic Incremental Sheet Forming (Machina Labs–class):** Computes an optimal forming plane per panel, checks `<= 60°` wall angles (including boundary tangents), cosine thinning ($t = t_0 \cos\theta$), clamping border + skirt clearance against a `3.7 × 1.5 × 1.27 m` cell envelope, and emits deduplicated zero-thickness NURBS `<type>.stp` surfaces + `isf-manifest.json`.
+- **`format: "robot"` — Tube-Laser, Robotic Weld & WAAM Nodes (BLM / Path / MX3D–class):** Checks hollow-section OD/length/bend limits, computes 3D weld-torch accessibility cones (`>= 35°`), synthesizes self-aligning `laser-cope-tab` joints or routes spatial/acute nodes to 3D-printed `waam-node` `.stp` files, runs preliminary AS/NZS 1170.2–style wind-uplift tie-down screening, and exports `frame-assembly.stp`, `node-*.stp`, `weld-seams.json`, and `robot-manifest.json`.
 
 ## Install and run
 
-Use Node 25.9 or later (gates run on Node 26.13.1) and a local checkout of this repository. TypeScript runs by Node's type stripping; no build step or npm runtime dependency is needed. From the repository root:
+Use Node 25.9 or later (gates run on Node 26.13.1; also verified on Node 24.14.1 on Windows) and a local checkout of this repository. TypeScript runs by Node's type stripping; no build step or npm runtime dependency is needed. From the repository root:
 
 ```sh
 node --version
@@ -34,7 +53,7 @@ The client starts the process. Read the short first section of [the agent guide]
 | design_score | Return the full fabrication scorecard, all profile totals and cost drivers. |
 | design_describe | Return a summary or paged members, panels and types. |
 | catalog_find | Read sections, sheets, limits or profiles with units and provenance. |
-| design_export | Write json, schedule, dxf or svg, each with preview.html; schedule and dxf together supply the fabricator pack. Return paths, bytes, hashes and both totals. |
+| design_export | Write `json`, `schedule`, `dxf`, `svg`, `isf` (NURBS `.stp`), or `robot` (3D frame/node `.stp`), each with `preview.html`. Return paths, bytes, hashes, DFM summaries and both totals. |
 
 A brief edit returns built dimensions, fabrication and architecture totals, changes, and a tested `try` call or null. Read both totals before steering or export. A low score does not refuse an edit or export. Calls select the only design by default; name the design when the workspace contains several.
 
