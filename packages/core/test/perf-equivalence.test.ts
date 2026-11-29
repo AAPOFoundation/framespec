@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { performance } from 'node:perf_hooks';
 import { buildDoc, registry } from '../src/design.ts';
-import type { Brief, Document, Opening } from '../src/modules/massing/types.ts';
+import type { Brief, Document, Opening, OpeningMeasure, Triangle } from '../src/modules/massing/types.ts';
+import { dimensions, round } from '../src/modules/massing/types.ts';
 import { measure as massingMeasure } from '../src/modules/massing/measure.ts';
 import { clip, meshOpenings } from '../src/modules/massing/openings.ts';
+import type { Raster } from '../src/modules/massing/mesh.ts';
 import { raster, skin } from '../src/modules/massing/mesh.ts';
 import { createSurface } from '../src/modules/cage/surface.ts';
 import { build as buildCage } from '../src/modules/cage/build.ts';
@@ -82,6 +84,66 @@ test('cage/measure S.point matches S.jet(...).p bit-identically on open cage pav
   assert.ok(Array.isArray(m.opening_loops) && m.opening_loops.length > 0);
 });
 
+function bruteForceMeshOpenings(triangles: Triangle[], r: Raster, openings: Opening[], headroom: number, requested: Opening[]): OpeningMeasure[] {
+  const band = (poly: [number, number, number][], axis: number, lo: number, hi: number) => clip(clip(poly, axis, lo, 1), axis, hi, -1);
+  const nearest = (poly: [number, number, number][], axis: number, c: number) => {
+    let a = Infinity, b = -Infinity;
+    for (const p of poly) { a = Math.min(a, p[axis]!); b = Math.max(b, p[axis]!); }
+    return c < a ? a - c : c > b ? c - b : 0;
+  };
+  const used = new Map<string, [number, number][]>(), out: OpeningMeasure[] = [];
+  for (const o of openings) {
+    const d = dimensions(o), lateral = o.side === 'e' || o.side === 'w' ? 1 : 0;
+    const depth = 1 - lateral, sign = o.side === 's' || o.side === 'w' ? -1 : 1;
+    const candidates: { c: number; target: number }[] = [];
+    for (let j = 0; j < r.n; j += 2) {
+      const c = r.lo[lateral]! + (j + 0.5) * (lateral ? r.dy : r.dx);
+      for (let k = 0; k < r.n; k++) {
+        const index = sign > 0 ? r.n - 1 - k : k, x = lateral === 0 ? j : index, y = lateral === 0 ? index : j;
+        const z = r.bottom[y * r.n + x]!;
+        if (Number.isFinite(z) && z >= headroom - 1e-8) {
+          candidates.push({ c, target: r.lo[depth]! + (index + 0.5) * (depth ? r.dy : r.dx) }); break;
+        }
+      }
+    }
+    if (candidates.length) {
+      const centre = (r.lo[lateral]! + r.hi[lateral]!) / 2;
+      const near = [...candidates].sort((a, b) => Math.abs(a.c - centre) - Math.abs(b.c - centre))[0]!;
+      candidates.push({ ...near, c: centre });
+    }
+    let bestWidth = 0, bestHeight = 0, bestSill = Infinity, chosen = 0, bestMargin = -Infinity;
+    const occupied = used.get(o.side) ?? [];
+    for (const { c, target } of candidates) {
+      if (occupied.some(([a, b]) => c + d.width_m / 2 > a && c - d.width_m / 2 < b)) continue;
+      let width = requested.some(a => a.id === o.id) ? 100 : 2 * Math.min(c - r.lo[lateral]!, r.hi[lateral]! - c), height = r.hi[2] - d.sill_m;
+      let minimumSill = 0;
+      for (const triangle of triangles) {
+        if (triangle.every(p => sign * (p[depth]! - target) < -1e-8)) continue;
+        const poly = clip(triangle, depth, target - sign * 1e-8, sign);
+        if (!poly.length) continue;
+        const pz = band(poly, 2, d.sill_m + 1e-8, d.sill_m + d.height_m - 1e-8);
+        if (pz.length) width = Math.min(width, 2 * nearest(pz, lateral, c));
+        const px = band(poly, lateral, c - d.width_m / 2 + 1e-8, c + d.width_m / 2 - 1e-8);
+        if (px.length) {
+          const above = clip(px, 2, d.sill_m + 1e-8, 1);
+          if (above.length) height = Math.min(height, Math.max(0, Math.min(...above.map(p => p[2])) - d.sill_m));
+          const below = clip(px, 2, d.sill_m, -1);
+          if (below.length) minimumSill = Math.max(minimumSill, ...below.map(p => p[2]));
+        }
+      }
+      const margin = Math.min(width / d.width_m, height / d.height_m);
+      if (margin > bestMargin) { bestMargin = margin; chosen = c; }
+      if (width + 1e-7 >= d.width_m && height + 1e-7 >= d.height_m) {
+        bestWidth = Math.max(bestWidth, width); bestHeight = Math.max(bestHeight, height); bestSill = Math.min(bestSill, minimumSill);
+      }
+    }
+    const pass = bestWidth > 0 && bestHeight > 0;
+    if (pass) { occupied.push([chosen - d.width_m / 2, chosen + d.width_m / 2]); used.set(o.side, occupied); }
+    out.push({ id: o.id, side: o.side, pass, clear_width_m: round(bestWidth), clear_height_m: round(bestHeight), sill_m: pass ? round(bestSill) : 0 });
+  }
+  return out;
+}
+
 test('meshOpenings broad-phase bbox culling matches brute-force clip/band and benchmarks speedup', () => {
   const doc = buildDoc(formfindSpec, reg);
   const model = skin(doc as unknown as Document, get, 0);
@@ -93,7 +155,8 @@ test('meshOpenings broad-phase bbox culling matches brute-force clip/band and be
     { id: 'unasked-w', kind: 'door', side: 'w' },
   ];
   const res = meshOpenings(model.triangles, sampled, openings, 2.1, openings.slice(0, 2));
-  assert.equal(res.length, 4);
+  const expected = bruteForceMeshOpenings(model.triangles, sampled, openings, 2.1, openings.slice(0, 2));
+  assert.deepEqual(res, expected);
   // Sanity check clip export remains intact
   assert.equal(clip([[0, 0, 0], [1, 0, 0], [0, 1, 0]], 2, -1, 1).length, 3);
 

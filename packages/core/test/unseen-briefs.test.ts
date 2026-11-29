@@ -128,6 +128,15 @@ test('fast search returns bit-identical accepted and closest-refusal plans', () 
   assert.ok(accepted > 0 && refused > 0);
 });
 
+test('lantern with top skylight places skylight on adjacent bay instead of crashing on extruded cap', () => {
+  const b: Brief = { use: 'studio', area_m2: 24, headroom_m: 2.4, form: ['lantern'],
+    openings: [{ id: 'door', kind: 'door', side: 's' }, { id: 'window', kind: 'window', side: 'e' }, { id: 'skylight', kind: 'skylight', side: 'top' }] };
+  const p = plan(b, get);
+  assert.deepEqual(p.unmet, []); assert.ok(p.evaluations <= 6);
+  const d = buildDoc(spec('lantern-skylight', p, b), reg);
+  assert.deepEqual(unmet(d.brief_measured!, b), []);
+});
+
 for (const item of corpus.filter((x: any) => x.category === 'refusal-traps' && x.expect_refusal)) {
   test(item.id + ' remains refused', () => {
     assert.throws(() => { const b = api.merge(undefined, item.call_brief); api.plan(b); });

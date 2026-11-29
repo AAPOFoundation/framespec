@@ -108,13 +108,14 @@ export function seed(b: Brief, get: Get): Input {
         tall ? 4.6 : kind === 'lantern' ? (h >= 2.4 ? 3.2 : 3) : area <= 12 ? 3.1 : h >= 2.4 || !b.area_m2 ? 3.2 : 2.8);
       const divisions = [3, 3, 3], remove = ['bottom-*'];
       for (const o of b.openings ?? []) {
-        if (o.side === 'top') { remove.push('top-1-1'); continue; }
+        if (o.side === 'top') { remove.push(kind === 'lantern' ? 'top-0-1' : 'top-1-1'); continue; }
         const model = norm(bearing[o.side] - north), side = ({ 0: 'y1', 90: 'x1', 180: 'y0', 270: 'x0' } as Record<number, string>)[model];
         if (!side) fault('north_deg', 'box openings need a cardinal model side; use a multiple of 90 degrees');
         if (o.kind === 'door') remove.push(`${side}-1-0`, `${side}-1-1`); else remove.push(`${side}-1-1`);
       }
       surface = { kind: 'cage', box_m: [x, y, z], divisions, remove };
-      if (kind === 'lantern') surface = { ...surface, extrude: [{ faces: ['top-1-1'], by_m: 1.2, scale: 1 }], crease: ['top-1-1'] };
+      if (kind === 'lantern') surface = { ...surface, extrude: [{ faces: ['top-1-1'], by_m: 1.2, scale: 1 }],
+        crease: remove.includes('top-1-1') ? ['top-1-1.e1.*'] : ['top-1-1'] };
     }
   }
   return { profile, surface, frame, panels: sheet, north_deg: north };
@@ -217,7 +218,7 @@ function search(brief: Brief, get: Get, previous?: Spec, read: typeof measure = 
       if (evaluation === 1 && faults.some(f => f.startsWith('openings'))) {
         const remove = ['bottom-*'];
         for (const o of brief.openings ?? []) {
-          if (o.side === 'top') { remove.push('top-1-1'); continue; }
+          if (o.side === 'top') { remove.push(s.extrude ? 'top-0-1' : 'top-1-1'); continue; }
           const model = norm(bearing[o.side] - input.north_deg), side = ({ 0: 'y1', 90: 'x1', 180: 'y0', 270: 'x0' } as Record<number, string>)[model]!;
           for (const i of [1, 2]) for (const j of o.kind === 'door' ? [0, 1, 2] : [1, 2]) remove.push(`${side}-${i}-${j}`);
         }

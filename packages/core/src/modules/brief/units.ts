@@ -20,9 +20,9 @@ export function dimension(value: any, low: number, high: number, path: string, c
     } else {
       if (!object(value) || Object.keys(value).length !== 1) fault('invalid area object', `use ${forms}`);
       if (Object.hasOwn(value, 'ft2') && nonnegative(value.ft2)) stored = value.ft2 * 0.09290304;
-      else if (Array.isArray(value.rect) && value.rect.length === 2 && value.rect.every(length))
+      else if (Object.hasOwn(value, 'rect') && Array.isArray(value.rect) && value.rect.length === 2 && value.rect.every(length))
         stored = metres(value.rect[0]) * metres(value.rect[1]);
-      else if (length(value.diameter)) stored = Math.PI * metres(value.diameter) ** 2 / 4;
+      else if (Object.hasOwn(value, 'diameter') && length(value.diameter)) stored = Math.PI * metres(value.diameter) ** 2 / 4;
       else fault('invalid area object', `use ${forms}`);
     }
     stored = Math.round(stored * 100 + 1e-9) / 100;

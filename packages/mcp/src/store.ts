@@ -1,5 +1,5 @@
-import { closeSync, constants, fstatSync, ftruncateSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { canonical } from '../../core/src/model.ts';
 import type { Spec } from '../../core/src/model.ts';
@@ -35,15 +35,30 @@ function directory(workspace: string, path: string, tool: string): string {
   inside(workspace, path, tool);
   return target;
 }
+let tempSeq = 0;
 function write(workspace: string, path: string, data: string | Uint8Array, tool: string): void {
   const target = inside(workspace, path, tool);
-  const fd = openSync(target, constants.O_WRONLY | constants.O_CREAT | constants.O_NOFOLLOW, 0o600);
+  const dir = dirname(target), tag = createHash('sha256').update(path).digest('hex').slice(0, 8);
+  const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW ?? 0);
+  let temp = '', fd = -1;
+  for (let tries = 0; tries < 16; tries++) {
+    temp = join(dir, `.tmp-${basename(target).slice(0, 24)}-${tag}-${++tempSeq}`);
+    try { fd = openSync(temp, flags, 0o600); break; }
+    catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
+  }
+  if (fd < 0) refuse(tool, tool === 'design_export' ? 'out' : tool === 'design_new' ? 'name' : 'design', 'unable to allocate temp file', 'retry the write');
+  let closed = false, renamed = false;
   try {
     const info = fstatSync(fd);
     if (!info.isFile() || info.nlink !== 1) refuse(tool, tool === 'design_export' ? 'out' : tool === 'design_new' ? 'name' : 'design', 'linked or special file refused', 'use an ordinary unlinked file');
-    ftruncateSync(fd, 0);
     writeFileSync(fd, data);
-  } finally { closeSync(fd); }
+    closeSync(fd); closed = true;
+    inside(workspace, path, tool);
+    renameSync(temp, target); renamed = true;
+  } finally {
+    if (!closed) closeSync(fd);
+    if (!renamed) try { unlinkSync(temp); } catch { /* ignore cleanup error */ }
+  }
 }
 export function designs(workspace: string, tool: string): string[] {
   const folder = inside(workspace, 'designs', tool);
@@ -90,11 +105,15 @@ export function writeExports(workspace: string, id: string, out: string, files: 
     const moves: { from: string; to: string }[] = [], destinations = new Map<string, string>();
     const existing = readdirSync(inside(workspace, folder, tool));
     const jsonPath = join(folder, 'design.json');
-    const previous = existing.includes('design.json') ? JSON.parse(readFileSync(inside(workspace, jsonPath, tool), 'utf8')).spec_hash : undefined;
+    let previous: string | undefined;
+    if (existing.includes('design.json')) {
+      try { previous = JSON.parse(readFileSync(inside(workspace, jsonPath, tool), 'utf8')).spec_hash; }
+      catch { previous = undefined; }
+    }
     for (const filename of existing) {
       const from = join(folder, filename), target = inside(workspace, from, tool);
       if (!stat(target)?.isFile()) refuse(tool, 'out', 'latest contains a directory', 'use a plain export folder');
-      const text = readFileSync(target, 'utf8');
+      const text = /\.(json|csv|dxf|svg|html|nc1|txt|md)$/i.test(filename) ? readFileSync(target, 'utf8') : '';
       const oldHash = /spec_hash["' :]+([a-f0-9]{16,64})/.exec(text)?.[1] ?? previous ?? 'unknown';
       if (oldHash === hash) continue;
       if (!destinations.has(oldHash)) {
