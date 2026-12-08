@@ -23,13 +23,13 @@ export function dimension(value: any, low: number, high: number, path: string, c
     } else {
       if (!object(value) || Object.keys(value).length !== 1) fault('invalid area object', `use ${forms}`);
       if (Object.hasOwn(value, 'ft2') && nonnegative(value.ft2)) stored = value.ft2 * 0.09290304;
-      else if (Array.isArray(value.rect) && value.rect.length === 2 && value.rect.every(length)) {
+      else if (Object.hasOwn(value, 'rect') && Array.isArray(value.rect) && value.rect.length === 2 && value.rect.every(length)) {
         const plan_m = value.rect.map((v: any, i: number) => {
           const path = `plan_m[${i}]`, stored = dimension(v, 2, 40, path, converted);
           converted[path] = { stated: structuredClone(v), stored }; return stored;
         }) as [number, number];
         return { plan_m };
-      } else if (length(value.diameter)) {
+      } else if (Object.hasOwn(value, 'diameter') && length(value.diameter)) {
         const diameter_m = dimension(value.diameter, 2, 22.5, 'diameter_m', converted);
         converted.diameter_m = { stated: structuredClone(value.diameter), stored: diameter_m };
         return { diameter_m };

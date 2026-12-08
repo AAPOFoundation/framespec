@@ -7,7 +7,8 @@ import { meshOpenings } from './openings.ts';
 import { floor, footprintWidths } from './floor.ts';
 import { sky } from './sky.ts';
 import { sectionPeaks } from './sections.ts';
-export function measure(doc: Document, brief: Brief, get: Get): Measured {
+export type MeasureOptions = { requestedOpeningsOnly?: boolean };
+export function measure(doc: Document, brief: Brief, get: Get, options: MeasureOptions = {}): Measured {
   const north = brief.north_deg ?? doc.north_deg ?? doc.brief_measured?.north_deg ?? 0, h = headroom(brief), s = doc.surface;
   const model = skin(doc, get, 0), geometry = north === 0 ? model : { ...model,
     triangles: model.triangles.map(t => t.map(p => compass(p, north)) as typeof t),
@@ -19,14 +20,14 @@ export function measure(doc: Document, brief: Brief, get: Get): Measured {
   const ew = hi[0] - lo[0], ns = hi[1] - lo[1];
   const forms = formValues(model, formRaster, h, s.kind === 'revolve', footprint);
   forms.plan_fill = footprint / (ew * ns); forms.height_over_sqrt_footprint = hi[2] / Math.sqrt(footprint);
-  const asked = brief.openings ?? [], all: Opening[] = [...asked];
-  if (s.kind === 'extrude') for (const [side, angle] of Object.entries({ n: 0, e: 90, s: 180, w: 270 })) {
+  const asked = brief.openings ?? [], all: Opening[] = [...asked], synthetic = !options.requestedOpeningsOnly;
+  if (synthetic && s.kind === 'extrude') for (const [side, angle] of Object.entries({ n: 0, e: 90, s: 180, w: 270 })) {
     if (Math.abs(((angle - north + 360) % 180)) < 1e-8 && !asked.some(o => o.side === side))
       all.push({ id: `unasked-${side}`, kind: 'door', side: side as Opening['side'] });
   }
-  if (s.kind === 'revolve' && s.profile.segments.at(-1)!.to[0] > 0 && !asked.some(o => o.side === 'top'))
+  if (synthetic && s.kind === 'revolve' && s.profile.segments.at(-1)!.to[0] > 0 && !asked.some(o => o.side === 'top'))
     all.push({ id: 'unasked-top', kind: 'skylight', side: 'top' });
-  if (!exact) for (const side of ['n', 'e', 's', 'w'] as const) if (!asked.some(o => o.side === side))
+  if (synthetic && !exact) for (const side of ['n', 'e', 's', 'w'] as const) if (!asked.some(o => o.side === side))
     all.push({ id: `unasked-${side}`, kind: 'door', side });
   const walls = all.filter(o => o.side !== 'top');
   const wallOpenings = exact ? walls.map(exact.opening) : meshOpenings(geometry.triangles, sampled, walls, h, asked);
@@ -42,13 +43,15 @@ export function measure(doc: Document, brief: Brief, get: Get): Measured {
     overrun = brief.site.long_axis === 'ns' ? nsFit : brief.site.long_axis === 'ew' ? ewFit : Math.min(nsFit, ewFit);
   }
   const shares: Record<string, number | null> = {};
+  const sections = new Map<number, ReturnType<typeof sectionPeaks>>();
   for (const o of asked) {
     if (o.side === 'top') { shares[o.id] = null; continue; }
     const w = o.width_m ?? (o.kind === 'door' ? 0.9 : o.kind === 'window' ? 1.2 : 0.6);
     const height = o.height_m ?? (o.kind === 'door' ? 2.1 : o.kind === 'window' ? 1.2 : 0.6);
     // The outer silhouette reaches down to the floor, including at an open end.
     const angle = (north + (o.side === 'e' || o.side === 'w' ? 90 : 0)) * Math.PI / 180;
-    const section = sectionPeaks(model.triangles, angle, 2048);
+    let section = sections.get(angle);
+    if (!section) { section = sectionPeaks(model.triangles, angle, 2048); sections.set(angle, section); }
     const silhouette = section.peaks.reduce((sum, p) => sum + (Number.isFinite(p.z) ? Math.max(0, p.z) : 0), 0) * section.step;
     shares[o.id] = silhouette > 0 ? round(w * height / silhouette) : null;
   }

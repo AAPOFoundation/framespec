@@ -35,7 +35,7 @@ function present(v: any, s: Schema): boolean {
 export function validate(tool: string, value: any, schema: Schema, arg = 'arguments', defs = schema.$defs ?? {}): void {
   if (schema.$ref) return validate(tool, value, defs[schema.$ref.split('/').at(-1)], arg, defs);
   // design_new publishes spec.frame and spec.panels as plain objects; the server checks them with the schemas frame_set and panels_set publish.
-  if (tool === 'design_new' && schema.properties === undefined && specParts[arg]) schema = specParts[arg];
+  if (tool === 'design_new' && schema.properties === undefined && Object.hasOwn(specParts, arg)) schema = specParts[arg];
   if (Array.isArray(schema.type)) {
     if (value === null && schema.type.includes('null')) return;
     const actual = Array.isArray(value) ? 'array' : typeof value;

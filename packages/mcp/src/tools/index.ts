@@ -2,7 +2,7 @@ import { briefSchema, design, designSchema, frame, number, object, panels } from
 
 export const instructions = 'One design: brief_set stated sentence fields; omit others (defaults apply). Steer it: brief_set. Sides: no area. ' +
   'Export accepted/low. frame_set/panels_set keep brief. ' +
-  'm; sections mm; [x, z], z up; revolve x radius, vertical axis. preliminary, not certified; licensed structural engineer must verify before fabrication. ' +
+  'm; sections mm; [x, z], z up; revolve x radius, vertical axis. preliminary, not certified; licensed structural engineer must verify. ' +
   'Cage: box_m|torus_m [ring R,tube r]: control size, not limit body.';
 export const capabilities = ['extrude', 'segmental', 'three_centred', 'revolve', 'patch', 'formfind', 'cage', 'cage-skin'];
 export const definitions: { name: string; description: string; inputSchema: object }[] = [
@@ -22,8 +22,8 @@ export const definitions: { name: string; description: string; inputSchema: obje
   { name: 'catalog_find', description: 'Catalogue/source/verified; default sections.',
     inputSchema: object({ kind: { enum: ['sections', 'sheets', 'limits', 'profiles'] },
       family: { enum: ['SHS', 'RHS', 'CHS'] } }) },
-  { name: 'design_export', description: 'Workspace: format + preview.html. Defaults: only design, out latest. Returns paths/total/accepted/notice.',
-    inputSchema: object({ design: design, format: { enum: ['json', 'schedule', 'dxf', 'svg'] },
+  { name: 'design_export', description: 'File + preview. Defaults: only design, out latest. Returns paths/total/accepted/notice.',
+    inputSchema: object({ design: design, format: { enum: ['json', 'schedule', 'dxf', 'svg', 'isf', 'robot'] },
       out: { type: 'string' } }, ['format']) },
   { name: 'brief_set', description: 'Sentence fields only; omit others. Merge/build/score same design. Default only design/new design-N; design names/creates. Returns dimensions/both totals/changes/fields/try.',
     inputSchema: briefSchema },

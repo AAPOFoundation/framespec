@@ -3,7 +3,7 @@ import type { Brief, Document, Get, Plan } from './types.ts';
 import { bearing, headroom, unmet } from './types.ts';
 import { section } from './swept.ts';
 import { measure } from './measure.ts';
-import { statedVault, steering } from './steer.ts';
+import { fitAspect, statedVault, steering } from './steer.ts';
 const norm = (d: number) => (d % 360 + 360) % 360;
 const sheet = { sheet: 'AL5005-3.0-1500x3000', joint_m: 0.01 };
 const fault = (field: string, what: string): never => { throw new Error(`massing.plan.brief.${field}: ${what}`); };
@@ -14,11 +14,14 @@ const ringFolds = (remove: string[]) => Array.from({ length: 8 }, (_, a) => Arra
 /** Section 8 starting witnesses selected by brief requirements, not by id or use labels. */
 export function seed(b: Brief, get: Get): Input {
   const words = b.form ?? [], h = headroom(b), area = b.area_m2 ?? 24, curve = get('curve').api;
+  if (words.some(w => w === 'vault' || w === 'shell') && b.openings?.some(o => o.kind === 'window' || o.kind === 'skylight'))
+    fault('openings', 'vault and shell ends cannot provide punched windows or skylights; use box');
   const kind = words.includes('ring') ? 'ring' : words.includes('lantern') ? 'lantern' : words.includes('box') ? 'box' : words.includes('free') ? 'free' :
     words.includes('dome') ? 'dome' : words.includes('shell') ? 'shell' : words.includes('vault') ? 'vault' : b.diameter_m ? 'dome' :
     (b.openings ?? []).some(o => o.kind !== 'door') ? 'box' : 'vault';
   const door = b.openings?.find(o => o.side !== 'top'), low = words.includes('low'), tall = words.includes('tall');
-  let north = b.north_deg ?? (door && (door.side === 'e' || door.side === 'w') ? 90 : 0), surface: any;
+  let north = b.north_deg ?? (door ? (door.side === 'e' || door.side === 'w' ? 90 : 0) :
+    b.axis === 'ew' || b.site?.long_axis === 'ew' ? 90 : 0), surface: any;
   if (b.plan_m || b.diameter_m) {
     if (!['vault', 'shell', 'dome'].includes(kind))
       throw new Error(`brief.plan_m: sides not yet supported for ${kind}; use vault or shell, or give area_m2`);
@@ -102,7 +105,8 @@ export function seed(b: Brief, get: Get): Input {
         supports: { edges: norm(bearing[door.side] - north) % 180 === 90 ? ['v0', 'v1'] : ['u0', 'u1'], corners: [] },
         q_ratio: [1, 1], edge_q_ratio: 4, rise_m: b.height_max_m ?? 3.5, load_kpa: 1 };
       else surface = { kind: 'patch', control: Array.from({ length: 4 }, (_, i) => Array.from({ length: 4 }, (_, j) =>
-        [6.5 * i / 3, 6.5 * j / 3, h + (i === 0 || i === 3 || j === 0 || j === 3 ? 0.2 * i / 3 : 2.6 + 0.4 * j / 3)])) };
+        [6.5 * i / 3, 6.5 * j / 3, Math.min(b.height_max_m ?? Infinity,
+          h + (i === 0 || i === 3 || j === 0 || j === 3 ? 0.2 * i / 3 : 2.6 + 0.4 * j / 3))])) };
       if (door) frame.supports = 'low';
     } else if (kind === 'ring') {
       // The underside bridge preserves the handle but its lowest nodes lie on one chord.
@@ -114,21 +118,24 @@ export function seed(b: Brief, get: Get): Input {
         const angle = norm(90 - bearing[o.side] + north), index = Math.floor(angle / 45) % 8;
         remove.push(`ring-${index}-0`, `ring-${(index + 7) % 8}-0`);
       }
-      surface = { kind: 'cage', torus_m: [area > 50 ? 3.8 : 3, 1.9], divisions: [8, 8], remove: [...new Set(remove)], crease: ringFolds(remove) };
+      const tube = Math.min(b.height_max_m === undefined ? Infinity : b.height_max_m / 2, Math.max(1.9, h / 2 + 0.4));
+      surface = { kind: 'cage', torus_m: [Math.max(area > 50 ? 3.8 : 3, tube + 0.5), tube], divisions: [8, 8], remove: [...new Set(remove)], crease: ringFolds(remove) };
     } else {
       let x = area <= 12 ? 4.8 : area <= 16 ? 4.8 : area <= 20 ? 6 : kind === 'lantern' && area <= 24 ? 6.5 : 7;
       let y = area <= 12 ? 3.8 : area <= 16 ? 4.8 : area <= 20 ? 4.5 : 5;
       if (!b.area_m2) { x = 7; y = 5; }
-      const z = tall ? 4.6 : kind === 'lantern' ? (h >= 2.4 ? 3.2 : 3) : area <= 12 ? 3.1 : h >= 2.4 || !b.area_m2 ? 3.2 : 2.8;
+      const z = Math.min((b.height_max_m ?? Infinity) - (kind === 'lantern' ? 1.2 : 0),
+        tall ? 4.6 : kind === 'lantern' ? (h >= 2.4 ? 3.2 : 3) : area <= 12 ? 3.1 : h >= 2.4 || !b.area_m2 ? 3.2 : 2.8);
       const divisions = [3, 3, 3], remove = ['bottom-*'];
       for (const o of b.openings ?? []) {
-        if (o.side === 'top') { remove.push('top-1-1'); continue; }
+        if (o.side === 'top') { remove.push(kind === 'lantern' ? 'top-0-1' : 'top-1-1'); continue; }
         const model = norm(bearing[o.side] - north), side = ({ 0: 'y1', 90: 'x1', 180: 'y0', 270: 'x0' } as Record<number, string>)[model];
         if (!side) fault('north_deg', 'box openings need a cardinal model side; use a multiple of 90 degrees');
         if (o.kind === 'door') remove.push(`${side}-1-0`, `${side}-1-1`); else remove.push(`${side}-1-1`);
       }
       surface = { kind: 'cage', box_m: [x, y, z], divisions, remove };
-      if (kind === 'lantern') surface = { ...surface, extrude: [{ faces: ['top-1-1'], by_m: 1.2, scale: 1 }], crease: ['top-1-1'] };
+      if (kind === 'lantern') surface = { ...surface, extrude: [{ faces: ['top-1-1'], by_m: 1.2, scale: 1 }],
+        crease: remove.includes('top-1-1') ? ['top-1-1.e1.*'] : ['top-1-1'] };
     }
   }
   return { profile, surface, frame, panels: sheet, north_deg: north };
@@ -147,6 +154,16 @@ export class MassingRefusal extends Error {
   }
 }
 const finish = (candidate: Plan) => { if (candidate.unmet.length) throw new MassingRefusal(candidate); return candidate; };
+const searchMeasureOptions = { requestedOpeningsOnly: true } as const;
+const searchProbe = (brief: Brief, input: Input, evaluation: number, read: typeof measure) => {
+  if (read !== measure || evaluation === 1 || evaluation === 6) return false;
+  if (input.surface.kind === 'extrude' || input.surface.kind === 'revolve') return false;
+  return (['n', 'e', 's', 'w'] as const).some(side => !brief.openings?.some(o => o.side === side));
+};
+const exactPlan = (input: Input, brief: Brief, get: Get, read: typeof measure, evaluations: number): Plan => {
+  const m = read(evaluated(input, get), brief, get);
+  return { ...input, measured: m, unmet: unmet(m, brief), evaluations };
+};
 
 /** Retain accepted proportions; only a refused existing extrusion gets one fresh-brief attempt. */
 export function plan(brief: Brief, get: Get, previous?: Spec, read: typeof measure = measure): Plan {
@@ -168,7 +185,7 @@ function search(brief: Brief, get: Get, previous?: Spec, read: typeof measure = 
   const start = !brief.plan_m && !brief.diameter_m && !previous?.brief?.plan_m && !previous?.brief?.diameter_m &&
     previous?.brief && previous.surface.kind === 'extrude' && JSON.stringify(previous.brief.form) === JSON.stringify(brief.form) ?
     { ...brief, headroom_m: Math.min(2.1, headroom(previous.brief)) } : brief;
-  let input = steering(seed(start, get), brief, previous, get), best: Plan | undefined;
+  let input = steering(seed(start, get), brief, previous, get), best: Plan | undefined, bestInput: Input | undefined, bestExact = true;
   if (brief.plan_m || brief.diameter_m) {
     const measured = read(evaluated(input, get), brief, get);
     return finish({ ...input, measured, unmet: unmet(measured, brief), evaluations: 1 });
@@ -183,12 +200,19 @@ function search(brief: Brief, get: Get, previous?: Spec, read: typeof measure = 
       segments: [{ to: [crown, rise - R + Math.sqrt(R * R - crown * crown)], radius_m: R, bulge: 'right' }] } } };
   }
   for (let evaluation = 1; evaluation <= 6; evaluation++) {
-    const m = read(evaluated(input, get), brief, get), faults = unmet(m, brief);
+    const doc = evaluated(input, get), fast = searchProbe(brief, input, evaluation, read);
+    const m = fast ? read(doc, brief, get, searchMeasureOptions) : read(doc, brief, get), faults = unmet(m, brief);
     const candidate: Plan = { ...input, measured: m, unmet: faults, evaluations: evaluation };
     if (!best || faults.length < best.unmet.length || faults.length === best.unmet.length &&
-      Math.abs(m.usable_m2 - (brief.area_m2 ?? m.usable_m2)) < Math.abs(best.measured.usable_m2 - (brief.area_m2 ?? m.usable_m2))) best = candidate;
+      Math.abs(m.usable_m2 - (brief.area_m2 ?? m.usable_m2)) < Math.abs(best.measured.usable_m2 - (brief.area_m2 ?? m.usable_m2))) {
+      best = candidate; bestInput = input; bestExact = !fast;
+    }
     const s = input.surface as any;
-    if (!faults.length || s.kind === 'extrude' || s.kind === 'revolve') return finish(candidate);
+    if (!faults.length || s.kind === 'extrude' || s.kind === 'revolve') {
+      if (!fast) return finish(candidate);
+      const full = read(doc, brief, get);
+      return finish({ ...input, measured: full, unmet: unmet(full, brief), evaluations: evaluation });
+    }
     if (evaluation === 6) break;
     const target = brief.area_m2 ?? 24;
     let scale = Math.sqrt(target * 1.002 / Math.max(0.01, m.usable_m2));
@@ -198,7 +222,11 @@ function search(brief: Brief, get: Get, previous?: Spec, read: typeof measure = 
     else if (s.kind === 'formfind') next = { ...s, plan: { size_m: s.plan.size_m.map((x: number) => x * scale) },
       ...(faults.some(f => f.startsWith('openings')) ? { edge_q_ratio: evaluation === 1 ? 2 : Math.max(1, s.edge_q_ratio * 0.75) } : {}) };
     else if (s.torus_m) {
-      next = { ...s, torus_m: [s.torus_m[0] * scale, s.torus_m[1]] };
+      // With tube radius held fixed, usable annular area grows linearly with major radius.
+      next = { ...s, torus_m: [Math.max(s.torus_m[1] + 0.1, s.torus_m[0] * scale * scale), s.torus_m[1]] };
+      // Larger annular facets carry longer members even when their panel grid is refined.
+      if (2 * (next.torus_m[0] + next.torus_m[1]) * Math.sin(Math.PI / 8) > 5 && input.frame)
+        input = { ...input, frame: { ...input.frame, rib_section: 'CHS114.3x4.5', purlin_section: 'CHS114.3x4.5' } };
       // Removing the whole underside cuts a torus into a genus-zero annulus. Retain one underside strip away from the doors.
       if (evaluation === 1 && get('cage').api.measure(s).handles === 0) {
         const bridge = Array.from({ length: 8 }, (_, i) => i).find(i => !s.remove.includes(`ring-${i}-0`))!;
@@ -215,7 +243,7 @@ function search(brief: Brief, get: Get, previous?: Spec, read: typeof measure = 
       if (evaluation === 1 && faults.some(f => f.startsWith('openings'))) {
         const remove = ['bottom-*'];
         for (const o of brief.openings ?? []) {
-          if (o.side === 'top') { remove.push('top-1-1'); continue; }
+          if (o.side === 'top') { remove.push(s.extrude ? 'top-0-1' : 'top-1-1'); continue; }
           const model = norm(bearing[o.side] - input.north_deg), side = ({ 0: 'y1', 90: 'x1', 180: 'y0', 270: 'x0' } as Record<number, string>)[model]!;
           for (const i of [1, 2]) for (const j of o.kind === 'door' ? [0, 1, 2] : [1, 2]) remove.push(`${side}-${i}-${j}`);
         }
@@ -224,6 +252,8 @@ function search(brief: Brief, get: Get, previous?: Spec, read: typeof measure = 
 
     }
     input = { ...input, surface: next as Surface };
+    if (faults.some(f => f === 'site' || f === 'axis')) input = fitAspect(input, brief);
   }
-  return finish({ ...best!, evaluations: 6 });
+  const closest = bestExact ? best! : exactPlan(bestInput!, brief, get, read, 6);
+  return finish({ ...closest, evaluations: 6 });
 }

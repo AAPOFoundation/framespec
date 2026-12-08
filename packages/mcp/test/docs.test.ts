@@ -17,7 +17,7 @@ const handGuide = read('docs/HAND-SHAPING.md');
 const firstCall = guide.split('## Optional hand shaping')[0]!;
 const jobs = JSON.parse(read('judge/jobs.json'));
 const thresholds = JSON.parse(read('judge/thresholds.json'));
-const blocks = (text: string): any[] => [...text.matchAll(/^```json\n([\s\S]*?)^```/gm)].map(m => JSON.parse(m[1]));
+const blocks = (text: string): any[] => [...text.matchAll(/^```json\r?\n([\s\S]*?)^```/gm)].map(m => JSON.parse(m[1]));
 // Read the executable calls from the document, including the explicit Ring and Entrance recipes.
 const recipes = blocks(recipeDoc).filter(Array.isArray), totalLines = recipeDoc.match(/^Totals: .+$/gm)!;
 const scratch = join(root, '.agent-work/fs-recipes');
