@@ -47,3 +47,27 @@ test('empty preview, hostile labels and all controls are safe', async () => {
   assert.ok(run.matrices.flat().every(Number.isFinite));
   run.fire('view', 'webglcontextlost'); assert.match(run.nodes.get('status').textContent, /context lost/);
 });
+
+test('build playback stages, robot overlay and DFM mode work offline without altering initial draw', async () => {
+  const { buildDoc, registry } = await import('../src/design.ts');
+  const doc = buildDoc({ id: 'play-shell', profile: 'robotic-forming', surface: { kind: 'extrude', length_m: 6,
+    profile: { start: [0, 0], segments: [{ to: [4, 0], radius_m: 3, bulge: 'right' }] } },
+    frame: { rib_section: 'CHS88.9x4.0', purlin_section: 'CHS88.9x4.0', rib_spacing_m: 1.5, purlin_spacing_m: 1.2 },
+    panels: { sheet: 'AL5005-3.0-1500x3000', joint_m: 0.01 } }, await registry());
+  const html = exporter.api.preview(doc, { total: 0.95, problems: {} }).text;
+  const data = previewData(html);
+  assert.ok(data.fab && data.fab.isf && data.fab.robot, 'embedded fab summary for playback');
+  const run = await runPreview(html);
+  const initialDraws = run.draws.length;
+  run.fire('ph-frame', 'click'); await run.flush();
+  assert.match(run.nodes.get('stage').textContent, /Stage 1\/4/);
+  run.fire('ph-robot', 'click'); await run.flush();
+  assert.match(run.nodes.get('stage').textContent, /Stage 2\/4/);
+  run.fire('ph-form', 'click'); await run.flush();
+  assert.match(run.nodes.get('stage').textContent, /Stage 3\/4/);
+  run.fire('ph-dfm', 'click'); await run.flush();
+  assert.match(run.nodes.get('stage').textContent, /Stage 4\/4/);
+  run.nodes.get('mode').value = 'dfm'; run.fire('mode', 'change'); await run.flush();
+  assert.ok(run.nodes.get('legend').children.some((n: any) => n.children.some((c: any) => String(c).includes('ISF pass'))));
+  assert.ok(run.draws.length > initialDraws);
+});
