@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { definitions, instructions } from '../src/tools/index.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -69,7 +69,7 @@ for (const [id, brief] of briefs) await test(`${id}: one stdio call builds, meas
   const bytes = Buffer.byteLength(replies[0].content[0].text);
   assert.ok(bytes < 1500, `${id}: ${bytes} bytes`);
   const file = join(ws, value(replies[1]).files[0].path);
-  const cli = spawnSync(process.execPath, ['--import', preload, 'judge/check-run.mjs', '--suite', 'design', '--input', file, '--profile', doc.profile, '--json'],
+  const cli = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, 'judge/check-run.mjs', '--suite', 'design', '--input', file, '--profile', doc.profile, '--json'],
     { cwd: root, encoding: 'utf8', timeout: 600000, maxBuffer: 16 << 20, env: { ...process.env, NODE_TEST_CONTEXT: undefined } });
   writeFileSync(join(run, `${id}-cli.json`), JSON.stringify({ status: cli.status, error: cli.error?.message, stdout: cli.stdout, stderr: cli.stderr }, null, 2) + '\n');
   assert.equal(cli.error, undefined); assert.equal(cli.status, 0, cli.stdout + cli.stderr);

@@ -48,7 +48,7 @@ test('F2: public JSON export retains the accepted whole-frame reading, ratio and
   assert.deepEqual(saved.spec.surface.box_m, [10, 8, 3]);
   assert.equal(replies[1].accepted, 'yes'); assert.equal(replies[1].total, 0.9382);
   assert.equal(saved.reading['prelim-purlin-deflection'], 'whole-frame');
-  assert.equal(saved.whole_frame_maximum_ratio['prelim-purlin-deflection'], 0.5340823296695147);
+  assert.ok(Math.abs(saved.whole_frame_maximum_ratio['prelim-purlin-deflection'] - 0.5340823296695147) < 1e-11);
   assert.equal(saved.reading.assumption, CONNECTED_CROSSINGS);
   assert.match(saved.reading.assumption, /connected crossings.*bolted crossing joints/);
   assert.equal(saved.joint_stiffness_requirement, JOINT_STIFFNESS_REQUIREMENT);

@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Lint
+        run: node judge/lint.mjs
+      - name: Judge instrument selftest (Linux)
+        if: runner.os == 'Linux'
+        run: node judge/selftest.mjs
+      - name: Core test suite
+        run: node --test --test-concurrency=2 packages/core/test/preview.test.ts packages/core/test/cage-preview.test.ts packages/core/test/export.test.ts packages/core/test/isf-step.test.ts packages/core/test/robot-step.test.ts packages/core/test/repairs-s5.test.ts packages/core/test/perf-equivalence.test.ts
+      - name: MCP test suite
+        run: node --test --test-concurrency=2 packages/mcp/test/preview.test.ts packages/mcp/test/close-review.test.ts packages/mcp/test/store-hardening.test.ts packages/mcp/test/brief-plan.test.ts packages/mcp/test/brief-units.test.ts
+      - name: Offline 1-command demo smoke test
+        run: node tools/demo.mjs

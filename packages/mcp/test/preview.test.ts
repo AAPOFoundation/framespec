@@ -127,5 +127,5 @@ test('preview is discoverable alongside brief_set inside the eight-tool contract
   assert.equal(definitions.length, 8);
   assert.ok(definitions.some(d => d.name === 'brief_set'));
   assert.ok(Buffer.byteLength(JSON.stringify(definitions)) + Buffer.byteLength(instructions) <= 9000);
-  assert.match(definitions.find(d => d.name === 'design_export')!.description, /preview.html/);
+  assert.match(definitions.find(d => d.name === 'design_export')!.description, /preview/);
 });

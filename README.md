@@ -6,6 +6,18 @@ Preliminary design data. Not certified. A licensed structural engineer must veri
 
 MVP: geometry, DFM checks and fabrication schedules for review; not for construction.
 
+![Framespec interactive 3D preview showing 21/93 ISF panel failures steered to 116/116 pass with 74 WAAM nodes](docs/media/dfm-before-after.png)
+
+## Try It in 5 Seconds (No MCP Client Needed)
+
+```sh
+node tools/demo.mjs
+```
+
+Compiles a `9.2 × 9.2 × 3.5 m` double-curved steel & aluminium shelter, catches **21/93** oversized ISF panels, steers `max_width_m` to **116/116 pass**, writes **108 ISO-10303-21 `.stp` files** (`33` NURBS panels + `frame-assembly.stp` + `74` WAAM `node-*.stp`), and outputs offline `preview.html` files with interactive 4-stage build, robotic ISF/WAAM, and DFM playback.
+
+- **Zero-install browser showcase:** open [`docs/demo/index.html`](docs/demo/index.html) (or enable GitHub Pages on `docs/demo/`).
+
 ## Why Framespec (Cross-Family Empirical A/B Proof)
 
 Across **681 live runs on 9 models (8 OpenAI + Anthropic Claude `claude-fable-5-2`)** ([openai-eval-2026-11-28.md](review/openai-eval-2026-11-28.md), [claude-eval-2026-11-30.md](review/claude-eval-2026-11-30.md)), pairing LLMs with Framespec's deterministic physics judge and teaching refusals more than doubled buildable designs across both model families:

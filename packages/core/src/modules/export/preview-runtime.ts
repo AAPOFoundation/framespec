@@ -23,10 +23,10 @@ const previewReady=(async()=>{
   }
   const scene=renderer(canvas,data);
   let yaw=-0.65,pitch=0.55,zoom=1,queued=false,ready=false;
-  let playing=false,playActive=false,progress=1,speed=1,edgesOn=false,robotOn=false,orbitOn=false,lastTs=0;
+  let playing=false,playActive=false,progress=1,speed=1,edgesOn=false,robotOn=false,orbitOn=false,darkOverride=null,lastTs=0;
   function syncPlay(){
     const dfmMode=get('mode').value==='dfm';
-    scene.setPlay({active:playActive,t:progress,edges:edgesOn,robot:robotOn,dfm:dfmMode});
+    scene.setPlay({active:playActive,t:progress,edges:edgesOn,robot:robotOn,dfm:dfmMode,dark:darkOverride});
     const stage=get('stage'); if(!stage) return;
     if(!playActive){stage.textContent='';return;}
     const fab=data.fab||{}, isf=fab.isf, rob=fab.robot;
@@ -41,9 +41,10 @@ const previewReady=(async()=>{
       const c=fab.cell_m||[3.7,1.5,1.27];
       stage.textContent='Stage 3/4: ISF forming ('+c[0]+'x'+c[1]+' m cell) · '+p+' / '+data.panels.length+' panels';
     } else {
+      const okCnt=data.panels.filter(p=>p.problem===0).length;
       const verdict=isf?(isf.ok?'ISF pass '+isf.passed+'/'+data.panels.length:'ISF fail '+isf.failed+'/'+data.panels.length+
-        (isf.worst?' ('+isf.worst+')':'')):'Geometry review';
-      const detail=isf?' · max wall '+isf.max_angle_deg+' deg · min t '+isf.min_t_mm+' mm':'';
+        (isf.worst?' ('+isf.worst+')':'')):'Sheet check '+okCnt+'/'+data.panels.length;
+      const detail=isf?' · max wall '+isf.max_angle_deg+' deg · min t '+isf.min_t_mm+' mm':' · rolled/flat stock';
       stage.textContent='Stage 4/4: DFM check · '+verdict+detail;
     }
   }
@@ -115,6 +116,7 @@ const previewReady=(async()=>{
   if(get('speed'))get('speed').addEventListener('change',e=>{speed=Number(e.target.value)||1;});
   if(get('edges'))get('edges').addEventListener('change',e=>{edgesOn=!!e.target.checked;request();});
   if(get('robot'))get('robot').addEventListener('change',e=>{robotOn=!!e.target.checked;request();});
+  if(get('dark-bg'))get('dark-bg').addEventListener('change',e=>{darkOverride=!!e.target.checked;request();});
   if(get('orbit'))get('orbit').addEventListener('change',e=>{orbitOn=!!e.target.checked;lastTs=0;request();});
   const pointers=new Map();
   const spread=()=>{const p=[...pointers.values()];return p.length===2?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0;};

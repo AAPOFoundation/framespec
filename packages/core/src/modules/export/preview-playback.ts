@@ -1,6 +1,6 @@
 import type { DesignDoc, Point3 } from '../../model.ts';
 import { ISF_CELL, isfAnalysis } from './isf.ts';
-import { robotAnalysis } from './robot-frame.ts';
+import { robotAnalysis, robotSection } from './robot-frame.ts';
 
 const MAX_ITEMS = 2000;
 const r4 = (n: number) => Math.round(n * 1e4) / 1e4;
@@ -12,6 +12,7 @@ export type PreviewFab = {
   cell_m: [number, number, number];
   clamp_m: number;
   member_roles: number[];
+  member_r_m: number[];
   isf?: {
     ok: boolean; passed: number; failed: number; unique: number;
     max_angle_deg: number; min_t_mm: number; max_depth_m: number;
@@ -34,8 +35,10 @@ export function fabData(doc: DesignDoc): PreviewFab | undefined {
     cell_m: [...ISF_CELL.cell_envelope_m] as [number, number, number],
     clamp_m: ISF_CELL.clamping_border_m,
     member_roles: doc.frame.members.map(m => m.role === 'rib' ? 0 : m.role === 'purlin' ? 1 : 2),
+    member_r_m: doc.frame.members.map(m => r4(Math.max(0.025, Math.min(0.09, Math.max(robotSection(m).depth_mm, robotSection(m).width_mm) / 2000)))),
   };
-  if (pCount > 0) try {
+  const usesIsf = doc.profile === 'robotic-forming' || doc.panels.items.some(p => p.kind === 'double');
+  if (pCount > 0 && usesIsf) try {
     const res = isfAnalysis(doc), s = res.summary;
     const okById = new Map(res.panels.map(p => [p.id, p.pass ? 1 : 0]));
     out.isf = {
@@ -73,7 +76,8 @@ export const playbackStyle = `.playbar{border-top:1px solid var(--edge);border-b
 `;
 
 export const playbackToggles = '<label><input id="edges" type="checkbox">Edges</label>' +
-  '<label><input id="robot" type="checkbox">Robot cell</label>';
+  '<label><input id="robot" type="checkbox">Robot cell</label>' +
+  '<label><input id="dark-bg" type="checkbox">Dark canvas</label>';
 
 export const playbackBar = `<nav aria-label="Build playback" class="playbar">` +
   `<button id="play" type="button">Play build</button>` +

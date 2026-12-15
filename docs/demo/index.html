@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Framespec — Interactive 3D Build &amp; Robotic DFM Demo</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f4f3ee; --card: #fff; --ink: #1e3336; --muted: #52686b; --edge: #c7d3ce; --acc: #205a68; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f151b; --card: #18222b; --ink: #e4ece8; --muted: #9eb0b5; --edge: #30404c; --acc: #3a95ab; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, sans-serif; }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--edge); background: var(--card); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button.tab { font: inherit; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 7px; border: 1px solid var(--edge); background: var(--bg); color: var(--ink); cursor: pointer; }
+  button.tab.active { background: var(--acc); color: #fff; border-color: var(--acc); }
+  a.repo { font-size: 13px; color: var(--acc); text-decoration: none; font-weight: 600; padding: 6px 10px; border: 1px solid var(--edge); border-radius: 7px; }
+  iframe { display: block; width: 100%; height: calc(100vh - 114px); min-height: 540px; border: 0; background: var(--bg); }
+  footer { padding: 8px 20px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--edge); background: var(--card); }
+</style></head><body>
+<header>
+  <div class="brand">
+    <h1>Framespec — Live Offline 3D Review &amp; Robotic Build Playback</h1>
+    <p>Real zero-dependency preview.html exports. Click <strong>Play build</strong>, toggle <strong>DFM check</strong>, or switch <strong>Dark canvas</strong> inside any model.</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Demo structures">
+    <button class="tab active" data-src="shelter-pass.html" type="button">1. Robotic Shelter (116/116 Pass)</button>
+    <button class="tab" data-src="shelter-fail.html" type="button">2. Initial Attempt (21/93 Fail)</button>
+    <button class="tab" data-src="cage-pavilion.html" type="button">3. SubD Cage Pavilion</button>
+    <button class="tab" data-src="vault-conventional.html" type="button">4. Conventional Rolled Vault</button>
+    <a class="repo" href="https://github.com/AAPOFoundation/framespec" target="_blank" rel="noopener">GitHub Repo</a>
+  </div>
+</header>
+<iframe id="frame" src="shelter-pass.html" title="Framespec interactive 3D preview"></iframe>
+<footer>Preliminary design &amp; manufacturing geometry only — not certified; a licensed structural engineer must verify before fabrication or construction.</footer>
+<script>
+  const frame = document.getElementById('frame');
+  const tabs = [...document.querySelectorAll('button.tab')];
+  for (const btn of tabs) {
+    btn.addEventListener('click', () => {
+      for (const b of tabs) b.classList.toggle('active', b === btn);
+      frame.src = btn.dataset.src;
+    });
+  }
+</script>
+</body></html>
