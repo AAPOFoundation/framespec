@@ -97,3 +97,7 @@ node judge/check-run.mjs --suite stage --package fs-guide
 ```
 
 The first command runs instrument selftests, product tests, lint and the fs-mcp stage score. The final command scores this documentation package. The recipes exercise geometry and schedules; read exported views and unresolved joint notes alongside the numeric results.
+
+## License
+
+Copyright (c) 2026 AAPO Foundation. Licensed under **GNU AGPL-3.0** (`AGPL-3.0-only`; see [LICENSE](LICENSE)). Using Framespec to generate designs or `.stp`/`.dxf`/`.nc1` files does not place AGPL on your designs. Commercial licensing is available via `hello@aapo.au`; see [CONTRIBUTING.md](CONTRIBUTING.md) before submitting external PRs.

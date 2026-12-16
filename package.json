@@ -1,3 +1,3 @@
-{ "name": "framespec", "version": "0.0.0", "private": true, "license": "UNLICENSED", "type": "module", "engines": { "node": ">=25.9" },
-  "description": "Agent-first connector (MCP) for curved buildings that can be fabricated. Working name; nothing is published.",
-  "scripts": { "check": "./check.sh", "selftest": "node judge/selftest.mjs" } }
+{ "name": "framespec", "version": "0.1.0", "private": true, "license": "AGPL-3.0-only", "type": "module", "engines": { "node": ">=25.9" },
+  "description": "Zero-dependency TypeScript MCP server and deterministic DFM compiler for curved-metal fabrication.",
+  "scripts": { "check": "./check.sh", "selftest": "node judge/selftest.mjs", "demo": "node tools/demo.mjs" } }
